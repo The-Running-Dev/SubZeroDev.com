@@ -111,6 +111,7 @@ jobs:
           app: subzerodev-web
           digest: ${{ needs.image.outputs.digest }}
           token: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          infra-repository: AbsoluteZeroDev/SubZeroDev.Infra
       # verification: true
       - name: Read the release back
         env:
