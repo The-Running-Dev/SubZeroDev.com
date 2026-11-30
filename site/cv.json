@@ -141,7 +141,7 @@
   "projects": [
     {
       "title": "Docker-Watchdog",
-      "link": "https://github.com/The-Running-Dev/Docker-Watchdog",
+      "link": "https://github.com/The-Running-Dev/SubZeroDev.DockerWatchDog",
       "description": "Robust containerized management tool for Docker Compose environments with automated updates and health monitoring",
       "tech": ["Docker", "Node.js", "TypeScript", "REST API"],
       "year": 2025
@@ -155,7 +155,7 @@
     },
     {
       "title": "Docker-Webhooks",
-      "link": "https://github.com/The-Running-Dev",
+      "link": "https://github.com/The-Running-Dev/SubZeroDev.DockerWatchDog",
       "description": "Node.js API for managing local Docker containers via GitHub workflow webhooks through Cloudflared",
       "tech": ["Node.js", "Express", "Docker", "TypeScript", "Webhooks"],
       "year": 2025
