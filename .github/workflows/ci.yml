@@ -84,7 +84,7 @@ jobs:
 
   # Ships the pushed digest through the Infra repository's deploy workflow (design/90-decisions.md,
   # 2026-11-13). That workflow checks the digest is this commit's image and polls
-  # https://www.subzerodev.com/__health.json for the revision (`R7`); `INFRA_DISPATCH_TOKEN` is the
+  # https://www.subzerodev.com/__health.json for the revision (`R7`); `INFRA_DISPATCH_APP_CLIENT_ID and INFRA_DISPATCH_APP_KEY` is the
   # only secret this repository holds for it. The release read-back then runs against the live apex
   # (design/30-slices.md § S10.11; contract's V15), which is still what licenses a live claim.
   # `DEPLOY_ENABLED` is set by OpenTofu once the stack, tunnel and Infra settings exist.
@@ -106,11 +106,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: infra
+        with:
+          client-id: ${{ vars.INFRA_DISPATCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.INFRA_DISPATCH_APP_KEY }}
+          owner: AbsoluteZeroDev
+          repositories: SubZeroDev.Infra
+          permission-actions: write
       - uses: The-Running-Dev/GitHub-ActionTemplates/actions/infra-deploy@c71f9720badd37b94b96da0c77633acc3a113647 # v2.2.0
         with:
           app: subzerodev-web
           digest: ${{ needs.image.outputs.digest }}
-          token: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          token: ${{ steps.infra.outputs.token }}
           infra-repository: AbsoluteZeroDev/SubZeroDev.Infra
       # verification: true
       - name: Read the release back

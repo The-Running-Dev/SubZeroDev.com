@@ -8,7 +8,7 @@ State: R2 bucket `subzerodev-tofu-state`, key `apps/subzerodev-web.tfstate`, enc
 
 1. Merge the PR that adds this root to `main` (Portainer pulls the compose files from `main`).
 2. Get the digest of the image `main` published: `ghcr.io/the-running-dev/subzerodev-com@sha256:...`.
-3. `./deploy/tofu.ps1 plan -var "initial_image=ghcr.io/the-running-dev/subzerodev-com@sha256:<digest>"`. Expect: the stack replaced (about a minute of downtime, no volumes involved), the `www` record repointed to the tunnel, a tunnel, the GitHub environment, `INFRA_DISPATCH_TOKEN`, `APP_SUBZERODEV_WEB` and `DEPLOY_ENABLED`.
+3. `./deploy/tofu.ps1 plan -var "initial_image=ghcr.io/the-running-dev/subzerodev-com@sha256:<digest>"`. Expect: the stack replaced (about a minute of downtime, no volumes involved), the `www` record repointed to the tunnel, a tunnel, the GitHub environment, `INFRA_DISPATCH_APP_CLIENT_ID` and `INFRA_DISPATCH_APP_KEY`, `APP_SUBZERODEV_WEB` and `DEPLOY_ENABLED`.
 4. Apply with the same `-var`. Check `https://www.subzerodev.com/__health.json`, then a second `plan` shows no changes.
 
 ## Deploys
