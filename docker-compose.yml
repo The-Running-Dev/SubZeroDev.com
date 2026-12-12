@@ -5,9 +5,9 @@
 # (design/90-decisions.md, 2026-11-13); deployed identity is established by
 # the endpoint read-back after redeploy, never by reading this file.
 #
-# Declares the one already-existing network this container attaches to, by
-# name, and nothing else about it — not what else is on it, not what
-# terminates TLS in front of it. That boundary is the brief's, not this
+# Declares one network of the stack's own, `edge`, shared only by this
+# container and the tunnel connector (compose.tunnel.yaml), and nothing about
+# what terminates TLS in front of it. That boundary is the brief's, not this
 # file's to redraw.
 
 services:
@@ -16,8 +16,8 @@ services:
     container_name: subzerodev-com
     restart: unless-stopped
     networks:
-      - proxy-net
+      - edge
 
 networks:
-  proxy-net:
-    external: true
+  # Not internal: the connector on it has to reach Cloudflare.
+  edge:

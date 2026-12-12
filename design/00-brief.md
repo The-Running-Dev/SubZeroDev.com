@@ -60,11 +60,12 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   **The deployment artifact this repository publishes is in scope and is this repository's to own**:
   the Compose file that runs the published image, the CI step that triggers its redeploy, and the
   endpoint that redeploy is verified against. The boundary is the artifact — this repository declares
-  what it ships, how it is redeployed, and **the one already-existing network its container attaches
-  to, by name**. It declares nothing else about that network: not what else is on it, not what
-  terminates TLS in front of it, and not the configuration of the thing that does. Attaching to a
-  network is not configuring it, and naming one is not deciding what fronts this site — the sentence
-  above still binds, and Q7 stays foreclosed. Observable behaviour of a deployed target may still be
+  what it ships, how it is redeployed, and **the one network its container shares with the stack's
+  tunnel connector, declared by its own Compose file for those two alone** (amended 2026-12-12: it was
+  an already-existing network attached to by name, until Infra moved every stack off the shared
+  `proxy-net`). It declares nothing else about that network: not what terminates TLS in front of it,
+  and not the configuration of the thing that does. Declaring a network is not configuring what
+  fronts this site — the sentence above still binds, and Q7 stays foreclosed. Observable behaviour of a deployed target may still be
   verified, including its response to an unknown path.
 
 ## Definition of done
