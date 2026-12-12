@@ -61,6 +61,20 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-12 — The stack leaves proxy-net for a network of its own
+Context: Infra issue 30 moves every stack off the shared external `proxy-net`, on which any container
+could reach any other (Infra S16). The site's only caller is its own tunnel connector, which reaches it
+as `http://subzerodev-com:80` for the apex and `www` (`deploy/main.tf`); nothing in another project
+calls it. The brief admitted only an already-existing network attached to by name.
+Chosen: `docker-compose.yml` declares `edge`, owned by Compose and not `internal`, and the site and the
+connector in `compose.tunnel.yaml` join only it. The container keeps its name, so the tunnel routes are
+unchanged. The brief's hosting non-goal is amended to admit that network, and the design's network
+paragraph follows.
+Rejected: **an `internal` network for the pair** — the connector would lose its route to Cloudflare.
+**A second, `internal` network for the site alone** — it has no other peer, so the second network would
+separate nothing. **Staying on `proxy-net` until S26 removes it** — S26 needs every stack off first.
+Reversibility: cheap while `proxy-net` exists — revert the change and the stack redeploys as before.
+
 ### 2026-10-16 — Publication is ordered per target by the shared library's branch-tip gate, not by one concurrency group
 Context: `publish-preview` moved to the shared GitHub Actions library's Pages workflow, as the release
 had moved to its container workflow in #136. The design held both publication targets under one

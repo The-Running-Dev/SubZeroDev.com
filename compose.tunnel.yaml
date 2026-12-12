@@ -1,7 +1,7 @@
-# Cloudflare Tunnel connector for the VPS. It joins `proxy-net`, where `subzerodev-com` already lives,
-# so nothing is published on the host. TUNNEL_TOKEN comes from the stack environment (deploy/,
-# OpenTofu). Layer it over docker-compose.yml. The tunnel serves www.subzerodev.com only: the apex and
-# the hostnames that CNAME to it still reach the VPS through the proxy.
+# Cloudflare Tunnel connector for the VPS. It joins `edge`, the network docker-compose.yml declares
+# for `subzerodev-com` and this connector alone, so nothing is published on the host. TUNNEL_TOKEN
+# comes from the stack environment (deploy/, OpenTofu). Layer it over docker-compose.yml. The tunnel
+# serves the apex and www (deploy/main.tf).
 services:
   cloudflared:
     image: cloudflare/cloudflared:2025.11.1
@@ -17,6 +17,6 @@ services:
       driver: json-file
       options: { max-size: 10m, max-file: "3" }
     networks:
-      - proxy-net
+      - edge
     depends_on:
       - subzerodev-com
