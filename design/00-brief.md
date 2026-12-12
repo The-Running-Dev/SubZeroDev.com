@@ -64,9 +64,11 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   tunnel connector, declared by its own Compose file for those two alone** (amended 2026-12-12: it was
   an already-existing network attached to by name, until Infra moved every stack off the shared
   `proxy-net`). It declares nothing else about that network: not what terminates TLS in front of it,
-  and not the configuration of the thing that does. Declaring a network is not configuring what
-  fronts this site — the sentence above still binds, and Q7 stays foreclosed. Observable behaviour of a deployed target may still be
-  verified, including its response to an unknown path.
+  and not the configuration of the thing that does. Nothing else joins it, so the old clause about
+  what else is on the network no longer has anything to cover. Declaring a network is not
+  configuring what fronts this site — the sentence above still binds, and Q7 stays foreclosed.
+  Observable behaviour of a deployed target may still be verified, including its response to an
+  unknown path.
 
 ## Definition of done
 

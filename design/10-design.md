@@ -1332,7 +1332,8 @@ and renumbering would rot those citations silently. An answered question keeps i
    that found the file unwritable as specified. The stack **attaches to one already-existing network by
    name** and declares nothing else about it — the brief was amended to admit that, because a service
    publishing no port and joining no network is not a deployment, and the wording as it stood admitted
-   neither. And the file **pulls `latest` with `pull_policy: always`** rather than a commit tag, so what
+   neither (superseded 2026-12-12: the stack now declares its own `edge` network; see the decision of
+   that date). And the file **pulls `latest` with `pull_policy: always`** rather than a commit tag, so what
    is deployed is established by the endpoint read-back and never by reading the file. See
    `design/90-decisions.md`, 2026-08-07 — "The deployment artifact's network attachment and image
    reference are settled".
