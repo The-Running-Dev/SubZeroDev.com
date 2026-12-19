@@ -841,9 +841,13 @@ Out of scope: Rendering either document — S16 and S17. Any edit to `site/cv.js
 
 ## Outstanding
 
-**Empty.** Every slice this document has allocated has landed or been withdrawn. What remains sits
-under [`## Blocked`](#blocked) and is waiting on a decision rather than on work; the next allocated
-slice is `S21`.
+**Three slices, `S21` to `S23`, appended 2026-12-19** for the amendment that moves the CV and
+portfolio to `portfolio.subzerodev.com` and takes the masthead from the shared package
+([`90-decisions.md`](90-decisions.md), 2026-12-19). They run in number order. `S21` goes first because
+it carries the amendment's least-proven mechanism, a document that is required to trigger exactly one
+request, and because neither route can be withdrawn until something answers its path. `S23` also
+waits on something outside this repository: the masthead package's first published release
+(`U12`). The next allocated slice is `S24`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -893,6 +897,134 @@ is one copy of it rather than three.
 `S13.1` through `S13.8` are retired. They are never reused and never renumbered, and no file outside
 `design/` ever cited one — verified over the tree on 2026-08-21, which is why the criteria bodies go
 here where the fourteen landed slices' bodies stayed.
+
+---
+
+## S21 — Old CV and portfolio links land on the Portfolio site
+
+Delivers: Anyone following an old link to this site's CV or portfolio arrives on the Portfolio site,
+which is now the only place that material lives, instead of reading a copy here that nothing keeps
+current. A browser that does not follow redirects shows one plain link to the same place.
+
+Touches: Content — `RedirectDocument` in `src/content/types.ts`, `redirectDocuments` in
+`src/content/links.ts`, exported from `src/content/index.ts`; `checkedLinks` in
+`src/content/checked-links.ts` gains the two targets. Artifact — `redirectDocumentFor` in a new
+`src/artifact/redirect.ts`, exported from `src/artifact/index.ts`; `finalizeArtifact` in
+`src/artifact/finalize.ts` writes the two documents. Adapter — `site/landing.config.ts` loses `cvPath`,
+`portfolioPath`, both route declarations and their placeholder metadata, and `RoutePath` narrows to two
+members. Verification — `assertRedirectOnly` in `src/verification/request-capture.ts` and
+`RedirectNotFollowed` in `src/verification/types.ts`. Tests — `tests/types/route-path.type-check.ts`,
+`tests/build/adapter-config.test.ts`, `tests/build/emitted-document.test.ts`,
+`tests/build/request-capture.test.ts`, `tests/artifact/finalize.test.ts`,
+`tests/content/checked-links.test.ts`, `tests/content/import-graph.test.ts`,
+`tests/image-gate/gate.test.ts`, `tests/publish/preview-read-back.test.ts`, and new tests for
+`redirectDocumentFor` and `assertRedirectOnly`. `design/20-contract.md` — the three scaffolds this
+slice implements (`RedirectDocument` and `redirectDocuments`, `redirectDocumentFor`,
+`assertRedirectOnly`) become pointers, on the rule the contract states for its scaffolds.
+
+Depends on: none.
+
+Acceptance:
+  - S21.1 `redirectDocuments` is exported from Content with exactly two entries, in the order `/cv/` then `/portfolio/`, and both `target`s equal `https://portfolio.subzerodev.com/` exactly. A type-level test pins `RedirectDocument["path"]` to `"/cv/" | "/portfolio/"` by mutual assignability, and `redirectDocuments`'s type to a two-element tuple. Each target passes the same module-load validation `sourceUrl` passes, and a fixture target that is not an absolute `https:` URL throws at that check.
+  - S21.2 `redirectDocumentFor(entry)` returns a complete HTML document whose head carries `<meta http-equiv="refresh">` with a delay of `0` and `url=` set to the entry's target, `<link rel="canonical">` with `href` set to the target, `<meta name="robots" content="noindex">` and a `<title>`, and whose body carries **exactly one** `<a>` element, whose `href` is the target. The `<title>` text and the link text are each exactly the target address. Asserted against both `redirectDocuments` entries.
+  - S21.3 `redirectDocumentFor`'s output contains no `<script`, no `<style`, no `<link rel="stylesheet"`, no `src=` attribute and no masthead markup, in any case. `assertSelfContained` returns `{ ok: true, value: null }` for each output.
+  - S21.4 A fixture `RedirectDocument` whose target carries `&`, `"`, `'`, `<` and `>` yields output in which none of those characters appears unescaped in the refresh, the canonical link, the title or the body link (`X5`'s rule applied to the one interpolated value). Two calls with the same entry return identical strings.
+  - S21.5 `RoutePath` is exactly `"/" | "/404/"`, pinned by mutual assignability in `tests/types/route-path.type-check.ts` with no `@ts-expect-error` available. `site/landing.config.ts` exports neither `cvPath` nor `portfolioPath`, and `config.routes` has exactly two entries, `apexPath` then `missPath` (`A4`).
+  - S21.6 The package's raw emitted tree, read before `finalizeArtifact` runs, contains neither `cv/index.html` nor `portfolio/index.html`. After `finalizeArtifact`, `cv/index.html` and `portfolio/index.html` each equal `redirectDocumentFor` of the matching entry with the build marker injected exactly once (`R8`, `R1`).
+  - S21.7 `finalizeArtifact` writes the two redirect documents after the miss copy and **before** the marker pass, as `20-contract.md` § *Artifact* orders it. Demonstrated red by moving the write after the marker pass, which leaves both documents unmarked and fails `S21.6`.
+  - S21.8 `R2`'s removal still removes `404/index.html` and its emptied directory, and touches neither `cv/` nor `portfolio/`. Asserted over the finished tree.
+  - S21.9 `assertRedirectOnly(records, target)` matches the contract's signature and returns `{ ok: true, value: null }` for a capture holding the navigation document plus exactly one navigation to `target`. It returns `RedirectNotFollowed` for a capture with no navigation to `target`, `UnexpectedRequest` for any other record, and **both** for a capture that has an extra record and no navigation to `target`. Each case is a unit fixture.
+  - S21.10 The browser capture (`V2`) loads `/cv/` and `/portfolio/` from the finished tree over the local static server. Each records exactly one further request, a navigation to `https://portfolio.subzerodev.com/`, which the capture stops without sending, so the test makes no request to that host. Each passes `assertRedirectOnly`. The apex and miss captures still pass `assertNoAdditionalRequests` unchanged.
+  - S21.11 The image gate (`V11`, image half) requests `/cv/` and `/portfolio/` from the running image and requires a `200` and bytes identical to the emitted `cv/index.html` and `portfolio/index.html`. The Pages read-back (`V11`, Pages half) asserts the same of both paths. The rows that named them as the CV and portfolio routes are relabelled as redirect documents.
+  - S21.12 `checkedLinks` carries one `CheckedLink` per `redirectDocuments` entry, labelled with that entry's path, without deduplicating against the inventory's `portfolio` home. Every `href` in either emitted redirect document is a member of `checkedLinks` (the `C17` subset direction, asserted over the emitted documents).
+  - S21.13 The import graph test asserts that Artifact imports exactly `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments` from Content and nothing else from the repository (`V16`), and that Adapter imports neither `redirectDocuments` nor `redirectDocumentFor`.
+  - S21.14 The three scaffolds in `20-contract.md` that this slice implements are replaced by pointers to the files that now declare them, in this slice's pull request. `node tools/check-design-counts.mjs` reports no stale counting phrase.
+
+Out of scope: Deleting `site/cv.json`, `site/portfolio.json`, their validators, composers, error codes
+or `cvOutboundLinks`. They stay declared and validated, unused by any route, until `S22`. The
+masthead's CV and Portfolio entries, which keep pointing at `/cv/` and `/portfolio/` and now pass
+through the redirects. A server-side `301`, which `90-decisions.md` rejects. Pointing `/cv/` at a page
+inside the Portfolio site, which is a one-line Content change the owner ruled against on 2026-12-19.
+Anything in the Portfolio, Journal or `Data` repositories.
+
+---
+
+## S22 — The site stops carrying its own CV and portfolio
+
+Delivers: The second and third copies of the owner's CV are gone from this site, so the copy in the
+`Data` repository is the only CV anyone has to keep current. Visitors see no change: nothing on the
+site has rendered this material since the redirects went in.
+
+Touches: Content — `src/content/types.ts`, `src/content/errors.ts`, `src/content/documents.ts`,
+`src/content/validate.ts`, `src/content/checked-links.ts` and `src/content/index.ts` lose every CV and
+portfolio shape, validator, error code and `cvOutboundLinks`; `checkedLinks` takes `inventory` alone;
+`linkCheckExemptions` loses its one member. Composition — `src/composition/cv.ts` and
+`src/composition/portfolio.ts` are deleted and `src/composition/index.ts` loses their exports. Adapter —
+`site/landing.config.ts` declares two sources. `site/sources.public.yml`. `site/cv.json` and
+`site/portfolio.json` are deleted. Tests — `tests/content/cv.test.ts`, `tests/content/portfolio.test.ts`,
+`tests/composition/cv.test.ts`, `tests/composition/portfolio.test.ts`,
+`tests/types/cv-portfolio.type-check.ts`, `tests/build/malformed-cv.test.ts` and its fixture are
+deleted; `tests/helpers/site-data.ts`, `tests/content/checked-links.test.ts`,
+`tests/content/documents.test.ts`, `tests/content/validate.test.ts`,
+`tests/content/import-graph.test.ts` and `tests/build/adapter-config.test.ts` are narrowed.
+
+Depends on: S21.
+
+Acceptance:
+  - S22.1 `site/cv.json` and `site/portfolio.json` do not exist, and `site/sources.public.yml` declares exactly two sources, the projects and testimonials documents. Adapter declares exactly `projectsDocumentValidator(context)` and `testimonialsDocumentValidator` against them, and the `compose` callback receives exactly `projects` and `testimonials`.
+  - S22.2 `ContentErrorCode` has exactly nineteen members, and none is `CvFieldEmpty`, `CvCollectionEmpty`, `CvUrlInvalid`, `CvYearInvalid`, `CvYearAfterBuild`, `PortfolioFieldEmpty`, `PortfolioCollectionEmpty`, `PortfolioTechDepthExceeded` or `PortfolioDuplicateCategory`. Asserted by a type-level equality over the union, not by counting.
+  - S22.3 No file under `src/` or `site/` names `CvData`, `PortfolioData`, `CvDocument`, `PortfolioDocument`, `TechNode`, `cvDocumentValidator`, `portfolioDocumentValidator`, `validateCv`, `validatePortfolio`, `cvOutboundLinks`, `composeCv` or `composePortfolio`. Asserted by a test searching the tree for each name, so a survivor fails by name.
+  - S22.4 `checkedLinks(inventory)` takes one parameter and returns exactly `sourceUrl`, one entry per `ResolvedHome` and one per `redirectDocuments` target, less `linkCheckExemptions`, asserted against a fixture inventory. `linkCheckExemptions` is empty, because `https://derivco.com` is no longer carried by anything `C19`'s liveness clause names. The `C19` test passes over the empty set and still fails a fixture exemption whose `url` nothing carries.
+  - S22.5 `src/composition/index.ts` exports exactly `composeApex` and `composeMiss` among its functions. No emitted document carries a `Person` JSON-LD block, and the apex still carries exactly one `Organization` block (`X6`).
+  - S22.6 The import graph test asserts `C14` as the contract now states it: nothing imports `projectsDocumentValidator` or `testimonialsDocumentValidator` except Adapter and the tests that exercise them, by reachability and not by naming. Adapter's Content imports are exactly the six names `A3` lists.
+  - S22.7 The emitted apex document, the miss document and both redirect documents are byte-identical, with the build marker stripped, between this slice's base and its head. Checked once, by building both and comparing; the command and its output go in the pull request.
+  - S22.8 A malformed `site/projects.json` still fails the build with every error reported (`A5`), so removing the CV's build-refusal test removes no coverage of the loader's refusal.
+  - S22.9 `node tools/check-design-counts.mjs` reports no stale counting phrase, and every test file this slice deletes is named in its pull request.
+
+Out of scope: The masthead, including its CV and Portfolio entries and `ownRoutePaths`, which `S23`
+replaces whole. Removing `link-current` from `PrimitiveName`, which the contract retains. Any change to
+the inventory's `portfolio` record. Anything in the `Data` or Portfolio repositories, including
+reconciling the three CVs: this slice deletes this site's copy and compares it with nothing.
+
+---
+
+## S23 — The masthead matches the Journal and the Portfolio site
+
+Delivers: The top of this site looks and reads like the top of the Journal and the Portfolio site,
+because all three render the same shared masthead. This site keeps its own name, slogan and section
+tabs, and the row of sibling sites marks this one as the current one.
+
+Touches: `package.json` and `package-lock.json` — `subzerodev-platform-ui-masthead` pinned to an exact
+version. Composition — `src/composition/apex.ts` calls `renderMasthead` and `renderEcosystemRow`, and
+the apex's section headings carry `pageHeadingClass`; `src/composition/header.ts` is deleted with
+`homeOf`, `renderOutbound`, `renderHeader` and `ownRoutePaths`. Content — `checkedLinks` reads the
+package's `ecosystem` list. Tests — `tests/composition/apex-navigation.test.ts` and
+`tests/composition/apex.test.ts` are rewritten against the package's output;
+`tests/content/inventory.test.ts` loses the assertion that guarded the masthead's Blog lookup;
+`tests/content/checked-links.test.ts` and `tests/content/import-graph.test.ts` gain the package edge.
+`design/20-contract.md` § `U12` — the scaffold becomes a pointer to the package's published exports.
+
+Depends on: S22, and the first published release of `subzerodev-platform-ui-masthead`, which is built
+in its own repository and is not a slice of this one.
+
+Acceptance:
+  - S23.1 **The slice's first act is a check, not code.** The published release's exports are compared with the `U12` scaffold and its eight numbered obligations. Each of the eight is reported by number in the pull request, with what verified it. Any difference stops the slice: per `U12`, *"a published surface that differs from it is a contract amendment for this site rather than something an implementing slice reconciles quietly."*
+  - S23.2 `package.json` pins `subzerodev-platform-ui-masthead` to an exact version, with no range operator. `npm ci` on a clean checkout installs that version and nothing else for it. `package-lock.json` carries no `react` or `react-dom` entry, which shows the React wrapper's export path brought no React into this build (`U12`, obligation 7).
+  - S23.3 The emitted apex carries exactly one masthead, from `renderMasthead` called with `site: "com"`, `brand: "SubZeroDev"`, a meta line whose year is `sinceYear(inventory)`, `primarySlogan`, and the four section tabs as `localNav` in section order (`X12`). Asserted by comparing the apex body's leading markup with the package's output for the same input. A fixture inventory with a different earliest year changes the meta line, which shows the year is derived and not typed (`X1`).
+  - S23.4 In the masthead's ecosystem row exactly one entry carries `aria-current="page"`, and it is the entry whose `site` is `"com"`. The footer's row is `renderEcosystemRow("com")` verbatim, asserted by string equality with that call's output.
+  - S23.5 Every class in the masthead HTML and the ecosystem row begins with the package's fixed prefix, and no primitive's `className` does (`X12`). `assertStyleAgreement` returns `{ ok: true }` for the apex (`X4`). The apex's stylesheet is `stylesheetFor(body)` followed by the package's `css` verbatim (`P6`), and it contains no `</style` sequence in any case (`P5`).
+  - S23.6 A brand and a slogan carrying `<`, `>`, `&`, `"` and `'`, passed through the package, reach the masthead HTML with none of them unescaped (`X5`). The test is written so that a package release that stopped escaping fails it.
+  - S23.7 The emitted apex still passes `assertSelfContained`, its browser capture still records no request beyond the navigation document (`V2`), and every manifesto sentence and project name still appears with scripting never executed (`V3`). The miss document and both redirect documents carry no masthead markup.
+  - S23.8 `checkedLinks(inventory)` carries one `CheckedLink` per entry of the package's `ecosystem` list, labelled with the entry's `label`, read from the same export the masthead is rendered from. Every `href` in the emitted masthead and footer rows that is an HTTP address is a member of `checkedLinks` or of `linkCheckExemptions` (`C17`, subset direction).
+  - S23.9 The import graph test asserts that Composition imports exactly `renderMasthead`, `renderEcosystemRow`, `pageHeadingClass` and the package's types from the package (`X2`), that Content imports exactly `ecosystem` from it, and that Adapter imports nothing from it (`A3`).
+  - S23.10 `src/composition/header.ts` does not exist, and no file under `src/` names `homeOf`, `renderOutbound`, `renderHeader` or `ownRoutePaths`. The inventory's `publishing` record still appears in the apex's ecosystem list, which is the apex's own grouping of projects and not the masthead row.
+  - S23.11 The `U12` scaffold in `20-contract.md` is replaced by a pointer to the pinned release's exports, in this slice's pull request. The pull request states that `P2`–`P4` are not checked over the package's output by any gate (`U9`), so contrast, motion and keyboard order are reviewed by hand on this bump.
+
+Out of scope: Changing the package. A defect in its output is fixed by a package release and a pin
+bump, never by a local patch, because a local patch is a fourth copy. Adopting the package in the
+Journal or the Portfolio site. Giving the miss route or the redirect documents a masthead. Removing
+`link-current` from `PrimitiveName`. Building the `P2`–`P4` Verification surface, which stays under
+[`## Blocked`](#blocked) as `U9`.
 
 ---
 
@@ -960,13 +1092,12 @@ heading is retained unchanged because three documents cite the anchor.
 The same edit closed `U10`, whose motion clause the brief now carries in `P3`'s narrowed wording. It
 had no entry in this section.
 
-**A third of this shape opened on 2026-08-21 and is outstanding:**
+**A third of this shape opened on 2026-08-21 and closed on 2026-12-19 without a brief edit:**
 [`U11`](20-contract.md#u11--x1s-derivation-clause-is-narrowed-to-the-apex-pending-an-owner-edit-to-the-brief)
-narrows `X1`'s derivation clause to the apex, and the brief's *Definition of done* still states the
-broader form. It gets no entry of its own here for `U10`'s reason — **it blocks nothing.** `S16` and
-`S17` ship under `X1` as narrowed, exactly as `S4` shipped under `P3` before the brief caught up. It
-is named here so a reader of this section knows a brief edit is pending rather than discovering it in
-an append-only log.
+narrowed `X1`'s derivation clause to the apex while `/cv/` and `/portfolio/` carried authored figures.
+The 2026-12-19 amendment withdrew those routes, so `X1` applies to every route again and agrees with
+the brief as written. The tree still serves the narrowed form until [`S22`](#s22--the-site-stops-carrying-its-own-cv-and-portfolio)
+removes the two documents; nothing here is pending on the owner.
 
 ## The publication CI
 
@@ -1044,27 +1175,20 @@ mechanism choice should take.
 
 ## Next
 
-**`/track`.** This pass retired `S16` through `S20` to [`## Landed`](#landed), so
-[#96](https://github.com/The-Running-Dev/SubZeroDev.com/issues/96),
-[#97](https://github.com/The-Running-Dev/SubZeroDev.com/issues/97),
-[#98](https://github.com/The-Running-Dev/SubZeroDev.com/issues/98),
-[#107](https://github.com/The-Running-Dev/SubZeroDev.com/issues/107) and
-[#108](https://github.com/The-Running-Dev/SubZeroDev.com/issues/108) are now the sync's to tick and
-close. Nothing under [`## Outstanding`](#outstanding) remains for it to open.
+**`/track`, in a fresh session.** This pass appended [`S21`](#s21--old-cv-and-portfolio-links-land-on-the-portfolio-site),
+[`S22`](#s22--the-site-stops-carrying-its-own-cv-and-portfolio) and
+[`S23`](#s23--the-masthead-matches-the-journal-and-the-portfolio-site) under
+[`## Outstanding`](#outstanding), and none has a tracker item yet. Once they do, the `## Open` entry in
+[`90-decisions.md`](90-decisions.md) that staged this work has a carrier and comes out.
 
-**This pass appended no slice, and that is the result rather than an omission.** Every route the
-design names is composed, emitted, gated and published, and the 2026-08-23 reconciliation withdrew
-work rather than creating it: implementing `assertSelfContained`'s per-document counts was the
-recommended resolution there and was declined on the owner's ruling
-([`90-decisions.md`](90-decisions.md), 2026-08-23), so a slice for it now would relitigate a decision
-one day old with no new evidence. The 2026-08-21 candidates this section used to carry are both
-resolved — the `assertSelfContained` amendment by that withdrawal, and `R2`'s `404/` directory clause
-by landing in the contract with its carrier on
-[#111](https://github.com/The-Running-Dev/SubZeroDev.com/issues/111)'s `Done when`, per the
-2026-08-21 ruling.
+**`S21` and `S22` can be built now; `S23` cannot.** It waits on the masthead package's first published
+release, which belongs to `SubZeroDev.Platform.UI.Masthead` and is planned there, not here. Until that
+release exists, the masthead in the tree is the one `src/composition/header.ts` writes, and its CV and
+Portfolio entries reach the Portfolio site through the two redirects.
 
-**What remains is under [`## Blocked`](#blocked), and each item waits on a decision this document may
-not make:** `U9`'s Verification surface for `P2`–`P4`, the scheduled post-deploy link re-check
-(*Open question* 6), and the foreclosed TLS question. `Q4` — which repositories are public — blocks
-copy, not a slice. The first new slice this repository needs will follow a contract amendment, not
-this document.
+**Removal is not ordered behind the Portfolio site.** `S21` and `S22` may land before
+`portfolio.subzerodev.com` serves the CV from the `Data` repository, on the owner's ruling recorded in
+[`90-decisions.md`](90-decisions.md), 2026-12-19. That is an accepted risk, not an omission.
+
+**What remains under [`## Blocked`](#blocked) is unchanged:** `U9`'s Verification surface for `P2`–`P4`,
+the scheduled post-deploy link re-check (*Open question* 6), and the foreclosed TLS question.

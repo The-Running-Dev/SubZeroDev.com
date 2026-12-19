@@ -59,14 +59,14 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   for a `/contract` ruling: either the attestation's `V5` assertion moves back in front of the push,
   or the contract accepts the environment approval as the gate and the attestation job as its record.
 
-- **`30-slices.md` carries no slice for the 2026-12-19 amendment.** Staged 2026-12-19. The brief,
-  design and contract now say the CV and portfolio leave this site, `/cv/` and `/portfolio/` become
+- **The 2026-12-19 amendment's slices have no tracker items yet.** Staged 2026-12-19. The brief,
+  design and contract say the CV and portfolio leave this site, `/cv/` and `/portfolio/` become
   redirect documents, and the masthead comes from the shared package; the tree still serves both routes
-  and its own masthead, and nothing goes red until slices exist. `/slices` owns the breakdown. The work
-  it has to carry: withdraw the CV and portfolio documents, validators, composers, error codes and
-  tests; adopt the masthead package once it is published; emit the two redirect documents (`R8`) and
-  extend `V2`, `V4`, `V11` and `V13` to them; resolve `U12` first, since it is an input (`U13` is closed).
-  This is the carrier `agent.md` § *Drift* requires for an amendment with no open slice.
+  and its own masthead. `30-slices.md` carries the work as `S21` (the redirect documents, `R8`, with
+  `V2`, `V4`, `V11` and `V13` extended to them), `S22` (withdrawing the CV and portfolio documents,
+  validators, composers, error codes and tests) and `S23` (adopting the masthead package, whose first
+  check settles `U12`). `/track` opens their issues, and this item comes out when it does. Until then
+  this is the carrier `agent.md` § *Drift* requires for an amendment with no tracked item.
 
 ---
 
