@@ -70,6 +70,16 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-19 — The masthead keeps its CV and Portfolio entries until `S23`
+Context: after `S21` and `S22`, the masthead written by `src/composition/header.ts` still links CV to
+`/cv/` and Portfolio to `/portfolio/`, and both are now redirects to `https://portfolio.subzerodev.com/`.
+`S23` replaces that masthead whole, but it waits on the package's first release, which has no date.
+Chosen: on the owner's ruling, both entries stay as they are until `S23`, reaching the Portfolio site
+through the redirects. `S21` and `S22` say so in their *Out of scope*.
+Rejected: **Dropping CV and pointing Portfolio straight at `portfolio.subzerodev.com` in `S22`** (the
+shape before `S18`): it removes a hop and a duplicate destination, but `S23` deletes the work.
+Reversibility: cheap. Two entries in a file `S23` deletes.
+
 ### 2026-12-19 — `X2` admits `pageHeadingClass`
 Context: `X2` closed Composition's imports from the masthead package to `renderMasthead`,
 `renderEcosystemRow` and their types, while `20-contract.md` § *Composition*, `10-design.md` and `U12`
