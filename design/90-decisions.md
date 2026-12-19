@@ -70,6 +70,18 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-19 — The redirect documents' title and link text are the target address
+Context: `R8` requires each redirect document to be a complete HTML document with one body link, and a
+complete document needs a `<title>`. Both strings are copy, and the standing copy condition under
+`30-slices.md` § `S13` would stop `S21` to ask for them.
+Chosen: on the owner's ruling, the `<title>` and the link text of both documents are each exactly the
+target address, `https://portfolio.subzerodev.com/`. No other copy is written, so `redirectDocumentFor`
+interpolates the target and nothing else, as `20-contract.md` § *Artifact* states. `S21.2` asserts it.
+Rejected: **Short fixed wording supplied by the owner**: on-voice text for a page shown for an instant,
+which is a third string to keep in step for no visible gain. **On-voice copy written by the
+implementer**: an exception to the standing copy condition for two strings nobody reads.
+Reversibility: cheap. Two strings in one pure function.
+
 ### 2026-12-19 — The CV and portfolio leave this site; `/cv/` and `/portfolio/` become redirect documents
 Context: on 2026-08-21 the CV and the technology portfolio became routes of this site, as hand
 transcriptions of documents in sibling repositories that nothing could keep in step. Since then the
