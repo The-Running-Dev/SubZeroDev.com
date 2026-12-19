@@ -8,6 +8,10 @@
 > Rewrite the prose in my own voice before treating this as authored. This notice comes out when I
 > have.
 
+> **Amended 2026-12-19**, on decisions I gave in session: the CV and portfolio leave this site for
+> `portfolio.subzerodev.com`, `/cv/` and `/portfolio/` become redirect documents, and the masthead
+> comes from one shared package. The wording of each amended clause is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -44,10 +48,29 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 - **No load-triggered network request after the initial document request.** No linked stylesheet,
   script, font, icon or image, and no fetch. User-initiated navigation through an outbound link is
   excluded.
+
+  **One exception, scoped to two documents** (amended 2026-12-19): the redirect documents at `/cv/` and
+  `/portfolio/` each trigger exactly one load-triggered request, a navigation to that document's own
+  target on `portfolio.subzerodev.com`, and nothing else. Every other document on this site is bound by
+  the clause above as written.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
+  The masthead package's ecosystem link row, admitted under the next clause, is the one exception
+  (amended 2026-12-19).
 - **No new cross-repo contract.** Projects do not publish a manifest for this site to consume.
+
+  **One exception, named rather than general** (amended 2026-12-19): the shared masthead package, the
+  single source of the masthead that this site, the Journal and the Portfolio site all render. It is a
+  versioned package pinned to an exact version and consumed at build time only, the way this site
+  already consumes the landing-page package. It owns the masthead's markup, its styles and the
+  ecosystem link row; this site supplies its own brand, meta line, slogan and section tabs. The
+  ecosystem link row is therefore the one piece of rendered content this site takes from another
+  repository. The project list, every page's copy and every derived figure stay hand-authored or
+  derived here, and *no content derived from sibling repositories* still binds them. A second cross-repo contract needs its own
+  amendment.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
+  That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
+  2026-12-19; they were routes of this site from 2026-08-21).
 - **No blog, no changelog route, no documentation.** Those live where they already live.
 - **Not the interactive excuse generator.** A 404 route is in scope; the generator named in
   `Idea.md`'s company story is a product in its own right and gets its own repository.
@@ -96,6 +119,16 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   precisely when scripting is off, and on a document that needs no scripting there is no fallback for
   it to describe.
 - A 404 route exists, is on-voice, and is served for an unknown path at the apex.
+- **`/cv/` and `/portfolio/` are static redirect documents, not content routes** (amended
+  2026-12-19). Each sends a visitor on to `https://portfolio.subzerodev.com/` — the site, not a page
+  within it, on the owner's ruling of 2026-12-19 — without scripting, carries a plain link to the same address for a browser that does not follow the
+  redirect, and is served with identical bytes by both publication targets. Neither carries any CV or
+  portfolio content.
+- **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
+  rendered by the shared masthead package at the exact pinned version, carries the brand
+  `SubZeroDev`, and uses the apex's own section tabs as its local navigation row. The page-level
+  headings follow the same shared style. The legibility, motion and keyboard requirements below
+  apply to the masthead as they apply to the rest of the page.
 - **The apex carries a fixed collection of testimonials as one of its sections** — not a
   separate route. Effortless Action, The Echo System, Contamination and Testimonials are all sections
   of the single apex document, selected by that document's own navigation (2026-08-10, "merge

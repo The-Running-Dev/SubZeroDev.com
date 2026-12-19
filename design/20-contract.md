@@ -40,26 +40,26 @@ route's title and description, transcribed at slice time exactly as the inventor
 `question` were. Whether a social image exists is no longer open —
 [`U6`](#u6--whether-a-social-image-asset-exists) settled it: none.
 
-**Two routes were added on 2026-08-21 and this document is amended for them, not rewritten.** `/cv/`
-and `/portfolio/` fold the CV and portfolio material into this site as first-class routes served from
-two further versioned JSON documents. Everything that changed is an extension of a rule already here:
-`RoutePath` and `A4` carry four paths, Content gains two documents and two validators, Composition
-gains two total composers, `checkLinks` widens from `ResolvedHome` to `CheckedLink` so `V4` finally
-reaches `sourceUrl`, and `X1`'s derivation clause narrows to the apex —
-[`U11`](#u11--x1s-derivation-clause-is-narrowed-to-the-apex-pending-an-owner-edit-to-the-brief) is the
-one brief conflict that creates. `PrimitiveName` is unchanged and stays closed at twelve; no new
-dependency is introduced. `portfolio.subzerodev.com` is untouched and stays a separate live
-deployment.
+**Amended 2026-12-19: the CV and portfolio leave this site, and the masthead comes from a shared
+package.** On the owner's decisions of that date, recorded in [`90-decisions.md`](90-decisions.md):
 
-**Two further amendments landed on 2026-08-21, both from rulings
-[`90-decisions.md`](90-decisions.md) records rather than from a new design pass.** Content gains
-`linkCheckExemptions`, a named set of addresses `V4` deliberately does not reach, so the one
-bot-blocking employer link stops being an informal filter written inside a test — `C17` is
-strengthened by it rather than carved out of. And the CV and portfolio record shapes split in two:
-the structural decoder's output is now `RawCvDocument` and `RawPortfolioDocument`, while
-`CvDocument` and `PortfolioDocument` keep the non-empty lists this document has always declared, so
-the guarantee a composer's parameter type promises is one a typechecker holds it to. Neither is a
-new capability; both make a clause already written here true of the tree.
+- `RoutePath` and `A4` are back to two paths, `/` and `/404/`. The CV and portfolio documents, their
+  validators, the two composers, the nine CV and portfolio `ContentErrorCode` members and the `Person`
+  JSON-LD block are **withdrawn**. `C18`, `X11` and `U11` are retired; ids are never reused.
+- `/cv/` and `/portfolio/` are two **redirect documents** Artifact writes after the build (`R8`), whose
+  targets are Content's `redirectDocuments` ([`U13`](#u13--where-the-cv-redirect-points)).
+- The masthead is rendered by the shared package `subzerodev-platform-ui-masthead`, pinned exactly
+  ([`U12`](#u12--the-masthead-package-is-not-yet-published)). `X12` replaces `X11`.
+- `checkedLinks` keeps `CheckedLink`, `sourceUrl` and the exemption mechanism, and its CV half is
+  replaced by the redirect targets and the package's ecosystem addresses.
+- `X1`'s derivation half applies to every route again, so the brief and this document agree on it.
+
+**The tree is behind this amendment until its slices land**, and the pointers in this document to CV
+and portfolio files describe files the slices will delete. Where a pointer below names something the
+tree does not yet have — the redirect documents and the masthead package's surface — the declaration
+is written out as a scaffold, on the rule stated above: it becomes a pointer in the commit that
+implements it. The 2026-08-21 amendments these replace are in git history and in
+[`90-decisions.md`](90-decisions.md).
 
 ---
 
@@ -140,115 +140,31 @@ guarantee nothing downstream demands and make `Testimonial` the one record shape
 which is harder to reason about than either end. `TestimonialUrlInvalid` is what earns the property
 instead, at the same point every other testimonial guarantee is earned.
 
-**The CV record shapes** are `CvLink`, `CvRole`, `CvEducation`, `CvProject`, `CvOpenSource`, `CvEra`, `CvDocument`, `CvData`, and
-the `Raw` twin of each shape whose list-ness changes.
+**`RedirectDocument` and `redirectDocuments` are not in the tree yet**, and are written out as a
+scaffold until the slice that emits the redirect documents adds them to
+[`src/content/types.ts`](../src/content/types.ts) and [`src/content/links.ts`](../src/content/links.ts):
 
-**`CvData` is branded for the reason `Inventory` is: only `validateCv` can produce one.** A
-`RawCvDocument` is the structural decoder's output and carries no domain guarantee; the brand is what
-a composer's parameter type demands, so no route can be composed from records nothing checked. The
-same holds of `PortfolioData` below. Every list on `CvDocument` is non-empty, and that is a real
-constraint rather than a convenience — a CV rendering a heading over nothing is the "silently empty
-section" failure `10-design.md` already refuses for the inventory.
+```ts
+export type RedirectDocument = {
+  readonly path: "/cv/" | "/portfolio/";
+  readonly target: AbsoluteUrl;
+};
 
-**The two shapes differ in exactly one respect, and the `Raw` declarations are written as the
-difference rather than as a second copy.** Each names only the fields whose list-ness changes and
-inherits every other field from the validated shape it is derived from, so a field added to `CvRole`
-appears on both without being written twice — which is what stops the pair from drifting the way two
-hand-maintained copies of a thirty-field record would. `CvLink`, `CvEducation` and `CvEra`'s scalar
-fields carry no list and therefore need no `Raw` twin at all.
+export declare const redirectDocuments: readonly [RedirectDocument, RedirectDocument];
+```
 
-**The split exists because a brand cannot manufacture a guarantee the branded type does not carry.**
-`CvData` is `Branded<CvDocument, "CvData">`, so whatever `CvDocument` promises about emptiness is
-what a composer receives. Declaring `CvDocument` with plain arrays — which the tree did between
-`S15` and this amendment, on the correct observation that the Zod schema admits an empty array —
-made the brand gate *provenance* while promising nothing about *shape*, so `validateCv`'s
-`checkCvCollection` was the only thing standing between a composer and a heading over nothing, and a
-typechecker had no opinion. Qualifying the **raw** name rather than the validated one is deliberate:
-the loose shape is the odd one out, it appears in exactly one signature (`validateCv`'s parameter),
-and no composer ever names it. See [`90-decisions.md`](90-decisions.md), 2026-08-21.
+**Exactly two, one per path, and the paths are a closed union rather than `RoutePath`.** They are not
+routes: Adapter declares nothing for them and the package emits nothing at them, so `RoutePath`, which
+is Adapter's, would be the wrong type and the wrong edge. Each `target` is an absolute `https:` address
+on `portfolio.subzerodev.com`, validated at module load the way `sourceUrl` is, and covered by `V4`
+through `checkedLinks`. **Both targets are `https://portfolio.subzerodev.com/`** — the site's root, not
+a page within it ([`U13`](#u13--where-the-cv-redirect-points), closed).
 
-**Three fields of the source document are absent here, and each absence is load-bearing.**
-
-| Absent | Why |
-|---|---|
-| A badge's image `src` | The source pairs each technology label with a shields.io image URL. `V13` forbids any `src` that is not a data URI and the brief's non-goal forbids the request it would trigger, so the URL cannot be carried at all. What survives is the label, which is why `badges` is a list of strings rather than a list of one-field records: with the image gone, a badge **is** its text |
-| A role's `icon` | An icon-font token (`faRocket`). The font that resolves it is a linked asset `P1` and `V13` both forbid, and a token naming a glyph nothing can draw is a field that reads as a fact and is not one |
-| The source's `seo` block | Route `title` and `description` are Adapter's, transcribed as owner-supplied copy exactly as every other route's are (`A3` — Adapter obtains nothing renderable or derived from Content). Carrying them as content would make head metadata flow out of a Content document, which is a different module owning the head |
-
-**Field names follow the source document, except where the source name states something false about
-the value.** The transcription is checkable only by eye — nothing in this build may read either source
-— so a JSON document that reads like its source is the whole of what makes the comparison possible.
-`href`, `website`, `link`, `period`, `tech`, `chips` and `badges` are the source's own words and stay.
-Three names change and each is named here: `PortfolioStat.value` was `number`, which is untrue of a
-field holding `"Open Source"`; `TechNode.children` was `subCategories`, which is accurate only at the
-first level and calls a leaf technology a sub-category everywhere below it; and a badge is a string
-rather than a record, so `alt` — the name of the text that stood in for an image — has nothing left to
-name. `PortfolioDocument.projects` keeps the source's word while its entries are typed
-`PortfolioCategory`, because they are project *categories* rather than projects and the type is where
-that is worth saying.
-
-**`header.name` is the one field with no counterpart in the source document.** The source CV names a
-job title, an address and a phone line and never states whose CV it is, because the site it was
-written for supplied that from elsewhere. It is required here — a CV that does not name its subject is
-broken independently of any schema — and it is **owner-supplied at transcription time**. A slice
-reaching it with no supplied value stops and asks; it does not infer one from a git author, a domain
-or a repository name.
-
-**`email` and `phone` are checked for emptiness and for nothing else.** `phone` is prose — the source
-value is a country note and an availability statement, not a dialable number — and passes through
-verbatim. `email` is rendered as a `mailto:` and carries no format constraint either: an address's
-real validity cannot be established without sending mail, and a pattern strict enough to be worth
-having rejects valid addresses while still accepting dead ones. Stated plainly, on the same footing as
-`sourceUrl`'s: **these are the two CV fields whose shape nothing checks.** `V4` does not reach them —
-it speaks HTTP, and neither is an HTTP URL.
-
-**`tech` is a list, and the source's comma-separated prose is flattened once, by hand, at
-transcription.** The alternative is a `string` split at render time, which puts a parser over prose
-inside Composition and makes the page's chip boundaries a property of a regular expression rather than
-of the record. The transcription is a single human act performed once; a split is code that runs on
-every build and can be wrong every time.
-
-**`period` is prose and must never be normalised into dates.** `"2023 – Present"`, `"2023-2024"` and
-`"2019 – 2022"` all appear, and one of them has no end. A `Year` pair would have to invent a value for
-`Present` and would lose the era labels `timelineProjects` carries (`"2023-Present (SubZeroDev Era)"`).
-`Year` appears in exactly one place on this document — `CvProject.year` — which is why `validateCv`
-takes a `BuildContext` and `cvDocumentValidator` is a factory, exactly as `projectsDocumentValidator`
-is.
-
-**The portfolio record shapes** are `TechNode`, `PortfolioCategory`,
-`PortfolioStat`, `PortfolioDocument`, `PortfolioData`, `RawTechNode` and `RawPortfolioDocument`.
-
-**`RawTechNode` is written out rather than derived, and it is the one exception to the rule above.**
-A recursive type cannot be expressed as a difference from itself — `Omit<TechNode, "children">` would
-still reach `TechNode` through the field being replaced — so the node is declared twice in full. It
-costs two fields, which is why the exception is affordable here and would not be on `CvRole`.
-
-**`TechNode` is one shape where the source has three.** The source encodes its technology tree as a
-top level of `{name, subCategories}`, a middle level that is either `{name}` or `{name, subCategories}`,
-and a leaf level of bare strings — three encodings of one idea. Normalising them to a single recursive
-node is transcription work done once, and it is what lets the renderer be one function rather than
-three. `children` is absent, never `undefined`-valued and never empty, on the same convention
-`Project.question` establishes.
-
-**The tree is at most three levels deep, and that bound is enforced rather than observed.** It is what
-makes a renderer total without unbounded recursion, and a fourth level would be a shape nobody designed
-a presentation for. `PortfolioTechDepthExceeded` is what earns it. Acyclicity needs no rule: a JSON
-document cannot express a cycle.
-
-**`PortfolioStat.value` is a string, and that is the honest type.** The source carries `"20+"`,
-`"50+"`, `"Open Source"` and the bare number `7` in one field. These are **authored display copy, not
-counts of anything in the document** — nothing here holds fifty projects to count — so a numeric type
-would be a claim the data cannot support and a union of `string | number` would push the same choice
-onto every reader. This is the concrete reason `X1` narrows; see [`U11`](#u11--x1s-derivation-clause-is-narrowed-to-the-apex-pending-an-owner-edit-to-the-brief).
-
-**Emoji ship verbatim.** `PortfolioCategory.icon` is a single emoji and several CV and portfolio
-headings open with one. They are text, not assets: nothing is fetched, no icon font resolves them, and
-`X5` escapes them like any other interpolated value. Neither `V13` nor `P1` is engaged.
-
-**Neither document carries a URL that is not an `AbsoluteUrl`, and the portfolio document carries no
-URL at all** — verified against all 379 lines of the source, which contains no `http` sequence. Every
-outbound address on the two new routes therefore comes from the CV document or from the masthead, and
-`checkedLinks` is where that set is enumerated.
+**The CV and portfolio record shapes are withdrawn** with the 2026-12-19 amendment: `CvLink`,
+`CvRole`, `CvEducation`, `CvProject`, `CvOpenSource`, `CvEra`, `CvDocument`, `CvData`, `TechNode`,
+`PortfolioCategory`, `PortfolioStat`, `PortfolioDocument`, `PortfolioData` and their `Raw` twins. Their
+canonical copies now live in the `Data` repository, which this build does not read. The reasoning that
+shaped them is in [`90-decisions.md`](90-decisions.md), 2026-08-21, and in git history.
 
 ### Content — derived shapes
 
@@ -261,13 +177,15 @@ no projects. `ResolvedHome` is produced only for `own` and `within` homes; `none
 
 **`CheckedLink` is a URL and the name of what carries it, and it is Content's rather than
 Verification's** even though `checkLinks` is its only consumer. `V4`'s set is derived from content —
-the inventory's homes, `sourceUrl`, and the CV document's four link-bearing field paths — and a type
+the inventory's homes, `sourceUrl`, the two redirect targets and the masthead package's ecosystem
+addresses — and a type
 Content produces cannot live in a module Content may not import (`C1`). It is the widening of
 `LinkCheckResult.target` from `ResolvedHome`, reopened on 2026-08-21; see
 [`90-decisions.md`](90-decisions.md).
 
 **`label` is diagnostic and carries no structure.** It names where the URL is written, so a failing
-gate points at the record to fix — a `ProjectId` for an inventory home, a field path for a CV link.
+gate points at the record to fix — a `ProjectId` for an inventory home, the path for a redirect
+target, the entry's label for an ecosystem address.
 It is deliberately not a `ProjectId`: most `CheckedLink`s belong to no project, and a synthetic id
 naming nothing is the shape the 2026-08-07 ruling rejected when it left `sourceUrl` outside `V4`.
 Nothing derives from a `label` and nothing matches on one.
@@ -348,6 +266,12 @@ on a sixth. The alternatives and their costs are in [`90-decisions.md`](90-decis
 outbound nav entry that names the current site, so that entry resolves to `--fg` rather than `--link`
 by source order in `stylesheetFor`'s output. It carries no selector beyond that one declaration and
 reaches no element `link` does not already reach.
+
+**It loses its call site when the masthead package is adopted, and is retained on `row`'s footing.**
+Since 2026-12-19 the ecosystem row is the package's, and the package marks the current entry with its
+own class (`X12`). `stylesheetFor` emits a primitive only when its class is in a body, so an unused
+`link-current` costs nothing in any document. Removing it from `PrimitiveName` would be a contract
+amendment of its own, and nothing here requires one.
 
 `grid` lays its direct children out in a responsive multi-column flow — CSS `columns`, not `grid`
 layout, chosen so a card's height is its own and the flow reads top-to-bottom within a column rather
@@ -443,9 +367,10 @@ is the text of a stylesheet with no `<style>` wrapper, because the package emits
 
 `ComposedRoute.stylesheet` is the stylesheet **that route's body requires**, not the union of every
 rule Presentation can produce. That is what makes `X4` checkable per document rather than only across
-the route set, and `P6` is what makes it true of every `ComposedRoute` rather than a habit. It is also
-why four routes cost no new machinery: each derives its own stylesheet from its own body, so a route
-added is a route checked.
+the route set, and `P6` is what makes it true of every `ComposedRoute` rather than a habit. On the apex
+it is Presentation's stylesheet followed by the masthead package's, verbatim; the masthead's classes
+are not primitives, so `stylesheetFor` contributes nothing for them and the package's CSS is the whole
+of their styling.
 
 ### Route
 
@@ -471,7 +396,7 @@ type LandingPageBodyRoute = {
 };
 ```
 
-`RoutePath` narrows `path` to the four values `A4` permits. **The miss path is written last and that
+`RoutePath` narrows `path` to the two values `A4` permits. **The miss path is written last and that
 ordering is not cosmetic**: it is the fallback route rather than a peer, and the union's order, the
 `config.routes` order and `A4`'s enumeration all state the same thing in the same sequence, so a
 reader meets one arrangement rather than three. `body` carries a `BodyHtml` and
@@ -525,7 +450,7 @@ export type ModuleImport = {
 `ModuleImport` carries the imported binding names because three of the rules it exists to check are
 about *which* names cross an edge, not merely whether the edge exists: `A3` enumerates Adapter's Content
 and Presentation imports, `C14` closes the set of modules that may import a document validator, and
-Artifact is limited to `CommitId`, `parseCommitId` and `Result`. An edge-only graph would pass all three
+Artifact is limited to the five names `V16` lists. An edge-only graph would pass all three
 while `Adapter` imported a derivation function.
 
 `attempts >= 1`; `initialDelayMs >= 0`; `maxDelayMs >= initialDelayMs`; `attemptTimeoutMs > 0`.
@@ -552,7 +477,7 @@ Five things resemble persistence and are not:
 
 | Thing | Where it lives | Migration story |
 |---|---|---|
-| `Project` inventory, `Testimonial` collection, `CvData` and `PortfolioData` | Four versioned JSON documents in this repository, read at build time | Re-read and re-validated on every build. There is **no migration path and none is planned**: the envelope carries a `version`, the schemas are strict, and a document at an unrecognised version or carrying an unknown key fails the build rather than being read leniently. That is the correct response to hand-edited content — the author is present and can fix it, which is exactly the condition under which lenient parsing is a liability. |
+| `Project` inventory and `Testimonial` collection | Two versioned JSON documents in this repository, read at build time | Re-read and re-validated on every build. There is **no migration path and none is planned**: the envelope carries a `version`, the schemas are strict, and a document at an unrecognised version or carrying an unknown key fails the build rather than being read leniently. That is the correct response to hand-edited content — the author is present and can fix it, which is exactly the condition under which lenient parsing is a liability. |
 | Build marker | Injected by Artifact into each emitted document | No existing data. Every artifact is regenerated per commit; an older artifact is replaced, never migrated. |
 | Server configuration | Emitted by Artifact beside the output tree, never into it (`R6`) | Regenerated per build from the same source. Nothing reads a previous build's copy, and it is never published. |
 | Registry tags | The image registry | A commit tag is written once and never rewritten — the image it names is immutable. `latest` moves and is never an identity. No tag is ever migrated; an old tag stays resolvable, which is what makes a rollback expressible. |
@@ -572,22 +497,23 @@ Internal helpers are out of scope. Only surfaces crossing a module boundary appe
 **Content's public surface is [`src/content/index.ts`](../src/content/index.ts).** The declarations
 are spread across the module by concern: `stageOrder` in
 [`stage-order.ts`](../src/content/stage-order.ts); `primarySlogan` and `apexFooterQuote` in
-[`copy.ts`](../src/content/copy.ts); `sourceUrl` in [`links.ts`](../src/content/links.ts); the four
-document validators in [`documents.ts`](../src/content/documents.ts); the four semantic validators in
+[`copy.ts`](../src/content/copy.ts); `sourceUrl` in [`links.ts`](../src/content/links.ts); the two
+document validators in [`documents.ts`](../src/content/documents.ts); the two semantic validators in
 [`validate.ts`](../src/content/validate.ts); `parseCommitId` in
 [`commit.ts`](../src/content/commit.ts); `projectTotal`, `countByStage`, `ecosystemTree`,
 `contaminationForest`, `sinceYear` and `testimonialTotal` in
 [`derivations.ts`](../src/content/derivations.ts); `resolvedHomes` in
-[`resolved-homes.ts`](../src/content/resolved-homes.ts); and `cvOutboundLinks`,
-`linkCheckExemptions` and `checkedLinks` in
-[`checked-links.ts`](../src/content/checked-links.ts).
+[`resolved-homes.ts`](../src/content/resolved-homes.ts); and `linkCheckExemptions` and `checkedLinks`
+in [`checked-links.ts`](../src/content/checked-links.ts). `redirectDocuments` joins `sourceUrl` in
+`links.ts` with the redirect slice; until then it is the scaffold under *Types*. `cvOutboundLinks`, the
+CV and portfolio document validators and `validateCv`/`validatePortfolio` are withdrawn.
 
 **There is no unvalidated export in this contract.** There were two until 2026-08-11 — `projects` and
 `testimonials`, hand-authored arrays in TypeScript — and both are gone. The hand-authored content now
 lives in two versioned JSON documents outside the module graph (*The content documents*, below), and
 the only way into it is a validator.
 
-**The four document validators are Content's entry points, and each is two checks in sequence.**
+**The two document validators are Content's entry points, and each is two checks in sequence.**
 `Validator<T>` is `subzerodev-data-json`'s type — `(raw: unknown) => { ok: true, value: T } | { ok:
 false, message: string }` — and the package's loader is what calls one. Each validator first decodes
 the document **structurally**, through a Zod schema over its envelope and record shapes, then hands the
@@ -597,48 +523,41 @@ guarantees on top of them. A structural failure short-circuits; a semantic failu
 the single `message` the `Validator` contract permits, joining every `ContentError` rather than
 reporting the first, so `A5`'s report-every-error property survives the narrower return type.
 
-`projectsDocumentValidator` and `cvDocumentValidator` take a `BuildContext` and return a validator,
-because `Year`'s constraint is relative to the build's UTC year and the context is not available where
-a module constant would be — the inventory's `Project.year` and the CV's `CvProject.year` are the two
-places that type appears. `testimonialsDocumentValidator` and `portfolioDocumentValidator` need none
-and are constants.
+`projectsDocumentValidator` takes a `BuildContext` and returns a validator, because `Year`'s
+constraint is relative to the build's UTC year and the context is not available where a module
+constant would be — the inventory's `Project.year` is the one place that type appears.
+`testimonialsDocumentValidator` needs none and is a constant.
 
 **Every semantic validator remains exported and remains the semantic half.** They are still callable
-directly and the tests do so; what changed on 2026-08-11, and holds for the two added on 2026-08-21, is
-that **production reaches them only through a document validator**. Each is total over well-typed input
+directly and the tests do so; what changed on 2026-08-11 is that **production reaches them only
+through a document validator**. Each is total over well-typed input
 and returns every violation rather than the first. `validateTestimonials`'s violations are an empty
-`quote`, an empty `author`, an empty collection and a malformed `url`. `validateCv`'s and
-`validatePortfolio`'s are enumerated in *Error semantics*.
-
-**`validateCv` and `validatePortfolio` return a branded value the caller could not otherwise
-construct**, which is the same guarantee `Inventory` and `Testimonials` carry and the reason
-`composeCv` and `composePortfolio` can be total. They are the only producers of `CvData` and
-`PortfolioData`.
+`quote`, an empty `author`, an empty collection and a malformed `url`.
 
 `testimonialTotal` takes the validated `Testimonials` and is what keeps the count on the apex a Content
-derivation rather than a typed literal (`X1`), on the same footing as `projectTotal`. **Neither new
-document has an equivalent**, and that is the narrowing `X1` records rather than an omission: the CV's
-and the portfolio's figures are authored, not counted.
+derivation rather than a typed literal (`X1`), on the same footing as `projectTotal`.
 
 **The brands are still applied rather than earned**, which is why the *Error semantics* table
 anticipates raw values that fail their own constraints: the Zod schemas decode to `readonly Project[]`
 and `readonly Testimonial[]` by assertion at the transform, and the brands gate the derivations while
 runtime validation stays the semantic validators' alone.
 
-Every function other than the four semantic validators and `parseCommitId` takes a validated value —
-an `Inventory`, a `Testimonials`, a `CvData` or a `PortfolioData` — and only the matching validator can
-produce one. They are total on that input and return no error. The four semantic validators are the
-validating entry points into the module's data.
+Every function other than the two semantic validators and `parseCommitId` takes a validated value —
+an `Inventory` or a `Testimonials` — and only the matching validator can produce one. They are total
+on that input and return no error. The two semantic validators are the validating entry points into
+the module's data.
 
 **`checkedLinks` is the one derivation whose output leaves the render path**, and it is the single
-definition of `V4`'s set: one entry per `ResolvedHome`, one for `sourceUrl`, and one per outbound URL
-the CV document carries — `header.links[].href`, `roles[].website`, `projects[].link` and
-`openSource[].link`, which are the four link-bearing field paths and the whole of them — **less the
-addresses `linkCheckExemptions` names**. It is non-empty because `sourceUrl` is unconditional and
-because no exemption may name `sourceUrl` (`C19`); those two facts together are what the return type
-asserts, and neither alone is enough. `cvOutboundLinks` is the CV half, exported so it can be tested
-against a fixture without an inventory; nothing else may enumerate CV links, because a second
-enumeration is a second answer to what `V4` covers.
+definition of `V4`'s set: one entry per `ResolvedHome`, one for `sourceUrl`, one per
+`redirectDocuments` target, and one per address in the masthead package's ecosystem row — **less the
+addresses `linkCheckExemptions` names**. It takes `checkedLinks(inventory)` alone: the redirect targets
+are a Content constant, and the ecosystem addresses are read from the package's exported list
+([`U12`](#u12--the-masthead-package-is-not-yet-published)), which is **Content's one import from the
+package** and is not a repository module, so `C1` is untouched. That list is the one place the row's
+addresses are written, and the row on the page is rendered from the same package version, so the gate
+and the page cannot disagree about which addresses exist. It is non-empty because `sourceUrl` is
+unconditional and because no exemption may name `sourceUrl` (`C19`). The CV half, `cvOutboundLinks`,
+is withdrawn with the CV.
 
 **The subtraction happens inside `checkedLinks`, and that placement is the whole point of the
 mechanism.** It replaced an informal `.filter()` written in the live link-check test, which was
@@ -646,7 +565,7 @@ accepted in session on 2026-08-21 and recorded nowhere — an arrangement that p
 `V4` and `C17` at once, because a test that removes a target is a test assembling its own list. With
 the subtraction in Content, `C17` is **strengthened** rather than carved out of: there is still
 exactly one enumeration, the exemptions are part of it, and the gate's caller passes
-`checkedLinks(inventory, cv)` unmodified. A future exemption is therefore an edit to a reviewed
+`checkedLinks(inventory)` unmodified. A future exemption is therefore an edit to a reviewed
 module constant rather than a line inside whichever test happens to be red.
 
 **An exemption removes a URL from the gate, never from the page.** Composition renders what the
@@ -655,17 +574,18 @@ publishing a link, and a reader of the emitted document cannot tell an exempt ad
 one. That asymmetry is deliberate — the exemption is an admission about what can be *verified*, not
 a claim about what is *shown*.
 
-**It does not deduplicate, and that is deliberate.** `portfolio.subzerodev.com` is carried both by the
-inventory's `portfolio` record and by the CV header's own Portfolio link, so a dead address there
-raises two errors naming two different records — which is correct, because both are places an author
-must edit. Deduplicating would report one and leave the other to be found later.
+**It does not deduplicate, and that is deliberate.** `portfolio.subzerodev.com` is carried by the
+inventory's `portfolio` record, by the `/portfolio/` redirect target and, as the package decides, by the
+ecosystem row, so a dead address there raises an error naming each place that carries it — which is
+correct, because each is a place someone must edit. Deduplicating would report one and leave the others
+to be found later.
 
 **A `CheckedLink` is not a promise the link is on the page.** `checkedLinks` enumerates what the
-inventory and the CV document carry; whether a composer renders a given one is Composition's, and `V4`
-is deliberately the wider set there. The reverse direction is the one that would ordinarily be a
-defect — a rendered outbound URL that `checkedLinks` does not enumerate is outside every gate, and the
-four field paths above are named exhaustively so that a fifth added to `CvDocument` is a visible
-amendment rather than a silent gap.
+inventory, the redirect targets and the ecosystem row carry; whether a composer renders a given one is
+Composition's, and `V4` is deliberately the wider set there. The reverse direction is the one that
+would ordinarily be a defect — a rendered outbound URL that `checkedLinks` does not enumerate is outside
+every gate — which is why the ecosystem addresses are read from the same package export the masthead
+is rendered from, rather than listed here.
 
 **`Testimonial.url` is the one rendered outbound URL that is deliberately outside this enumeration**,
 and it is an exclusion rather than a gap. A testimonial's standing is *unsettled by design* — the
@@ -725,7 +645,7 @@ retained on 2026-08-21; see [`90-decisions.md`](90-decisions.md).
 
 #### The content documents
 
-Four files, declared to the package rather than imported by it. Their paths, ids and cache policy are
+Two files, declared to the package rather than imported by it. Their paths, ids and cache policy are
 in [`site/sources.public.yml`](../site/sources.public.yml) and their shape is in the Zod schemas in
 Content — **neither is restated here**, because both are in the tree and a copy in this document is the
 one that rots. What this contract states is what the tree cannot:
@@ -740,28 +660,12 @@ one that rots. What this contract states is what the tree cannot:
 - **The cache policy is `manual`.** The build is expected to re-read them every time. A time- or
   mtime-based policy would make a content edit's arrival on the page depend on a clock, which is the
   one thing an author changing a `line` must not have to reason about.
-- **They are the *only* source of `Project`, `Testimonial`, CV and portfolio values.** No TypeScript
+- **They are the *only* source of `Project` and `Testimonial` values.** No TypeScript
   module carries one, which is what makes `C14` a rule about validators rather than about records
   (*Invariants*).
-- **`cv.json` and `portfolio.json` are transcriptions, and each names its source in a required
-  `provenance` field on the envelope, beside `version`.** The canonical records live in sibling
-  repositories — `Portfolio`'s `config/cvData.yml` and `Docusaurus-Template`'s
-  `data/portfolioData.json` — and this build **cannot read either**: the brief's *no content derived
-  from sibling repositories* and *no network in the build* non-goals are both binding, and neither is
-  relaxed here. The transcription is therefore a one-time human act, and the copy here is
-  authoritative for what this site serves.
-
-  **It is a field rather than a comment, and that is forced twice over.** JSON has no comment syntax,
-  and these schemas are `.strict()`, so a `_note` key would fail the build. Making provenance *data*
-  is the better answer anyway: a comment is invisible to every check, while a field can be required,
-  asserted, and read by anyone comparing the two documents by hand. `provenance` is a non-empty string
-  and is the two documents' only envelope field beyond `version` — `projects.json` and
-  `testimonials.json` do not carry one and are not being changed to, because their content is authored
-  here and has no upstream to name.
-
-  **Nothing checks that a transcription stays in step with its source, and nothing is claimed to.**
-  The field records where the words came from so a later divergence is a question someone can ask
-  rather than a mystery.
+- **`cv.json` and `portfolio.json` are withdrawn** with the 2026-12-19 amendment, with the
+  `provenance` field that named their sources. The canonical CV and portfolio documents are the `Data`
+  repository's, read by the Portfolio site; this build reads neither and links out.
 
 `site/dist/` is build output and is git-ignored; a stale document under it is not a content source and
 nothing reads one.
@@ -850,24 +754,29 @@ as a data URI; being a `DataUri` is what discharges `A2`.
 ### Composition
 
 **Composition's public surface is
-[`src/composition/index.ts`](../src/composition/index.ts)** — `composeApex`, `composeCv`,
-`composePortfolio` and `composeMiss`, each in the file its route names.
+[`src/composition/index.ts`](../src/composition/index.ts)** — `composeApex` and `composeMiss`, each
+in the file its route names. `composeCv` and `composePortfolio` are withdrawn with the 2026-12-19
+amendment.
 
-These four functions and `ComposedRoute` above are the module's entire public surface. All four are
+These two functions and `ComposedRoute` above are the module's entire public surface. Both are
 total and cannot fail: a validated document cannot be malformed by construction, and none performs
 I/O.
 
-**`composeCv` and `composePortfolio` take an `Inventory` for the masthead and for nothing else.**
-Neither renders a project entry, a stage grouping, a contamination chain or a count. What the
-inventory supplies is what the shared header needs — the outbound nav's Blog href, resolved through
-`resolvedHomes` rather than restated, and the `sinceYear` in the tagline. **It must not acquire a
-default and must not become optional**: a header composed without it would either drop the Blog link
-silently or invent a year, and Composition is total and cannot report either. Deriving it inside the
-composer rather than passing `hrefById` and `sinceYear` in is what keeps `A3` closed — Adapter imports
-no Content derivation, so Adapter could not compute them.
+**`composeApex` renders the masthead through the package and states nothing about its markup.** It
+calls the package's `renderMasthead` with this site's four values — `site: "com"`, `brand:
+"SubZeroDev"`, the meta line built from `sinceYear(inventory)`, `primarySlogan`, and the four section
+tabs as `localNav` — puts the returned `html` at the top of the body, and appends the returned `css`
+after `stylesheetFor(body)` to form the route's stylesheet. The footer's repetition of the ecosystem row
+comes from the package's `renderEcosystemRow("com")`, never from a second list. The apex's section
+headings carry the package's page-heading class. The surface it calls is
+[`U12`](#u12--the-masthead-package-is-not-yet-published).
 
-The parameter order is the shared value, then the route's own document, then `origin` — the same shape
-`composeApex(inventory, testimonials, origin)` already has, so the four signatures read as one family.
+**The values it passes are plain text, and escaping them is the package's obligation.** `X5` still
+holds of the emitted body: a test passes a brand and a slogan carrying `<`, `>`, `&`, `"` and `'`
+through the package and asserts none arrives unescaped, so a package release that stopped escaping
+fails here rather than on the page. **The package receives no `Inventory`** — only the derived meta
+line as a string — so `X1` is satisfied in Composition, where the year is derived, and the package
+cannot type one.
 
 **`composeApex` composes the whole apex, testimonials included.** It takes a `Testimonials` for the
 same reason it takes an `Inventory` — Composition holds no content of its own, and the testimonials
@@ -881,15 +790,17 @@ parameterised.
 **The four sections are selected, not stacked.** All four are in the emitted body; the `view` primitive
 is what shows one at a time, in CSS, with no script (*Types* § *Presentation*). That is
 a Presentation rule reached through a class Composition writes, not a Composition mechanism, so nothing
-in this section describes it beyond naming where it lives.
+in this section describes it beyond naming where it lives. The tab links that select them are the
+masthead's local navigation row: Composition supplies their anchors and labels, and the package lays
+them out.
 
-Each composer produces its `bodyHtml` first, referencing classes only through `primitives`, and obtains
-`stylesheet` by calling `stylesheetFor` on that same body. Composition therefore never states which
-primitives it used, and a route whose stylesheet describes a primitive its body does not carry is not
-expressible (`P6`).
+Each composer produces its `bodyHtml` first, referencing classes only through `primitives` and the
+package's output, and obtains `stylesheet` by calling `stylesheetFor` on that same body, followed on
+the apex by the package's `css`. Composition therefore never states which primitives it used, and a
+route whose stylesheet describes a primitive its body does not carry is not expressible (`P6`).
 
 `composeMiss` takes no inventory because the miss document displays nothing derived from one — it is
-the one route with no masthead. If it ever must — a project count, the since year, the shared header —
+the one route with no masthead. If it ever must — a project count, the since year, the masthead —
 that is a contract amendment, not an implementer's call, because a composition with no data cannot
 carry a derived figure.
 
@@ -897,37 +808,11 @@ carry a derived figure.
 Composition never validates, never imports a document validator and never reads the environment. See
 *Adapter* below and [`U8`](#u8--the-validateinventory-call-site-and-load-time-failure).
 
-**Neither new composer writes `view`'s class, and that is a constraint a signature cannot carry.**
-`view`'s rules name the apex's four section anchors by id (*Types* § *Presentation*), and
-`stylesheetFor` emits a primitive's rules whenever its class is present in the body — so a `.view` on
-the CV or the portfolio document would emit five selectors naming ids that document does not have.
-`assertStyleAgreement` would not catch it: its `SelectorWithoutUser` half is over class selectors, and
-`nav [href="#effortless-action"]` carries none. The apex's tab switch stays the apex's; the two new
-routes are linear documents and select nothing.
-
-**Every class either new body carries is one of the other eleven primitives**, referenced through
-`primitives` exactly as `composeApex` and `composeMiss` reference theirs. `PrimitiveName` is unchanged
-by this amendment and stays closed at twelve — a CV timeline is `entry` records with `meta` lines, and
-a portfolio technology tree is a `grid` of `card`s, both of which the existing set expresses. A
-thirteenth member is a contract amendment, on the same footing every previous addition was.
-
-**The masthead's Blog entry is the one nav target derived from the inventory, and it is the one that
-can go missing.** The other four are written in Composition — three of this site's own paths and
-`sourceUrl` — while Blog is resolved by looking up the `publishing` record's home. An inventory that
-renames that record, or gives it a `within` or `none` home, yields a masthead of four rather than a
-broken link or an invented URL. **Composition is total and cannot report it**, which is deliberate
-and is the whole reason this is written here: the alternative is either a composer that fails, which
-`ComposedRoute`'s totality forbids, or a Content invariant asserting a literal `ProjectId` exists,
-which is a coupling nothing else in this contract asks for. What stands in for the build-time refusal
-is a test over the committed inventory. Stated plainly so it is a limit rather than an assumption:
-**this is the one rendered link whose absence no gate turns red.** `V4` does not cover it either —
-`checkedLinks` enumerates the home, so the gate proves the address answers, not that the masthead
-still points at it.
-
-**The `Source`-link asymmetry does not repeat here.** `X8` fixes the testimonial citation's link text
-because that word is Composition's rather than the quoted person's. A CV link carries its own `label`
-and a project its own `title`, so those are content and are interpolated, escaped, like any other
-value.
+**No outbound nav entry is derived from the inventory any more.** The masthead's Blog entry was
+resolved by looking up the `publishing` record's home, which made it the one rendered link whose
+absence no gate could turn red. The ecosystem row is the package's, so that lookup, `homeOf`,
+`renderOutbound` and the test that guarded the `publishing` id for the masthead's sake are withdrawn
+with it. The inventory's `publishing` record is unaffected and still appears in the ecosystem list.
 
 **`composeApex` also emits the JSON-LD block (`X6`), which is why it gained an `origin` parameter on
 2026-08-07.** The block is in the **body**, not the head, because the package owns the head and its
@@ -936,26 +821,11 @@ marker Artifact's. `<script>` is flow content and is conforming in `<body>`, so 
 to the output-shape rules the design asserts about itself. `composeMiss` emits none: a not-found
 document is not an `Organization`, and `X6` says so rather than leaving it to taste.
 
-**`composeCv` emits a second JSON-LD block, holding a `Person`, and `composePortfolio` emits none.**
-This was left open by the 2026-08-20 design pass and is settled here. The CV is the one document on
-this site whose subject is a person, and every value in the block is already visible prose on the same
-page read out of the same validated `CvData` — which is the exact justification the `Organization`
-block rests on, applied to the other entity this site describes. The portfolio has no such subject:
-`CollectionPage` or `ItemList` would describe the **page** rather than an entity, which is a different
-kind of claim from the one the apex makes, and a technology tree is not a thing schema.org has a type
-for. Two costs are accepted rather than hidden — a second escaping surface, guarded by the same
-`</script` check `X6` already applies, and a second block whose `name` is owner-supplied copy that no
-gate can check. The rejected alternatives are in [`90-decisions.md`](90-decisions.md), 2026-08-21.
+**The CV's `Person` block is withdrawn with the CV.** `/cv/` is a redirect document now and carries no
+script element (`R8`), so the apex's `Organization` block is again the only JSON-LD on the site.
 
-**The `Person` block omits the email address, and the omission is the decision.** `cv.header.email` is
-rendered as a visible `mailto:` — a deliberate, human-facing affordance, and the whole of the contact
-story the brief's no-forms non-goal leaves — while a JSON-LD `email` is a machine-readable restatement
-harvested by anything that fetches the page. It widens exposure and buys nothing the brief asks for.
-`phone` is omitted for the same reason and a second: its value is prose, not a dialable number, so a
-consumer parsing it would be parsing a sentence.
-
-`origin` is a **parameter rather than an import** because `X2` confines Composition to Content and
-Presentation, and the site origin is Adapter's (`A1`). Passing it keeps that edge closed. It is typed
+`origin` is a **parameter rather than an import** because `X2` confines Composition to Content,
+Presentation and the masthead package, and the site origin is Adapter's (`A1`). Passing it keeps that edge closed. It is typed
 `string` and not `AbsoluteUrl` deliberately: Adapter's `origin` is declared as a string literal so
 `A1` can assert the concatenation, and branding it would ripple through every metadata field for a
 value that never crosses into the package on this path. The brands exist to guard the package
@@ -965,7 +835,7 @@ transcribed at slice time like every other route string.
 ### Adapter
 
 **Adapter is [`site/landing.config.ts`](../site/landing.config.ts)**, which declares `origin`,
-`RoutePath`, the four path constants and the default export the package CLI loads.
+`RoutePath`, the two path constants and the default export the package CLI loads.
 
 `RoutePath` is declared **here**, not in Content or Composition, because the set of paths this site
 declares is Adapter's alone. Each path constant is written `satisfies RoutePath`, which is
@@ -973,16 +843,14 @@ what makes an undeclared path a compile error rather than a review finding; `tes
 pins the union by mutual assignability so that adding or removing a member fails the typecheck with no
 `@ts-expect-error` available to suppress it.
 
-**`cvPath` and `portfolioPath` are this site's own paths, and that is the whole of why the masthead
-changed.** `portfolio.subzerodev.com` remains a live deployment of its own and remains the inventory's
-`portfolio` record with an `own` home, so `resolvedHomes` still yields it, `checkedLinks` still carries
-it and `V4` still checks it — nothing about that subdomain is withdrawn, replaced or fronted by this
-repository. What changed is only which address the **nav entry labelled Portfolio** points at, and it
-now points here.
+**`cvPath` and `portfolioPath` are withdrawn.** `/cv/` and `/portfolio/` are answered by Artifact's
+redirect documents (`R8`), which are not routes, so Adapter declares nothing for them and imports
+nothing about them. `portfolio.subzerodev.com` remains the inventory's `portfolio` record with an
+`own` home and remains in `checkedLinks`.
 
 **The default export is a `LandingPageDataConfig`, not a `LandingPageConfig`** — this changed with the
 2026-08-11 migration to JSON content and is the largest interface consequence of it. Adapter no longer
-*holds* a configuration; it declares four build-time **sources**, each paired with the validator that
+*holds* a configuration; it declares two build-time **sources**, each paired with the validator that
 gives it a type, and a **`compose` callback** the package invokes with the validated data. `config`
 therefore exists only as that callback's return value, once per build, after validation has already
 succeeded. The package's `defineLandingPageData(sources, config)` is what constructs it, and
@@ -990,27 +858,20 @@ succeeded. The package's `defineLandingPageData(sources, config)` is what constr
 the package never authored, and an unchecked cast would make the type a lie. Verified against the
 published `0.4.1` source.
 
-`config.routes` is exactly four `LandingPageBodyRoute` values, in this order — the apex at `apexPath`
-carrying `composeApex(projects, testimonials, origin)`, the CV at `cvPath` carrying
-`composeCv(projects, cv, origin)`, the portfolio at `portfolioPath` carrying
-`composePortfolio(projects, portfolio, origin)`, and the miss at `missPath` carrying `composeMiss()`.
-Each route's `body` and `stylesheet` come from its own `ComposedRoute`. The miss stays
+`config.routes` is exactly two `LandingPageBodyRoute` values, in this order — the apex at `apexPath`
+carrying `composeApex(projects, testimonials, origin)`, and the miss at `missPath` carrying
+`composeMiss()`. Each route's `body` and `stylesheet` come from its own `ComposedRoute`. The miss stays
 last: it is the fallback route, not a peer, and the order documents that.
 
-**Only the miss route's emitted document is relocated.** The package emits `cv/index.html` and
-`portfolio/index.html` alongside `404/index.html`, and Artifact removes only the last of the three —
-a directory index served with a **200** is correct at `/cv/` and at `/portfolio/`, and is a soft 404
-at `/404/`. `R2`'s removal is about what that one path means, not about directory indexes, and
-extending it would delete two documents the site is for. The same boundary governs the directory half
-of `R2`: `404/` goes because removing the document emptied it, and `cv/` and `portfolio/` are not
-empty and are not candidates.
+**Only the miss route's emitted document is relocated.** The package emits `index.html` and
+`404/index.html`, and Artifact removes only the second. `cv/index.html` and `portfolio/index.html` are
+no longer the package's output: Artifact writes them (`R8`), and `R2`'s removal never touches them.
 
 No repository module imports Adapter — Verification's assertions over `A4` and `A6` necessarily do,
 which is the same reading Verification's own boundary rule takes.
 
 **Adapter no longer calls a validator, and that is the other half of the same change.** It *declares*
-`projectsDocumentValidator(context)`, `testimonialsDocumentValidator`, `cvDocumentValidator(context)`
-and `portfolioDocumentValidator` against the four source ids;
+`projectsDocumentValidator(context)` and `testimonialsDocumentValidator` against the two source ids;
 the package's loader invokes each exactly once, before `compose` runs, and refuses to call `compose`
 at all if any fails. The build's entry conditions are still read in exactly one place and the build
 can still refuse to produce anything — the refusal simply belongs to the loader now, executing a
@@ -1019,10 +880,10 @@ Adapter as a *call site* (`C14`).
 
 **What Adapter still owns at build time is `BuildContext`.** It reads `GITHUB_SHA` from the
 environment, parses it with Content's `parseCommitId`, and exits non-zero on a malformed value before
-any source is resolved. `projectsDocumentValidator` and `cvDocumentValidator` take that context, which
-is why each is a factory rather than a constant. **One `BuildContext` is read once and handed to
-both** — two reads of the same environment could disagree across a UTC midnight, and a build whose two
-`Year` ceilings differ is a build whose failure depends on when it started.
+any source is resolved. `projectsDocumentValidator` takes that context, which is why it is a factory
+rather than a constant. **One `BuildContext` is read once** — a second read of the same environment
+could disagree across a UTC midnight, and a build whose failure depends on when it started is a build
+nobody can reproduce.
 
 Five fields are declared **absent**, in four groups, and each absence is load-bearing rather than a
 default:
@@ -1036,14 +897,7 @@ default:
 
 `metadata.canonicalUrl` and `metadata.openGraph.url` are `origin` concatenated with that route's
 path; `metadata.openGraph.type` is `"website"`. `A1` asserts the pairing so no second origin string
-exists to drift, and it now covers four routes rather than two.
-
-**The CV's and the portfolio's `title` and `description` are owner-supplied copy, transcribed here.**
-They are deliberately not read from the content documents: head metadata is Adapter's, and sourcing it
-from Content would put a renderable-adjacent value on an edge `A3` closes. This is the standing
-condition [`S13`](30-slices.md#s13--the-apexs-real-title-and-description) retains past its own
-withdrawal — an implementing agent with no supplied copy stops and asks rather than writing brand
-voice.
+exists to drift, and it covers both routes.
 
 `metadata.themeColor` is Presentation's `themeColor`, and `metadata.icons` is exactly one entry whose
 `href` is Presentation's `iconDataUri`. One SVG data URI serves every size, so a second entry would be
@@ -1053,8 +907,8 @@ what `A7` forbids. Whatever else `LandingPageIcon` requires beside `href` is the
 declaration, transcribed at slice time against the pinned `0.4.1` the same way the route metadata's
 other package-owned fields are.
 
-**Adapter therefore imports two named things from Presentation, and only these two**, unchanged by
-the four-route amendment — a route added does not widen this edge, because everything renderable still
+**Adapter therefore imports two named things from Presentation, and only these two** — a route added
+does not widen this edge, because everything renderable still
 arrives through Composition. That is a
 change to `A3`, which said it read nothing from Presentation, and to the clause in
 [`10-design.md`](10-design.md) § *Module boundaries* that it came from. Neither value is renderable
@@ -1070,10 +924,7 @@ transcribes them; it does not invent them.
 `missPath` is the canonical declaration of the miss route's path. Artifact's `missEmittedEntry` is the
 package's emitted mapping of exactly this value and must change with it; `R5` asserts the pairing.
 No other route needs such a pairing — Artifact treats every `.html` entry identically (`R1`, `R3`),
-and only the miss route has a second, relocated published path. `cvPath` and `portfolioPath` emit
-`cv/index.html` and `portfolio/index.html` and those documents stay where the package put them: a
-directory index served with a 200 is what those two routes are **for**, and is a soft 404 only at
-`/404/`.
+and only the miss route has a second, relocated published path.
 
 **Adapter is where the build's entry conditions are read, and where it can still refuse to produce
 anything.** It is the module the package CLI loads. Two refusals live here, and they are different in
@@ -1106,7 +957,16 @@ built.
 `buildMarkerPrefix`, `buildMarkerSuffix`, `buildMarker` and `injectBuildMarker` in
 [`marker.ts`](../src/artifact/marker.ts); `serverConfigFilename` and `serverConfig` in
 [`server-config.ts`](../src/artifact/server-config.ts); and `finalizeArtifact` in
-[`finalize.ts`](../src/artifact/finalize.ts).
+[`finalize.ts`](../src/artifact/finalize.ts). **One function is not in the tree yet** and is a
+scaffold until the redirect slice adds it:
+
+```ts
+export function redirectDocumentFor(redirect: RedirectDocument): string;
+```
+
+It is pure and total: given a `RedirectDocument`, it returns the complete HTML text `R8` describes, with
+the target interpolated, HTML-escaped, in the refresh, the canonical link and the body link, and
+nothing else. It takes no marker; the marker pass that follows marks it like every other document.
 
 **The marker format.** `buildMarker(commit)` is exactly
 `` `${buildMarkerPrefix}${commit}${buildMarkerSuffix}` `` — an HTML comment carrying the full
@@ -1119,7 +979,8 @@ because Artifact runs after the bundler no minifier ever sees it.
 
 **`finalizeArtifact`'s order of operations is part of the contract, not an implementation detail.** It
 validates `input.commit`, confirms `missEmittedEntry` is present (`R5`), copies it to `missRootEntry`,
-injects the marker into every `.html` document in the tree — the copy included — **then removes
+writes each of `redirectDocuments` to `cv/index.html` and `portfolio/index.html` (`R8`), injects the
+marker into every `.html` document in the tree — the copy included — **then removes
 `missEmittedEntry` and, where that leaves it empty, the directory that held it** (`R2`), and writes
 `serverConfig()` last, into `serverConfigDir`. The directory is removed **only when the file's removal
 emptied it**: a directory holding anything else is something this design did not put there, and
@@ -1162,8 +1023,9 @@ network: a test can require it to resolve an unknown path to `missRootEntry` wit
 (`R4`) and to name no path this repository does not emit. `V12` verifies the behaviour the file is
 supposed to produce; this function is what makes the file itself checkable before an image exists.
 
-Artifact imports `CommitId`, `parseCommitId` and `Result` from Content, and nothing else from this
-repository.
+Artifact imports `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments`
+from Content, and nothing else from this repository. The last two were added on 2026-12-19: the targets
+are URLs, which are Content's, and `checkedLinks` must enumerate the same values Artifact writes.
 
 ### Verification
 
@@ -1192,6 +1054,22 @@ export function assertImportGraph(
   edges: readonly ModuleImport[],
 ): Result<null, VerificationError>;
 ```
+
+**A second is not in the tree yet, for the redirect documents (`V2`, `R8`)**, and is a scaffold until
+the redirect slice adds it to [`request-capture.ts`](../src/verification/request-capture.ts):
+
+```ts
+export function assertRedirectOnly(
+  records: readonly RequestRecord[],
+  target: AbsoluteUrl,
+): Result<null, VerificationError>;
+```
+
+It is `assertNoAdditionalRequests` with one permitted exception: exactly one record that is a
+navigation to `target`. Any other record raises `UnexpectedRequest`, and a capture with no navigation
+to `target` raises `RedirectNotFollowed`. Every fault is reported, not the first. The capture stops at
+the navigation and does not load the target, so what the target then requests is the Portfolio site's
+and is not observed here.
 
 Concrete policy values:
 
@@ -1251,7 +1129,7 @@ nothing.** A second parameter carrying the document's permitted counts was ruled
 **withdrawn on 2026-08-23** without ever being implemented; see [`90-decisions.md`](90-decisions.md)
 for what that ruling weighed and why it is reversed. **Stated plainly so it is a limit rather than an
 assumption:** this function admits one `application/ld+json` block plus one inline script on **every**
-document it is given, which is the apex's ceiling applied to all four routes. A CV, portfolio or miss
+document it is given, which is the apex's ceiling applied to every document. A miss or redirect
 document that acquired an inline enhancement script would pass it. `V13`'s per-document counts are
 therefore a rule this contract states and no callable surface checks — the same standing as
 `assertImportGraph` under `V16`, and recorded here for the same reason: a rule believed enforced is
@@ -1262,13 +1140,6 @@ What is checked, and by what: the composition-level half is held by
 see what the bundler added; `V2`'s browser capture proves no document **fetches** anything whatever it
 carries; and this function's other two faults — a linked stylesheet and an external asset reference —
 are unaffected and are checked over the built output as written.
-
-**`assertContentPresent` covers the apex and is not extended to the two new routes.** `V3` exists to
-catch content that has come to depend on script execution, and neither the CV nor the portfolio
-document carries an executing script at all (`X10`) — the failure mode is structurally absent there,
-so a presence assertion would assert something nothing can break. The two routes' content is asserted
-instead by their own slices, against the emitted document, without a Verification signature. Stated
-plainly so it is a limit rather than an assumption.
 
 `assertContentPresent` takes the `Inventory` rather than a list of names, so a caller cannot satisfy
 `V3` by passing three of fourteen. `manifestoSentences` is non-empty for the same reason: an empty
@@ -1337,22 +1208,11 @@ one always-`null` field on these six variants and buys one error type, one `Resu
 caller-facing report format for both content sets — the alternative, a `TestimonialError` type with its
 own union, was considered and rejected for exactly that duplication.
 
-**The nine CV and portfolio codes extend that reuse, and `projectId` is `null` for every one of them.**
-Neither document has a `ProjectId` and neither will acquire one: the CV's employers and the portfolio's
-categories are not projects in this repository's inventory, and giving them synthetic ids to reach an
-existing field is the shape the 2026-08-07 `sourceUrl` ruling already rejected once.
-
-**They are coarser than the testimonial codes on purpose.** A `Testimonial` has five fields and takes
-five codes; `CvDocument` has more than thirty leaf fields across seven record types, and a code per
-field would be an enumeration nobody can read, kept in step with a schema by hand. What discriminates
-instead is `field`, which carries a **dotted path from the document root with a zero-based index at
-each list** — `roles[3].achievements[1]`, `header.links[0].href`. That is what makes a report
-actionable, and it is the one thing about these codes a reader may not assume from their names: the
-code says what kind of fault, `field` says where, and only `field` is precise.
-
-**`CvYearInvalid` takes precedence over `CvYearAfterBuild`** on a single bad value, exactly as
-`InvalidYear` does over `YearAfterBuild`, so one wrong year yields one error rather than two carrying
-the same `field`.
+**The nine CV and portfolio codes are withdrawn and retired** with the 2026-12-19 amendment —
+`CvFieldEmpty`, `CvCollectionEmpty`, `CvUrlInvalid`, `CvYearInvalid`, `CvYearAfterBuild`,
+`PortfolioFieldEmpty`, `PortfolioCollectionEmpty`, `PortfolioTechDepthExceeded` and
+`PortfolioDuplicateCategory`. A retired code is never reused for a different fault, for the reason ids
+are never reused here. Their reasoning is in [`90-decisions.md`](90-decisions.md), 2026-08-21.
 
 **`TestimonialUrlInvalid` is the only testimonial code that is not an emptiness check**, and the
 asymmetry is worth naming: the other four field-level codes reject a field that is present and blank,
@@ -1381,15 +1241,6 @@ was entitled to carry one, which is authored and unenforceable (§ *Types*).
 | `TestimonialRoleEmpty` | A `role` is present but empty after trimming, at the index in `detail`. Absent is valid; present-and-empty is not (`X8` would otherwise render an empty metadata element) | `null` | `"role"` |
 | `TestimonialOrganizationEmpty` | An `organization` is present but empty after trimming, at the index in `detail`. Absent is valid; present-and-empty is not, for `TestimonialRoleEmpty`'s reason | `null` | `"organization"` |
 | `TestimonialUrlInvalid` | A `url` is present and is not an absolute `https:` URL, at the index in `detail`. Absent is valid. Emptiness needs no separate code — an empty string fails this one | `null` | `"url"` |
-| `CvFieldEmpty` | A required CV string is empty after trimming, or a present optional one is. Every string field of every CV record is required except `CvRole.website` and `CvOpenSource.link`, which are URLs and fail `CvUrlInvalid` when present and empty | `null` | the dotted path |
-| `CvCollectionEmpty` | A CV list the type declares non-empty has no entries — `header.links`, `badges`, `chips`, `roles`, `education`, `projects`, `openSource`, `timelineProjects`, a role's `achievements`, any record's `tech`, or an era's `projects` | `null` | the dotted path |
-| `CvUrlInvalid` | A `header.links[].href`, `roles[].website`, `projects[].link` or `openSource[].link` is present and is not an absolute `https:` URL. Absent is valid where the field is optional; present-and-empty fails here rather than as `CvFieldEmpty`, so one bad URL yields one error | `null` | the dotted path |
-| `CvYearInvalid` | A `projects[].year` is non-integer or outside 1000–9999 | `null` | the dotted path |
-| `CvYearAfterBuild` | A `projects[].year` exceeds `BuildContext.utcYear`, where it is otherwise a valid four-digit integer | `null` | the dotted path |
-| `PortfolioFieldEmpty` | A required portfolio string is empty after trimming — a `header` field, a `TechNode.name`, a `PortfolioCategory` field, or a `PortfolioStat` field. `PortfolioStat.value` is included: a stat with a label and no figure renders a dangling label | `null` | the dotted path |
-| `PortfolioCollectionEmpty` | `technologies`, `projects` or `stats` has no entries, or a `TechNode.children` is present and empty. Absent `children` is valid and is how a leaf is spelled; present-and-empty is not, on the same reasoning `TestimonialRoleEmpty` rests on | `null` | the dotted path |
-| `PortfolioTechDepthExceeded` | A `TechNode` is nested more than three levels deep. The bound is what makes a renderer total, and it is enforced rather than observed | `null` | the dotted path |
-| `PortfolioDuplicateCategory` | Two top-level `technologies` entries share a `name`, or two `projects` entries share a `category`. Either renders the same heading twice with different contents beneath it, which reads as a data error to a visitor and as nothing at all to the build | `null` | the dotted path |
 
 ### Artifact
 
@@ -1441,8 +1292,9 @@ enforced is worse than one known not to be.
 | `MarkerDuplicate` | A document carries more than one build marker | No | Fail the build. Artifact's single-injection guarantee is broken |
 | `MarkerMismatch` | The served marker is a valid `CommitId` other than the expected one | Yes, within `deploymentPollRetry` — a cache or an in-flight publish | Keep polling; on exhaustion report `PollExhausted`. From `assertImageIdentity`, not retryable — the image is already built |
 | `PollExhausted` | `deploymentPollRetry` was consumed without an exact marker match | No | Report the deploy failed. **Announce no live URL** |
-| `UnexpectedRequest` | The browser capture recorded a load-triggered request other than the navigation document | No | Fail the gate, deploy nothing |
-| `ScriptElementPresent` | An emitted document contains a script element beyond the fixed pair `assertSelfContained` admits — a `src` attribute on either permitted kind, a **second** block of either kind, an element of neither kind, an opening tag with no matching close, or either permitted element's own content containing a `</script` sequence in any case (`V13`, `X6`, `X10`). The pair is fixed rather than the document's own, so this code does **not** fire for a first inline script on the portfolio or the miss document, nor for a first enhancement script on the CV — `V13`'s per-document counts have no producing function, per that invariant's own closing clause | No | Fail the build |
+| `UnexpectedRequest` | The browser capture recorded a load-triggered request other than the navigation document — on a redirect document, other than the one navigation to its own target (`assertRedirectOnly`) | No | Fail the gate, deploy nothing |
+| `RedirectNotFollowed` | A redirect document's capture recorded no navigation to that document's own target. Raised by `assertRedirectOnly`; added 2026-12-19 | No | Fail the gate, deploy nothing |
+| `ScriptElementPresent` | An emitted document contains a script element beyond the fixed pair `assertSelfContained` admits — a `src` attribute on either permitted kind, a **second** block of either kind, an element of neither kind, an opening tag with no matching close, or either permitted element's own content containing a `</script` sequence in any case (`V13`, `X6`, `X10`). The pair is fixed rather than the document's own, so this code does **not** fire for a first inline script on the miss document or a redirect document — `V13`'s per-document counts have no producing function, per that invariant's own closing clause | No | Fail the build |
 | `LinkedStylesheetPresent` | An emitted document links a stylesheet rather than inlining it | No | Fail the build |
 | `ExternalAssetReference` | An emitted document references an asset by URL other than a data URI. Two things are not asset references and do not raise it: an outbound link, and the document's own `<link rel="canonical">`. The second is an exemption `A1` forces rather than a relaxation — `metadata.canonicalUrl` is required of every route, and it names the address of the document already loaded, so no browser fetches it. Without the exemption `V13` and `A1` would contradict each other on every document this design emits | No | Fail the build |
 | `ClassWithoutRule` | A class in a route's body has no selector in that route's stylesheet | No | Fail the build. **Never a warning** |
@@ -1473,11 +1325,11 @@ module's surface and no error code names it.
 
 ### Composition, Presentation, Adapter
 
-**No error type.** The four Composition functions and Presentation operate only on validated
+**No error type.** The two Composition functions and Presentation operate only on validated
 values, cannot be malformed by construction, and perform no I/O.
 
 Adapter declares none of its own either, and **does not handle `ContentError`** — that changed with
-the 2026-08-11 migration and is written out in *Public signatures* § *Adapter*. Adapter declares all four
+the 2026-08-11 migration and is written out in *Public signatures* § *Adapter*. Adapter declares both
 document validators; the package's loader invokes each, flattens every `ContentError` into the single
 `message` the `Validator` contract permits, and refuses to call `compose` (`A5`). Adapter's own
 refusal is the malformed-`GITHUB_SHA` process exit, which carries no error type either. There is no
@@ -1522,59 +1374,64 @@ where a separate module checks it, that is said in the row.
 | **C11** | `ecosystemTree` has one group per `Stage` in `stageOrder` order; within a group projects ascend by `id`; every project appears exactly once across all groups | Content |
 | **C12** | `countByStage` has one entry per `Stage` in `stageOrder` order, and its counts sum to `projectTotal` | Content |
 | **C13** | `resolvedHomes` yields one entry per `own` and `within` home and none for `none` | Content |
-| **C14** | Nothing imports `projectsDocumentValidator`, `testimonialsDocumentValidator`, `cvDocumentValidator` or `portfolioDocumentValidator` except Adapter, which declares them against the four build-time sources, and the tests that exercise them directly. No derivation function, no Composition entry and no Artifact step reads any of them. **Reachability, not naming**: a namespace import, an `export *`, a namespace re-export and a dynamic `import()` each reach a validator without writing its name, and the check fails closed on a clause shape it does not recognise. The set is closed by enumeration, so a fifth document validator that is not added here is one this invariant does not cover | Content |
+| **C14** | Nothing imports `projectsDocumentValidator` or `testimonialsDocumentValidator` except Adapter, which declares them against the two build-time sources, and the tests that exercise them directly. No derivation function, no Composition entry and no Artifact step reads either of them. **Reachability, not naming**: a namespace import, an `export *`, a namespace re-export and a dynamic `import()` each reach a validator without writing its name, and the check fails closed on a clause shape it does not recognise. The set is closed by enumeration, so a third document validator that is not added here is one this invariant does not cover. It named four validators from 2026-08-21 to 2026-12-19, when the CV and portfolio validators were withdrawn | Content |
 | **C15** | `parseCommitId` is the only implementation of the `CommitId` pattern in the repository | Content |
-| **C17** | `checkedLinks` is the only enumeration of `V4`'s target set, **exemptions included** — it applies `linkCheckExemptions` itself, so its return value is the set the gate runs over with nothing added and nothing removed. Every outbound URL any route renders **from the inventory or the CV document** is either in `checkedLinks`, or named by `linkCheckExemptions`, or is not an HTTP address at all; no other function, test or workflow step assembles, filters or extends a list for `checkLinks`. The filter clause is what the informal test-local skip of 2026-08-21 breached and is stated explicitly for that reason. **`Testimonial.url` is excluded by name and by ruling** — a testimonial's standing is unsettled by design, so a gate over its citation would assert what the collection exists not to assert; the reasoning is in § *Content* above and in [`90-decisions.md`](90-decisions.md), 2026-08-23. The clause said *every outbound URL any route renders* from 2026-08-21 until then, one day after `X8` gave testimonials a rendered citation, and was false the whole time | Content |
-| **C18** | A `TechNode` tree is at most three levels deep, and a present `children` is non-empty | Content |
-| **C19** | Every `linkCheckExemption` is **live, justified and not this repository's own address**: its `url` is carried by `resolvedHomes(inventory)` or `cvOutboundLinks(cv)` over the committed documents, its `reason` is non-empty after trimming, and it is never `sourceUrl`. The liveness clause is what stops the set accumulating carve-outs for addresses the content no longer has — a stale member would silently re-exempt the URL the day someone adds it back — and the `sourceUrl` clause is what keeps `checkedLinks` non-empty. `linkCheckExemptions` carries no duplicate `url`. Checked by a test, not by the typechecker | Content |
+| **C17** | `checkedLinks` is the only enumeration of `V4`'s target set, **exemptions included** — it applies `linkCheckExemptions` itself, so its return value is the set the gate runs over with nothing added and nothing removed. Every outbound URL any document renders **from the inventory, from `redirectDocuments` or from the masthead package's ecosystem row** is either in `checkedLinks`, or named by `linkCheckExemptions`, or is not an HTTP address at all; no other function, test or workflow step assembles, filters or extends a list for `checkLinks`. The filter clause is what the informal test-local skip of 2026-08-21 breached and is stated explicitly for that reason. **`Testimonial.url` is excluded by name and by ruling** — a testimonial's standing is unsettled by design, so a gate over its citation would assert what the collection exists not to assert; the reasoning is in § *Content* above and in [`90-decisions.md`](90-decisions.md), 2026-08-23. The clause said *every outbound URL any route renders* from 2026-08-21 until then, one day after `X8` gave testimonials a rendered citation, and was false the whole time | Content |
+| **C18** | **Retired 2026-12-19**, with the portfolio document. It bounded a `TechNode` tree at three levels. Not reused | — |
+| **C19** | Every `linkCheckExemption` is **live, justified and not this repository's own address**: its `url` is carried by `resolvedHomes(inventory)`, by a `redirectDocuments` target or by the masthead package's ecosystem list, over the committed documents and the pinned package, its `reason` is non-empty after trimming, and it is never `sourceUrl`. The liveness clause is what stops the set accumulating carve-outs for addresses the content no longer has — a stale member would silently re-exempt the URL the day someone adds it back — and the `sourceUrl` clause is what keeps `checkedLinks` non-empty. `linkCheckExemptions` carries no duplicate `url`. Checked by a test, not by the typechecker | Content |
 | **P1** | Nothing in Presentation references a linked font, an external stylesheet, a gradient or an illustration asset. Neither `--font-sans` nor `--font-mono` names a webfont, and no rule is an `@font-face` | Presentation |
 | **P2** | The rendered page is legible in greyscale, in two parts. **(a)** Every foreground colour resolved against the background it is rendered on meets WCAG AA — 4.5:1, or 3:1 at `1.563rem` and above, WCAG's large-text threshold and the value `--step-2` names. The threshold is stated as a size rather than as a token because no rule references that token. `--rule` is **exempt, by name**: record separation is carried by the **spacing around a record**, so a divider reinforces and never signals. This clause named `--space-1` as that spacing until 2026-08-08; the `entry` primitive separates records with its own `clamp()` padding, so the exemption rests on the separation existing rather than on which value expresses it. **(b)** No meaning is carried by hue alone, which obliges the `link` primitive to declare a `text-decoration`, or a font weight distinct from body text. Part (b) is what makes this say greyscale rather than contrast: `--link` against `--fg` is 1.50:1, far below the 4.5:1 body-text threshold, so a link is not reliably separable from body text by luminance alone. The margin against `--bg` is not what is at issue — `--link` clears (a) there at 11.17:1 — which is why (b) is a separate half rather than a consequence of (a) | Presentation |
 | **P3** | Nothing **moves** under `prefers-reduced-motion: reduce`: no transform, translation, scale, rotation, position change or scroll behaviour is animated or transitioned. A transition of a non-positional property — `link`'s and `card`'s hover colour changes are the cases in the primitive set — is not motion and is permitted. Motion itself is not forbidden outright, only under `reduce`: `card`'s hover lift is the one rule in the set that moves, and it sits inside a `prefers-reduced-motion: no-preference` block, so under `reduce` the rule is absent rather than overridden. The preference addresses vestibular motion rather than change as such, which is why this names motion and not animation. `00-brief.md` § *Definition of done* states this same narrowed form as of its 2026-08-07 amendment, so the two agree — see [`90-decisions.md`](90-decisions.md) and [`U10`](#u10--p3-is-narrowed-to-motion-pending-an-owner-edit-to-the-brief) | Presentation |
 | **P4** | Focus order matches visual order and every interactive element is keyboard-reachable | Presentation |
 | **P5** | No `StylesheetText` contains a `</style` sequence in any case — the package emits it unescaped inside a `<style>` element and throws on one | Presentation |
-| **P6** | A route's stylesheet is the token block followed by the `rules` of exactly those primitives whose `className` occurs in that route's `bodyHtml`, and nothing else. `stylesheetFor` derives every inclusion from the body, so no caller states it | Presentation |
+| **P6** | A route's stylesheet is the token block followed by the `rules` of exactly those primitives whose `className` occurs in that route's `bodyHtml`, followed — on the apex, the one route carrying the masthead — by the masthead package's `css` verbatim, and nothing else. `stylesheetFor` derives every primitive inclusion from the body, so no caller states it; the package's `css` is appended by `composeApex` and is not filtered here, which is why `X4` runs over the whole stylesheet. The masthead clause was added 2026-12-19 | Presentation |
 | **P7** | Exactly one primitive's `rules` reference `--font-mono`; no other primitive and no token-block rule does. What that primitive may carry is `X1`'s, not restated here | Presentation |
-| **X1** | No count, total, year or other figure on **any** route is a typed literal in Composition's source. On the **apex** each such figure is additionally a Content **derivation**, computed from the inventory or the testimonial collection and never authored. On `/cv/` and `/portfolio/` a figure may instead be **authored content** carried in that route's own validated document — `PortfolioStat.value` is `"20+"` and `"50+"`, which are the author's estimates rather than counts of anything the document holds, and `CvRole.period` is prose with no end date. The derivation clause narrowed to the apex on 2026-08-21; `00-brief.md` § *Definition of done* still states the broader form, so the two disagree on a released requirement until it is edited — see [`U11`](#u11--x1s-derivation-clause-is-narrowed-to-the-apex-pending-an-owner-edit-to-the-brief) | Composition |
-| **X2** | Composition imports only Content and Presentation, and nothing imports Composition except Adapter. It does not import `RoutePath`: the current route travels into `renderOutbound` as a plain `string`, for the reason `origin` does | Composition |
+| **X1** | No count, total, year or other figure on any route is a typed literal in Composition's source, and each such figure is a Content **derivation**, computed from the inventory or the testimonial collection and never authored. The meta line handed to the masthead package counts: its year is `sinceYear(inventory)`, derived here and passed as text, never typed and never the package's. From 2026-08-21 to 2026-12-19 the derivation half was narrowed to the apex, because `/cv/` and `/portfolio/` carried authored figures; with those routes withdrawn it applies to every route again and agrees with `00-brief.md` § *Definition of done* as written, so `U11` is closed | Composition |
+| **X2** | Composition imports only Content, Presentation and the masthead package, and nothing imports Composition except Adapter. From the package it imports `renderMasthead`, `renderEcosystemRow` and their types, and nothing else ([`U12`](#u12--the-masthead-package-is-not-yet-published)). It does not import `RoutePath`. The package edge was added 2026-12-19 | Composition |
 | **X3** | The page contains no form, no analytics, no consent surface and no third-party script | Composition |
 | **X4** | For each `ComposedRoute`, every class referenced in `bodyHtml` has a matching selector in `stylesheet`, and every **class** selector in `stylesheet` has a user in `bodyHtml` — checked by `assertStyleAgreement`. The token block's `:root` rules fall outside both halves and need no exemption clause: they carry no class selector, and `Primitive.rules` roots every other rule at its own `className` | Composition |
-| **X5** | Every Content value interpolated into `bodyHtml` is HTML-escaped, in attribute position as well as in text position; `<`, `>`, `&`, `"` and `'` never reach the document unescaped from a content value. The rule is over every interpolated value, not over a named list of fields. The attribute half is not implied by the text half — `"` and `'` are inert in text and are exactly what closes an attribute early — a `ResolvedHome.url` carried in an `href` is the case the apex composition has, a `Testimonial.url` in the `Source` link's `href` (`X8`) is a second one on the same document, and the CV's four link-bearing field paths are four more on a third. Asserted with a fixture project carrying all five characters, in both positions. **One exception, and it is not a relaxation**: inside the `application/ld+json` block (`X6`) HTML escaping would corrupt the JSON — `&amp;` in a URL is a different URL — so values there are JSON-string-escaped instead, and `X6`'s `</script` guard is what keeps that safe rather than the escaping | Composition |
-| **X6** | The apex body carries **exactly one** `<script type="application/ld+json">` element, holding a single `Organization` object. The **CV** body carries **exactly one**, holding a single `Person` object built from `CvData` and carrying neither `email` nor `phone`. The **portfolio** and **miss** bodies carry **none**. Every value in either block is JSON-string-escaped (`X5`), neither contains a `</script` sequence in any case — checked as one of `ScriptElementPresent`'s raising conditions, not a separate code — and any figure in either obeys `X1` as narrowed for that route. The only other script element any document may carry is the single inline enhancement script `X10` admits, on the apex alone | Composition |
+| **X5** | Every Content value interpolated into `bodyHtml` is HTML-escaped, in attribute position as well as in text position; `<`, `>`, `&`, `"` and `'` never reach the document unescaped from a content value. The rule is over every interpolated value, not over a named list of fields. The attribute half is not implied by the text half — `"` and `'` are inert in text and are exactly what closes an attribute early — a `ResolvedHome.url` carried in an `href` is the case the apex composition has, a `Testimonial.url` in the `Source` link's `href` (`X8`) is a second one on the same document, and the values handed to the masthead package are a third set, escaped by the package and asserted here through it (§ *Composition*). Asserted with a fixture project carrying all five characters, in both positions. **One exception, and it is not a relaxation**: inside the `application/ld+json` block (`X6`) HTML escaping would corrupt the JSON — `&amp;` in a URL is a different URL — so values there are JSON-string-escaped instead, and `X6`'s `</script` guard is what keeps that safe rather than the escaping | Composition |
+| **X6** | The apex body carries **exactly one** `<script type="application/ld+json">` element, holding a single `Organization` object. The **miss** body and the redirect documents carry **none**. Every value in the block is JSON-string-escaped (`X5`), it contains no `</script` sequence in any case — checked as one of `ScriptElementPresent`'s raising conditions, not a separate code — and any figure in it obeys `X1`. The only other script element any document may carry is the single inline enhancement script `X10` admits, on the apex alone. The CV's `Person` block, admitted from 2026-08-21, was withdrawn on 2026-12-19 | Composition |
 | **X7** | The apex renders only `EcosystemGroup`s carrying at least one project. `C11` keeps every `Stage` in the tree so counts, ordering and totals stay total and testable; a lifecycle stage nothing has reached yet is not rendered as a heading with nothing beneath it. The two are complementary rather than in tension — the derivation is complete, the page is not a list of empties — and this is stated because the design's "never a silently empty section" rule was written for an empty *inventory* and left the empty *group* unnamed | Composition |
 | **X8** | The apex's testimonials section renders every `Testimonial` `composeApex` is given, in input order — it sorts nothing and drops nothing. A testimonial carrying neither `role` nor `organization` omits the metadata line entirely rather than rendering an empty one. A present `url` renders as one further attribution line carrying a single link whose text is `Source` and whose `href` is that value; an absent `url` renders **no** such line and no placeholder, so a card without a citation is indistinguishable from a card that was never eligible for one. The link text is fixed and is Composition's own word rather than the quoted person's, so § *Public signatures*' rule that no testimonial field appears in Composition's source survives the addition intact | Composition |
 | **X9** | The apex body carries its four sections — Effortless Action, The Echo System, Contamination and Testimonials — each reached by a fragment link in the apex navigation, and each carrying the `view` primitive's class. Which one is visible is decided by that primitive's `:target` rules and by nothing the composition states; a document requested with no fragment shows the first. Those rules remain the whole of section selection with `X10`'s script never executed — the script enhances the switch and does not replace it | Composition |
-| **X10** | The apex body carries **at most one** script element beyond `X6`'s JSON-LD block: an **inline enhancement script** with no `src` attribute, containing no `</script` sequence in any case. The CV, portfolio and miss bodies carry none — what the script enhances is the apex's tab switch, its stage filtering and its detail overlay, none of which the other three documents have, so a copy there would be an element with nothing to act on. It initiates **no** network request of any kind — no `fetch`, no `XMLHttpRequest`, no dynamic `import()`, and no element insertion that loads a resource — which is what keeps `V2` true of a document that now executes something. It is **strictly additive**: it may reveal, hide, filter, reorder or overlay content already present in `bodyHtml`, and is never the sole source of any content, figure or link on the page. That constraint is not review-enforced — `V3` asserts every manifesto sentence and project `name` in built HTML **with scripting never executed**, so a script that became load-bearing for content turns `V3` red. `P3` and `P4` bind it as they bind the primitive set: it introduces no motion under `prefers-reduced-motion: reduce`, and any overlay it opens preserves focus order and keyboard reachability | Composition |
-| **X11** | On each of the three routes carrying the masthead, **exactly one** outbound entry is marked current, and the match is on the route's **own path**, never on a prefix. The prefix clause is the load-bearing half: `/` is a prefix of both `/cv/` and `/portfolio/`, so a prefix match marks SubZeroDev.com current on all three documents and the affordance silently stops meaning anything. Only the three entries naming this site's own paths are eligible; the two that leave the site are never current. The miss route carries no masthead and marks nothing. The current entry carries `link-current`'s class alongside `link`'s (§ *Presentation*) **and `aria-current="page"`** — the class is the visual affordance and the attribute is the one a screen reader reads, so neither substitutes for the other. `10-design.md` § *Route* and § *Control flow* 3b determine this; it was checkable only against slice criterion S18.3 until it was written here | Composition |
+| **X10** | The apex body carries **at most one** script element beyond `X6`'s JSON-LD block: an **inline enhancement script** with no `src` attribute, containing no `</script` sequence in any case. The miss body and the redirect documents carry none — what the script enhances is the apex's tab switch, its stage filtering and its detail overlay, none of which any other document has, so a copy there would be an element with nothing to act on. It initiates **no** network request of any kind — no `fetch`, no `XMLHttpRequest`, no dynamic `import()`, and no element insertion that loads a resource — which is what keeps `V2` true of a document that now executes something. It is **strictly additive**: it may reveal, hide, filter, reorder or overlay content already present in `bodyHtml`, and is never the sole source of any content, figure or link on the page. That constraint is not review-enforced — `V3` asserts every manifesto sentence and project `name` in built HTML **with scripting never executed**, so a script that became load-bearing for content turns `V3` red. `P3` and `P4` bind it as they bind the primitive set: it introduces no motion under `prefers-reduced-motion: reduce`, and any overlay it opens preserves focus order and keyboard reachability | Composition |
+| **X11** | **Retired 2026-12-19**, with this site's own outbound nav entries. It required exactly one of this site's three own-path entries to be marked current on each route carrying the masthead. `X12` states what replaces it. Not reused | — |
+| **X12** | The apex carries exactly one masthead, rendered by the masthead package at the pinned version with `site: "com"`, brand `SubZeroDev`, the meta line `X1` describes, `primarySlogan`, and the apex's four section tabs as its local navigation row in section order. In its ecosystem row **exactly one** entry is marked current, it is the entry naming this site, and it carries `aria-current="page"`; which entries the row carries is the package's. The miss route and the redirect documents carry no masthead. Every class the masthead HTML carries begins with the package's fixed prefix, and no primitive's `className` does, so neither stylesheet reaches the other's elements. Added 2026-12-19 | Composition |
 | **A1** | Every URL in route metadata is built from `origin`; no origin string is written twice. Each route's `canonicalUrl` and `openGraph.url` equal `origin` concatenated with that route's `path` | Adapter |
 | **A2** | Every entry in `metadata.icons` carries a `DataUri` as its `href`; no icon is a linked asset | Adapter |
-| **A3** | Adapter obtains everything renderable from Composition; it imports Content only for `projectsDocumentValidator`, `testimonialsDocumentValidator`, `cvDocumentValidator`, `portfolioDocumentValidator`, `parseCommitId` and the types `BuildContext`, `Inventory`, `Testimonials`, `CvData` and `PortfolioData`, and Presentation only for `themeColor` and `iconDataUri` — never a derivation function, a copy constant, a primitive or the stylesheet. Both import lists are enumerated, and nothing renderable is on either. Composition and the external package are closed as **modules**, not as name lists: `A3` bounds which modules Adapter may reach, and only Content's and Presentation's edges are further narrowed to exact names | Adapter |
-| **A4** | Exactly four routes are declared, in this order: `apexPath`, `cvPath`, `portfolioPath`, `missPath`. The miss is last because it is the fallback rather than a peer, and `RoutePath`'s member order states the same sequence | Adapter |
-| **A5** | Each of the four content documents is validated exactly once per build, before any route is composed, against one `BuildContext` read once. On any document's failure every `ContentError` from that document is reported — not the first — and no route body, stylesheet or document is produced. Adapter declares the validators; the package's loader invokes them and refuses to call `compose`, which is why this is stated as a property of the build rather than as a call Adapter makes | Adapter |
-| **A6** | All four routes are `LandingPageBodyRoute` values: none declares `entry`, `hydrate` or `noScript`, and the configuration declares no `styles`, `publicDir` or `allow`. Each route's stylesheet travels in its own `stylesheet` field | Adapter |
+| **A3** | Adapter obtains everything renderable from Composition; it imports Content only for `projectsDocumentValidator`, `testimonialsDocumentValidator`, `parseCommitId` and the types `BuildContext`, `Inventory` and `Testimonials`, and Presentation only for `themeColor` and `iconDataUri` — never a derivation function, a copy constant, a primitive or the stylesheet. It does not import the masthead package. Both import lists are enumerated, and nothing renderable is on either. Composition and the external landing-page package are closed as **modules**, not as name lists: `A3` bounds which modules Adapter may reach, and only Content's and Presentation's edges are further narrowed to exact names | Adapter |
+| **A4** | Exactly two routes are declared, in this order: `apexPath`, `missPath`. The miss is last because it is the fallback rather than a peer, and `RoutePath`'s member order states the same sequence. It named four from 2026-08-21 to 2026-12-19; `/cv/` and `/portfolio/` are now Artifact's redirect documents (`R8`), not routes | Adapter |
+| **A5** | Each of the two content documents is validated exactly once per build, before any route is composed, against one `BuildContext` read once. On any document's failure every `ContentError` from that document is reported — not the first — and no route body, stylesheet or document is produced. Adapter declares the validators; the package's loader invokes them and refuses to call `compose`, which is why this is stated as a property of the build rather than as a call Adapter makes | Adapter |
+| **A6** | Both routes are `LandingPageBodyRoute` values: none declares `entry`, `hydrate` or `noScript`, and the configuration declares no `styles`, `publicDir` or `allow`. Each route's stylesheet travels in its own `stylesheet` field | Adapter |
 | **A7** | No colour literal and no data URI is written in Adapter. `metadata.themeColor` is Presentation's `themeColor` and every `metadata.icons[].href` is Presentation's `iconDataUri`, by reference — the same rule `A1` applies to `origin`, applied to visual identity | Adapter |
 | **R1** | Every emitted document carries exactly one build marker, and it carries the commit being built | Artifact |
-| **R2** | `missRootEntry` is a byte-identical copy of the document the package emitted at `missEmittedEntry`, asserted at the copy; and `missEmittedEntry` is **absent** from the finished tree, **as is the directory that held it where removing the file leaves that directory empty**, so the miss document has exactly one published path and `/404/` resolves on no host — neither as a 200 directory index nor as the 403 an empty directory answers with. The directory clause was implicit until 2026-08-21 and is stated because the property it protects is not the file's: removing the file alone satisfies "no host can serve it with a 200" while leaving `/404/` answering, which is a path that still exists at a status the design never chose. Only the miss route's directory is removed — `/cv/` and `/portfolio/` are documents the site is for | Artifact |
+| **R2** | `missRootEntry` is a byte-identical copy of the document the package emitted at `missEmittedEntry`, asserted at the copy; and `missEmittedEntry` is **absent** from the finished tree, **as is the directory that held it where removing the file leaves that directory empty**, so the miss document has exactly one published path and `/404/` resolves on no host — neither as a 200 directory index nor as the 403 an empty directory answers with. The directory clause was implicit until 2026-08-21 and is stated because the property it protects is not the file's: removing the file alone satisfies "no host can serve it with a 200" while leaving `/404/` answering, which is a path that still exists at a status the design never chose. Only the miss route's directory is removed — `cv/` and `portfolio/` hold the redirect documents `R8` writes | Artifact |
 | **R3** | Artifact compiles nothing, bundles nothing and resolves no module; the only change it makes to a document is the marker | Artifact |
 | **R4** | The emitted server configuration resolves every unknown path to `missRootEntry` with status 404; sets no cookie, no cache-control directive chosen by application logic, and no tracking or rewrite header; and executes nothing per request. A response header that is an unconfigured byproduct of serving a static file over HTTP — a content-type, a content-length, a last-modified time, an entity tag, the server's own identifying header — is not a violation | Artifact |
 | **R5** | `missEmittedEntry` is the package's emitted entry for Adapter's `missPath` — checked against the emitted tree **before `R2`'s removal**, never assumed. A pairing asserted after the file is gone would assert nothing | Artifact |
 | **R6** | The emitted server configuration is written outside `outputDir` and never appears in the published tree, on either target | Artifact |
 | **R7** | The finished tree carries exactly one file that is not an HTML document: `healthEntry` (`__health.json`), whose body is the JSON object `{"revision":"<commit>"}` for the commit being built, so a deployment pipeline can ask the running site which commit it serves without parsing a document. It is not a route, is linked from nowhere, and `R1` and `R3` are unchanged: they are about documents, and this is not one. Added 2026-11-13 for the Infra-hosted deploy (`90-decisions.md`, same date) | Artifact |
+| **R8** | The finished tree carries exactly two redirect documents, at `cv/index.html` and `portfolio/index.html`, each the output of `redirectDocumentFor` for the matching `redirectDocuments` entry plus the build marker (`R1`). Each is a complete HTML document whose head carries a `meta` refresh with a delay of `0` to its target, a canonical link to its target and a `noindex` robots directive, and whose body carries exactly one link, to its target. It carries no script element, no masthead, no linked asset and no `src` attribute. Both are written before the marker pass, are served with a 200 on both targets, and are byte-identical between them (`V11`). Added 2026-12-19 | Artifact |
 | **V1** | No document reaches publication unless it carries the exact commit's marker | Verification |
-| **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against **all four** emitted documents: `/`, `/cv/` and `/portfolio/`, each a directly navigable route reached from the masthead, and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; the capture had covered it since `S8`, so the clause licensed deleting a real check as out of scope. What the miss document costs to cover is nothing — it carries no script element at all (`X10`), so the assertion is cheap and the exclusion bought only the sentence | Verification |
+| **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against the **apex** and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. **Each redirect document** is checked by `assertRedirectOnly` instead: exactly one further request, the navigation to its own target, and nothing else. That is the brief's one scoped exception to its no-load-triggered-request non-goal, and it is asserted rather than assumed. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; `/cv/` and `/portfolio/` were checked as content routes from 2026-08-21 to 2026-12-19 | Verification |
 | **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed | Verification |
-| **V4** | Every `CheckedLink` in `checkedLinks(inventory, cv)` responds 2xx or 3xx before release — the inventory's resolved homes, `sourceUrl`, and every outbound URL the CV document carries, **less exactly the members of `linkCheckExemptions`** and no others. It read *every `ResolvedHome`* until 2026-08-21, which left `sourceUrl` outside it by construction; the exemption set was added the same day, so this invariant is now checkable where it previously read as held while a test quietly removed a target. What an exemption costs is stated plainly rather than hidden: an exempt address is the one kind of outbound link on a published page that no gate observes, and `C19` is the whole of what bounds that set. The Pages preview does not wait on this networked gate | Verification |
+| **V4** | Every `CheckedLink` in `checkedLinks(inventory)` responds 2xx or 3xx before release — the inventory's resolved homes, `sourceUrl`, the two redirect targets and every address in the masthead package's ecosystem row, **less exactly the members of `linkCheckExemptions`** and no others. It covered the CV document's outbound URLs from 2026-08-21 to 2026-12-19. What an exemption costs is stated plainly rather than hidden: an exempt address is the one kind of outbound link on a published page that no gate observes, and `C19` is the whole of what bounds that set. A redirect target that answers proves only that: it does not prove the page shows the CV, which is the accepted risk [`90-decisions.md`](90-decisions.md) records on 2026-12-19. The Pages preview does not wait on this networked gate | Verification |
 | **V5** | An `Attestation` is valid for exactly one `CommitId` and is never accepted for another. It gates the **release path only** — the registry push and the redeploy — and not the Pages deploy, which is why the preview's every-commit cadence is real; the cost is recorded in `10-design.md` § *Publication targets* | Verification |
 | **V6** | Publication happens only while this run's commit is the deployment-branch head, and a run that has lost that check moves **none of the three mutable locations** — the Pages deployment, the registry's `latest` tag, and the deployed stack, which a redeploy trigger moves by pulling whatever `latest` then names. The commit-tagged image is immutable by construction and could safely be pushed by a run that lost the check; it is deliberately **not** carved out, because a rule with one carve-out is a rule the next author finds a second one in. The head is checked **once per target, after every gate in front of that target and immediately before it is moved** — for the release, after the approval, since a human gate is of unbounded duration and a check taken before it proves nothing after it (`V7`). The two targets do not share a critical section: the Pages check, deployment and read-back hold one non-cancelling concurrency group; the release's push, redeploy and read-back hold none, so its read-back can fail when a newer release redeploys first, and never claim the newer commit (`V8`) | Verification |
 | **V7** | After content validation → render → package build → Artifact → offline verification, publication forks. The preview branch performs branch-head check → Pages deploy → Pages read-back (exact marker, bytes, unknown path) without waiting on the image gate, link gate or attestation. In parallel the release-preparation branch performs image build → in-CI image gate, **and the networked link check alongside it rather than behind it** — the two are independent and join at the attestation — and continues on its own through truth attestation → **branch-head check** → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live claim. **The two branches never join**, and neither waits on the other: `V11`'s two halves each compare a served response against the corresponding emitted document rather than against each other, so neither is evidence the other needs, and nothing orders one branch's publication against the other's. The release's head check follows its human gate because that gate is of unbounded duration, and a check taken before it proves nothing after it | Verification |
 | **V8** | No live URL is stated or implied until `pollForCommit` returns `ok` for the exact commit **and** the unknown-path check passes **against the target that claim is about** — Pages for the preview URL, the endpoint for the site. A read-back on one target licenses no claim about the other | Verification |
 | **V9** | No image is pushed to the registry unless the in-CI gate passed for that image | Verification |
 | **V10** | The image tag equals the full commit id, and equals the marker the running image serves | Verification |
-| **V11** | For each of `/`, `/cv/` and `/portfolio/`, what the running image serves and what Pages serves are **each** byte-identical to that route's own emitted document. Both targets are compared, which is what makes the brief's "asserted rather than assumed" true of the pair rather than of one side of it. The endpoint is deliberately not compared — `V15` covers it with the marker and unknown-path pair instead, because a byte match across a proxy this repository does not own would fail on transport differences that are not divergence. It named `/` only while that was the only content route; since 2026-08-21 it names `/`, `/cv/` and `/portfolio/`, because checking one document and arguing the others from shared construction is the reasoning this same invariant already rejected once when it covered one target and argued the other | Verification |
+| **V11** | For each of `/`, `/cv/` and `/portfolio/` — the apex and, since 2026-12-19, the two redirect documents — what the running image serves and what Pages serves are **each** byte-identical to that route's own emitted document. Both targets are compared, which is what makes the brief's "asserted rather than assumed" true of the pair rather than of one side of it. The endpoint is deliberately not compared — `V15` covers it with the marker and unknown-path pair instead, because a byte match across a proxy this repository does not own would fail on transport differences that are not divergence. It named `/` only while that was the only content route; since 2026-08-21 it names `/`, `/cv/` and `/portfolio/`, because checking one document and arguing the others from shared construction is the reasoning this same invariant already rejected once when it covered one target and argued the other | Verification |
 | **V12** | An unknown path returns status 404 carrying the emitted miss document, on **both** targets | Verification |
-| **V13** | No emitted document contains a linked stylesheet, an external asset reference, or a script element carrying a `src` attribute. The apex document contains **at most two** script elements — its inert `application/ld+json` block (`X6`) and `X10`'s single inline enhancement script; the **CV** document contains **exactly one**, its `Person` block; the **portfolio** and **miss** documents contain none. No document may contain more than its own count. Both permitted elements are inline and fetch nothing. Any `src` attribute on any script element fails, as does any script element that is neither of the two permitted. The rule was a blanket ban until 2026-08-07, narrowed then to admit a non-executing block because it forbade one on the ground that it forbade execution; it was widened again on 2026-08-10 to admit one executing but request-free enhancement script, on the reasoning that what is worth checking is what a document **fetches** and whether its content survives with scripting off — which `V2` and `V3` check directly, against a real browser and against built HTML — rather than whether anything executes at all. **Its per-document half is produced by nothing, and that is stated rather than implied.** `assertSelfContained` admits one block of each kind on any document — the apex's ceiling applied to all four routes — so the counts above and the portfolio/miss clause hold as a rule and not as a check. A parameter carrying each document's own counts was ruled on 2026-08-21 and withdrawn on 2026-08-23 without being implemented; see [`90-decisions.md`](90-decisions.md). This has the same standing as `assertImportGraph` under `V16` | Verification |
+| **V13** | No emitted document contains a linked stylesheet, an external asset reference, or a script element carrying a `src` attribute. The apex document contains **at most two** script elements — its inert `application/ld+json` block (`X6`) and `X10`'s single inline enhancement script; the **miss** document and the two **redirect** documents contain none. No document may contain more than its own count. Both permitted elements are inline and fetch nothing. Any `src` attribute on any script element fails, as does any script element that is neither of the two permitted. The rule was a blanket ban until 2026-08-07, narrowed then to admit a non-executing block because it forbade one on the ground that it forbade execution; it was widened again on 2026-08-10 to admit one executing but request-free enhancement script, on the reasoning that what is worth checking is what a document **fetches** and whether its content survives with scripting off — which `V2` and `V3` check directly, against a real browser and against built HTML — rather than whether anything executes at all. **Its per-document half is produced by nothing, and that is stated rather than implied.** `assertSelfContained` admits one block of each kind on any document — the apex's ceiling applied to all four routes — so the counts above and the miss and redirect clauses hold as a rule and not as a check. A parameter carrying each document's own counts was ruled on 2026-08-21 and withdrawn on 2026-08-23 without being implemented; see [`90-decisions.md`](90-decisions.md). This has the same standing as `assertImportGraph` under `V16` | Verification |
 | **V14** | No image tag is stated or implied until the push for that tag has succeeded and the tag resolves in the registry | Verification |
 | **V15** | After the registry push, the redeploy is triggered and the endpoint serves the pushed commit's marker, with a unique unknown path answering 404 carrying the emitted miss document, before anything claims the site is deployed. **A successful push is not a deployment.** Both checks reuse `pollForCommit` and `assertUnknownPathResponse` against the endpoint; the trigger itself is workflow configuration and has no surface here, on the same footing as the registry push | Verification |
-| **V16** | The module import graph is exactly the one *Public signatures*, `C1`, `C14`, `X2` and `A3` describe — checked over `src` plus Adapter's own file, with the edges observed by the caller. **`assertImportGraph` is declared above and has no implementation**; the graph is currently checked by `tests/content/import-graph.test.ts` against a test-local AST helper, which is the arrangement `assertImportGraph` was written to replace and has not yet. It is the checkable home for the three import rules carrying no other id: Presentation imports only `Branded`, Artifact imports only `CommitId`, `parseCommitId` and `Result`, and no repository module imports Verification | Verification |
+| **V16** | The module import graph is exactly the one *Public signatures*, `C1`, `C14`, `X2` and `A3` describe — checked over `src` plus Adapter's own file, with the edges observed by the caller. **`assertImportGraph` is declared above and has no implementation**; the graph is currently checked by `tests/content/import-graph.test.ts` against a test-local AST helper, which is the arrangement `assertImportGraph` was written to replace and has not yet. It is the checkable home for the three import rules carrying no other id: Presentation imports only `Branded`, Artifact imports only `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments`, and no repository module imports Verification | Verification |
+
+**`C18` and `X11` are retired and are not reused** (2026-12-19), with the portfolio document and this
+site's own outbound nav entries; `X12` is a new id rather than a reused one.
 
 **`C16` is retired and is not reused.** It was `S11`'s testimonial-import closure and merged into
 `C14` with the 2026-08-11 JSON migration; the three invariants added on 2026-08-21 take `C17`, `C18`
@@ -1591,14 +1448,12 @@ the list carries its own length, and a numeral beside it is the copy that rots.
 - **`home.url` addresses the project's own site.** Checking that its host is a subdomain of the apex
   would require Content to know the apex origin, which Adapter owns (`A3`). Covered by the release
   attestation and by `V4`, not by a Content assertion.
-- **`site/cv.json` and `site/portfolio.json` still say what their source repositories say.** They are
-  hand transcriptions of `Portfolio`'s `config/cvData.yml` and `Docusaurus-Template`'s
-  `data/portfolioData.json`, and the brief forbids this build from reading either — no content derived
-  from sibling repositories, no network in the build. Nothing detects a divergence and nothing can;
-  each document's `provenance` field is what makes the question askable.
-- **A CV `email` is deliverable and a `phone` is reachable.** Both are checked for emptiness and for
-  nothing else. `V4` speaks HTTP and neither is an HTTP address, so this is the same honest limit
-  `V4` has for a project's site, applied to the two contact fields.
+- **The masthead package's ecosystem row says what is true.** Which sites it lists and how it labels
+  them is the package's, and this site checks only that every address answers (`V4`) and that this
+  site is the one entry marked current (`X12`).
+- **A redirect target shows what its path promises.** `V4` proves the target answers. Whether the page
+  at `portfolio.subzerodev.com` shows the CV is that site's, and is the risk the owner accepted on
+  2026-12-19.
 - **`genre` and `stage` are true of the project.** Both are authored facts. `Genre` is closed at the
   type level; whether the assigned value is the right one is attestation work.
 - **An exempt address still answers.** `linkCheckExemptions` names addresses `V4` does not reach, and
@@ -1610,7 +1465,7 @@ the list carries its own length, and a numeral beside it is the copy that rots.
   and is outside `checkedLinks` by ruling rather than by oversight. Checking it would make a green gate
   evidence that the quote is real, which is the one thing the collection is built not to settle. This
   is the only rendered outbound URL in that position, and it is the reason `C17`'s coverage clause is
-  scoped to the inventory and the CV document rather than to every route.
+  scoped to the inventory, the redirect documents and the masthead package rather than to every route.
 - **The deployed compose stack *keeps* serving the published image.** This entry read "the deployed
   compose stack serves the published image" until 2026-08-07, on the reasoning that the design
   guarantees a published image is correct and stops there. It no longer stops there: the brief's
@@ -1949,6 +1804,11 @@ it.
 
 ### U11 — `X1`'s derivation clause is narrowed to the apex, pending an owner edit to the brief
 
+**Closed 2026-12-19, by withdrawal rather than by a brief edit.** The narrowing existed for `/cv/` and
+`/portfolio/`, and both are now redirect documents carrying no figures. `X1`'s derivation half applies
+to every route again, which is what `00-brief.md` § *Definition of done* already says, so the two agree
+and the edit requested below is no longer needed. Retained under its number so citations resolve.
+
 `00-brief.md` § *Definition of done* requires that *"No count, project total or figure anywhere on the
 page is a typed literal."* `X1` as it now stands keeps the typed-literal half over **every** route —
 no figure is ever written into Composition's source — and narrows the **derivation** half to the apex:
@@ -1986,3 +1846,72 @@ same reason: a brief conflict recorded only in an append-only log is one nobody 
 nothing — `X1` stays Composition's to maintain, and the two routes ship under it as narrowed, exactly
 as `P3` shipped under `U10`. The ruling and its rejected alternatives are in
 [`90-decisions.md`](90-decisions.md), 2026-08-21.
+
+### U12 — The masthead package is not yet published
+
+`subzerodev-platform-ui-masthead` is decided — its repository, registry, versioning and role are in
+[`10-design.md`](10-design.md) § *Module boundaries* and [`90-decisions.md`](90-decisions.md),
+2026-12-19 — and does not exist yet. This is its surface **as this site depends on it**, written out as
+a scaffold in `U1`'s shape. **The canonical copy will be the package's published `exports`**; once it
+is published, this becomes a pointer, and a published surface that differs from it is a contract
+amendment for this site rather than something an implementing slice reconciles quietly.
+
+```ts
+export type SiteId = "com" | "journal" | "portfolio";
+
+export type LocalNavLink = { readonly href: string; readonly label: string };
+
+export type MastheadInput = {
+  readonly site: SiteId;
+  readonly brand: string;
+  readonly meta: string;
+  readonly slogan: string;
+  readonly localNav: readonly LocalNavLink[];
+};
+
+export type RenderedMasthead = { readonly html: string; readonly css: string };
+
+export type EcosystemEntry = {
+  readonly site: SiteId | null;
+  readonly label: string;
+  readonly url: string;
+};
+
+export declare const ecosystem: readonly EcosystemEntry[];
+export declare const pageHeadingClass: string;
+export function renderMasthead(input: MastheadInput): RenderedMasthead;
+export function renderEcosystemRow(site: SiteId): string;
+```
+
+**What this site relies on, which the types cannot carry:**
+
+1. **Pure, total and deterministic.** No I/O, no clock, no environment; the same input yields the same
+   bytes. `V11`'s byte identity depends on it.
+2. **Every input value is HTML-escaped**, in text and attribute position (`X5`).
+3. **Nothing in `html` fetches or executes**: no `script`, `style`, `link`, `img` or `iframe` element,
+   no `src` attribute and no event-handler attribute. **Nothing in `css` loads anything**: no
+   `@import`, no `@font-face`, no `url(`, and no `</style` sequence in any case (`P1`, `P5`, `V13`).
+4. **One fixed class prefix.** Every class in `html`, in `renderEcosystemRow`'s output and in
+   `pageHeadingClass` begins with it, and every class selector in `css` names such a class. Every class
+   selector in `css` has a user in `html`, in the ecosystem row or is `pageHeadingClass`, and `css`
+   styles everything `renderEcosystemRow` emits (`X4`).
+5. **Motion only under `prefers-reduced-motion: no-preference`** (`P3`).
+6. **`ecosystem`'s `url`s are absolute `https:` addresses**, and at most one entry carries each
+   non-null `site`. The rendered row marks the entry whose `site` equals `input.site` as current with
+   `aria-current="page"`, and marks nothing else (`X12`). `checkedLinks` reads this same list (`C17`).
+7. **The React wrapper is a separate export path** that this site never imports, so installing the
+   package does not put React in this site's build.
+8. **A change to anything above is a major version.** This site pins exactly regardless, so this is
+   what tells the author of a pin bump that the contract may have moved.
+
+**Settled when** the package's first release is published and verified against this list by the slice
+that adopts it, which then replaces this scaffold with a pointer. Until then nothing in this site
+imports it, and the masthead in the tree is the one `header.ts` writes.
+
+### U13 — Where the CV redirect points
+
+**Closed 2026-12-19.** Both `/cv/` and `/portfolio/` point at `https://portfolio.subzerodev.com/`, the
+Portfolio site's root. The Portfolio site's CV path was not determinable from this repository, and the
+owner ruled that the redirects go to the site rather than to a page within it. Changing `/cv/`'s target
+later is an edit to the constant `redirectDocuments` holds, and `V4` checks whatever it then names.
+Retained under its number so citations resolve.
