@@ -252,7 +252,7 @@ portfolio. Both now live only on `portfolio.subzerodev.com`, built from the `Dat
 canonical documents, and these two paths exist so that a link anyone made to them still arrives.
 
 Each is a **redirect document**: a minimal HTML document whose head carries an instant `meta` refresh to
-its counterpart on `portfolio.subzerodev.com` and a canonical link to the same address, and whose body
+`https://portfolio.subzerodev.com/` and a canonical link to the same address, and whose body
 carries one plain link to it, for a browser that does not follow the refresh. It carries no masthead,
 no stylesheet beyond what the link needs, no script and no content. It is written by Artifact after the
 build rather than declared as a route, because the package's head metadata is a closed set with no
@@ -263,10 +263,13 @@ for these two documents only: exactly one navigation, to that document's own tar
 A server-side redirect would be cleaner on the container and is not available on Pages, and the two
 targets must answer every path the same way.
 
-**The two targets are data.** Each is an absolute address on `portfolio.subzerodev.com`, owned by
-Content with every other URL here, and enumerated by `checkedLinks`, so `V4` notices a target that
-stops answering. Where the Portfolio site serves its CV is the Portfolio site's own route; until this
-site's slice reads it, it is an open question rather than an assumption — see *Open questions* 9.
+**The two targets are data, and both are the Portfolio site's root.** Each is the absolute address
+`https://portfolio.subzerodev.com/`, owned by Content with every other URL here, and enumerated by
+`checkedLinks`, so `V4` notices a target that stops answering. `/cv/` does not point at a CV page: where
+the Portfolio site serves its CV is that site's own route, which this repository cannot read, so the
+owner ruled on 2026-12-19 that both paths go to the site. A visitor arriving from an old `/cv/` link
+lands on the Portfolio site and navigates from there. Pointing `/cv/` at a page within it later is a
+one-line change to Content's constant.
 
 ### Route
 
@@ -682,7 +685,7 @@ four, and `V3` asserts exactly that against built HTML.
 
 The same delivery path, from an old link or an address typed directly. The response is the redirect
 document for that path, with a 200 status and the same bytes on both targets. The browser follows its
-`meta` refresh at once to the counterpart page on `portfolio.subzerodev.com`; a browser that does not
+`meta` refresh at once to `https://portfolio.subzerodev.com/`; a browser that does not
 follow it shows one link to the same address. **This is the only load-triggered request on the site**,
 and it leaves the site: nothing on this origin is requested after the document. Until 2026-12-19 this
 path served the CV or the portfolio itself.
@@ -1419,14 +1422,13 @@ and renumbering would rot those citations silently. An answered question keeps i
    is deployed is established by the endpoint read-back and never by reading the file. See
    `design/90-decisions.md`, 2026-08-07 — "The deployment artifact's network attachment and image
    reference are settled".
-9. **Where does `portfolio.subzerodev.com` serve the CV?** The `/portfolio/` redirect points at that
-   site's root. The `/cv/` redirect needs the address of its CV page, which the Portfolio site's own
-   routes decide and this repository cannot read. Raised 2026-12-19; owned by
-   [`20-contract.md`](20-contract.md) § `U13`.
+9. ~~**Where does `portfolio.subzerodev.com` serve the CV?**~~ **Answered 2026-12-19: it does not
+   matter here.** Both redirects point at the Portfolio site's root, on the owner's ruling, so this
+   repository needs no path inside that site. Retained so the citations to it resolve.
 
 Further unresolved items were raised downstream and are owned by
 [`20-contract.md`](20-contract.md) rather than restated here: whether a social image asset exists
 (`U6`), the Verification surface that would check `P2`–`P4` (`U9`), the masthead package's surface
-before it is published (`U12`), and the `/cv/` redirect target (`U13`). Raised there and answered on
+before it is published (`U12`), and, answered 2026-12-19, the `/cv/` redirect target (`U13`). Raised there and answered on
 2026-08-06: Presentation's token set (`U2`), where the attestation record lives (`U3`), and which
 server serves the container tree (`U7`).

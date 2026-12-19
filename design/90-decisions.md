@@ -65,7 +65,7 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   and its own masthead, and nothing goes red until slices exist. `/slices` owns the breakdown. The work
   it has to carry: withdraw the CV and portfolio documents, validators, composers, error codes and
   tests; adopt the masthead package once it is published; emit the two redirect documents (`R8`) and
-  extend `V2`, `V4`, `V11` and `V13` to them; resolve `U12` and `U13` first, since both are inputs.
+  extend `V2`, `V4`, `V11` and `V13` to them; resolve `U12` first, since it is an input (`U13` is closed).
   This is the carrier `agent.md` § *Drift* requires for an amendment with no open slice.
 
 ---
@@ -130,6 +130,17 @@ public package, which neither existing package needs. **A git dependency** — t
 name. **Three copies kept in step by hand** — the status quo, and how the three drifted.
 Reversibility: moderate. Inlining the package's output back into Composition is one slice; the cost is
 that the three mastheads start drifting again.
+
+### 2026-12-19 — Both redirects point at the Portfolio site's root
+Context: the first draft of the redirect decision above sent `/cv/` to the Portfolio site's CV page, whose
+path this repository cannot read; `20-contract.md` § `U13` was open on it.
+Chosen: the owner's ruling is that the target is the site, `https://portfolio.subzerodev.com/`, for both
+paths. The redirect entry above says "its counterpart"; read that as this root. The brief, design and
+contract are corrected to say so, and `U13` and open question 9 close.
+Rejected: **Pointing `/cv/` at a page within the Portfolio site** — it needs a path nothing here can
+verify, and a wrong one passes `V4` as long as it answers. **Leaving `U13` open for the redirect slice**
+— the slice would stop and ask for something the owner has already answered.
+Reversibility: cheap — `/cv/`'s target is one constant in Content.
 
 ### 2026-12-19 — The routes come out without waiting for `portfolio.subzerodev.com` to serve the material
 Context: removing `/cv/` and `/portfolio/` could be ordered behind the Portfolio site serving the CV

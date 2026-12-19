@@ -157,7 +157,8 @@ export declare const redirectDocuments: readonly [RedirectDocument, RedirectDocu
 routes: Adapter declares nothing for them and the package emits nothing at them, so `RoutePath`, which
 is Adapter's, would be the wrong type and the wrong edge. Each `target` is an absolute `https:` address
 on `portfolio.subzerodev.com`, validated at module load the way `sourceUrl` is, and covered by `V4`
-through `checkedLinks`. Which address `/cv/` points at is [`U13`](#u13--where-the-cv-redirect-points).
+through `checkedLinks`. **Both targets are `https://portfolio.subzerodev.com/`** — the site's root, not
+a page within it ([`U13`](#u13--where-the-cv-redirect-points), closed).
 
 **The CV and portfolio record shapes are withdrawn** with the 2026-12-19 amendment: `CvLink`,
 `CvRole`, `CvEducation`, `CvProject`, `CvOpenSource`, `CvEra`, `CvDocument`, `CvData`, `TechNode`,
@@ -1909,9 +1910,8 @@ imports it, and the masthead in the tree is the one `header.ts` writes.
 
 ### U13 — Where the CV redirect points
 
-`/portfolio/`'s target is `https://portfolio.subzerodev.com/`, the Portfolio site's root. `/cv/`'s
-target is the Portfolio site's CV page, and its path is decided by the Portfolio site's own routes —
-served through `Docusaurus-Template`'s custom CV navigation item, whose path was not determined when
-this amendment was written. **Settled when** the redirect slice reads that path from the Portfolio
-site as it is deployed, and the address answers. An implementing agent that cannot establish it stops
-and asks rather than guessing, because a wrong target passes `V4` as long as it answers.
+**Closed 2026-12-19.** Both `/cv/` and `/portfolio/` point at `https://portfolio.subzerodev.com/`, the
+Portfolio site's root. The Portfolio site's CV path was not determinable from this repository, and the
+owner ruled that the redirects go to the site rather than to a page within it. Changing `/cv/`'s target
+later is an edit to the constant `redirectDocuments` holds, and `V4` checks whatever it then names.
+Retained under its number so citations resolve.

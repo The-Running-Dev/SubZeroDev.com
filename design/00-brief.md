@@ -120,8 +120,8 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   it to describe.
 - A 404 route exists, is on-voice, and is served for an unknown path at the apex.
 - **`/cv/` and `/portfolio/` are static redirect documents, not content routes** (amended
-  2026-12-19). Each sends a visitor on to its counterpart on `portfolio.subzerodev.com` without
-  scripting, carries a plain link to the same address for a browser that does not follow the
+  2026-12-19). Each sends a visitor on to `https://portfolio.subzerodev.com/` — the site, not a page
+  within it, on the owner's ruling of 2026-12-19 — without scripting, carries a plain link to the same address for a browser that does not follow the
   redirect, and is served with identical bytes by both publication targets. Neither carries any CV or
   portfolio content.
 - **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
