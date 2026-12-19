@@ -70,6 +70,17 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-19 — `X2` admits `pageHeadingClass`
+Context: `X2` closed Composition's imports from the masthead package to `renderMasthead`,
+`renderEcosystemRow` and their types, while `20-contract.md` § *Composition*, `10-design.md` and `U12`
+all have the apex's section headings carry the package's `pageHeadingClass`. Found by `/slices` while
+writing `S23.9`; `S23` could not satisfy both.
+Chosen: on the owner's ruling, `X2`'s list gains `pageHeadingClass`. Nothing else in `X2` changes.
+Rejected: **Dropping the class from the apex's headings**: the headings would match the other two
+sites by convention only, which is the drift the package exists to end. **Leaving it for `S23` to stop
+on**: the slice would halt at its first check to ask something answerable now.
+Reversibility: cheap. One name in one invariant.
+
 ### 2026-12-19 — The redirect documents' title and link text are the target address
 Context: `R8` requires each redirect document to be a complete HTML document with one body link, and a
 complete document needs a `<title>`. Both strings are copy, and the standing copy condition under
