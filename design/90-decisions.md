@@ -59,16 +59,49 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   for a `/contract` ruling: either the attestation's `V5` assertion moves back in front of the push,
   or the contract accepts the environment approval as the gate and the attestation job as its record.
 
-- **`30-slices.md` carries no slice for the 2026-12-19 amendment.** Staged 2026-12-19. The brief,
-  design and contract now say the CV and portfolio leave this site, `/cv/` and `/portfolio/` become
+- **The 2026-12-19 amendment's slices have no tracker items yet.** Staged 2026-12-19. The brief,
+  design and contract say the CV and portfolio leave this site, `/cv/` and `/portfolio/` become
   redirect documents, and the masthead comes from the shared package; the tree still serves both routes
-  and its own masthead, and nothing goes red until slices exist. `/slices` owns the breakdown. The work
-  it has to carry: withdraw the CV and portfolio documents, validators, composers, error codes and
-  tests; adopt the masthead package once it is published; emit the two redirect documents (`R8`) and
-  extend `V2`, `V4`, `V11` and `V13` to them; resolve `U12` first, since it is an input (`U13` is closed).
-  This is the carrier `agent.md` § *Drift* requires for an amendment with no open slice.
+  and its own masthead. `30-slices.md` carries the work as `S21` (the redirect documents, `R8`, with
+  `V2`, `V4`, `V11` and `V13` extended to them), `S22` (withdrawing the CV and portfolio documents,
+  validators, composers, error codes and tests) and `S23` (adopting the masthead package, whose first
+  check settles `U12`). `/track` opens their issues, and this item comes out when it does. Until then
+  this is the carrier `agent.md` § *Drift* requires for an amendment with no tracked item.
 
 ---
+
+### 2026-12-19 — The masthead keeps its CV and Portfolio entries until `S23`
+Context: after `S21` and `S22`, the masthead written by `src/composition/header.ts` still links CV to
+`/cv/` and Portfolio to `/portfolio/`, and both are now redirects to `https://portfolio.subzerodev.com/`.
+`S23` replaces that masthead whole, but it waits on the package's first release, which has no date.
+Chosen: on the owner's ruling, both entries stay as they are until `S23`, reaching the Portfolio site
+through the redirects. `S21` and `S22` say so in their *Out of scope*.
+Rejected: **Dropping CV and pointing Portfolio straight at `portfolio.subzerodev.com` in `S22`** (the
+shape before `S18`): it removes a hop and a duplicate destination, but `S23` deletes the work.
+Reversibility: cheap. Two entries in a file `S23` deletes.
+
+### 2026-12-19 — `X2` admits `pageHeadingClass`
+Context: `X2` closed Composition's imports from the masthead package to `renderMasthead`,
+`renderEcosystemRow` and their types, while `20-contract.md` § *Composition*, `10-design.md` and `U12`
+all have the apex's section headings carry the package's `pageHeadingClass`. Found by `/slices` while
+writing `S23.9`; `S23` could not satisfy both.
+Chosen: on the owner's ruling, `X2`'s list gains `pageHeadingClass`. Nothing else in `X2` changes.
+Rejected: **Dropping the class from the apex's headings**: the headings would match the other two
+sites by convention only, which is the drift the package exists to end. **Leaving it for `S23` to stop
+on**: the slice would halt at its first check to ask something answerable now.
+Reversibility: cheap. One name in one invariant.
+
+### 2026-12-19 — The redirect documents' title and link text are the target address
+Context: `R8` requires each redirect document to be a complete HTML document with one body link, and a
+complete document needs a `<title>`. Both strings are copy, and the standing copy condition under
+`30-slices.md` § `S13` would stop `S21` to ask for them.
+Chosen: on the owner's ruling, the `<title>` and the link text of both documents are each exactly the
+target address, `https://portfolio.subzerodev.com/`. No other copy is written, so `redirectDocumentFor`
+interpolates the target and nothing else, as `20-contract.md` § *Artifact* states. `S21.2` asserts it.
+Rejected: **Short fixed wording supplied by the owner**: on-voice text for a page shown for an instant,
+which is a third string to keep in step for no visible gain. **On-voice copy written by the
+implementer**: an exception to the standing copy condition for two strings nobody reads.
+Reversibility: cheap. Two strings in one pure function.
 
 ### 2026-12-19 — The CV and portfolio leave this site; `/cv/` and `/portfolio/` become redirect documents
 Context: on 2026-08-21 the CV and the technology portfolio became routes of this site, as hand
