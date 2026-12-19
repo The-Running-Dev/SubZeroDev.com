@@ -59,6 +59,91 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   for a `/contract` ruling: either the attestation's `V5` assertion moves back in front of the push,
   or the contract accepts the environment approval as the gate and the attestation job as its record.
 
+- **`30-slices.md` carries no slice for the 2026-12-19 amendment.** Staged 2026-12-19. The brief,
+  design and contract now say the CV and portfolio leave this site, `/cv/` and `/portfolio/` become
+  redirect documents, and the masthead comes from the shared package; the tree still serves both routes
+  and its own masthead, and nothing goes red until slices exist. `/slices` owns the breakdown. The work
+  it has to carry: withdraw the CV and portfolio documents, validators, composers, error codes and
+  tests; adopt the masthead package once it is published; emit the two redirect documents (`R8`) and
+  extend `V2`, `V4`, `V11` and `V13` to them; resolve `U12` and `U13` first, since both are inputs.
+  This is the carrier `agent.md` § *Drift* requires for an amendment with no open slice.
+
+---
+
+### 2026-12-19 — The CV and portfolio leave this site; `/cv/` and `/portfolio/` become redirect documents
+Context: on 2026-08-21 the CV and the technology portfolio became routes of this site, as hand
+transcriptions of documents in sibling repositories that nothing could keep in step. Since then the
+`Data` repository's `config/portfolio/cvData.yml` has become the owner's canonical CV, and it already
+differs from both the `Portfolio` repository's copy and this site's transcription: three CVs exist and
+none is checked against another. The owner decided on 2026-12-19 that the CV and portfolio live only
+on `portfolio.subzerodev.com`, built from the `Data` repository, and that this site links out. **This
+reverses the 2026-08-21 entry "`/cv/` and `/portfolio/` become routes of this site"**, whose rejected
+option "keeping both on `portfolio.subzerodev.com` and linking out" is now the chosen one.
+Chosen: `RoutePath` narrows back to `"/" | "/404/"`. The two content documents, their validators,
+composers, the nine CV and portfolio `ContentErrorCode` members, the `Person` JSON-LD block, `C18`,
+`X11` and `U11` are withdrawn; ids are retired, never reused. `X1`'s derivation half applies to every
+route again, so the brief and the contract agree on it without a brief edit. `/cv/` and `/portfolio/`
+stay addressable as two **redirect documents** that Artifact writes after the build, each an instant
+`meta` refresh to its counterpart on `portfolio.subzerodev.com` plus a plain link to the same address
+(`R8`). The brief admits that one load-triggered navigation per document, scoped to those two.
+`checkedLinks` keeps `CheckedLink`, `sourceUrl` and the exemption mechanism, and swaps its CV half for
+the two redirect targets and the masthead package's ecosystem addresses.
+Rejected: **Keeping the routes and reading the CV from the `Data` repository at build time** — a
+build-time read of another repository's tree, which the brief forbids, and it would still leave this
+site restating another site. **Keeping the transcription and adding a drift check** — the check needs
+the same forbidden read. **Removing the paths with no redirect** — every inbound link to
+`subzerodev.com/cv/` breaks. **Link-only "moved" pages** — no brief change, but a visitor has to click
+through, which reads as a dead end. **A server `301` on the container** — Pages cannot serve one, so
+the two targets would answer the same path differently and `V11` could not compare them. **Redirect
+routes declared through the package** — its head metadata is a closed set with no field for a `meta`
+refresh, the same fact that made the build marker Artifact's.
+Reversibility: expensive. Restoring the routes means re-transcribing two documents and re-adding the
+surface this entry withdraws, which took five slices the first time.
+
+### 2026-12-19 — The masthead comes from one shared package, `subzerodev-platform-ui-masthead`
+Context: this site, the Journal and the Portfolio site each carry their own copy of the same masthead,
+and the three have drifted in brand, link set and styling. The owner decided that the masthead and the
+page-level headings match across all three, that each site keeps its own brand name ("SubZeroDev",
+"SubZeroDev Journal", "SubZeroDev Portfolio"), that this site keeps its section tabs as its local
+navigation row, and that the shared source is a versioned package. The brief's non-goal "no new
+cross-repo contract" forbade exactly this, so the brief is amended to admit this one package by name.
+Chosen: a new repository, `SubZeroDev.Platform.UI.Masthead`, publishing
+`subzerodev-platform-ui-masthead` to the public npm registry, which is where
+`subzerodev-platform-ui-landing-page` and `subzerodev-data-json` already come from. Semantic
+versioning; a release is a version tag in that repository, published by its own CI. This site pins an
+exact version, as it pins its other two packages, so a masthead release reaches this site only through
+a pull request that bumps the pin and runs every gate. The package is consumed **at build time only**:
+one pure function returns the masthead as an HTML string and its stylesheet as a CSS string, which
+Composition inlines; a thin React wrapper over the same function serves the two Docusaurus sites. The
+package owns the markup, the CSS, the ecosystem link row and a page-heading class; this site passes in
+its brand, its meta line (the derived since-year, which `X1` forbids typing), its slogan and its
+section tabs. Its CSS is namespaced under one fixed class prefix and must satisfy `P1`, `P3` and `P5`;
+`P2` and `P4` are checked here over what it emits, as over the rest of the page.
+Rejected: **Folding the masthead into the landing-page package** — no new repository, but the Journal
+and the Portfolio site would depend on a package that owns this site's bundler, for a header.
+**Shipping a static HTML fragment and CSS file with slots** — no code, but each site fills the slots
+by string replacement, which nothing type-checks. **A caret version range** — a masthead release would
+reach this site on install without passing this site's gates. **A runtime include from a CDN** — one
+release updates every site at once, and breaks the brief's no-load-triggered-request non-goal on every
+document. **GitHub Packages as the registry** — it needs an authentication token to install even a
+public package, which neither existing package needs. **A git dependency** — the brief forbids one by
+name. **Three copies kept in step by hand** — the status quo, and how the three drifted.
+Reversibility: moderate. Inlining the package's output back into Composition is one slice; the cost is
+that the three mastheads start drifting again.
+
+### 2026-12-19 — The routes come out without waiting for `portfolio.subzerodev.com` to serve the material
+Context: removing `/cv/` and `/portfolio/` could be ordered behind the Portfolio site serving the CV
+from the `Data` repository, so that a redirect never lands on a page without it. The recommendation
+put to the owner was to order it that way.
+Chosen: the owner's ruling is that removal is **not** ordered behind the Portfolio site. The slices
+that withdraw the routes may land before it serves the CV.
+Rejected: **ordering removal behind the Portfolio site going live**, the recommended option, declined
+by the owner. Recorded as known and retained so it is not rediscovered as a defect: for as long as
+the Portfolio site lags, a visitor following an old `/cv/` link reaches a page that may not show the
+CV, and `V4` will stay green throughout, because it checks only that the target answers.
+Reversibility: cheap — a slice can still be held until the Portfolio site is ready, without any
+document change.
+
 ---
 
 ### 2026-12-12 — The stack leaves proxy-net for a network of its own
