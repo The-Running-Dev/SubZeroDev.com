@@ -93,7 +93,9 @@ links to `./`. **On the owner's ruling, this site passes no `extraCss` and no ra
 asserts it, so `U12`'s eight obligations, now stated over the package's own output, cover every
 masthead byte this site inlines. Content reads the preset's list, not the core's, for `checkedLinks`.
 `U12`'s scaffold names are this site's reading of the plan and precede the package's own contract; a
-rename there is an amendment here, as `U12` already said of any differing surface.
+rename there is an amendment here, as `U12` already said of any differing surface. On the owner's
+ruling, `S23` is amended in the same change so its criteria are the carrier: `S23.3`, `S23.4`, `S23.8`
+and `S23.9` follow the new surface, and `S23.12` asserts the no-injection clause.
 Rejected: **This site using `extraCss` or the slots and owning them**: `P1`–`P6`, `X4` and `V13`
 already run over the stylesheet whatever its source, but slot markup would need checks this site does
 not have, for injection points it has no use for — no colour modes, no interactive controls, and tabs
