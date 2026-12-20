@@ -232,8 +232,8 @@ govern.** It supplies four values:
 | slogan | `primarySlogan` | It is one of the two named copy constants above, chosen here |
 | local navigation | the apex's four section tabs | The tabs select this document's own sections, and nothing outside this document knows them |
 
-Beside those four it passes the preset's ecosystem list and the preset's theme, unchanged apart from
-one flag.
+Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
+preset's dark theme, because this site is dark-first and has no light mode.
 
 **The ecosystem link row is the one rendered content this site takes from another repository**, and
 it is that exception, rather than the package as code, that the brief amendment is about. The row names
@@ -458,8 +458,17 @@ between 2026-08-08 and 2026-08-10; see *Alternatives considered*.
 hands the core this site's four values, the preset's ecosystem list with this site's entry flagged
 current, and the preset's theme (*Data model* § *Masthead*), and puts the HTML it gets back at the top
 of the body and the CSS beside Presentation's stylesheet. It passes no `extraCss` and no slot. Its
-page-level headings carry the package's heading class. The footer repeats the ecosystem row from the
-same core function and the same flagged list, not from a second list. The CV and portfolio compositions that used to share the identity block went with the
+page-level headings carry the package's heading class. **The input is validated before any build
+runs** (owner, 2026-12-20): the package returns errors rather than throwing, and a test in the stage
+every build job needs renders the exact input the apex uses and fails with each error's field path, so
+a preset or pin bump that the package rejects goes red on its pull request rather than in the build
+(`20-contract.md` § `X13`). The composition throws on an error only as a backstop.
+
+**The footer's outbound row is this site's markup** (owner, 2026-12-20). The package renders no footer
+and its preset does not carry the GitHub account, so Composition renders the footer row itself, with
+its own link primitives: the preset's sites in order, the current one marked, then a *Projects* link
+to `sourceUrl`. Its site entries come from the same flagged list the masthead uses, never a second
+list, and `sourceUrl` was already in `checkedLinks`. The CV and portfolio compositions that used to share the identity block went with the
 2026-12-19 amendment.
 
 **Adapter** — owns the **source declarations**, the route declarations, their static head metadata, and
@@ -1368,6 +1377,16 @@ end.
 **Rejected — the preset in its own package.** A second repository, a second version and a second pin
 on every site, for a list and a handful of values that only make sense beside the core that renders
 them.
+
+**Rejected — the footer dropping the GitHub link, or the sibling sites.** The page is this site's
+route to the work, and the GitHub account is the one route to every repository; dropping the sites
+from the footer saves a few lines and changes the page's shape for no gain. **Rejected — asking the
+package for a standalone row renderer**: its brief keeps it to the masthead, and the footer row would
+still need the GitHub link the preset does not carry.
+
+**Rejected — `composeApex` failing the build on an invalid masthead input, or Adapter validating it at
+load time.** Either surfaces the fault only once a build starts. A test in the stage every build needs
+names the same errors on the pull request instead.
 
 **Rejected — this site using `extraCss` or the raw-HTML slots.** It needs neither, and either would put
 bytes on this page that the package's escaping, no-fetch and prefix guarantees do not cover, so this
