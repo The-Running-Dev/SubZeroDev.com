@@ -70,6 +70,57 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-20 — The masthead package is general-purpose; this site uses its SubZeroDev preset and injects nothing
+Context: on 2026-12-20 the owner amended the 2026-12-19 package decision: the masthead package is
+general-purpose rather than SubZeroDev's own, with its styles and its content injectable. The Journal
+needs that anyway — its light and dark modes and its React reading controls had nowhere to go in a
+package that owned the styles and the ecosystem row outright. The owner's package-level rulings, from
+the approved plan: the SubZeroDev preset (ecosystem list, theme values) ships in the same package at its
+own entry point; styles are typed theme tokens, validated and emitted as prefixed custom properties,
+plus an unvalidated `extraCss` string appended verbatim; content is escaped typed fields plus raw-HTML
+slots in the HTML renderer and React slots in the wrapper; the repository and npm names stay. That
+contradicted this site's brief (the package "owns ... its styles and the ecosystem link row"),
+`10-design.md` § *Masthead* and § *Module boundaries*, and `20-contract.md` § `U12`'s scaffold
+(`SiteId`, `site`, `renderEcosystemRow`) with `X2`, `X12`, `C17`, `C19` and `V4` behind it, and
+`S23.1` would have stopped on the difference. The plan also asked whether this site would use
+`extraCss` and the slots, because `U12`'s escaping, no-fetch and prefix obligations cannot cover bytes
+the package inserts verbatim.
+Chosen: the brief, design and contract describe a brand-free core plus a SubZeroDev preset. This site
+passes the core its four values, the preset's ecosystem list and the preset's theme. It marks its own
+ecosystem entry current by setting the core's per-entry flag on the entries whose address has this
+site's origin, which `composeApex` already takes; `X12` fails unless exactly one is marked. The brand
+links to `./`. **On the owner's ruling, this site passes no `extraCss` and no raw-HTML slot**, and `X12`
+asserts it, so `U12`'s eight obligations, now stated over the package's own output, cover every
+masthead byte this site inlines. Content reads the preset's list, not the core's, for `checkedLinks`.
+`U12`'s scaffold follows the package's draft contract of the same day (shared project files,
+`masthead-package/design/20-contract.md`); a difference in the committed one is an amendment here, as
+`U12` already said of any differing surface. That draft returns errors from `renderMasthead` rather
+than throwing, has no standalone ecosystem-row function, and leaves the GitHub account out of the
+preset, which raised two more rulings the owner gave the same day. **The masthead input is validated by
+a test before any build** (`X13`): Composition exports `apexMastheadInput`, the test renders exactly
+that value against the pinned package and names every error's code and path, and `composeApex` throws
+only as a backstop. **The footer's outbound row is this site's markup**: the preset's sites in order,
+the current one marked through `link-current`, then a `Projects` link to `sourceUrl`. On the owner's
+ruling, `S23` is amended in the same change so its criteria are the carrier: `S23.3`, `S23.4`, `S23.8`
+and `S23.9` follow the new surface, `S23.12` asserts the no-injection clause and `S23.13` the
+validation gate.
+Rejected: **`composeApex` failing the build on an error result, or Adapter validating the input at
+load time**: either reports the fault only once a build starts; the owner wanted a validation check
+first. **The footer dropping the GitHub link, or carrying only the quote**: the page would lose its one
+route to every repository. **Asking the package for a footer-row renderer**: the package's brief
+excludes a footer, and the row needs the GitHub link the preset does not carry. **This site using
+`extraCss` or the slots and owning them**: `P1`–`P6`, `X4` and `V13`
+already run over the stylesheet whatever its source, but slot markup would need checks this site does
+not have, for injection points it has no use for — no colour modes, no interactive controls, and tabs
+that fit the typed field. **Keeping `SiteId` in the core**: three SubZeroDev site names are the
+knowledge a general-purpose core must not carry. **A preset-side helper keyed by a site name**: it
+moves the union into the preset and makes this site depend on a second name list, where the origin
+it already holds answers the question. **Brand linking to the absolute origin**: an HTTP address that
+`C17` would then have to cover, and wrong on a Pages preview not served at the origin. **Brand linking
+to `/`**: wrong on a Pages preview served under a path.
+Reversibility: cheap while `S23` has not started — prose and a scaffold. Using an injection point later
+is an `X12` amendment plus whatever checks slot markup would need.
+
 ### 2026-12-19 — The masthead keeps its CV and Portfolio entries until `S23`
 Context: after `S21` and `S22`, the masthead written by `src/composition/header.ts` still links CV to
 `/cv/` and Portfolio to `/portfolio/`, and both are now redirects to `https://portfolio.subzerodev.com/`.

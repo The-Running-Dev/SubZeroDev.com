@@ -12,6 +12,10 @@
 > `portfolio.subzerodev.com`, `/cv/` and `/portfolio/` become redirect documents, and the masthead
 > comes from one shared package. The wording of each amended clause is a model's, as above.
 
+> **Amended 2026-12-20**, on decisions I gave in session: the masthead package is general-purpose
+> rather than SubZeroDev's own, and the ecosystem link row and the shared look come from its SubZeroDev
+> preset. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -55,17 +59,19 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   the clause above as written.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
-  The masthead package's ecosystem link row, admitted under the next clause, is the one exception
-  (amended 2026-12-19).
+  The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next
+  clause, is the one exception (amended 2026-12-19; the preset named 2026-12-20).
 - **No new cross-repo contract.** Projects do not publish a manifest for this site to consume.
 
   **One exception, named rather than general** (amended 2026-12-19): the shared masthead package, the
   single source of the masthead that this site, the Journal and the Portfolio site all render. It is a
   versioned package pinned to an exact version and consumed at build time only, the way this site
-  already consumes the landing-page package. It owns the masthead's markup, its styles and the
-  ecosystem link row; this site supplies its own brand, meta line, slogan and section tabs. The
-  ecosystem link row is therefore the one piece of rendered content this site takes from another
-  repository. The project list, every page's copy and every derived figure stay hand-authored or
+  already consumes the landing-page package. It is general-purpose (amended 2026-12-20): its core
+  owns the masthead's markup and its structural styles and knows nothing about SubZeroDev, and a
+  SubZeroDev preset in the same package carries the ecosystem link row and the theme values the three
+  sites share. This site renders the masthead with that preset and supplies its own brand, meta line,
+  slogan and section tabs. The ecosystem link row is therefore the one piece of rendered content this
+  site takes from another repository. The project list, every page's copy and every derived figure stay hand-authored or
   derived here, and *no content derived from sibling repositories* still binds them. A second cross-repo contract needs its own
   amendment.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
@@ -125,7 +131,8 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   redirect, and is served with identical bytes by both publication targets. Neither carries any CV or
   portfolio content.
 - **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
-  rendered by the shared masthead package at the exact pinned version, carries the brand
+  rendered by the shared masthead package at the exact pinned version, with its SubZeroDev preset's
+  ecosystem row and theme (amended 2026-12-20), carries the brand
   `SubZeroDev`, and uses the apex's own section tabs as its local navigation row. The page-level
   headings follow the same shared style. The legibility, motion and keyboard requirements below
   apply to the masthead as they apply to the rest of the page.

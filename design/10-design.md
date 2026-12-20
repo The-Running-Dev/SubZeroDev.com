@@ -214,22 +214,36 @@ owner's ruling is that the masthead and the page-level headings match across all
 shared source, published as a versioned package. `00-brief.md` admits that package by name as the one
 exception to its *no new cross-repo contract* non-goal.
 
-**The package owns the chrome, and this site owns every value in it that this site's rules govern.**
-The package defines the markup, the stylesheet, the ecosystem link row and the class the page-level
-headings carry. This site supplies four values:
+**The package is general-purpose, and that is new on 2026-12-20.** Its core owns the markup, the
+structural stylesheet — layout, spacing rhythm, responsive behaviour, focus styles, reduced-motion
+handling — and the class the page-level headings carry, and knows nothing about SubZeroDev. A
+SubZeroDev **preset**, shipped in the same package at its own entry point, carries the two things the
+three sites must share to match: the ecosystem link list and the theme values. The core takes its
+content as typed fields it escapes, its look as typed theme tokens it validates, and offers two
+injection points this site does not use, described below.
+
+**This site renders the masthead with the preset, and owns every value in it that this site's rules
+govern.** It supplies four values:
 
 | Value | Source here | Why it cannot be the package's |
 |---|---|---|
-| brand | `SubZeroDev`, a constant | Brand names are site-specific by ruling: the Journal and the Portfolio site carry their own |
+| brand | `SubZeroDev`, a constant, linking to `./` | Brand names are site-specific by ruling: the Journal and the Portfolio site carry their own. The link is relative because the apex is the root of the published tree on both targets, and the Pages preview may not be served at a host root |
 | meta line | *Professional uncertainty since* the derived `sinceYear` | `X1` forbids typing the year. It is derived from this site's inventory, which no other repository holds |
 | slogan | `primarySlogan` | It is one of the two named copy constants above, chosen here |
 | local navigation | the apex's four section tabs | The tabs select this document's own sections, and nothing outside this document knows them |
 
+Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
+preset's dark theme, because this site is dark-first and has no light mode.
+
 **The ecosystem link row is the one rendered content this site takes from another repository**, and
 it is that exception, rather than the package as code, that the brief amendment is about. The row names
-the sibling sites and marks the one being rendered as current. Which entries it carries is the
-package's decision, which is the point of sharing it. Every address it carries is still checked here
-by `V4`, because a dead link on this page is this page's defect wherever the link was written.
+the sibling sites. Which entries it carries is the preset's decision, which is the point of sharing it.
+**Which entry is current is this site's**: the core marks an entry current by a flag on the entry, not
+by a site identifier it would have to know, so Composition sets that flag on the one preset entry whose
+address has this site's origin, and on no other. A preset that stops carrying such an entry, or carries
+two, makes `X12` fail rather than render a row with no current site. Every address the row carries is
+still checked here by `V4`, because a dead link on this page is this page's defect wherever the link was
+written.
 
 **It is consumed at build time and leaves no trace at runtime.** The package returns the masthead as
 an HTML string and its stylesheet as a CSS string. Composition puts both into the document it composes,
@@ -237,12 +251,25 @@ so the emitted document is exactly as self-contained as before: no linked styles
 font, no image. A package release that broke that would be caught by `V2` and `V13` before
 publication, as anything else on the page would.
 
-**Its styles are the package's and its obligations are this site's.** Matching mastheads need one
-stylesheet, so the masthead's colours, type and spacing come from the package rather than from
-Presentation's tokens, and Presentation's tokens govern everything below it. The brief's legibility,
+**Its styles are the package's and the preset's, and its obligations are this site's.** Matching
+mastheads need one look, so the masthead's structure comes from the core's stylesheet and its colours,
+type and spacing from the preset's theme tokens, never from Presentation's tokens, and Presentation's
+tokens govern everything below it. The core emits the tokens as custom properties under its own prefix
+and rejects a token value that could load or break out of the stylesheet. The brief's legibility,
 motion and keyboard requirements are page-wide, so `P1`–`P5` apply to what the package emits exactly as
 they apply to the primitives, and the checks run here. The package's class names share one fixed prefix
 no primitive uses, so the two stylesheets cannot reach each other's elements.
+
+**This site injects nothing into the masthead beyond those values, and that is a ruling, not an
+omission** (owner, 2026-12-20). The core accepts an `extraCss` string appended to its stylesheet
+verbatim, and raw-HTML slots — an aside and a local-navigation replacement — inserted verbatim. Both
+exist for consumers whose needs a typed field cannot carry, the Journal's reading controls and its own
+navigation row being the case in hand, and the
+package's guarantees deliberately do not cover them: whatever goes in is the consumer's to escape and
+gate. This site has no colour modes and no interactive controls, and its tabs fit the typed local
+navigation field, so it passes neither, and `X12` asserts that it does not. That keeps every byte of
+the masthead this site inlines inside the package's own guarantees (`20-contract.md` § `U12`) as well
+as inside this site's gates.
 
 ### Redirect documents
 
@@ -304,10 +331,11 @@ A `Route` carries:
 
 **The masthead is the shared package's, and only the apex carries it.** The miss route carries none;
 it is the one document with no way back except its own single link, and the redirect documents carry
-none because nothing is read on them. The ecosystem row marks this site as the current one. The
+none because nothing is read on them. The ecosystem row marks this site as the current one, on the
+flag Composition sets (*Masthead* above). The
 masthead that preceded it carried up to five outbound entries, two of them this site's own `/cv/` and
 `/portfolio/`, and its Blog entry was looked up in the inventory; all of that went with the 2026-12-19
-amendment, and the row's entries are the package's.
+amendment, and the row's entries are the preset's.
 
 There is deliberately **no `<noscript>` content**. `<noscript>` renders precisely when scripting is
 off; on a document that needs no scripting there is no fallback for it to describe. The brief's
@@ -379,12 +407,12 @@ split is deliberate — JSON makes strings and numbers available, and nothing el
 
 **Content also owns the one enumeration of what the link gate checks.** `checkedLinks` collects the
 inventory's resolved homes, `sourceUrl`, the two redirect targets and every address in the masthead
-package's ecosystem row, less the addresses `linkCheckExemptions` names, and it is the only such list.
+package's preset ecosystem list, less the addresses `linkCheckExemptions` names, and it is the only such list.
 That is where it belongs for the reason every URL here belongs to Content — a URL is data — and it is
 what brought `sourceUrl` inside `V4` on 2026-08-21, which the 2026-08-07 ruling knowingly left outside
 when the exposure was one link. The CV's outbound addresses were the rest of that widening and left
-with the CV on 2026-12-19. **Reading the ecosystem row's addresses is Content's one import from the
-masthead package**: the row is rendered from the package, so the package is the only place its
+with the CV on 2026-12-19. **Reading the preset's ecosystem list is Content's one import from the
+masthead package**: the row is rendered from that list, so the preset is the only place its
 addresses are written, and a second copy here would be a list nothing compares to the first. The
 exemption set belongs to the same enumeration for the same reason: an exemption applied anywhere else
 is a second answer to what the gate covers.
@@ -427,10 +455,20 @@ class and states nothing about the outcome. A third composition and a fold acros
 between 2026-08-08 and 2026-08-10; see *Alternatives considered*.
 
 **The apex composition renders the masthead through the package and states nothing about it.** It
-hands the package this site's four values (*Data model* § *Masthead*) and puts the HTML it gets back
-at the top of the body and the CSS beside Presentation's stylesheet. Its page-level headings carry
-the package's heading class. The footer repeats the ecosystem row from the same package, not from a
-second list. The CV and portfolio compositions that used to share the identity block went with the
+hands the core this site's four values, the preset's ecosystem list with this site's entry flagged
+current, and the preset's theme (*Data model* § *Masthead*), and puts the HTML it gets back at the top
+of the body and the CSS beside Presentation's stylesheet. It passes no `extraCss` and no slot. Its
+page-level headings carry the package's heading class. **The input is validated before any build
+runs** (owner, 2026-12-20): the package returns errors rather than throwing, and a test in the stage
+every build job needs renders the exact input the apex uses and fails with each error's field path, so
+a preset or pin bump that the package rejects goes red on its pull request rather than in the build
+(`20-contract.md` § `X13`). The composition throws on an error only as a backstop.
+
+**The footer's outbound row is this site's markup** (owner, 2026-12-20). The package renders no footer
+and its preset does not carry the GitHub account, so Composition renders the footer row itself, with
+its own link primitives: the preset's sites in order, the current one marked, then a *Projects* link
+to `sourceUrl`. Its site entries come from the same flagged list the masthead uses, never a second
+list, and `sourceUrl` was already in `checkedLinks`. The CV and portfolio compositions that used to share the identity block went with the
 2026-12-19 amendment.
 
 **Adapter** — owns the **source declarations**, the route declarations, their static head metadata, and
@@ -494,16 +532,18 @@ reused by another commit: the CI provider records the approver, the run and the 
 while the value this repository reads back from that record carries the commit and the approver — see
 [`20-contract.md`](20-contract.md) § `U3`. Exposes nothing.
 
-**External: the masthead package, `subzerodev-platform-ui-masthead`** — owns the masthead's markup,
-its stylesheet, the ecosystem link row and the page-heading class, shared with the Journal and the
-Portfolio site. Added 2026-12-19. It lives in its own repository,
+**External: the masthead package, `subzerodev-platform-ui-masthead`** — a general-purpose masthead,
+shared with the Journal and the Portfolio site. Its core owns the masthead's markup, its structural
+stylesheet and the page-heading class; its SubZeroDev preset, at a separate entry point, owns the
+ecosystem link list and the shared theme values. Added 2026-12-19; general-purpose since 2026-12-20. It lives in its own repository,
 `SubZeroDev.Platform.UI.Masthead`, and is published to the public npm registry, where the other two
 packages this site consumes already come from. A release is a version tag in that repository,
 published by that repository's own CI, under semantic versioning. **This site pins an exact version**,
 so a masthead release reaches this site only through a pull request that bumps the pin and passes every
 gate here; a range would let a release arrive on install without passing them. It is pure: a function
-of this site's four values returns an HTML string and a CSS string, and the Docusaurus sites use a thin
-React wrapper over the same function. Its surface as this site depends on it is in
+of its input returns an HTML string and a CSS string, and the Docusaurus sites use a thin React wrapper
+over the same function, on its own entry point, which takes React nodes in the slots this site leaves
+empty. Its surface as this site depends on it is in
 [`20-contract.md`](20-contract.md) § `U12`, because the package has not been published yet.
 
 **External: `SubZeroDev.Platform.UI.LandingPage`** — owns the build mechanism: the Vite invocation,
@@ -532,7 +572,7 @@ shown separately because the package CLI loads repository entries rather than be
 import.
 
 ```
-Content ──────► Masthead package (ecosystem addresses only)
+Content ──────► Masthead package (the preset's ecosystem list only)
 Presentation ─► Content (Branded)
 Composition ──► Content, Presentation, Masthead package
 Adapter ──────► Composition, External package, Content (two document validators, parseCommitId),
@@ -860,7 +900,7 @@ dying after deploy.
 up.
 
 **Detected by:** a link check over every `CheckedLink` — the inventory's resolved homes, `sourceUrl`,
-the two redirect targets and the masthead package's ecosystem addresses, other than the addresses
+the two redirect targets and the masthead package's preset ecosystem addresses, other than the addresses
 `linkCheckExemptions` names. In CI
 it runs after the network-free build and gates the release, not artifact construction or the Pages
 preview. It proves the
@@ -929,15 +969,18 @@ read as covering both.
 
 ### The masthead package is unavailable, drifts, or emits something this site forbids
 
-**What fails:** a pinned version disappears from the registry; a release changes the markup or the
-ecosystem row in a way this site did not expect; or a release emits something the brief forbids here —
-a linked font, an image, a script, motion under `reduce`, a colour that fails contrast.
+**What fails:** a pinned version disappears from the registry; a release changes the markup, the
+preset's ecosystem list or its theme in a way this site did not expect — including dropping or
+duplicating the entry for this site; or a release emits something the brief forbids here — a linked
+font, an image, a script, motion under `reduce`, a colour that fails contrast.
 
 **Detected by:** the exact pin and the lockfile, for the first two. A clean install resolving anything
 else fails, and a new version arrives only through a pull request that bumps the pin. For the third,
 the gates every document already passes: `V2` and `V13` for anything fetched or executed, `X4` for
 classes and selectors that disagree, `P2`–`P4` for legibility, motion and keyboard order, and `V4` for
-an ecosystem address that does not answer.
+an ecosystem address that does not answer. `X12` for a preset list in which this site's origin is
+not exactly one entry's. The package's own guarantees do not extend to `extraCss` or slot content,
+and that gap does not reach this site because it passes neither (`X12`).
 
 **Response:** the build or the gate fails and the pin is not bumped. The fix is a package release, not
 a local patch, because a local patch is the fourth copy this package exists to remove.
@@ -1317,6 +1360,42 @@ to remember.
 **Rejected — a runtime include from a CDN.** One release would update every site at once. It is a
 load-triggered request on every document, which the brief forbids, and it would put a page's masthead
 outside every gate this site runs.
+
+### A general-purpose package with a SubZeroDev preset, rather than a SubZeroDev-only package
+
+**Chosen:** a core that knows nothing about SubZeroDev, taking content as escaped typed fields and its
+look as validated theme tokens, plus a SubZeroDev preset in the same package carrying the ecosystem
+list and the theme values. This site uses the core with the preset and neither injection point. Settled
+with the owner on 2026-12-20, amending the 2026-12-19 shape in which the package owned the styles and
+the ecosystem row outright.
+
+**Rejected — the 2026-12-19 shape, a package that owns the styles and the row.** Simplest for this
+site, but the Journal's light and dark modes and its React reading controls have nowhere to go in it,
+so the Journal would either fork the masthead or not adopt it, which is the drift the package exists to
+end.
+
+**Rejected — the preset in its own package.** A second repository, a second version and a second pin
+on every site, for a list and a handful of values that only make sense beside the core that renders
+them.
+
+**Rejected — the footer dropping the GitHub link, or the sibling sites.** The page is this site's
+route to the work, and the GitHub account is the one route to every repository; dropping the sites
+from the footer saves a few lines and changes the page's shape for no gain. **Rejected — asking the
+package for a standalone row renderer**: its brief keeps it to the masthead, and the footer row would
+still need the GitHub link the preset does not carry.
+
+**Rejected — `composeApex` failing the build on an invalid masthead input, or Adapter validating it at
+load time.** Either surfaces the fault only once a build starts. A test in the stage every build needs
+names the same errors on the pull request instead.
+
+**Rejected — this site using `extraCss` or the raw-HTML slots.** It needs neither, and either would put
+bytes on this page that the package's escaping, no-fetch and prefix guarantees do not cover, so this
+site would have to restate those guarantees as its own and gate slot markup it currently has no check
+for. If it ever needs one, that is a contract amendment to `X12`, not an implementer's call.
+
+**Rejected — a site identifier in the core, as the 2026-12-19 scaffold had.** A union of three
+SubZeroDev site names is exactly the knowledge a general-purpose core must not carry. A flag on the
+entry lets each consumer say which entry is current from what it already knows — here, its origin.
 
 ### Redirect documents, rather than keeping the routes or redirecting on the server
 
