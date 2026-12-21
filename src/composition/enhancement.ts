@@ -190,8 +190,8 @@ export function enhancementScript(): string {
           "font-size:0.72rem;letter-spacing:0.1em;color:var(--rule);";
 
         paragraph.style.cssText =
-          "margin:0;font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.35;" +
-          "letter-spacing:-0.015em;font-weight:500;text-align:" +
+          "margin:0;font-size:1rem;line-height:1.65;" +
+          "text-align:" +
           (toTheLeft ? "left;" : "right;color:var(--fg-muted);");
 
         row.appendChild(num);
@@ -438,8 +438,7 @@ export function enhancementScript(): string {
       searchInput.style.cssText =
         "width:100%;background:transparent;border:1px solid var(--rule);" +
         "border-radius:0.4rem;padding:0.55rem 0.7rem;color:var(--fg);" +
-        "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-        "font-size:0.85rem;letter-spacing:0.04em;";
+        "font-family:var(--font-sans);font-size:0.85rem;";
       controls.appendChild(searchInput);
 
       var chipsWrap = doc.createElement("div");

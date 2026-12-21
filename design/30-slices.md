@@ -850,8 +850,8 @@ waits on something outside this repository: the masthead package's first publish
 (`U12`). `S24` was added 2026-12-21 for a gap `S23` left, and `S25` the same day for the masthead audit the
 package released in 0.0.4. `S26` and `S27` were added the same day for the owner's ask that the apex's
 header and spacing match the Journal's; `S26` changes no contract surface but the primitive set, and
-`S27` carries its own contract amendments ([`90-decisions.md`](90-decisions.md), 2026-12-21). The next
-allocated slice is `S28`.
+`S27` carries its own contract amendments ([`90-decisions.md`](90-decisions.md), 2026-12-21). `S28` followed the
+same day, for the owner's ask that the apex's type match the Journal's. The next allocated slice is `S29`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1126,6 +1126,7 @@ Out of scope: The light theme and the text-size control, which are [`S27`](#s27-
 The manifesto's alternating left-and-right lines. The body font: the Journal sets Verdana for prose
 and this site sets `--font-sans`; only the headings, through the package's token, now match. Any
 change to the masthead package or to `X12`: the inset stays `"0"` and the page pads its own sides.
+**The body-font and manifesto-line exclusions were lifted the same day by [`S28`](#s28--the-apexs-type-matches-the-journals)**, on the owner's ask that the apex look as much like the Journal as it can; the layout of the alternating lines is unchanged.
 
 ---
 
@@ -1167,6 +1168,37 @@ Out of scope: Following `prefers-color-scheme` when nothing is stored; the Journ
 regardless, and so does this site. Sharing the choice with the Journal, which is another origin. The
 Journal's focus-mode control, which has no use on a page without side columns.
 
+
+---
+
+## S28 — The apex's type matches the Journal's
+
+Delivers: A reader moving between the apex and the Journal sees the same typeface, the same prose
+size and spacing, the same weight and tightness in page headings, and the same centred footer, so the
+two read as one site. The apex's own components (the manifesto's alternating lines, the stage
+filter chips, the testimonial cards) keep their layout, which has no Journal counterpart.
+
+Touches: Presentation — `src/presentation/stylesheet.ts`: `--font-sans` becomes `Verdana, Geneva,
+sans-serif`. `src/presentation/primitives.ts`: `page`'s line height `1.65`, `h2` at weight 800 and
+`-0.025em`, `h3` and `h4` adjusted, the footer a centred column with its quote at `1rem` and its
+links at `--step--1`, and an `entry`'s text other than its meta line muted. Composition —
+`src/composition/enhancement.ts`: the manifesto lines at `1rem` on `1.65` in normal weight, and the
+stage filter's search box in `--font-sans`. `src/composition/reading-controls.ts`: the size button at
+the Journal's size. Contract — the `--font-sans` ruling of 2026-08-07 is superseded in
+`90-decisions.md`; `20-contract.md` describes the token as a stack of locally-resolved faces, which
+still holds. Tests — the build-shard test for this slice.
+
+Depends on: S26, S27.
+
+Acceptance:
+  - S28.1 In a browser, prose, section headings and the footer quote compute to `Verdana, Geneva, sans-serif`, the Journal's face; no webfont is referenced (`P1`).
+  - S28.2 A project entry's description computes to 18px on a 29.7px line, weight 400, in the muted text colour `rgb(154, 152, 159)` in dark — the Journal's prose, measured on its home page 2026-12-21.
+  - S28.3 A section `h2` computes to weight 800 and a letter-spacing of `-0.025em`, as the Journal's page heading does; its size, face and line height are still the package's (`S26.3`).
+  - S28.4 The footer's text is centred and its box is wider than 80% of the viewport, at 1640px and at 390px.
+  - S28.5 The text-size button is within 1.5px of the Journal's 44.7 by 45.6px at both widths.
+  - S28.6 The test is demonstrated red, at both widths, by reverting `--font-sans` to the Inter stack (S28.1) and by removing the `h2` letter-spacing (S28.3); S28.2, S28.4 and S28.5 are not individually demonstrated.
+
+Out of scope: The manifesto's alternating layout, the stage filter chips and the testimonial cards, which have no Journal counterpart. The Journal's own search box and its blog-list layout. Self-hosting any face (`P1`).
 
 ---
 

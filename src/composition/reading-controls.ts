@@ -33,7 +33,8 @@ export const mastheadExtraCss = `.mh-masthead{line-height:1.65}
 .reading-controls button[hidden]{display:none}
 .reading-controls button:hover{border-color:var(--fg-muted)}
 .reading-controls button:focus-visible{outline:2px solid var(--mh-color-focus);outline-offset:2px}
-.reading-controls-size span{display:inline-flex;align-items:baseline;font-size:1.05rem;font-weight:700;line-height:1}
+.reading-controls .reading-controls-size{min-height:2.52rem}
+.reading-controls-size span{display:inline-flex;align-items:baseline;font-size:1.05rem}
 .reading-controls-size small{font-size:.7rem}
 .reading-controls-size[data-size="small"] span{font-size:.85rem}
 .reading-controls-size[data-size="large"] span{font-size:1.3rem}

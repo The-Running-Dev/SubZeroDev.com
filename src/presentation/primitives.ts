@@ -44,7 +44,7 @@ export const primitives: PrimitiveSet = {
   justify-content: flex-start;
   font-family: var(--font-sans);
   font-size: var(--step-0);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .page > .stack {
@@ -69,18 +69,19 @@ export const primitives: PrimitiveSet = {
 
 .page h2 {
   max-width: 56ch;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 .page h3 {
   font-size: clamp(1.15rem, 2vw, 1.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .page h4 {
-  font-size: clamp(1.05rem, 1.6vw, 1.1rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-size: 1.1rem;
+  line-height: 1.45;
 }
 
 .page section {
@@ -93,12 +94,22 @@ export const primitives: PrimitiveSet = {
 }
 
 .page footer {
-  max-width: 760px;
-  padding-bottom: var(--space-1);
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.page footer > div {
+  flex-direction: column;
+  align-items: center;
 }
 
 .page footer p {
-  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.page footer p + p {
+  font-size: var(--step--1);
   line-height: 1.4;
 }
 
@@ -128,6 +139,10 @@ export const primitives: PrimitiveSet = {
 .entry + .entry {
   padding-top: clamp(0.75rem, 1.5vw, 1.1rem);
   border-top: 1px solid var(--rule);
+}
+
+.entry > p:not(.meta) {
+  color: var(--fg-muted);
 }
 
 .entry > h3 {
