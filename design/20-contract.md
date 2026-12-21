@@ -72,6 +72,13 @@ neither `extraCss` nor a raw-HTML slot, so `U12`'s guarantees cover every masthe
 inlines, and that the footer's outbound row is this site's markup over the preset's list. `X13` is new:
 the masthead input is validated by a test before any build runs.
 
+**Amended 2026-12-21: `U12`'s scaffold follows the package's committed contract.** The package's
+contract moved from the project's shared files into its repository and was amended after review. Two
+differences reached this site's scaffold: the error-code union gains `text-empty` (blank brand text,
+link label or navigation label, adopted by the owner as the package's `P2`), and `Theme` takes the
+package's shape, a closed token set. No obligation changes, and no input this site passes is blank, so
+`X13` holds as written.
+
 ---
 
 ## Types
@@ -1897,10 +1904,10 @@ copy will be the package's published `exports`**; once it is published, this bec
 published surface that differs from it is a contract amendment for this site rather than something an
 implementing slice reconciles quietly.
 
-**This scaffold follows the package's draft contract** (the project's shared files,
-`masthead-package/design/20-contract.md`, as of 2026-12-20), reduced to what this site imports. That
-draft is not yet the package's committed contract. Where the committed one differs, that is the
-amendment the paragraph above describes; a rename alone changes none of the obligations below.
+**This scaffold follows the package's contract**, `design/20-contract.md` in
+`The-Running-Dev/SubZeroDev.Platform.UI.Masthead` as amended 2026-12-21, reduced to what this site
+imports. Where the published `exports` differ from it, that is the amendment the paragraph above
+describes; a rename alone changes none of the obligations below.
 
 ```ts
 // Core entry point: "subzerodev-platform-ui-masthead". Knows nothing about SubZeroDev.
@@ -1919,8 +1926,30 @@ export type MastheadContent = {
   readonly labels?: { readonly localNav?: string; readonly ecosystem?: string };
 };
 
-// Opaque: only the package's own constants and its validating constructor produce one.
-export type Theme = { readonly tokens: Readonly<Record<string, string>> };
+export type ThemeTokens = {
+  readonly colorBackground?: string;
+  readonly colorText?: string;
+  readonly colorTextMuted?: string;
+  readonly colorRule?: string;
+  readonly colorLink?: string;
+  readonly colorFocus?: string;
+  readonly fontBody?: string;
+  readonly fontMono?: string;
+  readonly sizeBrand?: string;
+  readonly sizeSlogan?: string;
+  readonly sizeSmall?: string;
+  readonly sizePageHeading?: string;
+  readonly spaceGutter?: string;
+  readonly spaceGap?: string;
+};
+
+// Branded and frozen at runtime: only the package's own constants and its validating constructor
+// produce one. This site uses only the preset's darkTheme.
+declare const validated: unique symbol;
+export type Theme = {
+  readonly [validated]: true;
+  readonly tokens: Readonly<Required<ThemeTokens>>;
+};
 
 export type MastheadInput = MastheadContent & {
   readonly theme?: Theme;
@@ -1931,7 +1960,12 @@ export type MastheadInput = MastheadContent & {
 export type RenderedMasthead = { readonly html: string; readonly css: string };
 
 export type MastheadError = {
-  readonly code: "token-invalid" | "href-scheme" | "current-not-unique" | "nav-conflict";
+  readonly code:
+    | "token-invalid"
+    | "href-scheme"
+    | "current-not-unique"
+    | "nav-conflict"
+    | "text-empty";
   readonly path: string;
   readonly message: string;
 };
