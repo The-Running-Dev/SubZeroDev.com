@@ -70,6 +70,20 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-21 — `U12`'s scaffold follows the package's committed contract
+Context: `U12`'s scaffold was written after the package's draft contract of 2026-12-20. A review of
+that contract amended it on 2026-12-21, and the owner adopted the package's `P2`: blank brand text,
+link labels and navigation labels are rejected with a new `text-empty` error. The amended contract also
+gives `Theme` a closed, branded token set where the scaffold had an open record. `S23.1` compares the
+published surface with this scaffold, so each difference would have stopped it.
+Chosen: the scaffold's error-code union gains `text-empty` and its `Theme` takes the package's shape,
+and the scaffold names the package repository's `design/20-contract.md` as what it follows. No
+obligation changes. This site passes no blank text, so `X13` holds as written.
+Rejected: **Leaving the scaffold until the release and letting `S23.1` stop on it**: the difference
+is already known, and `S23.1` would only rediscover it. **Keeping `Theme` as an open record because
+this site never builds one**: `S23.1` compares surfaces, not usage.
+Reversibility: cheap. Prose and a scaffold; nothing imports the package yet.
+
 ### 2026-12-20 — The masthead package is general-purpose; this site uses its SubZeroDev preset and injects nothing
 Context: on 2026-12-20 the owner amended the 2026-12-19 package decision: the masthead package is
 general-purpose rather than SubZeroDev's own, with its styles and its content injectable. The Journal
