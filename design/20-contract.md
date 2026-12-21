@@ -503,52 +503,9 @@ address. Modelling them as a union would put a branch in code that has none.
 
 ### The pitch deck
 
-A scaffold on the rule stated at the top of this document: nothing in the tree declares it yet. `S29`
-turns the first block into `src/content/pitch-deck.ts`.
-
-```ts
-export const pitchDeckSchemaVersion = 1;
-export const pitchDeckMaxBytes = 262144; // of the serialized JSON, in UTF-8. The only size limit there is
-
-export type DeckStatus = "available" | "preview" | "in-development" | "proposed" | "concept";
-export type DeckLayout = "title" | "statement" | "cards" | "columns" | "close";
-
-export type DeckLink = { readonly label: string; readonly href: string };
-export type DeckStep = { readonly label: string; readonly status?: DeckStatus };
-export type DeckItem = {
-  readonly title: string;
-  readonly status?: DeckStatus;
-  readonly text?: string;
-  readonly points?: readonly string[];
-  readonly links?: readonly DeckLink[];
-};
-export type DeckSection = {
-  readonly id: string;
-  readonly layout: DeckLayout;
-  readonly label: string;               // the section list's text
-  readonly heading: string;
-  readonly lead?: readonly string[];    // paragraphs before the items
-  readonly points?: readonly string[];
-  readonly steps?: readonly DeckStep[]; // an ordered flow, drawn left to right
-  readonly items?: readonly DeckItem[];
-  readonly closing?: readonly string[]; // paragraphs after the items
-  readonly links?: readonly DeckLink[];
-};
-export type PitchDeck = {
-  readonly schemaVersion: 1;
-  readonly title: string;               // the document title and Open Graph title
-  readonly description: string;         // the meta and Open Graph description
-  readonly reviewedOn: string;          // YYYY-MM-DD
-  readonly sections: readonly [DeckSection, ...DeckSection[]];
-};
-
-export type PitchDeckFault = { readonly path: string; readonly message: string };
-export type PitchDeckResult =
-  | { readonly ok: true; readonly value: PitchDeck }
-  | { readonly ok: false; readonly errors: readonly [PitchDeckFault, ...PitchDeckFault[]] };
-export function validatePitchDeck(raw: unknown): PitchDeckResult; // the shape
-export function readPitchDeck(bytes: Uint8Array): PitchDeckResult; // the size, the encoding, then the shape
-```
+**Declared in [`src/content/pitch-deck.ts`](../src/content/pitch-deck.ts)** — the types, `pitchDeckSchemaVersion`,
+`pitchDeckMaxBytes` (262144, of the serialized JSON in UTF-8 bytes, the only size limit there is), `validatePitchDeck(raw: unknown)`
+and `readPitchDeck(bytes: Uint8Array)`. Landed by `S29`.
 
 **`readPitchDeck` is the one definition of an acceptable deck, for both repositories, and it takes
 bytes.** `Data` fetches this file at a pinned commit and digest and runs it on the bytes of the JSON file
@@ -560,10 +517,17 @@ as source text inside a page (`C20`).
 
 `readPitchDeck` stops at the first of these that fails, and reports it as one fault with an empty path:
 
-1. The bytes number at most `pitchDeckMaxBytes`. Exactly that many is accepted and one more is not. The
+1. The input is a genuine `Uint8Array` — a Node `Buffer` is one, and so is an array made in another
+   realm — judged by `%TypedArray%`'s own type accessor, never by a property of the instance: a
+   `Symbol.toStringTag`, `length`, `byteLength`, `buffer` or `byteOffset` written onto an array changes
+   nothing. Any other typed array, view, buffer or value is refused. Its size is `%TypedArray%`'s own
+   `byteLength` for **that view**, not its backing buffer's, so a slice of a large buffer is judged on
+   the slice. The size is taken before anything is decoded, and the bytes are copied once, only after
+   the limit is met.
+2. The bytes number at most `pitchDeckMaxBytes`. Exactly that many is accepted and one more is not. The
    fault states both numbers.
-2. They are well-formed UTF-8 with no byte-order mark. A malformed sequence is refused, not replaced.
-3. They parse as JSON.
+3. They are well-formed UTF-8 with no byte-order mark. A malformed sequence is refused, not replaced.
+4. They parse as JSON.
 
 Then it returns what `validatePitchDeck` returns. **The rules below do not bound a document's size**: a
 deck can meet every one of them and be many times the limit, and it is refused by the first step above.
@@ -571,19 +535,36 @@ deck can meet every one of them and be many times the limit, and it is refused b
 `validatePitchDeck` accepts a document only when **all** of the following hold, and otherwise reports every fault it finds,
 each with a path such as `sections[3].links[0].href`:
 
+- **The document is ordinary JSON.** Every object is a plain object (its prototype is some realm's
+  `Object.prototype`, or null) and every list is a plain array, each holding only own, enumerable *data*
+  properties: no accessor, which is never run; no property inherited from a custom prototype, which is
+  never read; no key that is non-enumerable or a symbol, and no named property on a list or hole in it.
+  Whatever it accepts is therefore what `JSON.parse` of its own serialization would give back, and the
+  value returned is the input. A realm other than the caller's is no fault. A list is judged by its
+  length before its entries are visited, so an oversized or sparse list is refused without a traversal,
+  and an object carrying unknown keys is reported for at most the first five of them.
 - `schemaVersion` is exactly `1`. Any other value is one fault, and nothing else is checked.
 - No object carries a key its type does not name. No optional key is present and empty.
 - Every string is non-empty after trimming, has no leading or trailing whitespace, has no control
-  character, and is at most 1,200 characters.
+  character, is at most 1,200 characters (Unicode characters, so a supplementary character counts as one),
+  and is made of Unicode scalar values: an unpaired or misordered surrogate, which strict UTF-8 cannot
+  carry but a JSON escape such as `\uD800` can, is refused.
 - `reviewedOn` is a real calendar date in `YYYY-MM-DD`.
 - There are 1 to 40 sections. The first, and no other, has the layout `title`. `close` appears at most
   once and last. `cards` and `columns` carry `items`.
-- Every section `id` matches the `ProjectId` pattern and is unique. `contents` is reserved for the page.
-- No list exceeds 24 entries.
-- Every `href` is either `#` followed by the `id` of a section in this document, or an address that
-  parses, is `https:`, carries no user information and no port, and whose host is `subzerodev.com`, a
-  subdomain of it, or `github.com` with a path under `/The-Running-Dev/` or `/AbsoluteZeroDev/`. A new
-  host is an edit to this list, made here, by pull request.
+- Every section `id` matches the `ProjectId` pattern **and its length of 1 to 64**, and is unique.
+  `contents` is reserved for the page.
+- **Every list other than `sections` has 1 to 24 entries when present.** `sections` is the one list with
+  another bound, 1 to 40, and the two figures are not to be read as one: 25 sections are accepted and 25
+  points are not.
+- Every `href` is either `#` followed by the `id` of a section in this document, or an address in this
+  one canonical form: it begins with the literal lower-case `https://`, then an authority of a bare host
+  alone — no user information, no port (the default `443` written out is a port), nothing that `URL`
+  would read differently from the text, a backslash included — and whose host, compared without regard
+  to case, is `subzerodev.com`, a subdomain of it, or `github.com` with a path under
+  `/The-Running-Dev/` or `/AbsoluteZeroDev/`. `HTTPS://…`, a protocol-relative address and a relative
+  path are therefore refused although a browser would read them. No normalisation is done to make an
+  address fit. A new host is an edit to this list, made here, by pull request.
 
 **What it cannot check** is whether a sentence is true, whether a status is the right one, and whether
 something should be public. Those are the owner's approval of the `Data` pull request. The five statuses
