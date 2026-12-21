@@ -985,10 +985,10 @@ and that gap does not reach this site because it passes neither (`X12`).
 **Response:** the build or the gate fails and the pin is not bumped. The fix is a package release, not
 a local patch, because a local patch is the fourth copy this package exists to remove.
 
-**Known limit:** `P2`–`P4` have no Verification surface yet (`20-contract.md` § `U9`), so a package
-release that fails contrast or keyboard order is caught by review of the bump, not by a gate, until
-that gap closes. That was already true of this site's own primitives; the package widens what it
-covers, not what kind of gap it is.
+**Known limit, narrowed 2026-12-21:** a package release that fails contrast, motion or keyboard
+order over the masthead now fails the build job, through the package's own rendered-page audit run
+over the built apex (`S25`). `P2`–`P4` over the page body, and `P2`'s hue clause anywhere, still have
+no Verification surface (`20-contract.md` § `U9`).
 
 ### A redirect target moves or dies
 
@@ -1507,7 +1507,8 @@ and renumbering would rot those citations silently. An answered question keeps i
 
 Further unresolved items were raised downstream and are owned by
 [`20-contract.md`](20-contract.md) rather than restated here: whether a social image asset exists
-(`U6`), the Verification surface that would check `P2`–`P4` (`U9`), the masthead package's surface
+(`U6`), the Verification surface that would check `P2`–`P4` over the page body (`U9`, narrowed by
+`S25` to everything outside the masthead), the masthead package's surface
 before it is published (`U12`), and, answered 2026-12-19, the `/cv/` redirect target (`U13`). Raised there and answered on
 2026-08-06: Presentation's token set (`U2`), where the attestation record lives (`U3`), and which
 server serves the container tree (`U7`).

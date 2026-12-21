@@ -847,7 +847,8 @@ portfolio to `portfolio.subzerodev.com` and takes the masthead from the shared p
 it carries the amendment's least-proven mechanism, a document that is required to trigger exactly one
 request, and because neither route can be withdrawn until something answers its path. `S23` also
 waits on something outside this repository: the masthead package's first published release
-(`U12`). `S24` was added 2026-12-21 for a gap `S23` left. The next allocated slice is `S25`.
+(`U12`). `S24` was added 2026-12-21 for a gap `S23` left, and `S25` the same day for the masthead audit the
+package released in 0.0.4. The next allocated slice is `S26`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1054,6 +1055,35 @@ built page, which is `U9`'s and stays under [`## Blocked`](#blocked).
 
 ---
 
+## S25 — The masthead's contrast, motion and keyboard order are checked on every build
+
+Delivers: A reader using a keyboard, a reduced-motion setting or a low-vision display gets a masthead
+that a browser has checked on every build, where before a masthead release was checked by someone
+remembering to look.
+
+Touches: Tests — `tests/build/masthead-audit.test.ts` (new, in the build shard), and the pin and import
+checks in `tests/content/dependency.test.ts` and `tests/content/import-graph.test.ts`. Dependencies —
+the masthead package's pin moves to 0.0.4, the first release with the `audit` entry point, and
+`axe-core` is added as an exact-pinned dev dependency, the package's optional peer
+([`90-decisions.md`](90-decisions.md), 2026-12-21). No file under `src/` changes.
+
+Depends on: S23, S24.
+
+Acceptance:
+  - S25.1 `package.json` pins `subzerodev-platform-ui-masthead` at exactly 0.0.4 and `axe-core` at exactly the version the package's own tests run against, and the lockfile resolves both exactly.
+  - S25.2 On the built apex, served the way the other browser tests in the build shard serve it, `auditMasthead(page)` returns `ok: true`. No `themes` option is passed, because this site ships one theme and does not respond to `prefers-color-scheme`.
+  - S25.3 The passing report shows the checks ran over something: `h1Count` is 1, `links` is above zero, and `contrastIncomplete` is zero, so no masthead element needs a hand review of contrast.
+  - S25.4 The gate can fail on this page: with a low-contrast rule injected over the masthead the result carries `contrast`, and with a `transform` transition injected on its links it carries `motion`. Removing the apex's `h1` turns S25.2 red with `h1-count`; verified once by doing it.
+  - S25.5 Nothing in `src` or Adapter imports the package's `audit` entry point.
+  - S25.6 `U12`'s hand review on each pin bump is retired, and `U9` is narrowed to the page body, in `20-contract.md`, in this slice's pull request.
+
+Out of scope: Checks over the page body outside the masthead, and `P2`(b) anywhere, which stay `U9`'s
+under [`## Blocked`](#blocked) (owner's choice, 2026-12-21). A `VerificationErrorCode` or a function
+in Verification's public surface for the audit: it is the package's code, called from a test. Adding
+the audit to the Journal or the Portfolio site.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice
@@ -1080,6 +1110,10 @@ emulated, nothing transforms, translates, scales, rotates, moves or scrolls. Wha
 primitive set unchecked, leaves `P2` with no check of any kind, and adds no `VerificationErrorCode`
 and no function to *Public signatures*. The gap is smaller than it was and is the same gap — with one
 item struck off the list of what is missing, since the browser harness `P4` needed now exists.
+
+**`S25` narrowed it again on 2026-12-21, to the page body.** Over the masthead, `P2`(a), `P3` and `P4`
+are checked on the built apex by the masthead package's `auditMasthead`. Everything outside the
+masthead, and `P2`(b) anywhere, is still unchecked, and that is what this entry now holds.
 
 **Not blocked by this:** anything that emits or serves a document. `P2`–`P4` stay Presentation's to
 maintain, and S4 ships them maintained and unchecked, which S4's *Out of scope* states plainly.
@@ -1215,5 +1249,6 @@ was published on 2026-12-21, and `S23` adopts it.
 `portfolio.subzerodev.com` serves the CV from the `Data` repository, on the owner's ruling recorded in
 [`90-decisions.md`](90-decisions.md), 2026-12-19. That is an accepted risk, not an omission.
 
-**What remains under [`## Blocked`](#blocked) is unchanged:** `U9`'s Verification surface for `P2`–`P4`,
+**What remains under [`## Blocked`](#blocked):** `U9`'s Verification surface for `P2`–`P4` over the
+page body (`S25` covered the masthead),
 the scheduled post-deploy link re-check (*Open question* 6), and the foreclosed TLS question.
