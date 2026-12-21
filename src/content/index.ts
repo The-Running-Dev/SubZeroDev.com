@@ -26,6 +26,7 @@ export type {
   PortfolioData,
   PortfolioDocument,
   PortfolioStat,
+  RedirectDocument,
   Project,
   ProjectId,
   RawCvDocument,
@@ -58,7 +59,7 @@ export {
 export { resolvedHomes } from "./resolved-homes";
 export { checkedLinks, cvOutboundLinks, linkCheckExemptions } from "./checked-links";
 export { primarySlogan, apexFooterQuote } from "./copy";
-export { sourceUrl } from "./links";
+export { redirectDocuments, sourceUrl } from "./links";
 export {
   contaminationForest,
   countByStage,

@@ -19,7 +19,7 @@ export {
   assertRootMissDocument,
   assertMissEntryRemoved,
 } from "./document-marking";
-export { assertNoAdditionalRequests } from "./request-capture";
+export { assertNoAdditionalRequests, assertRedirectOnly } from "./request-capture";
 export { assertUnknownPathResponse, assertServedBytesMatchEmitted } from "./served-response";
 export { assertImageIdentity } from "./image-identity";
 export { pollForCommit } from "./poll-for-commit";

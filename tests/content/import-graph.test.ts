@@ -407,14 +407,24 @@ describe("the adapter imports Composition, the external package, document valida
   });
 });
 
-describe("S7.12 — Artifact imports exactly CommitId, parseCommitId and Result from Content, and nothing else from this repository", () => {
-  it("no file under src/artifact imports anything but CommitId, parseCommitId or Result from Content, or escapes to another module", () => {
+describe("S21.13 — Adapter imports neither redirectDocuments nor redirectDocumentFor", () => {
+  it("names neither in site/landing.config.ts", () => {
+    const source = readFileSync(resolve(repoRoot, "site/landing.config.ts"), "utf8");
+    expect(source).not.toMatch(/\bredirectDocuments\b/);
+    expect(source).not.toMatch(/\bredirectDocumentFor\b/);
+  });
+});
+
+describe("S7.12 — Artifact imports exactly CommitId, parseCommitId, Result, RedirectDocument and redirectDocuments from Content, and nothing else from this repository", () => {
+  it("no file under src/artifact imports anything but CommitId, parseCommitId, Result, RedirectDocument or redirectDocuments from Content, or escapes to another module", () => {
     const files = listTsFiles(artifactDir);
     expect(files.length).toBeGreaterThan(0);
     const violations = foreignImportsNamedOutside(artifactDir, readEntries(files), contentDir, [
       "CommitId",
       "parseCommitId",
       "Result",
+      "RedirectDocument",
+      "redirectDocuments",
     ]);
     expect(violations).toEqual([]);
   });

@@ -1,7 +1,7 @@
 // Content — `checkedLinks` (contract's Content § derived shapes / C17, C19).
 //
 // The single enumeration of `V4`'s target set: the inventory's resolved
-// homes, `sourceUrl`, and the CV's four link-bearing field paths — less the
+// homes, `sourceUrl`, the redirect documents' targets, and the CV's four link-bearing field paths — less the
 // addresses `linkCheckExemptions` names.
 //
 // Deliberately does not deduplicate: two records naming the same URL yield
@@ -11,7 +11,7 @@
 // informal `.filter()` accepted in session on 2026-08-21 and recorded
 // nowhere. See design/20-contract.md and design/90-decisions.md.
 
-import { sourceUrl } from "./links";
+import { redirectDocuments, sourceUrl } from "./links";
 import { resolvedHomes } from "./resolved-homes";
 import type { AbsoluteUrl, CheckedLink, CvData, Inventory, LinkCheckExemption } from "./types";
 
@@ -60,7 +60,16 @@ export function checkedLinks(
   }));
 
   const exempt = new Set(linkCheckExemptions.map((e) => e.url));
-  const all = [{ label: "sourceUrl", url: sourceUrl }, ...fromHomes, ...cvOutboundLinks(cv)];
+  const fromRedirects: CheckedLink[] = redirectDocuments.map((redirect) => ({
+    label: redirect.path,
+    url: redirect.target,
+  }));
+  const all = [
+    { label: "sourceUrl", url: sourceUrl },
+    ...fromHomes,
+    ...fromRedirects,
+    ...cvOutboundLinks(cv),
+  ];
 
   // sourceUrl is unconditional and no exemption may name it (C19), so the
   // subtraction can never empty the tuple.

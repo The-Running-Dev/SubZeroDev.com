@@ -14,8 +14,16 @@ import { join, relative, sep } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { finalizeArtifact, healthEntry, missEmittedEntry, missRootEntry, serverConfigFilename } from "../../src/artifact";
+import {
+  finalizeArtifact,
+  healthEntry,
+  missEmittedEntry,
+  missRootEntry,
+  redirectDocumentFor,
+  serverConfigFilename,
+} from "../../src/artifact";
 import { readBuildMarker } from "../../src/verification";
+import { redirectDocuments } from "../../src/content";
 import type { CommitId } from "../../src/content";
 
 // `node:fs/promises`'s named exports are non-configurable under Vitest's ESM
@@ -141,7 +149,9 @@ describe("S7.5/S7.6/S7.14 — a successful run over a well-formed tree", () => {
 
     expect(result.value.commit).toBe(COMMIT);
     expect(result.value.rootMissEntry).toBe(missRootEntry);
-    expect([...result.value.markedEntries].sort()).toEqual(["index.html", "404.html"].sort());
+    expect([...result.value.markedEntries].sort()).toEqual(
+      ["index.html", "404.html", "cv/index.html", "portfolio/index.html"].sort(),
+    );
 
     // R2 — the emitted miss entry does not survive.
     expect(existsSync(join(outputDir, "404/index.html"))).toBe(false);
@@ -166,6 +176,35 @@ describe("S7.5/S7.6/S7.14 — a successful run over a well-formed tree", () => {
     // S7.5 — the root copy was marked from the same pre-marker content as the
     // (now-removed) emitted entry, so it reproduces MISS_HTML byte for byte.
     expect(rootAfter.replace(markerText, "")).toBe(MISS_HTML);
+  });
+});
+
+describe("S21.6/S21.7/S21.8 — finalizeArtifact writes the redirect documents before the marker pass", () => {
+  it("emits neither redirect before the run, and afterwards each equals redirectDocumentFor plus exactly one marker", async () => {
+    writeTree({ "index.html": APEX_HTML, "404/index.html": MISS_HTML });
+    expect(existsSync(join(outputDir, "cv/index.html"))).toBe(false);
+    expect(existsSync(join(outputDir, "portfolio/index.html"))).toBe(false);
+
+    const result = await finalizeArtifact({ outputDir, serverConfigDir, commit: COMMIT });
+    if (!result.ok) throw new Error(`expected ok, got ${JSON.stringify(result.errors)}`);
+
+    for (const redirect of redirectDocuments) {
+      const entry = `${redirect.path.slice(1)}index.html`;
+      const after = readFileSync(join(outputDir, ...entry.split("/")), "utf8");
+      expect(readBuildMarker(after)).toEqual({ ok: true, value: COMMIT });
+      const markerText = after.slice(after.indexOf("<!-- build-commit:"), after.indexOf("-->") + 3);
+      expect(after.split("<!-- build-commit:")).toHaveLength(2);
+      expect(after.replace(markerText, "")).toBe(redirectDocumentFor(redirect));
+    }
+  });
+
+  it("R2's removal touches neither cv/ nor portfolio/", async () => {
+    writeTree({ "index.html": APEX_HTML, "404/index.html": MISS_HTML });
+    const result = await finalizeArtifact({ outputDir, serverConfigDir, commit: COMMIT });
+    if (!result.ok) throw new Error(`expected ok, got ${JSON.stringify(result.errors)}`);
+    expect(existsSync(join(outputDir, "404"))).toBe(false);
+    expect(existsSync(join(outputDir, "cv/index.html"))).toBe(true);
+    expect(existsSync(join(outputDir, "portfolio/index.html"))).toBe(true);
   });
 });
 
@@ -293,7 +332,9 @@ describe("S7.15 — the health file names the revision and is the only file adde
       }
       return found;
     })(outputDir);
-    expect(after.filter((entry) => !before.includes(entry)).sort()).toEqual(["404.html", healthEntry].sort());
+    expect(after.filter((entry) => !before.includes(entry)).sort()).toEqual(
+      ["404.html", "cv/index.html", "portfolio/index.html", healthEntry].sort(),
+    );
   });
 
   it("writes nothing when the commit is malformed", async () => {

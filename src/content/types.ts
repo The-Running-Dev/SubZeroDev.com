@@ -17,6 +17,13 @@ export type Year = Branded<number, "Year">;
 
 export type AbsoluteUrl = Branded<string, "AbsoluteUrl">;
 
+// A path this site answers with a redirect document rather than a route.
+// Closed union, not `RoutePath`: Adapter declares nothing for these paths.
+export type RedirectDocument = {
+  readonly path: "/cv/" | "/portfolio/";
+  readonly target: AbsoluteUrl;
+};
+
 export type RootRelativePath = Branded<string, "RootRelativePath">;
 
 export type CommitId = Branded<string, "CommitId">;

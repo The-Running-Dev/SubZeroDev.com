@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { checkedLinks, cvOutboundLinks, linkCheckExemptions, resolvedHomes, sourceUrl, validateInventory } from "../../src/content";
+import { absoluteHttpsUrl } from "../../src/content/links";
+import { checkedLinks, cvOutboundLinks, linkCheckExemptions, redirectDocuments, resolvedHomes, sourceUrl, validateInventory } from "../../src/content";
 import type { AbsoluteUrl, CvData, Inventory, LinkCheckExemption, Project } from "../../src/content";
 import { context, makeCv, makeProject, pid, url } from "./fixtures";
 import { cv as committedCv, projects } from "../helpers/site-data";
@@ -37,10 +38,24 @@ describe("S14.3 — checkedLinks(inventory, cv) (invariant C17)", () => {
 
     const links = checkedLinks(inventory, cv as unknown as CvData);
 
-    expect(links).toHaveLength(2);
-    expect(links.map((l) => l.label).sort()).toEqual(["owner", "sourceUrl"]);
+    expect(links).toHaveLength(4);
+    expect(links.map((l) => l.label).sort()).toEqual(["/cv/", "/portfolio/", "owner", "sourceUrl"]);
     const sourceEntry = links.find((l) => l.label === "sourceUrl");
     expect(sourceEntry?.url).toBe(sourceUrl);
+  });
+});
+
+describe("S21.12 — checkedLinks carries one entry per redirect document, undeduplicated against homes", () => {
+  it("labels each by its path, even where an inventory home has the same address", () => {
+    const target = redirectDocuments[0].target;
+    const inventory = inventoryOf({ id: pid("portfolio"), home: { kind: "own", url: target } });
+    const cv = { ...baseCv, header: { ...baseCv.header, links: [] }, roles: [], projects: [], openSource: [] };
+
+    const links = checkedLinks(inventory, cv as unknown as CvData);
+
+    expect(links.filter((l) => l.label === "/cv/")).toEqual([{ label: "/cv/", url: target }]);
+    expect(links.filter((l) => l.label === "/portfolio/")).toEqual([{ label: "/portfolio/", url: target }]);
+    expect(links.filter((l) => l.url === target)).toHaveLength(3);
   });
 });
 
@@ -154,7 +169,7 @@ describe("S19.2 — checkedLinks omits every URL linkCheckExemptions names", () 
     const links = checkedLinks(inventory, cv);
 
     expect(links.some((l) => l.url === "https://derivco.com")).toBe(false);
-    expect(links.map((l) => l.label).sort()).toEqual(["sourceUrl"]);
+    expect(links.map((l) => l.label).sort()).toEqual(["/cv/", "/portfolio/", "sourceUrl"]);
   });
 });
 
@@ -301,5 +316,21 @@ describe("C19 — every linkCheckExemption is live, justified and not this repos
     expect(isJustified([named])).toBe(true);
     expect(hasNoDuplicateUrl([named])).toBe(true);
     expect(namesNoSourceUrl([named])).toBe(false);
+  });
+});
+
+describe("S21.1 — redirectDocuments", () => {
+  it("has exactly two entries, /cv/ then /portfolio/, both targeting the Portfolio site's root", () => {
+    expect(redirectDocuments.map((r) => r.path)).toEqual(["/cv/", "/portfolio/"]);
+    expect(redirectDocuments.map((r) => r.target)).toEqual([
+      "https://portfolio.subzerodev.com/",
+      "https://portfolio.subzerodev.com/",
+    ]);
+  });
+
+  it("module-load validation rejects a target that is not an absolute https URL", () => {
+    for (const bad of ["http://portfolio.subzerodev.com/", "/portfolio/", "not a url"]) {
+      expect(() => absoluteHttpsUrl(bad)).toThrow();
+    }
   });
 });

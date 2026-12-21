@@ -1,7 +1,8 @@
 // Artifact — `finalizeArtifact` (contract's Artifact § Public signatures).
 //
 // Order of operations is part of the contract, not an implementation detail:
-// validate `input.commit`, copy `missEmittedEntry` to `missRootEntry`, inject
+// validate `input.commit`, copy `missEmittedEntry` to `missRootEntry`, write the
+// redirect documents (R8), inject
 // the marker into every `.html` document in the tree — the copy and the
 // not-yet-removed `missEmittedEntry` included — **then** remove
 // `missEmittedEntry`, and write `serverConfig()` last, outside `outputDir`.
@@ -19,12 +20,13 @@ import { mkdir, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises
 import { lstatSync, readdirSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 
-import { parseCommitId } from "../content";
+import { parseCommitId, redirectDocuments } from "../content";
 import type { Result } from "../content";
 import type { ArtifactError } from "./errors";
 import type { ArtifactInput, ArtifactReport } from "./types";
 import { healthEntry, missEmittedEntry, missRootEntry } from "./constants";
 import { injectBuildMarker } from "./marker";
+import { redirectDocumentFor } from "./redirect";
 import { serverConfig, serverConfigFilename } from "./server-config";
 
 // Every `.html` file under `outputDir`, as tree-relative positions expressed
@@ -105,7 +107,21 @@ export async function finalizeArtifact(
     );
   }
 
-  const allEntries = [...emittedEntries, missRootEntry];
+  // The redirect documents are written after the miss copy and before the
+  // marker pass (R8), so the pass below marks them like every other document.
+  const redirectEntries: string[] = [];
+  for (const redirect of redirectDocuments) {
+    const entry = `${redirect.path.slice(1)}index.html`;
+    try {
+      await mkdir(dirname(toPath(input.outputDir, entry)), { recursive: true });
+      await writeFile(toPath(input.outputDir, entry), redirectDocumentFor(redirect), "utf8");
+    } catch (cause) {
+      return fail("WriteFailed", entry, `failed to write redirect document "${entry}": ${String(cause)}`);
+    }
+    redirectEntries.push(entry);
+  }
+
+  const allEntries = [...emittedEntries, missRootEntry, ...redirectEntries];
   const markedEntries: string[] = [];
 
   for (const entry of allEntries) {

@@ -16,17 +16,19 @@ type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B 
   : false;
 type AssertTrue<T extends true> = T;
 
-// RoutePath is exactly "/" | "/cv/" | "/portfolio/" | "/404/" — no more, no
-// fewer (S16.1).
-type _RoutePathIsExact = AssertTrue<Equals<RoutePath, "/" | "/cv/" | "/portfolio/" | "/404/">>;
+// RoutePath is exactly "/" | "/404/" — no more, no fewer (S21.5).
+type _RoutePathIsExact = AssertTrue<Equals<RoutePath, "/" | "/404/">>;
 
 // The values A4 permits are valid.
 const apex: RoutePath = "/";
-const cv: RoutePath = "/cv/";
 const miss: RoutePath = "/404/";
 void apex;
-void cv;
 void miss;
+
+// The withdrawn paths are not: they are redirect documents, not routes.
+// @ts-expect-error "/cv/" is no longer a RoutePath.
+const withdrawn: RoutePath = "/cv/";
+void withdrawn;
 
 // An undeclared route path is not.
 // @ts-expect-error "/blog/" is not one of the values RoutePath permits.
