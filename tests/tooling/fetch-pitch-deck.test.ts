@@ -136,7 +136,8 @@ describe("S30.1 — fetch-pitch-deck writes the baseline for the pinned commit",
       kill();
     });
     expect(status).not.toBe(0);
-    expect(stderr).toContain("stopped by SIGTERM");
+    // Windows ends a process on SIGTERM without running its handler; the file checks below still hold.
+    if (process.platform !== "win32") expect(stderr).toContain("stopped by SIGTERM");
     expect(readFileSync(out(), "utf8")).toBe(earlier);
     expect(files()).toEqual(["baseline.json"]);
   }, 30_000);

@@ -47,7 +47,7 @@ function build(baselinePath: string, extra: { preload?: string; env?: Record<str
     [...(extra.preload === undefined ? [] : ["--require", extra.preload]), cliPath, "build", "--source-map", sourceMap, "--out-dir", outDir],
     { cwd: repoRoot, encoding: "utf8", env: { ...process.env, GITHUB_SHA: "a".repeat(40), ...extra.env } },
   );
-  const documents = existsSync(outDir) ? readdirSync(outDir, { recursive: true }).map(String).filter((e) => e.endsWith(".html")) : [];
+  const documents = existsSync(outDir) ? readdirSync(outDir, { recursive: true }).map((e) => String(e).replaceAll("\\", "/")).filter((e) => e.endsWith(".html")) : [];
   return { result, outDir, documents };
 }
 
