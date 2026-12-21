@@ -1326,8 +1326,10 @@ moved and released, and that includes a correction or a withdrawal. **It is not 
 anyone**: that waits for `S31.7` (`V19`).
 
 Out of scope: The live read, which is `S31`. A link to `/investors/` from the apex, which the owner has
-not asked for. A slide-by-slide presentation mode, print styling, a PDF and images. **Merging this slice
-publishes the page**, since the release follows `main` with no approval in between.
+not asked for. Print styling, a PDF and images. **Merging this slice publishes the page**, since the
+release follows `main` with no approval in between. *(Amended 2026-12-21: this line also listed a
+slide-by-slide mode as out of scope. The owner's clarification makes the deck the primary view, which is
+`S32`, built in the same pull request, so the page this slice releases is the deck.)*
 
 ---
 
@@ -1349,7 +1351,7 @@ Acceptance:
   - S31.2 With a different valid deck served, and no file of the site changed, the page shows it, and the closing line shows its digest. `assertDeckContent` passes over the page for the document served, which covers every field S30.3 lists and their order. `V18` holds.
   - S31.3 A 404, a 500, a refused connection, a redirect, a missing cross-origin header, no reply within eight seconds, truncated JSON, `{}`, a deck at version 2 and a deck with one unapproved link each leave every section as the baseline had it, change the closing line to say so, and cause no second request.
   - S31.4 A live deck whose text contains `<img src=x onerror=…>` and a closing script tag shows both as text, and no request or script results.
-  - S31.5 Loaded at `/investors/#<id>`, and with a link in that section focused, a live change to another section leaves the same section in view and the same link focused. If the section is gone, focus moves to the deck's heading and nothing throws.
+  - S31.5 Loaded at `/investors/#<id>`, and with a link in that section focused, a live change to another section leaves the same slide in view and the same link focused, and the stage's controls, slide picker and position are the same elements as before (`S32.6`). If the section is gone, the position stays inside the new list, focus moves to that slide's heading and nothing throws.
   - S31.6 The request carries no cookie and no referrer, and asks for revalidation. A second load, with the first's reply stored, makes one request that names the stored copy and shows the same deck after a `304`.
   - S31.7 **The whole path is seen working against the real addresses**, after this slice is released. The owner approves one small change of wording, on `E1` to `E9`'s terms, and it is published in `Data` and nowhere else. The slice is done when the following are recorded in a comment on its pull request, each as observed:
     1. `Data`'s commit and the JSON's digest, before and after, and `L1` to `L9` for the second.
@@ -1369,6 +1371,37 @@ Out of scope: Telling the owner when live reads are failing. Refreshing a page t
 Moving the pin automatically: a withdrawal needs it moved by pull request
 ([`10-design.md`](10-design.md) § *Something in the deck has to be withdrawn*). Making a published change
 appear sooner than GitHub's own network allows.
+
+---
+
+## S32 — The investor introduction is a deck
+
+Delivers: A visitor to `/investors/` with scripting on sees a presentation, not a page: one section at a
+time on a widescreen stage, each drawn as its own diagram, with compact controls, a slide picker, full
+screen and a view of each slide's detail. On a phone, in a zoomed window or with larger text the same
+slides reflow and scroll inside themselves. Reading it as a document, and the page without scripting,
+are the secondary view and are unchanged in content.
+
+Touches: Content — `DeckVisual` and the section's optional `visual` in the validator (`S29`'s file),
+which `Data` pins. Composition — `renderPitchDeck` (`data-visual`, `data-n`, marked lead and closing
+paragraphs) and the stage half of `X15`'s script. Presentation — the `deck` primitive. Tests. In `Data`,
+one `visual` per section of the deck's YAML, and a new pin here when `Data` has published it.
+
+Depends on: S30. In `Data`: the validator's new commit merged here and pinned there before the deck's
+`visual` fields are published.
+
+Acceptance:
+  - S32.1 The validator accepts every `DeckVisual` name and a section with none, and rejects an unknown name, a name that is not a string and an empty one, each at `sections[n].visual`.
+  - S32.2 `X14`'s markup carries `data-visual` and `data-n`, the visual being the section's own or the layout's default, and `assertDeckContent` still accepts the page.
+  - S32.3 `V20`: every section of the baseline fits the widescreen stage at 1280x720 and 1920x1080 in both themes without scrolling or clipping, and the stage reflows and scrolls to its end at 390x844, 844x390, a window of half the size and with large text, with nothing off the side.
+  - S32.4 `X17`'s navigation, address, history, focus and full-screen behaviour, each by a browser test, including a refused full screen and the canonical address left alone on arrival.
+  - S32.5 Details shows every field of the section in view and a change of slide closes it.
+  - S32.6 A replacement of the sections while a slide is selected keeps the slide, the controls and the focused control, and a replacement that drops the slide keeps the position inside the new list.
+  - S32.7 With scripting off the page is the stacked document with every section, the section list and no controls.
+  - S32.8 A picture of every slide at each size in `S32.3` is given to the owner before the pull request is merged, and the pull request says which parts of the owner's brief for the visuals are not yet built.
+
+Out of scope: Imagery and screenshots (`P8`'s no-image rule stands), speaker notes, slide transitions,
+printing, any wording written for slides, and a reusable component.
 
 ---
 

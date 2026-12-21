@@ -91,6 +91,34 @@ describe("S30.4 / X14 — the deck region's structure", () => {
   });
 });
 
+describe("S32 / X14 — each section says which drawing it is and where it stands", () => {
+  const sectionTags = (html: string): string[] => [...html.matchAll(/<section [^>]*>/g)].map((m) => m[0]);
+
+  it("writes data-visual from the steps or the layout when a section names none, and data-n as two digits", () => {
+    const tags = sectionTags(render());
+    const deck = fixtureDeck();
+    expect(tags).toHaveLength(deck.sections.length);
+    const implied: Record<string, string> = { title: "hero", statement: "credentials", cards: "grid", columns: "groups", close: "invitation" };
+    deck.sections.forEach((section, i) => {
+      expect(tags[i]).toContain(`data-visual="${section.steps === undefined ? implied[section.layout] : "workflow"}"`);
+      expect(tags[i]).toContain(`data-n="${String(i + 1).padStart(2, "0")}"`);
+    });
+  });
+
+  it("writes the section's own visual when it names one", () => {
+    const deck = fixtureDeck() as unknown as { sections: { visual?: string }[] };
+    deck.sections[1]!.visual = "paths";
+    expect(sectionTags(render(deck as unknown as PitchDeck))[1]).toContain('data-visual="paths"');
+  });
+
+  it("marks lead and closing paragraphs and leaves their order alone", () => {
+    const html = render();
+    expect(html).toContain('<p data-part="lead">');
+    expect(html).toContain('<p data-part="closing">');
+    expect(html.indexOf('data-part="lead"')).toBeLessThan(html.indexOf('data-part="closing"'));
+  });
+});
+
 describe("S30 / X5 — every value from the deck is HTML-escaped, in text and in attributes", () => {
   const hostile = `<img src=x onerror=alert(1)> & "quoted" 'single'`;
   const base = fixtureDeck();

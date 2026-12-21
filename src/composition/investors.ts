@@ -27,17 +27,30 @@ const investorsScript = `(function () {
 
 ${readingPreferencesScript}
 
-    // ---- Present mode ----------------------------------------------------
+    // ---- The stage -------------------------------------------------------
     //
-    // One section at a time over the same markup. The controls are made here, so a
-    // reader without scripting sees the ordinary scrolling page and nothing else.
-    function wirePresent() {
+    // One section at a time over the same markup, with the controls made here: a reader
+    // without scripting sees the ordinary scrolling page and nothing else. The controls
+    // sit beside the sections, never inside one, so a later swap of the sections for a
+    // live document leaves the position, the controls and the focus where they were.
+    function wireStage() {
       var deck = doc.querySelector(".deck");
       if (!deck) return;
-      var sections = Array.prototype.slice.call(deck.querySelectorAll(":scope > section"));
-      if (sections.length === 0) return;
+      var presenting = false;
+      var currentId = "";
+      var lastIndex = 0;
       var bar = doc.createElement("div");
       bar.setAttribute("data-part", "controls");
+      var status = doc.createElement("div");
+      status.setAttribute("data-part", "status");
+      status.setAttribute("role", "status");
+      function say(text) {
+        status.textContent = text;
+        if (text) setTimeout(function () { if (status.textContent === text) status.textContent = ""; }, 4000);
+      }
+      function sections() {
+        return Array.prototype.slice.call(deck.querySelectorAll(":scope > section"));
+      }
       function button(label, handler) {
         var b = doc.createElement("button");
         b.type = "button";
@@ -45,104 +58,225 @@ ${readingPreferencesScript}
         b.addEventListener("click", handler);
         return b;
       }
-      var position = doc.createElement("span");
-      position.setAttribute("data-position", "");
-      position.setAttribute("aria-live", "polite");
-      var current = 0;
-      var presenting = false;
-      function show(index) {
-        current = Math.max(0, Math.min(sections.length - 1, index));
-        for (var i = 0; i < sections.length; i++) {
-          if (i === current) sections[i].setAttribute("data-current", "");
-          else sections[i].removeAttribute("data-current");
-        }
-        position.textContent = current + 1 + " of " + sections.length;
-        previous.disabled = current === 0;
-        following.disabled = current === sections.length - 1;
-        try {
-          history.replaceState(null, "", "#" + sections[current].id);
-        } catch (refused) {}
-        deck.scrollTop = 0;
+      function indexOfId(id) {
+        var list = sections();
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+        return -1;
       }
       function indexFromHash() {
-        var id = window.location.hash.slice(1);
-        for (var i = 0; i < sections.length; i++) if (sections[i].id === id) return i;
-        return 0;
+        var id = decodeURIComponent(window.location.hash.slice(1));
+        var found = indexOfId(id);
+        return found === -1 ? 0 : found;
       }
-      var previous = button("Previous", function () { show(current - 1); });
-      var following = button("Next", function () { show(current + 1); });
+      function labelOf(index) {
+        var links = deck.querySelectorAll(":scope > nav a");
+        if (links[index]) return links[index].textContent;
+        var heading = sections()[index].querySelector("h1, h2");
+        return heading ? heading.textContent : "";
+      }
+
+      var position = doc.createElement("span");
+      position.setAttribute("data-position", "");
+      var progress = doc.createElement("ol");
+      progress.setAttribute("data-part", "progress");
+      var previous = button("Previous", function () { show(indexOfId(currentId) - 1, { url: true }); });
+      var following = button("Next", function () { show(indexOfId(currentId) + 1, { url: true }); });
+      var details = button("Details", function () {
+        var open = !deck.hasAttribute("data-detail");
+        if (open) deck.setAttribute("data-detail", "");
+        else deck.removeAttribute("data-detail");
+        details.setAttribute("aria-expanded", open ? "true" : "false");
+        var list = sections();
+        if (list[indexOfId(currentId)]) list[indexOfId(currentId)].scrollTop = 0;
+      });
+      details.setAttribute("aria-expanded", "false");
       var full = button("Full screen", function () {
         try {
-          if (doc.fullscreenElement) doc.exitFullscreen();
-          else if (deck.requestFullscreen) deck.requestFullscreen();
-        } catch (refused) {}
+          if (doc.fullscreenElement) {
+            var left = doc.exitFullscreen();
+            if (left && left.catch) left.catch(function () { say("Full screen could not be left."); });
+          } else if (deck.requestFullscreen) {
+            var asked = deck.requestFullscreen();
+            if (asked && asked.catch) asked.catch(function () { say("The browser refused full screen."); });
+          } else {
+            say("Full screen is not available in this browser.");
+          }
+        } catch (refused) {
+          say("Full screen is not available in this browser.");
+        }
       });
-      var start = button("Present as slides", function () { enter(indexFromHash()); });
+      var start = button("Present as slides", function () { enter(indexFromHash(), true); });
       var exit = button("Read as a page", function () { leave(); });
-      function enter(index, quiet) {
+
+      function paintFullscreen() {
+        full.textContent = doc.fullscreenElement ? "Exit full screen" : "Full screen";
+      }
+      doc.addEventListener("fullscreenchange", paintFullscreen);
+
+      function buildProgress() {
+        progress.textContent = "";
+        var list = sections();
+        for (var i = 0; i < list.length; i++) {
+          var item = doc.createElement("li");
+          var dot = doc.createElement("button");
+          dot.type = "button";
+          dot.setAttribute("aria-label", "Slide " + (i + 1) + " of " + list.length + ": " + labelOf(i));
+          dot.title = labelOf(i);
+          dot.addEventListener("click", (function (n) {
+            return function () { show(n, { url: true, focus: true }); };
+          })(i));
+          item.appendChild(dot);
+          progress.appendChild(item);
+        }
+      }
+
+      function writeUrl(index, list) {
+        var wanted = index === 0 ? "" : "#" + list[index].id;
+        if ((window.location.hash || "") === wanted) return;
+        try {
+          history.pushState(null, "", window.location.pathname + window.location.search + wanted);
+        } catch (refused) {}
+      }
+
+      function show(index, how) {
+        var list = sections();
+        if (list.length === 0) return;
+        index = Math.max(0, Math.min(list.length - 1, index));
+        for (var i = 0; i < list.length; i++) {
+          if (i === index) list[i].setAttribute("data-current", "");
+          else list[i].removeAttribute("data-current");
+        }
+        var changed = currentId !== list[index].id;
+        currentId = list[index].id;
+        lastIndex = index;
+        if (changed) {
+          deck.removeAttribute("data-detail");
+          details.setAttribute("aria-expanded", "false");
+        }
+        position.textContent = index + 1 + " of " + list.length;
+        previous.disabled = index === 0;
+        following.disabled = index === list.length - 1;
+        var dots = progress.querySelectorAll("button");
+        for (var d = 0; d < dots.length; d++) {
+          if (d === index) dots[d].setAttribute("aria-current", "step");
+          else dots[d].removeAttribute("aria-current");
+        }
+        list[index].scrollTop = 0;
+        if (how && how.url) writeUrl(index, list);
+        if (how && how.focus) {
+          var heading = list[index].querySelector("h1, h2");
+          if (heading) {
+            heading.setAttribute("tabindex", "-1");
+            heading.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      function enter(index, focus) {
         presenting = true;
+        root.style.overflow = "hidden";
         deck.setAttribute("data-mode", "present");
         bar.textContent = "";
         bar.appendChild(previous);
+        bar.appendChild(progress);
         bar.appendChild(position);
         bar.appendChild(following);
+        bar.appendChild(details);
         bar.appendChild(full);
         bar.appendChild(exit);
         deck.appendChild(bar);
-        show(index);
-        if (!quiet) following.focus();
+        deck.appendChild(status);
+        buildProgress();
+        paintFullscreen();
+        fit();
+        show(index, { focus: focus });
       }
+
       function leave() {
-        var id = sections[current].id;
+        var id = currentId;
         presenting = false;
+        root.style.overflow = "";
         deck.removeAttribute("data-mode");
-        for (var i = 0; i < sections.length; i++) sections[i].removeAttribute("data-current");
+        deck.removeAttribute("data-detail");
+        deck.removeAttribute("data-fit");
+        var list = sections();
+        for (var i = 0; i < list.length; i++) list[i].removeAttribute("data-current");
         bar.textContent = "";
         bar.appendChild(start);
         deck.insertBefore(bar, deck.firstChild);
+        status.textContent = "";
         try {
           if (doc.fullscreenElement) doc.exitFullscreen();
         } catch (refused) {}
-        var target = doc.getElementById(id);
+        var target = id ? doc.getElementById(id) : null;
         if (target) target.scrollIntoView();
         start.focus();
       }
-      doc.addEventListener("keydown", function (event) {
+
+      // The widescreen stage needs room, and standard text: with larger text, a small window or a
+      // portrait screen the section reflows to the window and scrolls inside it instead.
+      function fit() {
+        var wide = window.innerWidth >= 720 && window.innerHeight >= 480 && window.innerWidth / window.innerHeight >= 1.3;
+        var standard = root.getAttribute("data-text-size") !== "large";
+        if (presenting && wide && standard) deck.setAttribute("data-fit", "");
+        else deck.removeAttribute("data-fit");
+      }
+      window.addEventListener("resize", fit);
+      if (window.MutationObserver) {
+        new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ["data-text-size"] });
+      }
+
+      window.addEventListener("hashchange", function () {
         if (!presenting) return;
-        var tag = event.target && event.target.tagName;
+        show(indexFromHash(), { focus: true });
+      });
+
+      doc.addEventListener("keydown", function (event) {
+        if (!presenting || event.defaultPrevented) return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.key === "Escape") {
-          leave();
+          if (deck.hasAttribute("data-detail")) details.click();
+          else leave();
           return;
         }
-        if (tag === "A" || tag === "INPUT" || tag === "TEXTAREA") return;
-        if (event.key === "ArrowRight" || event.key === "PageDown") {
-          event.preventDefault();
-          show(current + 1);
-        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
-          event.preventDefault();
-          show(current - 1);
-        } else if (event.key === "Home") {
-          event.preventDefault();
-          show(0);
-        } else if (event.key === "End") {
-          event.preventDefault();
-          show(sections.length - 1);
-        }
+        var tag = event.target && event.target.tagName;
+        if (tag === "A" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (event.target && event.target.isContentEditable) return;
+        var index = indexOfId(currentId);
+        var key = event.key;
+        if (key === "ArrowRight" || key === "PageDown") show(index + 1, { url: true });
+        else if (key === "ArrowLeft" || key === "PageUp") show(index - 1, { url: true });
+        else if (key === "Home") show(0, { url: true });
+        else if (key === "End") show(sections().length - 1, { url: true });
+        else return;
+        event.preventDefault();
       });
+
+      // A live document replaces the sections, not the controls. The position follows the section's
+      // id where it still exists, and stays at the same place in the list where it does not.
+      deck.addEventListener("deck:replaced", function () {
+        if (!presenting) return;
+        var index = indexOfId(currentId);
+        var list = sections();
+        var keep = index === -1 ? Math.min(list.length - 1, lastIndex) : index;
+        buildProgress();
+        show(keep, {});
+      });
+
       bar.appendChild(start);
       deck.insertBefore(bar, deck.firstChild);
-      // The page opens as slides; "Read as a page" gives the ordinary scrolling document.
-      enter(indexFromHash(), true);
+      // The page opens as slides; the address names the slide, or the introduction when it names none.
+      enter(indexFromHash(), false);
     }
 
     if (doc.readyState === "loading") {
       doc.addEventListener("DOMContentLoaded", function () {
         wireControls();
-        wirePresent();
+        wireStage();
       });
     } else {
       wireControls();
-      wirePresent();
+      wireStage();
     }
   } catch (err) {
     /* additive only: a failure leaves the server-rendered page as it was. */

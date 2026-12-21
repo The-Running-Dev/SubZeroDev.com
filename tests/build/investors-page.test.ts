@@ -227,35 +227,6 @@ describe("S30.6 — statuses read as words, text meets contrast, Tab reaches eve
     });
   }
 
-  it("opens as slides: one section shown, arrows and the buttons move, Read as a page restores them all", async () => {
-    await withPage({}, async (page) => {
-      await page.goto(url("/investors/"), { waitUntil: "load" });
-      const total = baseline.deck.sections.length;
-      const shown = () => page.locator(".deck > section:visible").count();
-      expect(await shown()).toBe(1);
-      expect(await page.locator("[data-position]").textContent()).toBe(`1 of ${total}`);
-      await page.keyboard.press("ArrowRight");
-      expect(await page.locator("[data-position]").textContent()).toBe(`2 of ${total}`);
-      await page.getByRole("button", { name: "Next" }).click();
-      await page.keyboard.press("ArrowLeft");
-      expect(await page.locator("[data-position]").textContent()).toBe(`2 of ${total}`);
-      await page.getByRole("button", { name: "Read as a page" }).click();
-      expect(await shown()).toBe(total);
-      await page.getByRole("button", { name: "Present as slides" }).click();
-      expect(await shown()).toBe(1);
-      await page.keyboard.press("Escape");
-      expect(await shown()).toBe(total);
-    });
-  });
-
-  it("a section link in the address opens that slide", async () => {
-    await withPage({}, async (page) => {
-      const id = baseline.deck.sections[4]!.id;
-      await page.goto(url(`/investors/#${id}`), { waitUntil: "load" });
-      expect(await page.locator(".deck > section:visible").getAttribute("id")).toBe(id);
-    });
-  });
-
   it("Tab reaches every link and control in reading order", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });

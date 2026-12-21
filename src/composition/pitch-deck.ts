@@ -44,8 +44,8 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
       ? ""
       : `<span data-status="${escape(status)}">${escape(statusWord(status))}</span>`;
 
-  const paragraphs = (texts: readonly string[] | undefined): string =>
-    (texts ?? []).map((text) => `<p>${escape(text)}</p>`).join("");
+  const paragraphs = (texts: readonly string[] | undefined, part: string): string =>
+    (texts ?? []).map((text) => `<p data-part="${part}">${escape(text)}</p>`).join("");
   const bullets = (texts: readonly string[] | undefined): string =>
     texts === undefined || texts.length === 0
       ? ""
@@ -59,6 +59,16 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
     list === undefined || list.length === 0
       ? ""
       : `<ul data-part="links">${list.map((link) => `<li>${linkHtml(link)}</li>`).join("")}</ul>`;
+
+  // The drawing a section without a `visual` gets: a flow when it has steps, else one per layout, so a
+  // deck that names none still reads as a deck. A live document may name a visual the baseline did not.
+  const defaultVisual: Record<string, string> = {
+    title: "hero",
+    statement: "credentials",
+    cards: "grid",
+    columns: "groups",
+    close: "invitation",
+  };
 
   const sectionHtml = (section: PitchDeck["sections"][number], index: number): string => {
     const level = index === 0 ? 1 : 2;
@@ -86,13 +96,13 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
             )
             .join("")}</ul>`;
     return [
-      `<section id="${escape(section.id)}" data-layout="${escape(section.layout)}">`,
+      `<section id="${escape(section.id)}" data-layout="${escape(section.layout)}" data-visual="${escape(section.visual ?? (section.steps !== undefined ? "workflow" : (defaultVisual[section.layout] ?? "grid")))}" data-n="${String(index + 1).padStart(2, "0")}">`,
       `<h${level} class="${escape(classes.heading)}">${escape(section.heading)}</h${level}>`,
-      paragraphs(section.lead),
+      paragraphs(section.lead, "lead"),
       bullets(section.points),
       steps,
       items,
-      paragraphs(section.closing),
+      paragraphs(section.closing, "closing"),
       links(section.links),
       `</section>`,
     ].join("");
