@@ -27,8 +27,6 @@
 // same-document anchors, nothing here intercepts their click, and the switch
 // holds with this script absent or broken. All four sections are in the
 // response body either way, which is what `V3` asserts:
-//   - each section's heading is moved above its index label, the order the
-//     prototype uses — a reorder of nodes already present, never a rewrite;
 //   - the manifesto's lines are numbered and alternated left/right, and its
 //     closing statement is pulled into a ruled block, as the prototype lays
 //     them out;
@@ -87,29 +85,14 @@ export function enhancementScript(): string {
       return out;
     }
 
-    // ---- heading above index label, the prototype's section order -------
-
-    var sectionAnchors = ["#effortless-action", "#echo-system", "#contamination", "#testimonials"];
-
-    sectionAnchors.forEach(function (h) {
-      var section = doc.getElementById(h.slice(1));
-      if (!section) return;
-      var heading = section.querySelector("h2");
-      var label = directChildren(section, "P")[0];
-      if (!heading || !label) return;
-      if (heading.compareDocumentPosition(label) & 2) section.insertBefore(heading, label);
-    });
-
     // ---- the manifesto's numbered, alternating lines --------------------
 
     (function layOutManifesto() {
       var section = doc.getElementById("effortless-action");
       if (!section) return;
-      // The index label is the one paragraph the server rendered here that
-      // opens with a two-digit section number; the rest are the manifesto.
-      var paragraphs = directChildren(section, "P").filter(function (p) {
-        return !/^[0-9]{2} \\//.test(p.textContent.trim());
-      });
+      // Every paragraph the server rendered here is the manifesto's; the
+      // section opens with its h2 and has no index label (S26.2).
+      var paragraphs = directChildren(section, "P");
       if (paragraphs.length < 3) return;
 
       var closing = paragraphs.slice(-2);
@@ -118,7 +101,7 @@ export function enhancementScript(): string {
       var list = doc.createElement("div");
       list.style.cssText =
         "display:flex;flex-direction:column;gap:clamp(0.45rem,1vw,0.7rem);" +
-        "margin-top:clamp(0.5rem,1.2vw,0.9rem);padding-right:clamp(1.5rem,8vw,7rem);";
+        "padding-right:clamp(1.5rem,8vw,7rem);";
       section.insertBefore(list, lines[0]);
 
       lines.forEach(function (paragraph, index) {

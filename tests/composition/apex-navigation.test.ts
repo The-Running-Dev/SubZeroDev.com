@@ -206,7 +206,8 @@ describe("S24 — the apex has exactly one h1", () => {
   it("has exactly one non-empty h1, outside the masthead, carrying the slogan", () => {
     const h1s = headings.filter((m) => m[1] === "1");
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]![0]).toBe(`<h1>${primarySlogan}</h1>`);
+    // Visually hidden since S26.1; the element, its text and its position are S24's.
+    expect(h1s[0]![0]).toBe(`<h1 class="visually-hidden">${primarySlogan}</h1>`);
     expect(masthead.html).not.toMatch(/<h[1-6][\s>]/);
   });
 
@@ -216,5 +217,26 @@ describe("S24 — the apex has exactly one h1", () => {
       expect(level).toBeLessThanOrEqual(prev + 1);
       return level;
     }, 0);
+  });
+});
+
+describe("S26 — the apex paints each name once", () => {
+  it("S26.1 — the h1 carries the visually-hidden primitive's class and no other", () => {
+    const h1 = bodyHtml.match(/<h1([^>]*)>/)!;
+    expect(h1[1]).toBe(' class="visually-hidden"');
+  });
+
+  it("S26.2 — every view section opens with its h2 and carries no NN / Name label", () => {
+    const sections = [...bodyHtml.matchAll(/<div class="stack view" id="([^"]+)">(<[^>]+>)/g)];
+    expect(sections.map((m) => m[1])).toEqual([
+      "effortless-action",
+      "echo-system",
+      "contamination",
+      "testimonials",
+    ]);
+    for (const [, , firstChild] of sections) {
+      expect(firstChild).toMatch(/^<h2[\s>]/);
+    }
+    expect(bodyHtml).not.toMatch(/>\s*0[1-9] \/ /);
   });
 });

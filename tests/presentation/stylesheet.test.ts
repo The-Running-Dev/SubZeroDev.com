@@ -4,8 +4,8 @@ import { palette, primitives, stylesheetFor } from "../../src/presentation";
 import type { HexColor, PrimitiveName } from "../../src/presentation";
 import { bodyHtml } from "./fixtures";
 
-const ALL_TWELVE = bodyHtml(
-  '<div class="page"><nav class="bar"></nav><div class="row"><div class="stack"><div class="entry"><span class="meta"></span><hr class="rule" /><a class="link">x</a><a class="link-current">y</a></div></div></div><div class="grid"><figure class="card"></figure></div></div>',
+const ALL_PRIMITIVES = bodyHtml(
+  '<div class="page"><h1 class="visually-hidden">h</h1><nav class="bar"></nav><div class="row"><div class="stack"><div class="entry"><span class="meta"></span><hr class="rule" /><a class="link">x</a><a class="link-current">y</a></div></div></div><div class="view"></div><div class="grid"><figure class="card"></figure></div></div>',
 );
 
 // The contract's token-block table: property name and expected literal value
@@ -101,13 +101,13 @@ describe("S4.7 — no StylesheetText contains </style in any case", () => {
     expect(composeMiss().stylesheet.toLowerCase()).not.toContain("</style");
   });
 
-  it("a fixture body referencing all twelve primitives carries none", () => {
-    expect(stylesheetFor(ALL_TWELVE).toLowerCase()).not.toContain("</style");
+  it("a fixture body referencing all thirteen primitives carries none", () => {
+    expect(stylesheetFor(ALL_PRIMITIVES).toLowerCase()).not.toContain("</style");
   });
 });
 
-describe("S4.8 — the stylesheet for a body referencing all twelve primitives carries no forbidden construct", () => {
-  const sheet = stylesheetFor(ALL_TWELVE);
+describe("S4.8 — the stylesheet for a body referencing all thirteen primitives carries no forbidden construct", () => {
+  const sheet = stylesheetFor(ALL_PRIMITIVES);
 
   it("no @font-face", () => {
     expect(sheet).not.toMatch(/@font-face/i);
@@ -129,5 +129,28 @@ describe("S4.8 — the stylesheet for a body referencing all twelve primitives c
     const fontMono = sheet.match(/--font-mono:\s*([^;]+);/)?.[1] ?? "";
     expect(fontSans).not.toMatch(/url\(/i);
     expect(fontMono).not.toMatch(/url\(/i);
+  });
+});
+
+describe("S26.5 — the token block's root rule sets the root font size to 112.5%", () => {
+  const sheet = stylesheetFor(ALL_PRIMITIVES);
+
+  it("the root rule carrying the background sets font-size: 112.5%", () => {
+    const rootRules = [...sheet.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]!);
+    const applied = rootRules.find((body) => /background-color:\s*var\(--bg\)/.test(body));
+    expect(applied).toBeDefined();
+    expect(applied).toMatch(/font-size:\s*112\.5%;/);
+  });
+
+  it("no other rule in Presentation's output sets a font size on :root or html", () => {
+    const rules = sheet
+      .split("}")
+      .map((chunk) => chunk.split("{"))
+      .filter((parts) => parts.length >= 2)
+      .map((parts) => ({ selector: parts[parts.length - 2]!.trim(), body: parts[parts.length - 1]! }));
+    const rootOrHtml = rules.filter(
+      (r) => /^(:root|html)\b/.test(r.selector) && /(^|[;\s])font-size:/.test(r.body),
+    );
+    expect(rootOrHtml).toHaveLength(1);
   });
 });
