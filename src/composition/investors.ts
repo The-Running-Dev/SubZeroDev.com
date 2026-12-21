@@ -77,9 +77,9 @@ ${readingPreferencesScript}
           else if (deck.requestFullscreen) deck.requestFullscreen();
         } catch (refused) {}
       });
-      var start = button("Present", function () { enter(indexFromHash()); });
-      var exit = button("Exit", function () { leave(); });
-      function enter(index) {
+      var start = button("Present as slides", function () { enter(indexFromHash()); });
+      var exit = button("Read as a page", function () { leave(); });
+      function enter(index, quiet) {
         presenting = true;
         deck.setAttribute("data-mode", "present");
         bar.textContent = "";
@@ -88,8 +88,9 @@ ${readingPreferencesScript}
         bar.appendChild(following);
         bar.appendChild(full);
         bar.appendChild(exit);
+        deck.appendChild(bar);
         show(index);
-        following.focus();
+        if (!quiet) following.focus();
       }
       function leave() {
         var id = sections[current].id;
@@ -98,6 +99,7 @@ ${readingPreferencesScript}
         for (var i = 0; i < sections.length; i++) sections[i].removeAttribute("data-current");
         bar.textContent = "";
         bar.appendChild(start);
+        deck.insertBefore(bar, deck.firstChild);
         try {
           if (doc.fullscreenElement) doc.exitFullscreen();
         } catch (refused) {}
@@ -129,6 +131,8 @@ ${readingPreferencesScript}
       });
       bar.appendChild(start);
       deck.insertBefore(bar, deck.firstChild);
+      // The page opens as slides; "Read as a page" gives the ordinary scrolling document.
+      enter(indexFromHash(), true);
     }
 
     if (doc.readyState === "loading") {

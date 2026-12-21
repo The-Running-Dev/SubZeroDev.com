@@ -687,7 +687,6 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"] [data-part="controls"] {
-  order: 99;
   position: sticky;
   bottom: 0;
   justify-content: space-between;

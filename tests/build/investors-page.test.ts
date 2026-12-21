@@ -227,12 +227,45 @@ describe("S30.6 — statuses read as words, text meets contrast, Tab reaches eve
     });
   }
 
+  it("opens as slides: one section shown, arrows and the buttons move, Read as a page restores them all", async () => {
+    await withPage({}, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      const total = baseline.deck.sections.length;
+      const shown = () => page.locator(".deck > section:visible").count();
+      expect(await shown()).toBe(1);
+      expect(await page.locator("[data-position]").textContent()).toBe(`1 of ${total}`);
+      await page.keyboard.press("ArrowRight");
+      expect(await page.locator("[data-position]").textContent()).toBe(`2 of ${total}`);
+      await page.getByRole("button", { name: "Next" }).click();
+      await page.keyboard.press("ArrowLeft");
+      expect(await page.locator("[data-position]").textContent()).toBe(`2 of ${total}`);
+      await page.getByRole("button", { name: "Read as a page" }).click();
+      expect(await shown()).toBe(total);
+      await page.getByRole("button", { name: "Present as slides" }).click();
+      expect(await shown()).toBe(1);
+      await page.keyboard.press("Escape");
+      expect(await shown()).toBe(total);
+    });
+  });
+
+  it("a section link in the address opens that slide", async () => {
+    await withPage({}, async (page) => {
+      const id = baseline.deck.sections[4]!.id;
+      await page.goto(url(`/investors/#${id}`), { waitUntil: "load" });
+      expect(await page.locator(".deck > section:visible").getAttribute("id")).toBe(id);
+    });
+  });
+
   it("Tab reaches every link and control in reading order", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
-      const expected = await page.evaluate(() =>
-        [...document.querySelectorAll("a[href], button:not([hidden])")].map((e) => e.getAttribute("href") ?? e.getAttribute("data-control") ?? ""),
-      );
+      await page.getByRole("button", { name: "Read as a page" }).click();
+      // Leaving slides puts focus on the Present button; Tab continues from there.
+      const expected = await page.evaluate(() => {
+        const all = [...document.querySelectorAll("a[href], button:not([hidden])")].filter((e) => e.getClientRects().length > 0);
+        const from = all.indexOf(document.activeElement as Element);
+        return all.slice(from + 1).map((e) => e.getAttribute("href") ?? e.getAttribute("data-control") ?? "");
+      });
       expect(expected.length).toBeGreaterThan(baseline.deck.sections.length);
       const visited: string[] = [];
       for (let i = 0; i < expected.length; i++) {
@@ -246,7 +279,7 @@ describe("S30.6 — statuses read as words, text meets contrast, Tab reaches eve
   it("nothing moves under prefers-reduced-motion: no animation runs, and no deck element transitions a transform", async () => {
     await withPage({ reducedMotion: "reduce" }, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
-      await page.hover(".deck a");
+      await page.hover(".deck a:visible");
       await page.waitForTimeout(200);
       const moving = await page.evaluate(() => ({
         animations: document.getAnimations().filter((a: any) => a.playState === "running" && !(a instanceof CSSTransition && a.transitionProperty === "color")).length,
