@@ -680,6 +680,10 @@ export const primitives: PrimitiveSet = {
   display: none;
 }
 
+.deck[data-mode="present"] > section::before {
+  display: none;
+}
+
 .deck[data-mode="present"] > section[data-current] {
   flex: 1 1 auto;
   justify-content: center;
