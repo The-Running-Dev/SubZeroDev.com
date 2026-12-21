@@ -503,52 +503,9 @@ address. Modelling them as a union would put a branch in code that has none.
 
 ### The pitch deck
 
-A scaffold on the rule stated at the top of this document: nothing in the tree declares it yet. `S29`
-turns the first block into `src/content/pitch-deck.ts`.
-
-```ts
-export const pitchDeckSchemaVersion = 1;
-export const pitchDeckMaxBytes = 262144; // of the serialized JSON, in UTF-8. The only size limit there is
-
-export type DeckStatus = "available" | "preview" | "in-development" | "proposed" | "concept";
-export type DeckLayout = "title" | "statement" | "cards" | "columns" | "close";
-
-export type DeckLink = { readonly label: string; readonly href: string };
-export type DeckStep = { readonly label: string; readonly status?: DeckStatus };
-export type DeckItem = {
-  readonly title: string;
-  readonly status?: DeckStatus;
-  readonly text?: string;
-  readonly points?: readonly string[];
-  readonly links?: readonly DeckLink[];
-};
-export type DeckSection = {
-  readonly id: string;
-  readonly layout: DeckLayout;
-  readonly label: string;               // the section list's text
-  readonly heading: string;
-  readonly lead?: readonly string[];    // paragraphs before the items
-  readonly points?: readonly string[];
-  readonly steps?: readonly DeckStep[]; // an ordered flow, drawn left to right
-  readonly items?: readonly DeckItem[];
-  readonly closing?: readonly string[]; // paragraphs after the items
-  readonly links?: readonly DeckLink[];
-};
-export type PitchDeck = {
-  readonly schemaVersion: 1;
-  readonly title: string;               // the document title and Open Graph title
-  readonly description: string;         // the meta and Open Graph description
-  readonly reviewedOn: string;          // YYYY-MM-DD
-  readonly sections: readonly [DeckSection, ...DeckSection[]];
-};
-
-export type PitchDeckFault = { readonly path: string; readonly message: string };
-export type PitchDeckResult =
-  | { readonly ok: true; readonly value: PitchDeck }
-  | { readonly ok: false; readonly errors: readonly [PitchDeckFault, ...PitchDeckFault[]] };
-export function validatePitchDeck(raw: unknown): PitchDeckResult; // the shape
-export function readPitchDeck(bytes: Uint8Array): PitchDeckResult; // the size, the encoding, then the shape
-```
+**Declared in [`src/content/pitch-deck.ts`](../src/content/pitch-deck.ts)** — the types, `pitchDeckSchemaVersion`,
+`pitchDeckMaxBytes` (262144, of the serialized JSON in UTF-8 bytes, the only size limit there is), `validatePitchDeck(raw: unknown)`
+and `readPitchDeck(bytes: Uint8Array)`. Landed by `S29`.
 
 **`readPitchDeck` is the one definition of an acceptable deck, for both repositories, and it takes
 bytes.** `Data` fetches this file at a pinned commit and digest and runs it on the bytes of the JSON file
