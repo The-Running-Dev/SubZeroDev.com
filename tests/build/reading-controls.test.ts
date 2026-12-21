@@ -177,6 +177,27 @@ describe("S27 — the reading controls", () => {
     }
   });
 
+  it("S27.11 the masthead's rule is the Journal's brighter line in dark, and not the page's rule colour in light", async () => {
+    const context = await browser.newContext();
+    try {
+      const page = await open(context);
+      const rule = `getComputedStyle(document.querySelector(".mh-rule")).borderTopColor`;
+      const dark = (await page.evaluate(rule)) as string;
+      // Computed as `color(srgb r g b)` with channels in 0..1, or as `rgb(r, g, b)`.
+      const channels = (dark.match(/[\d.]+/g) ?? []).map(Number);
+      const [r, g, b] = (dark.startsWith("color(") ? channels.slice(-3).map((c) => c * 255) : channels) as [number, number, number];
+      // The Journal's line, measured, is rgb(190, 195, 201): a light grey. Ours is the page text
+      // colour mixed toward the background, so it is a touch warmer, and must sit within 20.
+      for (const [channel, journal] of [[r, 190], [g, 195], [b, 201]] as const) {
+        expect(Math.abs(channel - journal)).toBeLessThanOrEqual(20);
+      }
+      await page.evaluate(`document.documentElement.setAttribute("data-theme", "light")`);
+      expect(await page.evaluate(rule)).not.toBe(rgb(lightPalette.rule));
+    } finally {
+      await context.close();
+    }
+  });
+
   it("S27.10 the script is the first element of the body and the structured data the last", async () => {
     const context = await browser.newContext();
     try {
