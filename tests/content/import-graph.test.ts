@@ -262,6 +262,7 @@ describe("S4.14 — Composition imports only Content and Presentation", () => {
 const CORE = "subzerodev-platform-ui-masthead";
 const PRESET = "subzerodev-platform-ui-masthead/presets/subzerodev";
 const REACT = "subzerodev-platform-ui-masthead/react";
+const AUDIT = "subzerodev-platform-ui-masthead/audit";
 
 // The names each src file binds from each of the package's entry points, keyed by entry point.
 function packageImports(dir: string): Map<string, Set<string>> {
@@ -303,6 +304,14 @@ describe("S23.9 — the package edge (X2, A3)", () => {
     for (const dir of [presentationDir, artifactDir, verificationDir]) {
       expect([...packageImports(dir).keys()]).toEqual([]);
     }
+  });
+
+  // S25.5 — the audit is Verification's harness, called from the build shard's tests; it brings axe-core
+  // and Playwright, so nothing that ships may import it (U12).
+  it("nothing in src or Adapter imports the audit entry point", () => {
+    expect(packageImports(repoSrc).has(AUDIT)).toBe(false);
+    const adapter = readFileSync(resolve(repoRoot, "site/landing.config.ts"), "utf8");
+    expect(importedNamesBySpecifier(adapter).has(AUDIT)).toBe(false);
   });
 
   it("the check has teeth: a React wrapper import is seen", () => {

@@ -68,7 +68,31 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   check settles `U12`). `/track` opens their issues, and this item comes out when it does. Until then
   this is the carrier `agent.md` § *Drift* requires for an amendment with no tracked item.
 
+- **`S24` and `S25` have no tracker items yet.** Staged 2026-12-21. Both were added to `30-slices.md`
+  and implemented in the same day's pull requests. `/track` opens their issues, and this item comes
+  out when it does.
+
 ---
+
+### 2026-12-21 — The masthead's accessibility is checked by the package's audit; the page body stays open
+Context: `S23.11` left contrast, reduced motion and keyboard order over the package's output to a hand
+review on each pin bump, which had no owner and nothing failed when it was skipped. The owner decided
+the same day that the check ships from the package and each site runs it in CI. The package released
+`auditMasthead` in 0.0.4; it scopes contrast, motion and keyboard to `.mh-masthead`, so it cannot
+close `U9` alone.
+Chosen: `S25` pins 0.0.4 and runs `auditMasthead` over the built apex in the build shard. `U9` narrows
+to the page body and `P2`(b); `U12`'s hand review is retired. The owner chose masthead-only scope.
+`axe-core` 4.14.1 is added as an exact-pinned dev dependency, the version the package's own tests use;
+Playwright was already one.
+Rejected: **Adding this site's own page-wide contrast, motion and Tab-order checks in the same slice** —
+it would close `U9`, but needs new Verification signatures and error codes; the owner kept it out.
+**Bundling or vendoring axe-core** — a fourth copy of something the package already depends on.
+**Lighthouse or pa11y** — each wraps axe-core with a larger install and its own runner, and neither
+runs the package's motion and keyboard checks. **Hand-rolled contrast math** — the package rejected it
+for the same reasons, and the audit is the package's code. **Keeping the hand review** — it is the gap
+this closes.
+Reversibility: cheap — remove the test file and the dev dependency; the pin can stay at 0.0.4, whose
+other exports are unchanged from 0.0.3.
 
 ### 2026-12-21 — The apex's h1 is the slogan, written by this site
 Context: the masthead package's brand is a link, not a heading (its contract), so after `S23` the apex had no `h1`, and no criterion required one.

@@ -33,7 +33,9 @@ answered on 2026-08-06 and is written below.
 would check `P2`–`P4`, raised as [`U9`](#u9--accessibility-has-no-verification-surface). `U2`
 discharged half of what that entry said `P2` was waiting for: there is now a palette to compute over,
 and an authored definition of what legibility is measured as. What remains is the shape of the check,
-which the design determines nothing about. It blocks nothing that emits a document.
+which the design determines nothing about. It blocks nothing that emits a document. **Narrowed
+2026-12-21 by `S25`:** over the masthead, `P2`(a), `P3` and `P4` are now checked in a browser by the
+pinned masthead package's `auditMasthead` (`U12`); what stays unwritten is the check over the page body.
 
 What else is missing is content, not interface, and is owner-supplied rather than derivable: each
 route's title and description, transcribed at slice time exactly as the inventory's `line` and
@@ -1475,9 +1477,9 @@ the list carries its own length, and a numeral beside it is the copy that rots.
 - **The masthead package's ecosystem row says what is true.** Which sites it lists and how it labels
   them is the preset's, and this site checks only that every address answers (`V4`) and that this
   site is the one entry marked current (`X12`).
-- **The preset's theme is legible.** Its colours are the package's, and `P2` has no gate here (`U9`),
-  so a theme release that fails contrast is caught by review of the pin bump, as it was before the
-  package became general-purpose.
+- **The preset's theme is legible.** Its colours are the package's. Since `S25` (2026-12-21) a theme
+  release that fails `P2`(a) over the masthead fails the build job through the package's
+  `auditMasthead` run over the built apex; `P2`(b) is not checked there (`U9`).
 - **A redirect target shows what its path promises.** `V4` proves the target answers. Whether the page
   at `portfolio.subzerodev.com` shows the CV is that site's, and is the risk the owner accepted on
   2026-12-19.
@@ -1752,6 +1754,19 @@ outstanding here.
 
 **Raised 2026-08-06 by a full re-derivation, and open. Nothing is invented here.**
 
+**Narrowed 2026-12-21 to the page body.** Over the masthead's own region, `P2`(a), `P3` and `P4` are
+checked on the built apex in a browser by the masthead package's `auditMasthead`, called from
+[`tests/build/masthead-audit.test.ts`](../tests/build/masthead-audit.test.ts) (`S25`, `U12`). That
+check is the package's code, not a function of this site's Verification module, so it adds no
+`VerificationErrorCode` and nothing to *Public signatures*; a failure fails the build job's test step,
+and the package's own error codes name it. What it does not reach, and what the rest of this entry
+still describes: everything outside `.mh-masthead` for all three invariants, and `P2`(b) (hue alone)
+anywhere. Two further limits, stated so they are limits rather than assumptions. axe-core's
+large-text threshold is 24px (`1.5rem`), not `P2`'s `1.563rem`, so text between those sizes is held to
+3:1 where `P2` asks 4.5:1; and axe does not decide contrast over an image or gradient, which the
+audit reports as `contrastIncomplete` and `S25.3` requires to be zero. The owner chose this scope on
+2026-12-21 over adding this site's own page-wide checks in the same slice ([`90-decisions.md`](90-decisions.md)).
+
 `10-design.md` § *Module boundaries* gives Verification ownership of "content invariants,
 derived-value correctness, markup and stylesheet agreement, **accessibility**, built-output shape,
 browser request capture, link resolution, the in-CI image gate, byte identity between the two
@@ -1883,6 +1898,8 @@ surface is the pinned release's published `exports`** (`package.json`'s exact pi
 `npm view subzerodev-platform-ui-masthead@<pin> exports` or the installed `dist/*.d.ts` state it), and
 this site imports only what *X2* names: from the core entry point `renderMasthead`, `pageHeadingClass`
 and the `MastheadInput` type, from the preset entry point `ecosystem`, `ecosystemLabel` and `darkTheme`, and from the core `defineTheme`, which this site calls once to set `darkTheme`'s `spaceInlineInset` to `"0"`.
+From the audit entry point it imports `auditMasthead`, in the build shard's tests only: nothing in
+`src` or Adapter imports that entry point, because it brings `axe-core` and Playwright (`S25.5`).
 A published surface that differs from the obligations below is a contract amendment for this site
 rather than something an implementing slice reconciles quietly. The scaffold this entry carried until
 `S23` was verified against release 0.0.2 (re-checked at 0.0.3, which only adds a theme token) and replaced by this pointer.
@@ -1920,8 +1937,10 @@ this site passes none of them (`X12`), so for this site the obligations cover th
 **Settled 2026-12-21** by `S23`, against release 0.0.3: the exports match the scaffold this entry
 carried, and obligations 1, 3 and 5 are asserted over the package's output by
 [`tests/composition/masthead-obligations.test.ts`](../tests/composition/masthead-obligations.test.ts).
-`P2`–`P4` are not checked over the package's output by any gate (`U9`), so contrast, motion and
-keyboard order are reviewed by hand on each pin bump.
+The hand review of contrast, motion and keyboard order this paragraph required on each pin bump was
+**retired 2026-12-21 by `S25`**, against release 0.0.4: `auditMasthead` checks the package's output on
+the built apex in the build job, so a bump that breaks `P2`(a), `P3` or `P4` over the masthead fails
+there. What it does not reach is `U9`'s.
 
 ### U13 — Where the CV redirect points
 
