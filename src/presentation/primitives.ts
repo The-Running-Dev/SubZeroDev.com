@@ -1,4 +1,4 @@
-// Presentation — the thirteen layout primitives (contract's `primitives`).
+// Presentation — the fourteen layout primitives (contract's `primitives`).
 //
 // Every selector in a primitive's `rules` is rooted at that primitive's own
 // `className` (P6/S4.4): a selector that could match without the class
@@ -364,6 +364,228 @@ export const primitives: PrimitiveSet = {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}`,
+  },
+  deck: {
+    className: className("deck"),
+    // The investor introduction's one region (S30, P8). Every selector begins at `.deck` and adds no
+    // further class: the markup is told apart by attribute, so a live document that uses a layout or a
+    // status the baseline does not is styled by the stylesheet already on the page (X4). The rules
+    // below name every `DeckLayout` and every `DeckStatus`, whichever the baseline uses.
+    //
+    // A status is told apart by its word. The border style only repeats it and carries no meaning of
+    // its own, so a reader with colour or line style removed loses nothing. Nothing animates, so there
+    // is nothing for `reduce` to stop. Long words and addresses wrap rather than scroll the page.
+    rules: `.deck {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 5vw, 3.5rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.deck nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.deck nav li + li {
+  margin-top: 0;
+}
+
+.deck > section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 1.6vw, 1.1rem);
+  min-width: 0;
+  max-width: 920px;
+  scroll-margin-top: 1rem;
+}
+
+.deck > section + section {
+  padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
+  border-top: 1px solid var(--rule);
+}
+
+.deck h1 {
+  max-width: none;
+}
+
+.deck h2 {
+  max-width: none;
+}
+
+.deck > section > p {
+  max-width: 68ch;
+}
+
+.deck h2:not([class]),
+.deck h3:not([class]) {
+  font-size: clamp(1.05rem, 1.6vw, 1.15rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.deck ul,
+.deck ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.deck li + li {
+  margin-top: 0.3rem;
+}
+
+.deck [data-part="steps"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.deck [data-part="steps"] > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+  counter-increment: step;
+}
+
+.deck [data-part="steps"] > li::before {
+  content: counter(step) ".";
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+.deck [data-part="items"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(0.8rem, 1.8vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck [data-part="items"] > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(0.9rem, 1.8vw, 1.25rem);
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+}
+
+.deck > section[data-layout="statement"] > p:first-of-type,
+.deck > section[data-layout="close"] > p:first-of-type {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  line-height: 1.45;
+}
+
+.deck > section[data-layout="title"] > p:first-of-type {
+  font-size: clamp(1.1rem, 1.9vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.deck > section[data-layout="title"] [data-part="items"] > li,
+.deck > section[data-layout="statement"] [data-part="items"] > li {
+  border-style: none;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+.deck > section[data-layout="cards"] [data-part="items"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.deck > section[data-layout="columns"] [data-part="items"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.deck > section[data-layout="columns"] [data-part="items"] > li {
+  border-style: none;
+  border-left: 1px solid var(--rule);
+  border-radius: 0;
+}
+
+.deck > section[data-layout="close"] [data-part="items"] > li {
+  border-color: var(--fg-muted);
+}
+
+.deck [data-part="items"] p {
+  margin: 0;
+}
+
+.deck [data-part="items"] ul {
+  color: var(--fg-muted);
+}
+
+.deck [data-part="links"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.deck [data-part="links"] > li {
+  margin: 0;
+}
+
+.deck [data-status] {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--fg-muted);
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.deck [data-status="available"] {
+  border-style: solid;
+  border-width: 2px;
+}
+
+.deck [data-status="preview"] {
+  border-style: solid;
+}
+
+.deck [data-status="in-development"] {
+  border-style: dashed;
+}
+
+.deck [data-status="proposed"] {
+  border-style: dotted;
+  border-width: 2px;
+}
+
+.deck [data-status="concept"] {
+  border-style: dotted;
+  color: var(--fg-muted);
+}
+
+.deck > p:last-child {
+  max-width: 68ch;
 }`,
   },
 };

@@ -31,7 +31,8 @@ export type PrimitiveName =
   | "grid"
   | "view"
   | "card"
-  | "visually-hidden";
+  | "visually-hidden"
+  | "deck";
 
 export type Primitive = {
   readonly className: ClassName;

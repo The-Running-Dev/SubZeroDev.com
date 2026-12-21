@@ -2,7 +2,7 @@
 //
 // The single enumeration of `V4`'s target set: the inventory's resolved
 // homes, `sourceUrl`, the redirect documents' targets and the masthead
-// package's preset ecosystem list — less the
+// package's preset ecosystem list, the deck's addresses and `pitchDeckUrl` — less the
 // addresses `linkCheckExemptions` names.
 //
 // Deliberately does not deduplicate: two records naming the same URL yield
@@ -14,7 +14,9 @@
 
 import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 
-import { redirectDocuments, sourceUrl } from "./links";
+import { deckAbsoluteAddresses } from "./pitch-deck-baseline";
+import type { PitchDeck } from "./pitch-deck";
+import { pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
 import { resolvedHomes } from "./resolved-homes";
 import type { AbsoluteUrl, CheckedLink, Inventory, LinkCheckExemption } from "./types";
 
@@ -23,7 +25,13 @@ import type { AbsoluteUrl, CheckedLink, Inventory, LinkCheckExemption } from "./
 // liveness clause forbids an exemption nothing carries.
 export const linkCheckExemptions: readonly LinkCheckExemption[] = [];
 
-export function checkedLinks(inventory: Inventory): readonly [CheckedLink, ...CheckedLink[]] {
+// From S30 the second argument is the pitch deck of the validated baseline (C17): every absolute
+// address in it, and `pitchDeckUrl`. Only the baseline's deck is covered here; a live document's links
+// are checked by `Data`'s own release.
+export function checkedLinks(
+  inventory: Inventory,
+  deck: PitchDeck,
+): readonly [CheckedLink, ...CheckedLink[]] {
   const fromHomes: CheckedLink[] = resolvedHomes(inventory).map((home) => ({
     label: home.projectId,
     url: home.url,
@@ -39,11 +47,16 @@ export function checkedLinks(inventory: Inventory): readonly [CheckedLink, ...Ch
     label: entry.label,
     url: entry.href as AbsoluteUrl,
   }));
+  const fromDeck: CheckedLink[] = [
+    { label: "pitchDeckUrl", url: pitchDeckUrl },
+    ...deckAbsoluteAddresses(deck).map((url) => ({ label: "pitch deck", url })),
+  ];
   const all = [
     { label: "sourceUrl", url: sourceUrl },
     ...fromHomes,
     ...fromRedirects,
     ...fromEcosystem,
+    ...fromDeck,
   ];
 
   // sourceUrl is unconditional and no exemption may name it (C19), so the

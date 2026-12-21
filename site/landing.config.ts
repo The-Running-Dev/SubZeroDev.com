@@ -3,7 +3,9 @@
 // `themeColor`/`iconDataUri` from Presentation. Imports exactly:
 // Composition, the external package, Content's two document validators,
 // `BuildContext`, `Inventory`, `Testimonials` and `parseCommitId`, and
-// Presentation's `themeColor` and `iconDataUri`.
+// Presentation's `themeColor` and `iconDataUri`. From S30 also Content's
+// `pitchDeckBaselineValidator`, `parsePitchDeckPin` and the types
+// `PitchDeckBaseline` and `PitchDeckPin` (A3), and the deck's pin file.
 //
 // Adapter declares the two build-time JSON sources and hands each its
 // validator; the package's loader is what invokes them, once per document,
@@ -20,10 +22,17 @@
 import { defineLandingPage, defineLandingPageData } from "subzerodev-platform-ui-landing-page";
 import type { LandingPageConfig } from "subzerodev-platform-ui-landing-page";
 
-import { composeApex, composeMiss } from "../src/composition";
-import { parseCommitId, projectsDocumentValidator, testimonialsDocumentValidator } from "../src/content";
-import type { BuildContext, Inventory, Testimonials } from "../src/content";
+import { composeApex, composeInvestors, composeMiss } from "../src/composition";
+import {
+  parseCommitId,
+  parsePitchDeckPin,
+  pitchDeckBaselineValidator,
+  projectsDocumentValidator,
+  testimonialsDocumentValidator,
+} from "../src/content";
+import type { BuildContext, Inventory, PitchDeckBaseline, Testimonials } from "../src/content";
 import { iconDataUri, themeColor } from "../src/presentation";
+import pinFile from "./pitch-deck.pin.json";
 
 export const origin = "https://subzerodev.com" as const;
 
@@ -33,8 +42,9 @@ export const origin = "https://subzerodev.com" as const;
 // widening past the exact literal each constant carries per the contract's
 // own signatures (design/20-contract.md § Public signatures § Adapter — cited
 // by section, never by line: line numbers rot on every amendment).
-export type RoutePath = "/" | "/404/";
+export type RoutePath = "/" | "/investors/" | "/404/";
 export const apexPath = "/" as const satisfies RoutePath;
+export const investorsPath = "/investors/" as const satisfies RoutePath;
 export const missPath = "/404/" as const satisfies RoutePath;
 
 function buildContext(): BuildContext {
@@ -49,6 +59,16 @@ function buildContext(): BuildContext {
   return { commit, utcYear: new Date().getUTCFullYear() as BuildContext["utcYear"] };
 }
 
+// The deck's pin (A8): read once, like the commit, and refused the same way when malformed. The
+// baseline validator cannot judge the baseline without it.
+const pitchDeckPin = parsePitchDeckPin(pinFile);
+if (pitchDeckPin === null) {
+  console.error(
+    "site/pitch-deck.pin.json is not exactly a forty-character lowercase hex commit and a 64-digit lowercase hex sha256; refusing to build.",
+  );
+  process.exit(1);
+}
+
 const context = buildContext();
 // /cv/ and /portfolio/ are not routes: they are redirect documents that
 // Artifact writes after the build (R8), so Adapter declares no source for
@@ -56,11 +76,14 @@ const context = buildContext();
 function compose({
   projects,
   testimonials,
+  pitchDeck,
 }: {
   projects: Inventory;
   testimonials: Testimonials;
+  pitchDeck: PitchDeckBaseline;
 }): LandingPageConfig {
   const apex = composeApex(projects, testimonials, origin);
+  const investors = composeInvestors(pitchDeck, projects, origin);
   const miss = composeMiss();
   return defineLandingPage({
   routes: [
@@ -79,6 +102,26 @@ function compose({
             "Placeholder Open Graph description for the SubZeroDev apex — replace before publication.",
           type: "website",
           url: `${origin}${apexPath}`,
+        },
+        themeColor,
+        icons: [{ rel: "icon", href: iconDataUri }],
+      },
+    },
+    {
+      // A4: the title, the description and the Open Graph pair are the baseline deck's; every other
+      // metadata rule is the apex's.
+      path: investorsPath,
+      body: investors.bodyHtml,
+      stylesheet: investors.stylesheet,
+      metadata: {
+        title: pitchDeck.deck.title,
+        description: pitchDeck.deck.description,
+        canonicalUrl: `${origin}${investorsPath}`,
+        openGraph: {
+          title: pitchDeck.deck.title,
+          description: pitchDeck.deck.description,
+          type: "website",
+          url: `${origin}${investorsPath}`,
         },
         themeColor,
         icons: [{ rel: "icon", href: iconDataUri }],
@@ -110,6 +153,7 @@ export default defineLandingPageData(
   {
     projects: { id: "projects", validate: projectsDocumentValidator(context) },
     testimonials: { id: "testimonials", validate: testimonialsDocumentValidator },
+    pitchDeck: { id: "pitchDeck", validate: pitchDeckBaselineValidator(pitchDeckPin) },
   },
   compose,
 );

@@ -52,10 +52,11 @@ describe("S10.8 — the deployed Pages apex serves the exact commit byte for byt
   }, 320_000);
 });
 
-// S21.11 — V11's Pages-read-back half covers the CV and portfolio redirect
+// S21.11, S30.10 — V11's Pages-read-back half covers the investors page and the CV and portfolio redirect
 // documents too, each compared against its own emitted document. No further poll is
 // needed: S10.8's poll above already confirmed this exact commit is live.
 describe.each([
+  ["the investors page", "investors/", "investors/index.html"],
   ["the CV redirect document", "cv/", "cv/index.html"],
   ["the portfolio redirect document", "portfolio/", "portfolio/index.html"],
 ] as const)("S21.11 — the deployed Pages %s serves the exact commit byte for byte", (_name, routePath, emittedPath) => {

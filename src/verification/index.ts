@@ -13,6 +13,8 @@ export { checkLinks } from "./check-links";
 export { assertStyleAgreement } from "./style-agreement";
 export { assertSelfContained } from "./self-contained";
 export { assertContentPresent } from "./content-present";
+export { assertDeckContent, expectedSectionContent } from "./deck-content";
+export type { ObservedDeck } from "./deck-content";
 export { readBuildMarker } from "./build-marker";
 export {
   assertEveryDocumentMarked,

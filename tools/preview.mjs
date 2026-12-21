@@ -29,6 +29,11 @@ const cli = fileURLToPath(
 function build() {
   const startedAt = Date.now();
   try {
+    // The pitch deck baseline must match the pin; this says what to run when it does not.
+    execFileSync(process.execPath, [fileURLToPath(new URL("./check-pitch-deck-baseline.mjs", import.meta.url))], {
+      cwd: root,
+      stdio: "inherit",
+    });
     execFileSync(process.execPath, [cli, "build"], { cwd: root, stdio: "inherit" });
     console.log(`Built in ${Date.now() - startedAt}ms.`);
   } catch {
