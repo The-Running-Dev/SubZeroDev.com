@@ -1398,6 +1398,9 @@ Acceptance:
   - S32.5 Details shows every field of the section in view and a change of slide closes it.
   - S32.6 A replacement of the sections while a slide is selected keeps the slide, the controls and the focused control, and a replacement that drops the slide keeps the position inside the new list.
   - S32.7 With scripting off the page is the stacked document with every section, the section list and no controls.
+  - S32.9 Nothing a slide shows spills out of its own box (`V20`), no text is under 14px, and axe `color-contrast` finds nothing on any slide in either theme.
+  - S32.10 A slide shows its items' text and the deck's last closing paragraph as its caption; no label, arrow or number is made from an item's position (the paths slide has no "VS", the track record no "PATENT", the consultancy no arrows, shared technology no staircase, lanes no counters).
+  - S32.11 `X17`'s keyboard and focus: Tab and Shift+Tab stay on the stage and the page under it is inert; the stage's theme and text-size buttons work; Previous and Next keep the focus at the ends; leaving restores the position and the focus; a malformed fragment opens the introduction.
   - S32.8 A picture of every slide at each size in `S32.3` is given to the owner before the pull request is merged, and the pull request says which parts of the owner's brief for the visuals are not yet built.
 
 Out of scope: Imagery and screenshots (`P8`'s no-image rule stands), speaker notes, slide transitions,

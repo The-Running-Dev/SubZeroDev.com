@@ -810,8 +810,8 @@ export const primitives: PrimitiveSet = {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 1.4);
-  padding: calc(var(--u) * 3.2) calc(var(--u) * 3.6) calc(var(--u) * 2.6);
+  gap: calc(var(--u) * 1.2);
+  padding: calc(var(--u) * 3.2) calc(var(--u) * 3.6) calc(var(--u) * 2.4);
   font-size: calc(var(--u) * 1.4);
   line-height: 1.4;
 }
@@ -843,15 +843,15 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"]:not([data-detail]) > section > h1,
 .deck[data-mode="present"]:not([data-detail]) > section > h2 {
-  margin: calc(var(--u) * 1.2) 0 0;
-  font-size: calc(var(--u) * 3.3);
+  margin: calc(var(--u) * 0.8) 0 0;
+  font-size: calc(var(--u) * 3);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) > section > h1,
 .deck[data-mode="present"][data-fit]:not([data-detail]) > section > h2 {
-  max-width: calc(var(--u) * 62);
+  max-width: calc(var(--u) * 90);
 }
 
 .deck[data-mode="present"]:not([data-detail]) > section[data-layout="title"] > h1,
@@ -861,15 +861,36 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"]:not([data-detail]) > section > p[data-part="lead"] {
-  max-width: calc(var(--u) * 62);
+  max-width: calc(var(--u) * 84);
   margin: 0;
-  font-size: calc(var(--u) * 1.75);
+  font-size: calc(var(--u) * 1.65);
   line-height: 1.4;
 }
 
 .deck[data-mode="present"]:not([data-detail]) > section > p[data-part="lead"] ~ p[data-part="lead"],
-.deck[data-mode="present"]:not([data-detail]) > section > p[data-part="closing"] {
+.deck[data-mode="present"]:not([data-detail]) > section > p[data-part="closing"]:not(:last-of-type) {
   display: none;
+}
+
+.deck[data-mode="present"]:not([data-detail]) > section > p[data-part="closing"]:last-of-type {
+  flex: none;
+  max-width: calc(var(--u) * 80);
+  margin: 0;
+  padding-top: calc(var(--u) * 0.9);
+  border-top: 1px solid var(--rule);
+  color: var(--fg-muted);
+  font-size: calc(var(--u) * 1.4);
+  line-height: 1.35;
+}
+
+.deck[data-mode="present"]:not([data-detail]) > section[data-visual="workflow"] > p[data-part="lead"] ~ p[data-part="lead"] {
+  display: block;
+  flex: none;
+  max-width: calc(var(--u) * 80);
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: calc(var(--u) * 1.4);
+  line-height: 1.35;
 }
 
 .deck[data-mode="present"]:not([data-detail]) > section [data-part="items"] p,
@@ -892,11 +913,20 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"]:not([data-detail]) [data-part="items"] > li {
-  gap: calc(var(--u) * 0.8);
+  flex-flow: row wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: calc(var(--u) * 0.5) calc(var(--u) * 0.9);
   padding: calc(var(--u) * 1.8);
   border: 1px solid var(--rule);
   border-radius: calc(var(--u) * 0.6);
   background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+}
+
+.deck[data-mode="present"]:not([data-detail]) [data-part="items"] > li > p,
+.deck[data-mode="present"]:not([data-detail]) [data-part="items"] > li > ul,
+.deck[data-mode="present"]:not([data-detail]) [data-part="items"] > li > [data-part="links"] {
+  flex: 0 0 100%;
 }
 
 .deck[data-mode="present"]:not([data-detail]) [data-part="items"] > li > h2,
@@ -914,7 +944,7 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"]:not([data-detail]) [data-status] {
   padding: 0 calc(var(--u) * 0.8);
-  font-size: calc(var(--u) * 1.1);
+  font-size: calc(var(--u) * 1.2);
 }
 
 .deck[data-mode="present"]:not([data-detail]) [data-part="items"] [data-part="links"] {
@@ -975,7 +1005,7 @@ export const primitives: PrimitiveSet = {
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  padding: calc(var(--u) * 1.3);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.3);
   border-radius: calc(var(--u) * 0.6);
   font-size: calc(var(--u) * 1.6);
   line-height: 1.15;
@@ -1040,35 +1070,34 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="invitation"] > [data-part="items"] > li > p,
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="channels"] > [data-part="items"] > li > p,
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li > p,
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] > li > p {
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="paths"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="families"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] > [data-part="items"] > li > p {
   display: block;
+  margin: 0;
   color: var(--fg-muted);
-  font-size: calc(var(--u) * 1.3);
+  font-size: calc(var(--u) * 1.4);
   line-height: 1.35;
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="paths"] > [data-part="items"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(var(--u) * 3);
-  position: relative;
 }
 
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="paths"] > [data-part="items"]::before {
-  content: "VS";
-  content: "VS" / "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  width: calc(var(--u) * 3.2);
-  height: calc(var(--u) * 3.2);
-  margin: calc(var(--u) * -1.6) 0 0 calc(var(--u) * -1.6);
-  border: 2px solid var(--link);
-  border-radius: 999px;
-  background: var(--bg);
-  font-size: calc(var(--u) * 0.9);
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="paths"] > p[data-part="closing"]:last-of-type {
+  max-width: none;
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 2);
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--u) * 0.6);
+  background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  color: var(--fg);
+  font-size: calc(var(--u) * 1.7);
   font-weight: 700;
-  line-height: calc(var(--u) * 2.8);
   text-align: center;
 }
 
@@ -1086,7 +1115,7 @@ export const primitives: PrimitiveSet = {
   display: block;
   padding-left: calc(var(--u) * 1.6);
   color: var(--fg);
-  font-size: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 1.5);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="credentials"] {
@@ -1130,41 +1159,20 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] > [data-part="items"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: 1fr auto;
-  align-content: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] > [data-part="items"] > li {
   border-left: calc(var(--u) * 0.5) solid var(--link);
 }
 
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] > [data-part="items"] > li:last-child {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: center;
-  gap: calc(var(--u) * 2);
-  border: 2px solid var(--link);
-}
-
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] > [data-part="items"] > li:last-child::before {
-  content: "PATENT";
-  content: "PATENT" / "";
-  color: var(--link);
-  font-size: calc(var(--u) * 1);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] > [data-part="items"] > li:last-child [data-part="links"] {
-  margin: 0 0 0 auto;
-}
-
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] [data-part="items"] > li:not(:last-child) ul {
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="proof"] [data-part="items"] ul {
   display: block;
+  margin: 0;
   padding-left: calc(var(--u) * 1.4);
-  color: var(--fg-muted);
-  font-size: calc(var(--u) * 1.55);
+  color: var(--fg);
+  font-size: calc(var(--u) * 1.5);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="groups"] > [data-part="items"] {
@@ -1180,17 +1188,6 @@ export const primitives: PrimitiveSet = {
   padding: calc(var(--u) * 1.6) calc(var(--u) * 1.2);
 }
 
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="groups"] > [data-part="items"] > li:not(:last-child)::after {
-  content: "\\2192";
-  content: "\\2192" / "";
-  position: absolute;
-  top: calc(var(--u) * -1.6);
-  right: calc(var(--u) * -2.2);
-  color: var(--link);
-  font-size: calc(var(--u) * 2);
-  font-weight: 700;
-}
-
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="groups"] [data-part="items"] > li > h2,
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="groups"] [data-part="items"] > li > h3 {
   font-size: calc(var(--u) * 2.4);
@@ -1204,11 +1201,11 @@ export const primitives: PrimitiveSet = {
   padding-left: 0;
   list-style: none;
   color: var(--fg);
-  font-size: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 1.5);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="groups"] [data-part="items"] ul > li {
-  margin-top: calc(var(--u) * 0.7);
+  margin-top: calc(var(--u) * 0.45);
   padding-left: calc(var(--u) * 1.4);
   border-left: calc(var(--u) * 0.25) solid var(--rule);
 }
@@ -1243,34 +1240,17 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(var(--u) * 0.7);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--u) * 1.2);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(var(--u) * 1.2) calc(var(--u) * 2);
-  border-left: calc(var(--u) * 0.5) solid var(--link);
+  grid-column: span 2;
+  border-top: calc(var(--u) * 0.5) solid var(--link);
 }
 
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li:nth-child(2) {
-  margin-inline: calc(var(--u) * 2);
-}
-
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li:nth-child(3) {
-  margin-inline: calc(var(--u) * 4);
-}
-
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li:nth-child(4) {
-  margin-inline: calc(var(--u) * 6);
-}
-
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li:nth-child(5) {
-  margin-inline: calc(var(--u) * 8);
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li:nth-child(n + 4) {
+  grid-column: span 3;
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] [data-part="items"] > li [data-part="links"] {
@@ -1285,16 +1265,40 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="items"] {
   flex: none;
   margin-bottom: auto;
-  margin-top: calc(var(--u) * 1.5);
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 14), 1fr));
+  margin-top: calc(var(--u) * 0.6);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--u) * 1.1);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="items"] > li {
-  flex-direction: row;
-  flex-wrap: wrap;
+  grid-column: span 2;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="items"] > li:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li > h2,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li > h3 {
+  font-size: calc(var(--u) * 1.8);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li > p {
+  font-size: calc(var(--u) * 1.3);
+  line-height: 1.28;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="steps"] > li {
+  flex-flow: row wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: calc(var(--u) * 0.4) calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 1.3);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="items"] > li {
   border-left: calc(var(--u) * 0.4) solid var(--link);
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1.2);
+  gap: calc(var(--u) * 0.3) calc(var(--u) * 0.8);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li [data-part="links"] {
@@ -1307,7 +1311,6 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="channels"] > [data-part="items"] > li {
-  justify-content: space-between;
   border-style: dashed;
   background: transparent;
 }
@@ -1324,7 +1327,6 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li {
   grid-column: span 2;
-  justify-content: space-between;
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li:nth-child(n + 4) {
@@ -1342,19 +1344,19 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="grid"] > [data-part="items"] {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: calc(var(--u) * 0.9);
+  gap: calc(var(--u) * 1);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="grid"] > [data-part="items"] > li {
-  justify-content: space-between;
-  padding: calc(var(--u) * 1.1);
+  justify-content: center;
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.4);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="grid"] [data-part="items"] > li > h2,
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="grid"] [data-part="items"] > li > h3 {
-  font-size: calc(var(--u) * 1.2);
+  font-size: calc(var(--u) * 1.6);
   overflow-wrap: break-word;
 }
 
@@ -1363,20 +1365,30 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: start;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: calc(var(--u) * 1.4);
 }
 
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] [data-part="items"] > li > h2,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] [data-part="items"] > li > h3 {
+  font-size: calc(var(--u) * 1.7);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] > li > p {
+  font-size: calc(var(--u) * 1.3);
+  line-height: 1.28;
+}
+
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] > li {
-  min-height: calc(var(--u) * 12);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.5);
+  grid-column: span 2;
   border: 2px dotted var(--fg-muted);
-  border-radius: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 1.6);
   background: transparent;
 }
 
-.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] > li:nth-child(even) {
-  margin-top: calc(var(--u) * 3);
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="concepts"] > [data-part="items"] > li:nth-child(n + 4) {
+  grid-column: span 3;
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] > [data-part="items"] {
@@ -1385,6 +1397,7 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] > [data-part="items"] > li {
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6);
   border-top: calc(var(--u) * 0.5) solid var(--link);
 }
 
@@ -1394,32 +1407,25 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] ul {
-  counter-reset: lane;
-  margin-top: calc(var(--u) * 0.6);
-  font-size: calc(var(--u) * 1.4);
+  margin-top: calc(var(--u) * 0.2);
+  font-size: calc(var(--u) * 1.35);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] ul > li {
   position: relative;
   margin: 0;
-  padding: calc(var(--u) * 0.45) 0 calc(var(--u) * 0.45) calc(var(--u) * 2.6);
-  counter-increment: lane;
+  padding: calc(var(--u) * 0.2) 0 calc(var(--u) * 0.2) calc(var(--u) * 1.8);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] ul > li::before {
-  content: counter(lane);
-  content: counter(lane) / "";
+  content: "";
   position: absolute;
-  left: 0;
-  width: calc(var(--u) * 1.8);
-  height: calc(var(--u) * 1.8);
-  border: 1px solid var(--link);
+  top: calc(var(--u) * 1.05);
+  left: calc(var(--u) * 0.3);
+  width: calc(var(--u) * 0.7);
+  height: calc(var(--u) * 0.7);
   border-radius: 999px;
-  color: var(--link);
-  font-size: calc(var(--u) * 1);
-  font-weight: 700;
-  line-height: calc(var(--u) * 1.6);
-  text-align: center;
+  background: var(--link);
 }
 
 .deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="invitation"] > [data-part="items"] {

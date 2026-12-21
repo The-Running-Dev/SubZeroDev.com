@@ -75,6 +75,27 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-21 — The stage shows what a slide means, keeps the keyboard on itself and draws only what the deck states
+Context: The owner's review of the first S32 build found three faults a geometry check could not: slides fit
+because paragraphs, item text and links were hidden; a few drawings said things the deck does not (a "VS"
+between two complementary paths, a "PATENT" label taken from an item's position, arrows between consultancy
+groups, a staircase of shared technology, numbers on a list of mechanisms); and the page under the stage
+could still be tabbed into.
+Chosen: Item text and the deck's last closing paragraph (the sentence that says what a slide is not) stay on
+the slide; the rest is in Details, which still shows every field. Every drawing is checked against the deck:
+sequence only where the deck has steps, no label or order from an item's position, modules as equals. The
+page beside the stage is `inert` while it is shown, the stage carries its own theme and text-size buttons
+that press the masthead's so nothing is lost, and Previous and Next are `aria-disabled` not `disabled` so a
+keyboard reader is not dropped at an end. Tests measure what "fits" missed: spill out of a box, overlap, text
+under 14px, contrast on every slide.
+Rejected: **Clamping long text with an ellipsis** to make slides fit (hides the tail of an approved claim);
+the owner's route for shorter wording is a Data amendment, not yet asked for. **Dropping item text where it
+is long** (the same). **Leaving the masthead focusable under the overlay** (focus disappears behind the
+stage). **Duplicating the theme and size logic in the stage** (two copies; pressing the originals is one).
+Not done: a way to mark the one item that is the foundation of the others (the GodComplex engine), which
+needs a field in Data and is the owner's to ask for.
+Reversibility: cheap
+
 ### 2026-12-21 — /investors/ is a deck first: a stage, a visual per section and a view of the detail
 Context: S30 built the page as the design described it, a scrolling document, and added a slide mode on the owner's first objection that it was one long page. The owner then said plainly that the primary deliverable is a web-native deck comparable to a purpose-designed presentation, and that the scrolling document was only the fallback. The handoff's "primary visual" for each section was never carried into the design: the layouts name a text arrangement and nothing else. The first slide mode also broke the contract it sat under (`X15`: a script that knows nothing of the deck) and the design's deferral of a slide format.
 Chosen: **The deck is the primary view and the document the fallback.** (1) A closed list of fourteen drawings, `DeckVisual`, is one optional field on a section in `Data`; a section without one is drawn from its layout, so a deck that names none still reads as a deck. The names say which composition, never how it looks. (2) The stage is 16:9 where the window is wide enough and the text standard, and it **reflows and scrolls inside the section** on a phone, in a small or zoomed window, in portrait and with larger text, so no size is reached by clipping. The widescreen stage never scrolls: a test fails it if any section of the baseline does. (3) A slide shows its heading, its first lead paragraph and the drawing. Everything else the section holds, which is every word of the deck, stays in the document and is shown in full by **Details** for the slide in view. Nothing is shortened or dropped, so no slide-only wording exists and nothing needed approving. (4) The script knows the deck's *shape*, a region with sections, and nothing of its words; the controls sit beside the sections so a live replacement of the sections keeps the position, the controls and the focus (`deck:replaced`). `X15` and `X14` are amended to say so. (5) The address names a slide by fragment and the canonical address is not rewritten when the reader is on the introduction. Moving by Previous, Next, a key or the picker writes the fragment; moving to the introduction clears it. Back, forward and a fragment link follow.

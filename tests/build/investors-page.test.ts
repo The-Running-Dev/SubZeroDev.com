@@ -267,6 +267,9 @@ describe("S30.7 — the masthead audit passes in both themes, and starts where t
       await withPage({}, async (page) => {
         await page.addInitScript((t) => localStorage.setItem("szd-theme", t), theme);
         await page.goto(url("/investors/"), { waitUntil: "load" });
+        // The stage covers the masthead and makes it inert on purpose (S32.6): the audit is of the
+        // masthead as a reader of the page sees it.
+        await page.getByRole("button", { name: "Read as a page" }).click();
         const result = await auditMasthead(page);
         expect(result.ok ? [] : result.errors).toEqual([]);
         if (result.ok) {

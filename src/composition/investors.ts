@@ -64,7 +64,12 @@ ${readingPreferencesScript}
         return -1;
       }
       function indexFromHash() {
-        var id = decodeURIComponent(window.location.hash.slice(1));
+        var id = window.location.hash.slice(1);
+        try {
+          id = decodeURIComponent(id);
+        } catch (malformed) {
+          // A fragment that is not valid percent-encoding names no slide; it must not stop the page.
+        }
         var found = indexOfId(id);
         return found === -1 ? 0 : found;
       }
@@ -79,8 +84,14 @@ ${readingPreferencesScript}
       position.setAttribute("data-position", "");
       var progress = doc.createElement("ol");
       progress.setAttribute("data-part", "progress");
-      var previous = button("Previous", function () { show(indexOfId(currentId) - 1, { url: true }); });
-      var following = button("Next", function () { show(indexOfId(currentId) + 1, { url: true }); });
+      // Previous and Next are never "disabled": a disabled button drops the focus a keyboard user is on.
+      // At an end they say so (aria-disabled) and do nothing.
+      var previous = button("Previous", function () {
+        if (indexOfId(currentId) > 0) show(indexOfId(currentId) - 1, { url: true });
+      });
+      var following = button("Next", function () {
+        if (indexOfId(currentId) < sections().length - 1) show(indexOfId(currentId) + 1, { url: true });
+      });
       var details = button("Details", function () {
         var open = !deck.hasAttribute("data-detail");
         if (open) deck.setAttribute("data-detail", "");
@@ -105,6 +116,28 @@ ${readingPreferencesScript}
           say("Full screen is not available in this browser.");
         }
       });
+      // The masthead's theme and text-size controls sit under the stage while it is shown, so the stage
+      // carries its own two buttons that press them, and takes its wording from them.
+      var proxies = [];
+      function proxy(kind, word) {
+        var original = doc.querySelector('[data-control="' + kind + '"]');
+        if (!original) return null;
+        var b = button(word, function () { original.click(); });
+        function mirror() {
+          b.setAttribute("aria-label", original.getAttribute("aria-label") || word);
+          b.title = original.getAttribute("title") || word;
+          if (original.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", original.getAttribute("aria-pressed"));
+          b.hidden = original.hasAttribute("hidden");
+        }
+        mirror();
+        if (window.MutationObserver) {
+          new MutationObserver(mirror).observe(original, { attributes: true });
+        }
+        proxies.push(b);
+        return b;
+      }
+      var themeProxy = proxy("theme", "Theme");
+      var sizeProxy = proxy("size", "Text size");
       var start = button("Present as slides", function () { enter(indexFromHash(), true); });
       var exit = button("Read as a page", function () { leave(); });
 
@@ -154,8 +187,8 @@ ${readingPreferencesScript}
           details.setAttribute("aria-expanded", "false");
         }
         position.textContent = index + 1 + " of " + list.length;
-        previous.disabled = index === 0;
-        following.disabled = index === list.length - 1;
+        previous.setAttribute("aria-disabled", index === 0 ? "true" : "false");
+        following.setAttribute("aria-disabled", index === list.length - 1 ? "true" : "false");
         var dots = progress.querySelectorAll("button");
         for (var d = 0; d < dots.length; d++) {
           if (d === index) dots[d].setAttribute("aria-current", "step");
@@ -172,8 +205,29 @@ ${readingPreferencesScript}
         }
       }
 
+      // While the stage covers the page, nothing under it can take the focus. Everything beside the deck
+      // and beside its ancestors is made inert, and only what this script made inert is restored.
+      var inerted = [];
+      function setUnder(on) {
+        if (on) {
+          for (var node = deck; node && node !== doc.body && node.parentElement; node = node.parentElement) {
+            var siblings = node.parentElement.children;
+            for (var k = 0; k < siblings.length; k++) {
+              var other = siblings[k];
+              if (other !== node && !other.hasAttribute("inert") && other.tagName !== "SCRIPT") {
+                other.setAttribute("inert", "");
+                inerted.push(other);
+              }
+            }
+          }
+        } else {
+          while (inerted.length) inerted.pop().removeAttribute("inert");
+        }
+      }
+
       function enter(index, focus) {
         presenting = true;
+        setUnder(true);
         root.style.overflow = "hidden";
         deck.setAttribute("data-mode", "present");
         bar.textContent = "";
@@ -182,6 +236,8 @@ ${readingPreferencesScript}
         bar.appendChild(position);
         bar.appendChild(following);
         bar.appendChild(details);
+        if (themeProxy) bar.appendChild(themeProxy);
+        if (sizeProxy) bar.appendChild(sizeProxy);
         bar.appendChild(full);
         bar.appendChild(exit);
         deck.appendChild(bar);
@@ -195,6 +251,7 @@ ${readingPreferencesScript}
       function leave() {
         var id = currentId;
         presenting = false;
+        setUnder(false);
         root.style.overflow = "";
         deck.removeAttribute("data-mode");
         deck.removeAttribute("data-detail");
@@ -209,8 +266,8 @@ ${readingPreferencesScript}
           if (doc.fullscreenElement) doc.exitFullscreen();
         } catch (refused) {}
         var target = id ? doc.getElementById(id) : null;
+        start.focus({ preventScroll: true });
         if (target) target.scrollIntoView();
-        start.focus();
       }
 
       // The widescreen stage needs room, and standard text: with larger text, a small window or a
