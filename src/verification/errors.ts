@@ -12,6 +12,7 @@ export type VerificationErrorCode =
   | "MarkerMismatch"
   | "PollExhausted"
   | "UnexpectedRequest"
+  | "RedirectNotFollowed"
   | "ScriptElementPresent"
   | "LinkedStylesheetPresent"
   | "ExternalAssetReference"

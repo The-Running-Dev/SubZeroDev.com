@@ -11,9 +11,10 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { assertNoAdditionalRequests } from "../../src/verification";
+import { redirectDocuments } from "../../src/content";
+import { assertNoAdditionalRequests, assertRedirectOnly } from "../../src/verification";
 import type { RequestRecord } from "../../src/verification";
-import { captureRequests } from "./browser-capture";
+import { captureRedirect, captureRequests } from "./browser-capture";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
@@ -38,19 +39,12 @@ describe("S8.2 — the emitted apex document triggers no request beyond its own 
   });
 });
 
-describe("S16.12 — the emitted CV document triggers no request beyond its own navigation", () => {
-  it("produces exactly one RequestRecord, the navigation, initiatedByTester true", async () => {
-    const records = await captureRequests(server.url + "/cv/");
-    expect(records).toHaveLength(1);
-    expect(records[0]!.initiatedByTester).toBe(true);
-  });
-});
-
-describe("S17.11 — the emitted portfolio document triggers no request beyond its own navigation", () => {
-  it("produces exactly one RequestRecord, the navigation, initiatedByTester true", async () => {
-    const records = await captureRequests(server.url + "/portfolio/");
-    expect(records).toHaveLength(1);
-    expect(records[0]!.initiatedByTester).toBe(true);
+describe("S21.10 — each redirect document triggers exactly one further request, the navigation to its target", () => {
+  it.each(redirectDocuments.map((r) => [r.path, r.target] as const))("%s", async (path, target) => {
+    const records = await captureRedirect(server.url + path, target);
+    expect(records.filter((r) => r.initiatedByTester)).toHaveLength(1);
+    expect(records.filter((r) => !r.initiatedByTester)).toHaveLength(1);
+    expect(assertRedirectOnly(records, target)).toEqual({ ok: true, value: null });
   });
 });
 
@@ -98,5 +92,49 @@ describe("S8.4 — assertNoAdditionalRequests", () => {
     if (!result.ok) {
       expect(result.errors).toHaveLength(3);
     }
+  });
+});
+
+describe("S21.9 — assertRedirectOnly", () => {
+  const target = "https://portfolio.subzerodev.com/" as import("../../src/content").AbsoluteUrl;
+  const navigation: RequestRecord = {
+    url: "http://127.0.0.1/cv/",
+    resourceType: "document",
+    initiatedByTester: true,
+  };
+  const followed: RequestRecord = { url: target, resourceType: "document", initiatedByTester: false };
+  const extra: RequestRecord = {
+    url: "http://127.0.0.1/favicon.ico",
+    resourceType: "other",
+    initiatedByTester: false,
+  };
+
+  it("returns ok: true for the navigation document plus exactly one navigation to target", () => {
+    expect(assertRedirectOnly([navigation, followed], target)).toEqual({ ok: true, value: null });
+  });
+
+  it("returns RedirectNotFollowed for a capture with no navigation to target", () => {
+    const result = assertRedirectOnly([navigation], target);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.map((e) => e.code)).toEqual(["RedirectNotFollowed"]);
+  });
+
+  it("returns UnexpectedRequest for any other record", () => {
+    const result = assertRedirectOnly([navigation, followed, extra], target);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.map((e) => e.code)).toEqual(["UnexpectedRequest"]);
+  });
+
+  it("returns both for a capture with an extra record and no navigation to target", () => {
+    const result = assertRedirectOnly([navigation, extra], target);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.map((e) => e.code).sort()).toEqual(["RedirectNotFollowed", "UnexpectedRequest"]);
+    }
+  });
+
+  it("does not accept a second navigation to target", () => {
+    const result = assertRedirectOnly([navigation, followed, followed], target);
+    expect(result.ok).toBe(false);
   });
 });

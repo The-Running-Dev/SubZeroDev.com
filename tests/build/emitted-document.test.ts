@@ -10,25 +10,24 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { missRootEntry } from "../../src/artifact";
+import { missRootEntry, redirectDocumentFor } from "../../src/artifact";
 import { composeApex } from "../../src/composition";
-import { validateInventory, validateTestimonials } from "../../src/content";
+import { redirectDocuments, validateInventory, validateTestimonials } from "../../src/content";
 import { iconDataUri } from "../../src/presentation";
 import { assertContentPresent, assertSelfContained } from "../../src/verification";
 import { context, makeProject, pid, TEST_ORIGIN } from "../content/fixtures";
-import { portfolio, projects, testimonials } from "../helpers/site-data";
+import { projects, testimonials } from "../helpers/site-data";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const distDir = resolve(here, "../../site/dist");
 
 const apexHtml = readFileSync(resolve(distDir, "index.html"), "utf8");
-// cv/index.html and portfolio/index.html both survive finalizeArtifact
-// untouched — R2's removal is scoped to the miss entry alone (contract's
-// Adapter § "only the miss route's emitted document is relocated"), so both
-// are read straight off the build output with no copy/finalize step involved
-// (S16.2, S17.2).
-const cvHtml = readFileSync(resolve(distDir, "cv/index.html"), "utf8");
-const portfolioHtml = readFileSync(resolve(distDir, "portfolio/index.html"), "utf8");
+// cv/index.html and portfolio/index.html are the redirect documents
+// finalizeArtifact writes (R8, S21.6); the package emits nothing at either path.
+const redirectHtml = {
+  "/cv/": readFileSync(resolve(distDir, "cv/index.html"), "utf8"),
+  "/portfolio/": readFileSync(resolve(distDir, "portfolio/index.html"), "utf8"),
+} as const;
 // The emitted miss entry (404/index.html) does not survive finalizeArtifact's
 // removal (R2), and this config's global-setup has already run it by the
 // time this suite executes — same convention as tests/build/artifact.test.ts.
@@ -50,66 +49,25 @@ describe("S6.9 — the build emits a document for the apex and one at 404/index.
   });
 });
 
-describe("S16.2/S16.5 — the build emits a document at cv/index.html, self-contained with exactly one script", () => {
-  it("the document exists and is non-empty", () => {
-    expect(cvHtml.length).toBeGreaterThan(0);
+describe("S21.6/R8 — the build emits the two redirect documents, each exactly redirectDocumentFor plus the marker", () => {
+  it.each(redirectDocuments.map((r) => [r.path, r] as const))("%s", (_path, redirect) => {
+    const html = redirectHtml[redirect.path];
+    expect(html.length).toBeGreaterThan(0);
+    const markerText = html.slice(html.indexOf("<!-- build-commit:"), html.indexOf("-->") + 3);
+    expect(html.split("<!-- build-commit:")).toHaveLength(2);
+    expect(html.replace(markerText, "")).toBe(redirectDocumentFor(redirect));
   });
 
-  it("assertSelfContained returns ok: true for the CV document", () => {
-    expect(assertSelfContained(cvHtml)).toEqual({ ok: true, value: null });
-  });
-
-  it("carries exactly one <script> element", () => {
-    expect(cvHtml.match(/<script\b/gi) ?? []).toHaveLength(1);
-  });
-});
-
-describe("S16.6 — the Person block parses as JSON, carries name/jobTitle/url/sameAs, and carries no email/telephone", () => {
-  it("parses and shapes correctly", () => {
-    const match = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(cvHtml);
-    expect(match).not.toBeNull();
-    const person = JSON.parse(match![1]!) as Record<string, unknown>;
-    expect(person["@type"]).toBe("Person");
-    expect(typeof person.name).toBe("string");
-    expect(typeof person.jobTitle).toBe("string");
-    expect(typeof person.url).toBe("string");
-    expect(Array.isArray(person.sameAs)).toBe(true);
-    expect(person.email).toBeUndefined();
-    expect(person.telephone).toBeUndefined();
-  });
-});
-
-describe("S17.2/S17.5 — the build emits a document at portfolio/index.html, self-contained with zero script elements", () => {
-  it("the document exists and is non-empty", () => {
-    expect(portfolioHtml.length).toBeGreaterThan(0);
-  });
-
-  it("assertSelfContained returns ok: true for the portfolio document", () => {
-    expect(assertSelfContained(portfolioHtml)).toEqual({ ok: true, value: null });
-  });
-
-  it("carries zero <script> elements", () => {
-    expect(portfolioHtml.match(/<script\b/gi) ?? []).toHaveLength(0);
-  });
-});
-
-// escapedForCompare is declared below the manifesto section; every emoji is
-// its own literal grapheme, so it is compared byte for byte with no escaping
-// pass rather than through that helper (S17.6).
-describe("S17.6 — every emoji in the committed portfolio document appears in the emitted document unchanged", () => {
-  it("byte for byte", () => {
-    for (const category of portfolio.projects) {
-      expect(portfolioHtml).toContain(category.icon);
+  it("assertSelfContained returns ok: true for each, which carries no script, style, masthead or src", () => {
+    for (const redirect of redirectDocuments) {
+      const html = redirectHtml[redirect.path];
+      expect(assertSelfContained(html)).toEqual({ ok: true, value: null });
+      expect(html).not.toMatch(/<script|<style|rel="stylesheet"|\bsrc=|<header|<nav/i);
     }
   });
-});
 
-describe("S17.7 — no stat value is a literal in src/composition/", () => {
-  it("every rendered figure appears in site/portfolio.json", () => {
-    for (const stat of portfolio.stats) {
-      expect(portfolioHtml).toContain(escapedForCompare(stat.value));
-      expect(portfolioHtml).toContain(escapedForCompare(stat.label));
-    }
+  it("the two documents are byte-identical (R8)", () => {
+    expect(redirectHtml["/cv/"]).toBe(redirectHtml["/portfolio/"]);
   });
 });
 
@@ -232,71 +190,5 @@ describe("S6.12 — the emitted apex document contains its title, description, c
 
   it("the icon href", () => {
     expect(apexHtml).toContain(`href="${iconDataUri}"`);
-  });
-});
-
-describe("S16.11 — the emitted CV document contains its title, description, canonical URL, Open Graph fields and the icon href", () => {
-  it("title", () => {
-    expect(cvHtml).toContain("<title>CV (placeholder title — replace before publication)</title>");
-  });
-
-  it("description", () => {
-    expect(cvHtml).toContain(
-      'name="description" content="Placeholder description for the SubZeroDev CV — replace before publication."',
-    );
-  });
-
-  it("canonical URL", () => {
-    expect(cvHtml).toContain('<link rel="canonical" href="https://subzerodev.com/cv/">');
-  });
-
-  it("Open Graph fields, no og:image and no twitter element", () => {
-    expect(cvHtml).toContain(
-      'property="og:title" content="CV (placeholder Open Graph title — replace before publication)"',
-    );
-    expect(cvHtml).toContain(
-      'property="og:description" content="Placeholder Open Graph description for the SubZeroDev CV — replace before publication."',
-    );
-    expect(cvHtml).toContain('property="og:type" content="website"');
-    expect(cvHtml).toContain('property="og:url" content="https://subzerodev.com/cv/"');
-    expect(cvHtml).not.toContain("og:image");
-    expect(cvHtml).not.toContain('name="twitter:');
-  });
-
-  it("the icon href", () => {
-    expect(cvHtml).toContain(`href="${iconDataUri}"`);
-  });
-});
-
-describe("S17.10 — the emitted portfolio document contains its title, description, canonical URL, Open Graph fields and the icon href", () => {
-  it("title", () => {
-    expect(portfolioHtml).toContain(
-      "<title>Portfolio (placeholder title — replace before publication)</title>",
-    );
-  });
-
-  it("description", () => {
-    expect(portfolioHtml).toContain(
-      'name="description" content="Placeholder description for the SubZeroDev portfolio — replace before publication."',
-    );
-  });
-
-  it("canonical URL", () => {
-    expect(portfolioHtml).toContain('<link rel="canonical" href="https://subzerodev.com/portfolio/">');
-  });
-
-  it("Open Graph fields", () => {
-    expect(portfolioHtml).toContain(
-      'property="og:title" content="Portfolio (placeholder Open Graph title — replace before publication)"',
-    );
-    expect(portfolioHtml).toContain(
-      'property="og:description" content="Placeholder Open Graph description for the SubZeroDev portfolio — replace before publication."',
-    );
-    expect(portfolioHtml).toContain('property="og:type" content="website"');
-    expect(portfolioHtml).toContain('property="og:url" content="https://subzerodev.com/portfolio/"');
-  });
-
-  it("the icon href", () => {
-    expect(portfolioHtml).toContain(`href="${iconDataUri}"`);
   });
 });

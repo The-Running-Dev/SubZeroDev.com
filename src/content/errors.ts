@@ -24,16 +24,7 @@ export type ContentErrorCode =
   | "TestimonialAuthorEmpty"
   | "TestimonialRoleEmpty"
   | "TestimonialOrganizationEmpty"
-  | "TestimonialUrlInvalid"
-  | "CvFieldEmpty"
-  | "CvCollectionEmpty"
-  | "CvUrlInvalid"
-  | "CvYearInvalid"
-  | "CvYearAfterBuild"
-  | "PortfolioFieldEmpty"
-  | "PortfolioCollectionEmpty"
-  | "PortfolioTechDepthExceeded"
-  | "PortfolioDuplicateCategory";
+  | "TestimonialUrlInvalid";
 
 export type ContentError = {
   readonly code: ContentErrorCode;

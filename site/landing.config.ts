@@ -1,11 +1,11 @@
 // Adapter — the module the package CLI loads (contract's Adapter section;
 // S6, widened by S15). It is the only importer of Composition and of
 // `themeColor`/`iconDataUri` from Presentation. Imports exactly:
-// Composition, the external package, Content's four document validators,
-// `BuildContext`, `Inventory`, `Testimonials`, `CvData`, `PortfolioData`
-// and `parseCommitId`, and Presentation's `themeColor` and `iconDataUri`.
+// Composition, the external package, Content's two document validators,
+// `BuildContext`, `Inventory`, `Testimonials` and `parseCommitId`, and
+// Presentation's `themeColor` and `iconDataUri`.
 //
-// Adapter declares the four build-time JSON sources and hands each its
+// Adapter declares the two build-time JSON sources and hands each its
 // validator; the package's loader is what invokes them, once per document,
 // before `compose` runs. So Adapter no longer *calls* `validateInventory` or
 // `validateTestimonials` itself — `src/content/documents.ts` holds those call
@@ -13,22 +13,16 @@
 // `design/20-contract.md` describe that arrangement as it now stands;
 // `/reconcile` brought them to it on 2026-08-20.
 //
-// PLACEHOLDER COPY: the apex, CV and portfolio routes' `title`, `description`
+// PLACEHOLDER COPY: the apex route's `title`, `description`
 // and Open Graph fields below are deliberate placeholders. Leave them
 // unchanged.
 
 import { defineLandingPage, defineLandingPageData } from "subzerodev-platform-ui-landing-page";
 import type { LandingPageConfig } from "subzerodev-platform-ui-landing-page";
 
-import { composeApex, composeCv, composeMiss, composePortfolio } from "../src/composition";
-import {
-  cvDocumentValidator,
-  parseCommitId,
-  portfolioDocumentValidator,
-  projectsDocumentValidator,
-  testimonialsDocumentValidator,
-} from "../src/content";
-import type { BuildContext, CvData, Inventory, PortfolioData, Testimonials } from "../src/content";
+import { composeApex, composeMiss } from "../src/composition";
+import { parseCommitId, projectsDocumentValidator, testimonialsDocumentValidator } from "../src/content";
+import type { BuildContext, Inventory, Testimonials } from "../src/content";
 import { iconDataUri, themeColor } from "../src/presentation";
 
 export const origin = "https://subzerodev.com" as const;
@@ -39,10 +33,8 @@ export const origin = "https://subzerodev.com" as const;
 // widening past the exact literal each constant carries per the contract's
 // own signatures (design/20-contract.md § Public signatures § Adapter — cited
 // by section, never by line: line numbers rot on every amendment).
-export type RoutePath = "/" | "/cv/" | "/portfolio/" | "/404/";
+export type RoutePath = "/" | "/404/";
 export const apexPath = "/" as const satisfies RoutePath;
-export const cvPath = "/cv/" as const satisfies RoutePath;
-export const portfolioPath = "/portfolio/" as const satisfies RoutePath;
 export const missPath = "/404/" as const satisfies RoutePath;
 
 function buildContext(): BuildContext {
@@ -58,20 +50,17 @@ function buildContext(): BuildContext {
 }
 
 const context = buildContext();
+// /cv/ and /portfolio/ are not routes: they are redirect documents that
+// Artifact writes after the build (R8), so Adapter declares no source for
+// either page's content.
 function compose({
   projects,
   testimonials,
-  cv,
-  portfolio,
 }: {
   projects: Inventory;
   testimonials: Testimonials;
-  cv: CvData;
-  portfolio: PortfolioData;
 }): LandingPageConfig {
   const apex = composeApex(projects, testimonials, origin);
-  const cvRoute = composeCv(projects, cv, origin);
-  const portfolioRoute = composePortfolio(projects, portfolio, origin);
   const miss = composeMiss();
   return defineLandingPage({
   routes: [
@@ -90,45 +79,6 @@ function compose({
             "Placeholder Open Graph description for the SubZeroDev apex — replace before publication.",
           type: "website",
           url: `${origin}${apexPath}`,
-        },
-        themeColor,
-        icons: [{ rel: "icon", href: iconDataUri }],
-      },
-    },
-    {
-      path: cvPath,
-      body: cvRoute.bodyHtml,
-      stylesheet: cvRoute.stylesheet,
-      metadata: {
-        title: "CV (placeholder title — replace before publication)",
-        description: "Placeholder description for the SubZeroDev CV — replace before publication.",
-        canonicalUrl: `${origin}${cvPath}`,
-        openGraph: {
-          title: "CV (placeholder Open Graph title — replace before publication)",
-          description:
-            "Placeholder Open Graph description for the SubZeroDev CV — replace before publication.",
-          type: "website",
-          url: `${origin}${cvPath}`,
-        },
-        themeColor,
-        icons: [{ rel: "icon", href: iconDataUri }],
-      },
-    },
-    {
-      path: portfolioPath,
-      body: portfolioRoute.bodyHtml,
-      stylesheet: portfolioRoute.stylesheet,
-      metadata: {
-        title: "Portfolio (placeholder title — replace before publication)",
-        description:
-          "Placeholder description for the SubZeroDev portfolio — replace before publication.",
-        canonicalUrl: `${origin}${portfolioPath}`,
-        openGraph: {
-          title: "Portfolio (placeholder Open Graph title — replace before publication)",
-          description:
-            "Placeholder Open Graph description for the SubZeroDev portfolio — replace before publication.",
-          type: "website",
-          url: `${origin}${portfolioPath}`,
         },
         themeColor,
         icons: [{ rel: "icon", href: iconDataUri }],
@@ -160,8 +110,6 @@ export default defineLandingPageData(
   {
     projects: { id: "projects", validate: projectsDocumentValidator(context) },
     testimonials: { id: "testimonials", validate: testimonialsDocumentValidator },
-    cv: { id: "cv", validate: cvDocumentValidator(context) },
-    portfolio: { id: "portfolio", validate: portfolioDocumentValidator },
   },
   compose,
 );

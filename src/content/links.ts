@@ -12,24 +12,34 @@
 // the 2026-08-07 ruling that accepted the exposure is reopened and closed. See
 // `20-contract.md` § Content and `90-decisions.md`, 2026-08-07 and 2026-08-21.
 
-import type { AbsoluteUrl } from "./types";
+import type { AbsoluteUrl, RedirectDocument } from "./types";
 
 // This guard is unaffected by `V4`'s widening: it checks the literal's *shape*
 // at module load, before any network exists, while `V4` checks whether the
 // address *answers* — two faults, caught at two different times. A malformed or
 // non-https literal therefore fails the build immediately rather than failing a
 // networked gate minutes later.
-function absoluteHttpsUrl(value: string): AbsoluteUrl {
+export function absoluteHttpsUrl(value: string): AbsoluteUrl {
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    throw new Error(`sourceUrl "${value}" is not a valid URL.`);
+    throw new Error(`"${value}" is not a valid URL.`);
   }
   if (url.protocol !== "https:") {
-    throw new Error(`sourceUrl "${value}" is not an https absolute URL.`);
+    throw new Error(`"${value}" is not an https absolute URL.`);
   }
   return value as AbsoluteUrl;
 }
 
 export const sourceUrl = absoluteHttpsUrl("https://github.com/The-Running-Dev?tab=repositories");
+
+// The two paths this site answers with a redirect document (`R8`), both to the
+// Portfolio site's root (`U13`, closed). The target is validated here, at module
+// load, the way `sourceUrl` is; `V4` covers it through `checkedLinks`.
+const portfolioSiteRoot = absoluteHttpsUrl("https://portfolio.subzerodev.com/");
+
+export const redirectDocuments: readonly [RedirectDocument, RedirectDocument] = [
+  { path: "/cv/", target: portfolioSiteRoot },
+  { path: "/portfolio/", target: portfolioSiteRoot },
+];

@@ -15,53 +15,51 @@ process.env.GITHUB_SHA ??= "a".repeat(40);
 
 const adapter = await import("../../site/landing.config");
 const { iconDataUri, themeColor } = await import("../../src/presentation");
-const { validateCv, validateInventory, validatePortfolio, validateTestimonials } = await import(
+const { validateInventory, validateTestimonials } = await import(
   "../../src/content"
 );
-const { cv, portfolio, projects, testimonials } = await import("../helpers/site-data");
+const { projects, testimonials } = await import("../helpers/site-data");
 const { ownRoutePaths } = await import("../../src/composition/header");
 
-const { default: declaration, origin, apexPath, cvPath, portfolioPath, missPath } = adapter;
+const { default: declaration, origin, apexPath, missPath } = adapter;
+const { redirectDocuments } = await import("../../src/content");
 const buildContext = {
   commit: "a".repeat(40) as import("../../src/content").CommitId,
   utcYear: new Date().getUTCFullYear() as import("../../src/content").Year,
 };
 const inventory = validateInventory(projects, buildContext);
 const validatedTestimonials = validateTestimonials(testimonials);
-const validatedCv = validateCv(cv, buildContext);
-const validatedPortfolio = validatePortfolio(portfolio);
-if (!inventory.ok || !validatedTestimonials.ok || !validatedCv.ok || !validatedPortfolio.ok) {
+if (!inventory.ok || !validatedTestimonials.ok) {
   throw new Error("committed JSON failed to validate");
 }
 const config = declaration.config({
   projects: inventory.value,
   testimonials: validatedTestimonials.value,
-  cv: validatedCv.value,
-  portfolio: validatedPortfolio.value,
 });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const adapterSource = readFileSync(resolve(here, "../../site/landing.config.ts"), "utf8");
 
-describe("S6.3/S17.1 — config.routes has exactly four entries: apex, CV, portfolio, miss", () => {
-  it("has exactly four routes", () => {
-    expect(config.routes).toHaveLength(4);
+describe("S6.3/S21.5 — config.routes has exactly two entries: apex, miss", () => {
+  it("has exactly two routes", () => {
+    expect(config.routes).toHaveLength(2);
   });
 
-  it("the order is apex, CV, portfolio, miss", () => {
+  it("the order is apex, miss", () => {
     expect(config.routes[0]!.path).toBe(apexPath);
-    expect(config.routes[1]!.path).toBe(cvPath);
-    expect(config.routes[2]!.path).toBe(portfolioPath);
-    expect(config.routes[3]!.path).toBe(missPath);
+    expect(config.routes[1]!.path).toBe(missPath);
+  });
+
+  it("exports neither cvPath nor portfolioPath", () => {
+    expect("cvPath" in adapter).toBe(false);
+    expect("portfolioPath" in adapter).toBe(false);
   });
 });
 
 describe("S6.4 — canonicalUrl and openGraph.url are origin concatenated with the route's path", () => {
   it.each([
     [0, apexPath],
-    [1, cvPath],
-    [2, portfolioPath],
-    [3, missPath],
+    [1, missPath],
   ] as const)("route %i", (index, path) => {
     const route = config.routes[index]!;
     expect(route.metadata.canonicalUrl).toBe(`${origin}${path}`);
@@ -78,8 +76,9 @@ describe("S6.4 — canonicalUrl and openGraph.url are origin concatenated with t
 });
 
 // X2 forbids Composition importing `RoutePath`, so `ownRoutePaths` in
-// `src/composition/header.ts` restates the three own-site paths Adapter also
-// declares. That restatement is forced, but it is still two copies of one
+// `src/composition/header.ts` restates the three own-site paths. Adapter still
+// declares the apex; /cv/ and /portfolio/ are Content's `redirectDocuments`
+// entries since S21. That restatement is forced, but it is still two copies of one
 // fact, and *Single ownership* asks that a restated fact name its canonical
 // copy and be checked against it. Adapter's constants are canonical — they
 // are what the build actually emits — and this file is the only place both
@@ -90,24 +89,27 @@ describe("S6.4 — canonicalUrl and openGraph.url are origin concatenated with t
 // CV at a path the build no longer emits, and the CV route marks no entry
 // current at all.
 describe("S18.2 — Composition's own-route paths are Adapter's, not a second opinion", () => {
-  it("ownRoutePaths matches apexPath, cvPath and portfolioPath exactly", () => {
+  it("ownRoutePaths matches apexPath and the redirect documents' paths exactly", () => {
     expect(ownRoutePaths.apex).toBe(apexPath);
-    expect(ownRoutePaths.cv).toBe(cvPath);
-    expect(ownRoutePaths.portfolio).toBe(portfolioPath);
+    expect(ownRoutePaths.cv).toBe(redirectDocuments[0].path);
+    expect(ownRoutePaths.portfolio).toBe(redirectDocuments[1].path);
   });
 
   it("the three are the whole of it — a fourth own route would need a masthead entry too", () => {
     expect(Object.keys(ownRoutePaths).sort()).toEqual(["apex", "cv", "portfolio"]);
   });
 
-  it("every route Composition claims as its own is a route Adapter declares", () => {
-    const declared = new Set(config.routes.map((r) => r.path));
+  it("every route Composition claims as its own is a route Adapter declares or a redirect document", () => {
+    const declared = new Set<string>([
+      ...config.routes.map((r) => r.path),
+      ...redirectDocuments.map((r) => r.path),
+    ]);
     for (const path of Object.values(ownRoutePaths)) expect(declared).toContain(path);
   });
 });
 
 describe("S6.5 — themeColor and the icon are Presentation's, by reference", () => {
-  it.each([0, 1, 2, 3] as const)("route %i", (index) => {
+  it.each([0, 1] as const)("route %i", (index) => {
     const route = config.routes[index]!;
     expect(route.metadata.themeColor).toBe(themeColor);
     expect(route.metadata.icons).toHaveLength(1);
@@ -121,7 +123,7 @@ describe("S6.5 — themeColor and the icon are Presentation's, by reference", ()
 });
 
 describe("S6.6 — no route declares entry, hydrate or noScript; config declares no styles, publicDir or allow", () => {
-  it.each([0, 1, 2, 3] as const)("route %i", (index) => {
+  it.each([0, 1] as const)("route %i", (index) => {
     const route = config.routes[index]!;
     expect("entry" in route).toBe(false);
     expect("hydrate" in route).toBe(false);
@@ -136,7 +138,7 @@ describe("S6.6 — no route declares entry, hydrate or noScript; config declares
 });
 
 describe("U6 — no social image asset is declared", () => {
-  it.each([0, 1, 2, 3] as const)("route %i", (index) => {
+  it.each([0, 1] as const)("route %i", (index) => {
     const route = config.routes[index]!;
     expect(route.metadata.socialImageUrl).toBeUndefined();
     expect(route.metadata.openGraph?.imageUrl).toBeUndefined();

@@ -54,11 +54,11 @@ package.** On the owner's decisions of that date, recorded in [`90-decisions.md`
   replaced by the redirect targets and the package's ecosystem addresses.
 - `X1`'s derivation half applies to every route again, so the brief and this document agree on it.
 
-**The tree is behind this amendment until its slices land**, and the pointers in this document to CV
-and portfolio files describe files the slices will delete. Where a pointer below names something the
-tree does not yet have — the redirect documents and the masthead package's surface — the declaration
-is written out as a scaffold, on the rule stated above: it becomes a pointer in the commit that
-implements it. The 2026-08-21 amendments these replace are in git history and in
+**The tree is behind this amendment only for the masthead package**: the redirect and withdrawal
+slices (`S21`, `S22`) have landed, and no pointer in this document names a CV or portfolio file the tree
+still holds. Where a pointer below names something the
+tree does not yet have — the masthead package's surface — the declaration is written out as a
+scaffold, on the rule stated above: it becomes a pointer in the commit that implements it. The 2026-08-21 amendments these replace are in git history and in
 [`90-decisions.md`](90-decisions.md).
 
 **Amended 2026-12-20: the masthead package is general-purpose.** On the owner's decisions of that
@@ -158,18 +158,8 @@ guarantee nothing downstream demands and make `Testimonial` the one record shape
 which is harder to reason about than either end. `TestimonialUrlInvalid` is what earns the property
 instead, at the same point every other testimonial guarantee is earned.
 
-**`RedirectDocument` and `redirectDocuments` are not in the tree yet**, and are written out as a
-scaffold until the slice that emits the redirect documents adds them to
-[`src/content/types.ts`](../src/content/types.ts) and [`src/content/links.ts`](../src/content/links.ts):
-
-```ts
-export type RedirectDocument = {
-  readonly path: "/cv/" | "/portfolio/";
-  readonly target: AbsoluteUrl;
-};
-
-export declare const redirectDocuments: readonly [RedirectDocument, RedirectDocument];
-```
+**`RedirectDocument` is declared in [`types.ts`](../src/content/types.ts) and `redirectDocuments` in
+[`links.ts`](../src/content/links.ts).**
 
 **Exactly two, one per path, and the paths are a closed union rather than `RoutePath`.** They are not
 routes: Adapter declares nothing for them and the package emits nothing at them, so `RoutePath`, which
@@ -522,7 +512,7 @@ document validators in [`documents.ts`](../src/content/documents.ts); the two se
 [`derivations.ts`](../src/content/derivations.ts); `resolvedHomes` in
 [`resolved-homes.ts`](../src/content/resolved-homes.ts); and `linkCheckExemptions` and `checkedLinks`
 in [`checked-links.ts`](../src/content/checked-links.ts). `redirectDocuments` joins `sourceUrl` in
-`links.ts` with the redirect slice; until then it is the scaffold under *Types*. `cvOutboundLinks`, the
+[`links.ts`](../src/content/links.ts). `cvOutboundLinks`, the
 CV and portfolio document validators and `validateCv`/`validatePortfolio` are withdrawn.
 
 **There is no unvalidated export in this contract.** There were two until 2026-08-11 — `projects` and
@@ -997,14 +987,10 @@ built.
 `buildMarkerPrefix`, `buildMarkerSuffix`, `buildMarker` and `injectBuildMarker` in
 [`marker.ts`](../src/artifact/marker.ts); `serverConfigFilename` and `serverConfig` in
 [`server-config.ts`](../src/artifact/server-config.ts); and `finalizeArtifact` in
-[`finalize.ts`](../src/artifact/finalize.ts). **One function is not in the tree yet** and is a
-scaffold until the redirect slice adds it:
+[`finalize.ts`](../src/artifact/finalize.ts); and `redirectDocumentFor` in
+[`redirect.ts`](../src/artifact/redirect.ts).
 
-```ts
-export function redirectDocumentFor(redirect: RedirectDocument): string;
-```
-
-It is pure and total: given a `RedirectDocument`, it returns the complete HTML text `R8` describes, with
+`redirectDocumentFor` is pure and total: given a `RedirectDocument`, it returns the complete HTML text `R8` describes, with
 the target interpolated, HTML-escaped, in the refresh, the canonical link and the body link, and
 nothing else. It takes no marker; the marker pass that follows marks it like every other document.
 
@@ -1095,15 +1081,9 @@ export function assertImportGraph(
 ): Result<null, VerificationError>;
 ```
 
-**A second is not in the tree yet, for the redirect documents (`V2`, `R8`)**, and is a scaffold until
-the redirect slice adds it to [`request-capture.ts`](../src/verification/request-capture.ts):
-
-```ts
-export function assertRedirectOnly(
-  records: readonly RequestRecord[],
-  target: AbsoluteUrl,
-): Result<null, VerificationError>;
-```
+**A second, for the redirect documents (`V2`, `R8`)**, is `assertRedirectOnly` in
+[`request-capture.ts`](../src/verification/request-capture.ts). `(records: readonly RequestRecord[],
+target: AbsoluteUrl) => Result<null, VerificationError>`.
 
 It is `assertNoAdditionalRequests` with one permitted exception: exactly one record that is a
 navigation to `target`. Any other record raises `UnexpectedRequest`, and a capture with no navigation
