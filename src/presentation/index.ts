@@ -12,7 +12,7 @@ export type {
   StylesheetText,
   BodyHtml,
 } from "./types";
-export { palette, themeColor } from "./palette";
+export { lightPalette, palette, themeColor } from "./palette";
 export { primitives } from "./primitives";
 export { iconDataUri } from "./icon";
 export { stylesheetFor } from "./stylesheet";

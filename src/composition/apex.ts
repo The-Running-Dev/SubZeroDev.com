@@ -42,6 +42,7 @@ import type { BodyHtml, StylesheetText } from "../presentation";
 import { enhancementScript } from "./enhancement";
 import { escapeHtml } from "./escape-html";
 import { organizationJsonLd } from "./json-ld";
+import { mastheadExtraCss, readingControlsHtml } from "./reading-controls";
 import { renderTestimonials, testimonialsHeading } from "./testimonials";
 import type { ComposedRoute } from "./types";
 
@@ -248,7 +249,7 @@ function originOf(href: string): string {
 }
 
 // The masthead input (X12): this site's four values plus the preset's list, label and dark theme.
-// Sets no `extraCss` and no `slots`. Exported so X13's test validates exactly the value the page is
+// `extraCss` and `slots` carry the Journal's row styling and reading controls (S27). Exported so X13's test validates exactly the value the page is
 // rendered from. The package receives only the derived meta line, never an `Inventory` (X1).
 export function apexMastheadInput(inventory: Inventory, origin: string): MastheadInput {
   const here = origin.replace(/\/+$/, "");
@@ -262,6 +263,8 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
     ),
     labels: { ecosystem: ecosystemLabel },
     theme: apexTheme,
+    extraCss: mastheadExtraCss,
+    slots: { asideHtml: readingControlsHtml },
   };
 }
 
@@ -295,6 +298,8 @@ export function composeApex(
   }
 
   const bodyHtml = [
+    // First in the body, so the stored theme and size are set before anything paints (S27.2).
+    ENHANCEMENT_SCRIPT_TAG,
     `<div class="${primitives.page.className}">`,
     `<div class="${primitives.stack.className}">`,
     // The package's masthead closes with its own rule.
@@ -325,7 +330,6 @@ export function composeApex(
     `</div>`,
     `</div>`,
     `<script type="application/ld+json">${organizationJsonLd(organizationName, organizationDescription, origin)}</script>`,
-    ENHANCEMENT_SCRIPT_TAG,
   ].join("") as BodyHtml;
 
   return {

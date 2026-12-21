@@ -36,9 +36,10 @@ describe("S4.5 — stylesheetFor on a body with no primitive class returns the t
 
   it("declares exactly the contract's token-block properties, and no others", () => {
     const names = customPropertyNames(sheet);
+    // The five palette properties appear twice: dark, then the light rule (S27).
     const expected = [...Object.keys(FIXED_PROPERTIES), "--font-sans", "--font-mono", ...PALETTE_PROPERTIES];
     expect(new Set(names)).toEqual(new Set(expected));
-    expect(names.length).toBe(expected.length);
+    expect(names.length).toBe(expected.length + PALETTE_PROPERTIES.length);
   });
 
   it.each(Object.entries(FIXED_PROPERTIES))("%s: %s", (prop, value) => {
@@ -142,7 +143,7 @@ describe("S26.5 — the token block's root rule sets the root font size to 112.5
     expect(applied).toMatch(/font-size:\s*112\.5%;/);
   });
 
-  it("no other rule in Presentation's output sets a font size on :root or html", () => {
+  it("only the two text-size rules also set a font size on :root or html (S27.3)", () => {
     const rules = sheet
       .split("}")
       .map((chunk) => chunk.split("{"))
@@ -151,6 +152,10 @@ describe("S26.5 — the token block's root rule sets the root font size to 112.5
     const rootOrHtml = rules.filter(
       (r) => /^(:root|html)\b/.test(r.selector) && /(^|[;\s])font-size:/.test(r.body),
     );
-    expect(rootOrHtml).toHaveLength(1);
+    expect(rootOrHtml.map((r) => r.selector)).toEqual([
+      ":root",
+      ':root[data-text-size="large"]',
+      ':root[data-text-size="small"]',
+    ]);
   });
 });

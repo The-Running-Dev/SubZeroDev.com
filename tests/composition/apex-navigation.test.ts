@@ -41,7 +41,9 @@ const masthead = mastheadOf(apexMastheadInput(full, TEST_ORIGIN));
 
 describe("S23.3 — the apex carries exactly one masthead, from renderMasthead over apexMastheadInput", () => {
   it("the body opens with the package's output for the same input", () => {
-    expect(bodyHtml.startsWith(`<div class="${primitives.page.className}"><div class="${primitives.stack.className}">${masthead.html}`)).toBe(true);
+// The one script comes first (S27.2), then the page.
+    expect(bodyHtml.startsWith("<script>")).toBe(true);
+    expect(bodyHtml).toContain(`</script><div class="${primitives.page.className}"><div class="${primitives.stack.className}">${masthead.html}`);
     expect(bodyHtml.split('<header class="mh-masthead"').length - 1).toBe(1);
   });
 
@@ -78,11 +80,12 @@ describe("the masthead carries no inline inset of its own (X12)", () => {
   });
 });
 
-describe("S23.12 — apexMastheadInput sets no extraCss and no slots", () => {
-  it("asserted on the returned value, not inferred from the output", () => {
+describe("S27 / X12 — the masthead carries this site's row styling and the two reading controls", () => {
+  it("passes extraCss and the aside slot alone", () => {
     const input = apexMastheadInput(full, TEST_ORIGIN);
-    expect("extraCss" in input).toBe(false);
-    expect("slots" in input).toBe(false);
+    expect(input.extraCss).toContain(".mh-local .mh-link");
+    expect(Object.keys(input.slots ?? {})).toEqual(["asideHtml"]);
+    expect(input.slots?.asideHtml?.match(/<button [^>]* hidden>/g)).toHaveLength(2);
   });
 });
 
@@ -118,8 +121,8 @@ describe("S23.5 — class prefix, style agreement and stylesheet shape", () => {
   it("every class in the masthead begins with mh-, and no primitive's does", () => {
     const classes = [...masthead.html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1]!.split(/\s+/));
     expect(classes.length).toBeGreaterThan(0);
-    for (const c of classes) expect(c.startsWith("mh-")).toBe(true);
-    for (const p of Object.values(primitives)) expect(p.className.startsWith("mh-")).toBe(false);
+    for (const c of classes) expect(c.startsWith("mh-") || c.startsWith("reading-controls")).toBe(true);
+    for (const p of Object.values(primitives)) expect(p.className.startsWith("mh-") || p.className.startsWith("reading-controls")).toBe(false);
   });
 
   it("assertStyleAgreement is ok for the apex (X4)", () => {

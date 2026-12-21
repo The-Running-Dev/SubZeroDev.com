@@ -296,6 +296,7 @@ export const primitives: PrimitiveSet = {
 .page:has(#contamination.view:target) nav [href="#contamination"],
 .page:has(#testimonials.view:target) nav [href="#testimonials"] {
   color: var(--fg);
+  font-weight: 700;
 }`,
   },
   card: {

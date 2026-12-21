@@ -8,7 +8,7 @@
 // Composition wrote by hand, and makes `SelectorWithoutUser` structurally
 // true over the primitives.
 
-import { palette } from "./palette";
+import { lightPalette, palette } from "./palette";
 import { primitives } from "./primitives";
 import type { BodyHtml, StylesheetText } from "./types";
 
@@ -38,6 +38,23 @@ function tokenBlock(): string {
   background-color: var(--bg);
   color: var(--fg);
   font-size: 112.5%;
+}
+
+:root[data-text-size="large"] {
+  font-size: 125%;
+}
+
+:root[data-text-size="small"] {
+  font-size: 100%;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: ${lightPalette.bg};
+  --fg: ${lightPalette.fg};
+  --fg-muted: ${lightPalette["fg-muted"]};
+  --rule: ${lightPalette.rule};
+  --link: ${lightPalette.link};
 }
 
 body {
