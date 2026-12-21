@@ -27,8 +27,119 @@ const investorsScript = `(function () {
 
 ${readingPreferencesScript}
 
-    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wireControls);
-    else wireControls();
+    // ---- Present mode ----------------------------------------------------
+    //
+    // One section at a time over the same markup. The controls are made here, so a
+    // reader without scripting sees the ordinary scrolling page and nothing else.
+    function wirePresent() {
+      var deck = doc.querySelector(".deck");
+      if (!deck) return;
+      var sections = Array.prototype.slice.call(deck.querySelectorAll(":scope > section"));
+      if (sections.length === 0) return;
+      var bar = doc.createElement("div");
+      bar.setAttribute("data-part", "controls");
+      function button(label, handler) {
+        var b = doc.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.addEventListener("click", handler);
+        return b;
+      }
+      var position = doc.createElement("span");
+      position.setAttribute("data-position", "");
+      position.setAttribute("aria-live", "polite");
+      var current = 0;
+      var presenting = false;
+      function show(index) {
+        current = Math.max(0, Math.min(sections.length - 1, index));
+        for (var i = 0; i < sections.length; i++) {
+          if (i === current) sections[i].setAttribute("data-current", "");
+          else sections[i].removeAttribute("data-current");
+        }
+        position.textContent = current + 1 + " of " + sections.length;
+        previous.disabled = current === 0;
+        following.disabled = current === sections.length - 1;
+        try {
+          history.replaceState(null, "", "#" + sections[current].id);
+        } catch (refused) {}
+        deck.scrollTop = 0;
+      }
+      function indexFromHash() {
+        var id = window.location.hash.slice(1);
+        for (var i = 0; i < sections.length; i++) if (sections[i].id === id) return i;
+        return 0;
+      }
+      var previous = button("Previous", function () { show(current - 1); });
+      var following = button("Next", function () { show(current + 1); });
+      var full = button("Full screen", function () {
+        try {
+          if (doc.fullscreenElement) doc.exitFullscreen();
+          else if (deck.requestFullscreen) deck.requestFullscreen();
+        } catch (refused) {}
+      });
+      var start = button("Present", function () { enter(indexFromHash()); });
+      var exit = button("Exit", function () { leave(); });
+      function enter(index) {
+        presenting = true;
+        deck.setAttribute("data-mode", "present");
+        bar.textContent = "";
+        bar.appendChild(previous);
+        bar.appendChild(position);
+        bar.appendChild(following);
+        bar.appendChild(full);
+        bar.appendChild(exit);
+        show(index);
+        following.focus();
+      }
+      function leave() {
+        var id = sections[current].id;
+        presenting = false;
+        deck.removeAttribute("data-mode");
+        for (var i = 0; i < sections.length; i++) sections[i].removeAttribute("data-current");
+        bar.textContent = "";
+        bar.appendChild(start);
+        try {
+          if (doc.fullscreenElement) doc.exitFullscreen();
+        } catch (refused) {}
+        var target = doc.getElementById(id);
+        if (target) target.scrollIntoView();
+        start.focus();
+      }
+      doc.addEventListener("keydown", function (event) {
+        if (!presenting) return;
+        var tag = event.target && event.target.tagName;
+        if (event.key === "Escape") {
+          leave();
+          return;
+        }
+        if (tag === "A" || tag === "INPUT" || tag === "TEXTAREA") return;
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          show(current + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          show(current - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          show(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          show(sections.length - 1);
+        }
+      });
+      bar.appendChild(start);
+      deck.insertBefore(bar, deck.firstChild);
+    }
+
+    if (doc.readyState === "loading") {
+      doc.addEventListener("DOMContentLoaded", function () {
+        wireControls();
+        wirePresent();
+      });
+    } else {
+      wireControls();
+      wirePresent();
+    }
   } catch (err) {
     /* additive only: a failure leaves the server-rendered page as it was. */
   }

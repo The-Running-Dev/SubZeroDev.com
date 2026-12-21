@@ -382,6 +382,7 @@ export const primitives: PrimitiveSet = {
   gap: clamp(2rem, 5vw, 3.5rem);
   min-width: 0;
   overflow-wrap: anywhere;
+  counter-reset: slide;
 }
 
 .deck nav ol {
@@ -402,15 +403,44 @@ export const primitives: PrimitiveSet = {
 .deck > section {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.7rem, 1.6vw, 1.1rem);
+  gap: clamp(0.8rem, 1.8vw, 1.3rem);
   min-width: 0;
-  max-width: 920px;
+  max-width: none;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--link);
+  border-radius: 0.6rem;
   scroll-margin-top: 1rem;
+  counter-increment: slide;
 }
 
-.deck > section + section {
-  padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
-  border-top: 1px solid var(--rule);
+.deck > section::before {
+  content: counter(slide, decimal-leading-zero);
+  content: counter(slide, decimal-leading-zero) / "";
+  color: var(--link);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.deck > section[data-layout="title"],
+.deck > section[data-layout="close"] {
+  justify-content: center;
+  min-height: min(70vh, 34rem);
+  border-left-width: 8px;
+}
+
+.deck > section[data-layout="title"] h1,
+.deck > section[data-layout="close"] h2 {
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.deck > section:not([data-layout="title"]):not([data-layout="close"]) h2 {
+  font-size: clamp(1.45rem, 3.4vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 
 .deck h1 {
@@ -468,6 +498,23 @@ export const primitives: PrimitiveSet = {
   content: counter(step) ".";
   color: var(--fg-muted);
   font-size: var(--step--1);
+}
+
+.deck [data-part="steps"] > li:not(:last-child)::after {
+  content: "\\2192";
+  content: "\\2192" / "";
+  position: relative;
+  left: 0.9rem;
+  margin-left: -0.5rem;
+  color: var(--link);
+  font-weight: 700;
+}
+
+.deck [data-part="steps"] > li {
+  padding: 0.6rem 1.4rem 0.6rem 0.9rem;
+  border-color: var(--link);
+  border-width: 2px;
+  font-weight: 700;
 }
 
 .deck [data-part="items"] {
@@ -586,6 +633,66 @@ export const primitives: PrimitiveSet = {
 
 .deck > p:last-child {
   max-width: 68ch;
+}
+
+.deck [data-part="controls"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.deck [data-part="controls"] button {
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--link);
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.deck [data-part="controls"] button:hover {
+  background: var(--rule);
+}
+
+.deck [data-part="controls"] [data-position] {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+.deck[data-mode="present"] {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  gap: 0;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.deck[data-mode="present"] > nav,
+.deck[data-mode="present"] > p {
+  display: none;
+}
+
+.deck[data-mode="present"] > section:not([data-current]) {
+  display: none;
+}
+
+.deck[data-mode="present"] > section[data-current] {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 0;
+}
+
+.deck[data-mode="present"] [data-part="controls"] {
+  order: 99;
+  position: sticky;
+  bottom: 0;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  background: var(--bg);
 }`,
   },
 };
