@@ -10,7 +10,7 @@
 // referenced below is read from `primitives`, exactly as `composeMiss` does,
 // so `stylesheetFor`'s output can never drift from what this body uses.
 
-import { pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
+import { defineTheme, pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
 import type { MastheadInput } from "subzerodev-platform-ui-masthead";
 import {
   darkTheme,
@@ -237,6 +237,18 @@ function renderTestimonialsSection(testimonials: Testimonials): string {
   return [openSection(testimonialsSection), renderTestimonials(testimonials), `</div>`].join("");
 }
 
+// The preset's dark theme with no inline inset (X12, owner's ruling of 2026-12-21): the page already
+// pads its own column, so the masthead's own inline padding would double it. Every other token is
+// the preset's. A theme built from a consumer-supplied value is outside the package's guarantees,
+// so the value is the constant "0" and nothing derived from content.
+const apexThemeResult = defineTheme({ ...darkTheme.tokens, spaceInlineInset: "0" });
+if (!apexThemeResult.ok) {
+  throw new Error(
+    `The apex masthead theme is invalid: ${apexThemeResult.errors.map((e) => `${e.code} at ${e.path}`).join("; ")}`,
+  );
+}
+const apexTheme = apexThemeResult.value;
+
 // Flags the preset entry that is this site, by origin: a filter, not a lookup that can fail. A
 // preset with no entry at this origin yields a row with nothing current (X12 turns that red); one
 // with two is the package's `current-not-unique` error (X13 turns that red first). Total: the
@@ -259,7 +271,7 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
       originOf(entry.href) === here ? { ...entry, current: true } : entry,
     ),
     labels: { ecosystem: ecosystemLabel },
-    theme: darkTheme,
+    theme: apexTheme,
   };
 }
 

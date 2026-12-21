@@ -57,7 +57,8 @@ describe("S23.3 — the apex carries exactly one masthead, from renderMasthead o
       "#testimonials",
     ]);
     expect(input.labels).toEqual({ ecosystem: ecosystemLabel });
-    expect(input.theme).toBe(darkTheme);
+    // The preset's dark theme, with no inline inset (X12, 2026-12-21): every other token is the preset's.
+    expect(input.theme?.tokens).toEqual({ ...darkTheme.tokens, spaceInlineInset: "0" });
     expect(input.ecosystem?.map((e) => e.href)).toEqual(ecosystem.map((e) => e.href));
   });
 
@@ -66,6 +67,14 @@ describe("S23.3 — the apex carries exactly one masthead, from renderMasthead o
     expect(apexMastheadInput(earlier, TEST_ORIGIN).meta).toContain("since 1999");
     expect(apexMastheadInput(full, TEST_ORIGIN).meta).not.toContain("since 1999");
     expect(composeApex(earlier, testimonials, TEST_ORIGIN).bodyHtml).toContain("since 1999.");
+  });
+});
+
+describe("the masthead carries no inline inset of its own (X12)", () => {
+  it("the emitted stylesheet sets the inset to 0 and the preset's other tokens unchanged", () => {
+    expect(stylesheet).toContain("--mh-space-inline-inset: 0");
+    expect(stylesheet).toContain(`--mh-space-gutter: ${darkTheme.tokens.spaceGutter}`);
+    expect(stylesheet).not.toContain(`--mh-space-inline-inset: ${darkTheme.tokens.spaceInlineInset}`);
   });
 });
 

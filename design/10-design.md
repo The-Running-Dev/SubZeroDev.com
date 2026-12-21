@@ -267,7 +267,7 @@ exist for consumers whose needs a typed field cannot carry, the Journal's readin
 navigation row being the case in hand, and the
 package's guarantees deliberately do not cover them: whatever goes in is the consumer's to escape and
 gate. This site has no colour modes and no interactive controls, and its tabs fit the typed local
-navigation field, so it passes neither, and `X12` asserts that it does not. That keeps every byte of
+navigation field, so it passes neither, and `X12` asserts that it does not. **One theme token is the exception, on the owner's ruling of 2026-12-21:** the page pads its own column, so the package's inline padding doubled it, and this site passes the preset's `darkTheme` with `spaceInlineInset` set to the constant `"0"`. That keeps every byte of
 the masthead this site inlines inside the package's own guarantees (`20-contract.md` § `U12`) as well
 as inside this site's gates.
 
@@ -1391,7 +1391,7 @@ names the same errors on the pull request instead.
 **Rejected — this site using `extraCss` or the raw-HTML slots.** It needs neither, and either would put
 bytes on this page that the package's escaping, no-fetch and prefix guarantees do not cover, so this
 site would have to restate those guarantees as its own and gate slot markup it currently has no check
-for. If it ever needs one, that is a contract amendment to `X12`, not an implementer's call.
+for. If it ever needs one, that is a contract amendment to `X12`, not an implementer's call. The one theme token changed on 2026-12-21 (`spaceInlineInset`) was such an amendment.
 
 **Rejected — a site identifier in the core, as the 2026-12-19 scaffold had.** A union of three
 SubZeroDev site names is exactly the knowledge a general-purpose core must not carry. A flag on the

@@ -280,9 +280,9 @@ function packageImports(dir: string): Map<string, Set<string>> {
 describe("S23.9 — the package edge (X2, A3)", () => {
   const repoSrc = resolve(repoRoot, "src");
 
-  it("Composition imports exactly renderMasthead, pageHeadingClass and types from the core, and exactly ecosystem, ecosystemLabel and darkTheme from the preset", () => {
+  it("Composition imports exactly renderMasthead, defineTheme, pageHeadingClass and types from the core, and exactly ecosystem, ecosystemLabel and darkTheme from the preset", () => {
     const imports = packageImports(compositionDir);
-    expect([...(imports.get(CORE) ?? [])].sort()).toEqual(["MastheadInput", "pageHeadingClass", "renderMasthead"]);
+    expect([...(imports.get(CORE) ?? [])].sort()).toEqual(["MastheadInput", "defineTheme", "pageHeadingClass", "renderMasthead"]);
     expect([...(imports.get(PRESET) ?? [])].sort()).toEqual(["darkTheme", "ecosystem", "ecosystemLabel"]);
     expect([...imports.keys()].sort()).toEqual([CORE, PRESET]);
   });
