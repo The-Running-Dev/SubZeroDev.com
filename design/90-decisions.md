@@ -70,6 +70,12 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-21 — The apex's h1 is the slogan, written by this site
+Context: the masthead package's brand is a link, not a heading (its contract), so after `S23` the apex had no `h1`, and no criterion required one.
+Chosen: `S24` writes one `h1` in `composeApex`, after the masthead, carrying `primarySlogan` ("Well… Why not?"; owner's choice among the manifesto's opening line, the brand name and the slogan). The contamination entries' names move from `h4` to `h3` so the outline has no skipped level; the `entry` primitive gives that `h3` the old `h4` size, so nothing changes visually. The slogan now appears in the masthead and in the `h1`.
+Rejected: **A package option for brand-as-`h1`** — it would put two `h1`s on sites whose pages bring their own. **The brand name as `h1`** — conventional, and recommended, but the owner chose the slogan. **The manifesto's opening line** — it would repeat the manifesto's first paragraph.
+Reversibility: cheap — one line of Composition.
+
 ### 2026-12-21 — The apex passes the preset's dark theme with no inline inset
 Context: adopting 0.0.2, the masthead's text sat about 26px further in than the page content below it, because the package pads `.mh-masthead` with `spaceGutter` on all sides and the apex already pads its column. 0.0.3 added a `spaceInlineInset` token but the preset's `darkTheme` kept it at the gutter value, so the offset stayed. `X12`, as ruled on 2026-12-20, allowed no theme but the preset's own.
 Chosen: `apexMastheadInput` passes `defineTheme({ ...darkTheme.tokens, spaceInlineInset: "0" })`. `X2` admits `defineTheme`; `X12` and `U12` obligation 3 name the one changed token, a constant, not content-derived. The owner's words: earlier rulings are guidelines that bend when circumstances they did not foresee arise.

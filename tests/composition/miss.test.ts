@@ -39,3 +39,9 @@ describe("S4.11 — the miss route's stylesheet omits link-current, which its bo
     expect(stylesheet).not.toContain(primitives["link-current"].rules);
   });
 });
+
+describe("S24.3 — the miss page keeps its single h1", () => {
+  it("emits exactly one h1", () => {
+    expect(composeMiss().bodyHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+  });
+});
