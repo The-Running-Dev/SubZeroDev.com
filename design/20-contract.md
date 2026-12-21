@@ -1885,7 +1885,7 @@ this site imports only what *X2* names: from the core entry point `renderMasthea
 and the `MastheadInput` type, from the preset entry point `ecosystem`, `ecosystemLabel` and `darkTheme`.
 A published surface that differs from the obligations below is a contract amendment for this site
 rather than something an implementing slice reconciles quietly. The scaffold this entry carried until
-`S23` was verified against release 0.0.2 and replaced by this pointer.
+`S23` was verified against release 0.0.2 (re-checked at 0.0.3, which only adds a theme token) and replaced by this pointer.
 
 **What this site relies on, which the types cannot carry.** Each obligation is stated over the
 package's own output: its markup, the typed fields, its stylesheet and its own themes. `extraCss`,
@@ -1917,7 +1917,7 @@ this site passes none of them (`X12`), so for this site the obligations cover th
 8. **A change to anything above is a major version.** This site pins exactly regardless, so this is
    what tells the author of a pin bump that the contract may have moved.
 
-**Settled 2026-12-21** by `S23`, against release 0.0.2: the exports match the scaffold this entry
+**Settled 2026-12-21** by `S23`, against release 0.0.3: the exports match the scaffold this entry
 carried, and obligations 1, 3 and 5 are asserted over the package's output by
 [`tests/composition/masthead-obligations.test.ts`](../tests/composition/masthead-obligations.test.ts).
 `P2`–`P4` are not checked over the package's output by any gate (`U9`), so contrast, motion and
