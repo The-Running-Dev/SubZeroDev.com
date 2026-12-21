@@ -319,8 +319,8 @@ crawler, and when the live document cannot be used. The live read is what lets a
 | Deck source | `Data`, `config/pitch-deck/pitchDeck.yml` | The authored copy. The only place it is written |
 | Live document | `https://the-running-dev.github.io/Data/pitch-deck/pitchDeck.json` | `Data`'s build output, served by its Pages |
 | Pin | this repository, `site/pitch-deck.pin.json` | A `Data` commit and the SHA-256 of the JSON that commit builds. It holds no copy and no address |
-| Baseline | `site/generated/`, git-ignored | Fetched before the build from the pinned commit, converted, checked against the pin, never committed |
-| Validator | this repository, one file in Content | Used by the baseline fetch, the page, and `Data`'s own release gate, which fetches it at a pinned commit |
+| Baseline | `site/generated/`, git-ignored | Fetched before the build from the pinned commit, converted, checked against the pin, never committed. It keeps the JSON's exact text, and the build checks it against the pin again |
+| Validator | this repository, one file in Content | Used by the baseline fetch, the build, the page, and `Data`'s own release gate, which fetches it at a pinned commit |
 
 **The baseline is rebuilt from the commit, not downloaded from the live address.** GitHub Pages serves
 only the latest build, so a pin to a live file stops resolving at the next `Data` release. The YAML at a
@@ -328,6 +328,22 @@ commit is immutable. Both repositories convert YAML with `subzerodev-data-json`,
 they pin, `0.1.0` and `0.2.0`, produce the same bytes for the same document (checked 2026-12-21 on a
 sample), so one digest names the baseline and the live file alike. If a later converter changes its
 output, the digest check fails the fetch rather than letting the two drift.
+
+**One byte limit, measured on the published bytes, in all three places.** A deck can satisfy every rule
+about its shape and still be megabytes long, so the shape rules do not bound its size and nobody should
+read them as if they did. The limit is on the JSON as it is served: its UTF-8 bytes, after any transfer
+compression is undone. It is not a count of characters, and not the length of the document after parsing
+and writing it out again. `Data`'s release gate, the baseline fetch and the page all measure the same
+thing with the same function, so `Data` cannot publish a deck that the page would refuse for its size.
+The page counts as it reads and stops at the limit, because a limit checked after reading everything
+does not limit anything.
+
+**The build trusts the pin, not the file.** The baseline is generated, ignored by git and left on disk
+between builds, so after the pin moves an older one can still be there, perfectly valid and wrong. The
+build therefore checks for itself that the baseline names the pinned commit and that the JSON text in
+it still hashes to the pinned digest. The original text is kept because parsing a document and writing
+it out again need not give the same bytes. A failed fetch leaves any earlier baseline where it was,
+which is harmless: it can only be used by a build whose pin it matches.
 
 A deck is a version, a title, a description, a review date and an ordered, non-empty list of sections.
 A section has a stable `id`, which is its address on the page (`/investors/#<id>`), a layout from a
@@ -351,8 +367,17 @@ The status is always shown as a word, never by colour alone. It is authored in `
 the owner's approval of the `Data` pull request. The validator can check that a status is one of the
 five, not that it is true.
 
-**Everything in the deck is public from the moment it is pushed**, because both repositories are public.
-Notes, sources, open questions about a claim, and anything not approved for the page stay out of both.
+**Everything in the deck is public from the moment it is pushed**, because both repositories are public,
+and a branch is as public as `main`. Notes, sources, open questions about a claim, the register that ties
+each claim to its evidence, and anything not approved for the page stay in the private notes.
+
+**The approval is of exact bytes.** The owner approves one version of the file before it is pushed
+anywhere, and that version's digest is what is recorded. The published document and the pin must carry
+the same digest, so what was approved, what `Data` serves and what this site is built from can be shown
+to be one text. What the approval has to cover is listed with the work, in
+[`30-slices.md`](30-slices.md) § *In `Data`, between `S29` and `S30`*. That list is editorial: the
+narrative's sections and the opportunities it covers are not fields, ids or rules in the validator, and
+this site does not know them.
 
 ### Route
 
@@ -404,7 +429,7 @@ element, so the two documents agree — see [`90-decisions.md`](90-decisions.md)
 [`20-contract.md`](20-contract.md) § `U5`.
 
 **Nothing bounds the document's size, and that is recorded rather than checked** — except the pitch
-deck, whose validator does bound it, because that text arrives from outside this repository. Everything this
+deck, which has a byte limit (`C23`), because that text arrives from outside this repository. Everything this
 design ships is inline by construction — the stylesheet, the icon data URI and the JSON-LD block — so
 page weight is the one property that could degrade without any assertion noticing. It is accepted
 because it cannot degrade quietly: the icon is a single small SVG letterform, the inventory is
@@ -595,8 +620,10 @@ while the value this repository reads back from that record carries the commit a
 
 **The pitch deck adds no module** (amended 2026-12-21). Content owns its types, its validator, the live
 address and the pin's validator. Presentation owns one `deck` primitive holding every layout's rules.
-Composition owns the renderer and the page's script. Adapter declares the baseline as a third build-time
-source and `/investors/` as a route. A command-line tool outside `src` fetches the baseline.
+Composition owns the renderer and the page's script. Adapter reads the pin, declares the baseline as a
+third build-time source checked against it, and declares `/investors/` as a route. Two command-line tools
+outside `src` use the network: one fetches the baseline, and one checks what `Data` is serving. Neither
+is part of the build.
 
 **The validator and the renderer each exist once and run in both places.** The build calls them, and
 the page's script carries the same functions' own source text. A second implementation for the browser
@@ -655,12 +682,13 @@ import.
 Content ──────► Masthead package (the preset's ecosystem list only)
 Presentation ─► Content (Branded)
 Composition ──► Content, Presentation, Masthead package
-Adapter ──────► Composition, External package, Content (three document validators, parseCommitId),
+Adapter ──────► Composition, External package, Content (three document validators, parseCommitId, parsePitchDeckPin),
                 Presentation (themeColor, iconDataUri)
 Artifact ─────► Content (CommitId, parseCommitId, Result, redirect targets), emitted tree
 Verification ─► any module, emitted tree, running image
 
 Data (one commit) ─fetched, converted, digest-checked before the build─► deck baseline
+Pin + deck baseline ─commit and digest compared again inside the build─► the same validators
 Two JSON documents and the deck baseline ─validated by─► Content's document validators
                                        │
 Package CLI ──loads──► Adapter ────────┴─emits──► tree ──► Artifact ──► publishable tree
@@ -818,12 +846,15 @@ path served the CV or the portfolio itself.
 2. With scripting on, the page's script restores the reader's stored theme and text size before the
    first paint, as on the apex.
 3. Once the document is parsed, the script requests the live document once: no credentials, no referrer,
-   an eight-second limit, no retry.
-4. It checks the size, the digest and the validator, in that order of cost. If the digest is the
+   no retry. It asks the browser to check with the server rather than reuse a stored copy. One
+   eight-second limit runs from the request to the last byte of the reply, so a reply that starts
+   promptly and then trickles is cut off too.
+4. It counts the bytes as they arrive and drops the connection when they pass the limit, whatever length
+   the reply claimed. Then it computes the digest and runs the validator. If the digest is the
    baseline's, nothing on the page changes. If it differs and the document is valid, the deck region is
    replaced by the same renderer's output for the live document. The section in view, the address's
    fragment and keyboard focus are kept where the section still exists.
-5. On any failure the baseline stays exactly as it was.
+5. On any failure, an over-long or unfinished reply included, the baseline stays exactly as it was.
 
 One line at the foot of the deck states the review date, the first twelve characters of the digest being
 shown, and, after a failed live read, that this is the saved copy and the current one could not be
@@ -1091,9 +1122,10 @@ no Verification surface (`20-contract.md` § `U9`).
 
 ### The live pitch deck is unreachable, invalid or unsafe
 
-**What fails:** the `Data` address does not answer, answers slowly, redirects, loses its cross-origin
-header, or serves something that is not a valid deck: malformed, truncated, a newer schema version, an
-unknown layout, a link to a host that is not on the list.
+**What fails:** the `Data` address does not answer, answers slowly, stops partway, redirects, loses its
+cross-origin header, sends more than the byte limit, or serves something that is not a valid deck:
+malformed, truncated, a newer schema version, an unknown layout, a link to a host that is not on the
+list.
 
 **Detected by:** the page's script, on every load. Before that, `Data`'s release gate runs the same
 validator on the same bytes and does not publish a document that fails it.
@@ -1103,6 +1135,32 @@ copy. Nothing is partly replaced, because rendering happens only after the whole
 
 **Known limit:** nobody is told. The site has no analytics, so a live read that fails for every visitor
 looks, to the owner, like a page that has stopped picking up changes.
+
+### A deck change is published and a reader still sees the old one
+
+**What happens:** `Data`'s deployment has finished, and for a while some readers are still served the
+previous document, because GitHub's network keeps copies near its readers.
+
+**What the page does about it:** it asks for the current version on every load instead of reusing the
+browser's own copy, which removes the browser from the question. It does not add anything to the address
+to get around GitHub's copies: that would be a different address on every visit, and still no promise.
+
+**What is promised:** that a later visit shows the change, not that the next one does. Both documents are
+approved and valid, so a reader sees one or the other and never a mixture. How long it took is measured
+once, in `S31`, and written down as an observation.
+
+### What `Data` serves differs from what was approved or pinned
+
+**What fails:** the deployment is of another commit, or failed, or the address answers with bytes other
+than the approved ones. Everything in this repository can be green while that is true, because the build
+uses the pinned commit and the tests answer the request themselves.
+
+**Detected by:** the live check, `L1` to `L9` in [`20-contract.md`](20-contract.md) § *The pitch deck*,
+run against the real addresses after `Data` publishes and before this site pins the result. It is run by
+a person or on request, not on every pull request, because a test that depends on another site's state
+fails for reasons that are not in the change under review.
+
+**Response:** the pin does not move, and the page is not handed to anyone, until it passes.
 
 ### Something in the deck has to be withdrawn
 
@@ -1118,11 +1176,13 @@ regardless, which is why approval comes before the first push and not after.
 
 ### The baseline cannot be fetched
 
-**What fails:** the pinned commit's file does not answer, or its converted bytes do not match the pin.
+**What fails:** the pinned commit's file does not answer, or its converted bytes do not match the pin,
+are over the byte limit, or are not a valid deck.
 
-**Detected by:** the fetch step, before the build starts.
+**Detected by:** the fetch step, before the build starts. If the build is started anyway, on a machine
+that still has an older baseline, the build refuses it (`A8`): the older file names another commit.
 
-**Response:** the build does not run. The previously published site is untouched.
+**Response:** nothing is built. The previously published site is untouched.
 
 ### A redirect target moves or dies
 
@@ -1549,6 +1609,13 @@ link handed to someone deciding whether to reply is the worst time to be empty.
 
 **Rejected — committing the fetched JSON here.** It removes the fetch step and creates a second copy of
 the deck in this repository, which is what the owner ruled out.
+
+**Rejected — trusting the fetch step and not checking again in the build.** The fetch is a separate
+command, and the file it writes outlives the pin it was written for. The first version of this design had
+that gap.
+
+**Rejected — deleting the baseline when a fetch starts.** It closes the same gap in one of the ways it
+opens and not the others: a pin edited with no fetch run at all still builds the old text.
 
 **Rejected — a server-side or edge include.** Pages cannot do it, and the two targets must serve the
 same bytes.

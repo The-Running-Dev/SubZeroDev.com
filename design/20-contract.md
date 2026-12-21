@@ -86,10 +86,14 @@ of that date, recorded in [`90-decisions.md`](90-decisions.md):
 
 - `RoutePath` gains `/investors/` and `A4` names three routes.
 - Content gains the pitch deck's types, its validator and its live address; the deck itself is in no
-  file this repository tracks (`C20`–`C22`).
+  file this repository tracks (`C20`–`C22`), and one byte limit binds all three places it is read
+  (`C23`).
 - Presentation gains a fourteenth primitive, `deck` (`P8`).
 - Composition gains `composeInvestors` and one script for that document (`X14`–`X16`).
-- Verification gains `assertDeckRequestOnly` (`V17`) and a rendered-output comparison (`V18`).
+- Adapter refuses a baseline that does not match the pin (`A8`).
+- Verification gains `assertDeckRequestOnly` (`V17`), a rendered-output comparison (`V18`),
+  `assertDeckContent`, which widens `V3` to every authored field, and a rule that evidence about the
+  live document is separate from evidence about the built site (`V19`).
 - [`U14`](#u14--where-the-pitch-deck-sends-an-interested-reader) is open and blocks no code.
 
 **The tree is behind this amendment until `S29` to `S31` land.** Until then § *The pitch deck* below is
@@ -504,7 +508,7 @@ turns the first block into `src/content/pitch-deck.ts`.
 
 ```ts
 export const pitchDeckSchemaVersion = 1;
-export const pitchDeckMaxBytes = 262144;
+export const pitchDeckMaxBytes = 262144; // of the serialized JSON, in UTF-8. The only size limit there is
 
 export type DeckStatus = "available" | "preview" | "in-development" | "proposed" | "concept";
 export type DeckLayout = "title" | "statement" | "cards" | "columns" | "close";
@@ -513,9 +517,9 @@ export type DeckLink = { readonly label: string; readonly href: string };
 export type DeckStep = { readonly label: string; readonly status?: DeckStatus };
 export type DeckItem = {
   readonly title: string;
+  readonly status?: DeckStatus;
   readonly text?: string;
   readonly points?: readonly string[];
-  readonly status?: DeckStatus;
   readonly links?: readonly DeckLink[];
 };
 export type DeckSection = {
@@ -539,17 +543,32 @@ export type PitchDeck = {
 };
 
 export type PitchDeckFault = { readonly path: string; readonly message: string };
-export function validatePitchDeck(raw: unknown):
+export type PitchDeckResult =
   | { readonly ok: true; readonly value: PitchDeck }
   | { readonly ok: false; readonly errors: readonly [PitchDeckFault, ...PitchDeckFault[]] };
+export function validatePitchDeck(raw: unknown): PitchDeckResult; // the shape
+export function readPitchDeck(bytes: Uint8Array): PitchDeckResult; // the size, the encoding, then the shape
 ```
 
-**`validatePitchDeck` is the one definition of an acceptable deck, for both repositories.** `Data` fetches
-this file at a pinned commit and digest and runs it on the JSON it is about to publish; the baseline
-fetch runs it on what it converted; the page runs it on what it received. It is written by hand rather
-than in Zod because it travels as one file and as source text inside a page (`C20`).
+**`readPitchDeck` is the one definition of an acceptable deck, for both repositories, and it takes
+bytes.** `Data` fetches this file at a pinned commit and digest and runs it on the bytes of the JSON file
+it is about to upload; the baseline fetch runs it on the bytes it converted; the build runs it on the
+bytes of the text in the baseline; the page runs it on the bytes it received. Nothing outside this file
+and its tests calls `validatePitchDeck`, because a caller holding a parsed object has already lost the
+bytes the limit is about. Both are written by hand rather than in Zod because they travel as one file and
+as source text inside a page (`C20`).
 
-It accepts a document only when **all** of the following hold, and otherwise reports every fault it finds,
+`readPitchDeck` stops at the first of these that fails, and reports it as one fault with an empty path:
+
+1. The bytes number at most `pitchDeckMaxBytes`. Exactly that many is accepted and one more is not. The
+   fault states both numbers.
+2. They are well-formed UTF-8 with no byte-order mark. A malformed sequence is refused, not replaced.
+3. They parse as JSON.
+
+Then it returns what `validatePitchDeck` returns. **The rules below do not bound a document's size**: a
+deck can meet every one of them and be many times the limit, and it is refused by the first step above.
+
+`validatePitchDeck` accepts a document only when **all** of the following hold, and otherwise reports every fault it finds,
 each with a path such as `sections[3].links[0].href`:
 
 - `schemaVersion` is exactly `1`. Any other value is one fault, and nothing else is checked.
@@ -581,13 +600,14 @@ The remaining surface, by module:
 // Content — src/content/links.ts. Parsed and checked at module load, as sourceUrl is.
 export const pitchDeckUrl: AbsoluteUrl; // https://the-running-dev.github.io/Data/pitch-deck/pitchDeck.json
 
-// Content — the file the fetch step writes and Adapter declares as a build-time source.
-export type PitchDeckBaseline = {
-  readonly commit: CommitId;  // the Data commit it was built from
+// Content — the pin, and what the build makes of the baseline file once it has checked it.
+export type PitchDeckPin = {
+  readonly commit: CommitId;  // the Data commit
   readonly sha256: string;    // 64 lowercase hex digits, of the published JSON's bytes
-  readonly deck: PitchDeck;
 };
-export const pitchDeckBaselineValidator: Validator<PitchDeckBaseline>;
+export function parsePitchDeckPin(raw: unknown): PitchDeckPin | null; // null on any other or extra key
+export type PitchDeckBaseline = PitchDeckPin & { readonly deck: PitchDeck };
+export function pitchDeckBaselineValidator(pin: PitchDeckPin): Validator<PitchDeckBaseline>;
 
 // Composition
 export type DeckShown = { readonly sha256: string; readonly state: "baseline" | "live" | "saved-copy" };
@@ -604,16 +624,99 @@ export function composeInvestors(
 export function assertDeckRequestOnly(
   records: readonly RequestRecord[], deckUrl: AbsoluteUrl,
 ): Result<null, VerificationError>;
+export type ObservedDeck = {
+  readonly contents: readonly { readonly label: string; readonly href: string }[]; // the section list
+  readonly sections: readonly { readonly id: string; readonly content: readonly string[] }[];
+};
+export function assertDeckContent(observed: ObservedDeck, deck: PitchDeck): Result<null, VerificationError>;
 ```
 
 **The pin is `site/pitch-deck.pin.json`: a `Data` commit and a SHA-256, and nothing else.**
 `npm run fetch-pitch-deck` reads it, fetches `config/pitch-deck/pitchDeck.yml` at that commit from
 `raw.githubusercontent.com`, converts it with the pinned `subzerodev-data-json`, compares the digest of
-the resulting bytes with the pin, runs `validatePitchDeck`, and writes the baseline under the ignored
-`site/generated/`. Any failure exits non-zero and writes nothing. The host, the repository and the path
-are constants in the tool and are not in the pin, so a pull request that edits the pin can only choose
-among commits of `Data`. It is the only step before the build that uses the network, and the build
-reads only the file it wrote.
+the resulting bytes with the pin, runs `readPitchDeck` on those bytes, and writes the baseline under the
+ignored `site/generated/`. The host, the repository and the path are constants in the tool and are not in
+the pin, so a pull request that edits the pin can only choose among commits of `Data`. It is the only
+step before the build that uses the network, and the build reads only the file it wrote and the pin.
+
+**The baseline file is one JSON object of three strings: `commit`, `sha256` and `json`.** `json` is the
+converted document's exact text, which is what lets the build hash the original bytes again; a parsed
+copy would have to be written out again first, and that need not give the same bytes. The tool writes the
+whole file beside its final place and renames it over the old one as its last act, so there is never a
+partly written baseline. Any failure exits non-zero and leaves the previous baseline, if there is one, as
+it was. That file is not thereby approved for anything: the next paragraph is what decides.
+
+**The build does not take the fetch step's word for the baseline** (`A8`). Adapter reads the pin when it
+loads, through `parsePitchDeckPin`, and refuses to build on a malformed one the way it does on a
+malformed `GITHUB_SHA`. It passes the pin to `pitchDeckBaselineValidator`, which accepts the file only
+if it has exactly those three strings, its `commit` and `sha256` are the pin's, the SHA-256 of `json`'s
+UTF-8 bytes is the pin's, and `readPitchDeck` accepts those bytes. Each refusal says which of these
+failed and names `npm run fetch-pitch-deck`. When the file is not there, or is not JSON, the package's
+loader fails before any validator runs, with a message that does not say what to do, so `npm run build`
+runs a check first that does. That check is a convenience: a build started without it still fails.
+Nothing in this uses the network or adds a dependency. The link check reads the baseline through the
+same validator.
+
+Tried on 2026-12-21 with the pinned landing-page package and a stand-in deck: a matching baseline built,
+and a missing one, one for another commit, one with another digest, one edited by hand, one parsed and
+written out again, and one cut short each stopped the build before `compose` was called.
+
+**How the page reads the live document** *(from `S31`)*. The request is a `GET` with these settings and no others:
+
+| Setting | Value | Why |
+|---|---|---|
+| `credentials` | `omit` | No cookie is sent |
+| `referrerPolicy` | `no-referrer` | `Data`'s host is not told which page asked |
+| `redirect` | `error` | The address is fixed. A redirect is a failure, not a hint |
+| `cache` | `no-cache` | The browser asks the server whether its copy is current, on every load. An unchanged document costs a short reply rather than the whole file |
+| `signal` | One abort signal, on an eight-second timer | The timer starts before the request and is cleared after the last byte, so it covers the body |
+
+The body is read as a stream and its bytes are counted as they arrive, after the browser has undone any
+transfer compression. As soon as the count passes `pitchDeckMaxBytes` the request is aborted and what was
+read is dropped. `Content-Length` is not consulted, so a missing or false one changes nothing. A reply
+with no body, a reply that ends early and a reply that is still arriving at eight seconds are failures
+like any other (`X16`), and none of them causes a second request. No header is added to the request, so
+the browser sends no preliminary one.
+
+**No freshness is promised beyond that.** GitHub's network can serve the previous document for some time
+after `Data` has deployed, and nothing here can prevent it. A reader sees an approved document either
+way.
+
+Tried in Chromium on 2026-12-21, against a local server: a body of exactly the limit was accepted; one
+byte more without a length, an endless body, a stalled one and one arriving a byte at a time were each
+stopped, the last two at the timer; a length stated too small or too large bypassed nothing; and a second
+load sent the stored copy's validator and was answered `304`, still with one request.
+
+**`assertDeckContent` compares everything the author wrote, in order.** The caller reads the page and
+passes what it found; the function reads nothing. `contents` must be every section's `label` and `#id`,
+in order. Each section's `content` must equal, with nothing missing, added or moved, the visible text and
+link addresses of that section's fields **in the order the types above declare them**: `heading`, `lead`,
+`points`, `steps`, `items`, `closing`, `links`; within an item or a step its text and status in the order
+declared; and for a link, its label and then its address. A status is compared as the word a reader sees,
+which is the value with its hyphens as spaces and its first letter capital. The expected list is built by
+walking the deck rather than from a list of the fields worth checking, so a field added to the types and
+forgotten by the renderer fails.
+
+**Proving what `Data` serves** *(from `S30`)*. This site's own tests answer the request themselves, so
+they are repeatable, and so they say nothing about the real address. `npm run check-live-deck`, a
+command-line tool outside `src`, is what does. It takes the pin, or a commit and digest given to it, and
+it changes nothing. It passes only if all of these hold, and it prints the observed value for each:
+
+| | What is checked, against the real address |
+|---|---|
+| **L1** | The commit is the approved one: the document built from it has the digest the owner approved |
+| **L2** | `Data`'s latest successful Pages deployment is of that commit, or of a later one whose deck file is unchanged |
+| **L3** | A plain request for `pitchDeckUrl` answers 200 itself, with no redirect |
+| **L4** | A real browser, on a page of this site's own published origin, can read it with the exact settings above. This is what shows the cross-origin permission is there and that no cookie or referrer is needed |
+| **L5** | The served bytes pass `readPitchDeck` |
+| **L6** | The SHA-256 of the served bytes is the digest in `L1` |
+| **L7** | The served bytes equal, byte for byte, the JSON text in a baseline fetched for that commit |
+| **L8** | The reply's caching headers and its age, recorded rather than judged |
+| **L9** | The time, the commit, the deployment and every value above are in one block of output that can be pasted into a pull request |
+
+`L2` and `L6` can fail for a few minutes after a deployment, while copies are replaced. The tool can be
+told how long to keep trying; it reports how long it took, and running out of time is a failure. It never
+runs in a pull request's checks, and **a session that cannot reach the address reports it as not run**.
 
 **`renderPitchDeck` is under `C20`'s rule too: it refers to nothing outside its own body.** That is why
 the class names reach it as an argument, built from `primitives` and the masthead package's heading
@@ -622,7 +725,8 @@ implementation, accepted because the alternative is a second renderer; a test ho
 the five characters `X5` names.
 
 **`checkedLinks` takes the baseline's deck as a second argument** *(from `S30`)* and adds every absolute
-address in it, and `pitchDeckUrl`. The links of a live document that differs from the baseline are
+address in it, and `pitchDeckUrl`. That gate asks only whether the address answers; it is not the live
+check above. The links of a live document that differs from the baseline are
 checked by `Data`'s own release, since no gate here runs when `Data` publishes.
 
 ## Persisted schemas
@@ -1072,6 +1176,10 @@ can still refuse to produce anything — the refusal simply belongs to the loade
 validator this module handed it. That is what `A5` asserts, and it is why the contract no longer names
 Adapter as a *call site* (`C14`).
 
+**From `S30` Adapter reads one more entry condition, the deck's pin**, by importing
+`site/pitch-deck.pin.json`, and passes it to `pitchDeckBaselineValidator` for the reason given above for
+the context: the validator cannot judge the document without it. See § *The pitch deck* and `A8`.
+
 **What Adapter still owns at build time is `BuildContext`.** It reads `GITHUB_SHA` from the
 environment, parses it with Content's `parseCommitId`, and exits non-zero on a malformed value before
 any source is resolved. `projectsDocumentValidator` takes that context, which is why it is a factory
@@ -1325,6 +1433,10 @@ see what the bundler added; `V2`'s browser capture proves no document **fetches*
 carries; and this function's other two faults — a linked stylesheet and an external asset reference —
 are unaffected and are checked over the built output as written.
 
+`assertDeckContent` does the same work for the deck *(from `S30`)* and is a separate function because it
+compares what a reader sees rather than literal document text, so escaping does not get in its way. It is
+written out in § *The pitch deck*.
+
 `assertContentPresent` takes the `Inventory` rather than a list of names, so a caller cannot satisfy
 `V3` by passing three of fourteen. `manifestoSentences` is non-empty for the same reason: an empty
 list would pass vacuously. Both lists are compared as **literal text** against the document. A
@@ -1479,6 +1591,7 @@ enforced is worse than one known not to be.
 | `UnexpectedRequest` | The browser capture recorded a load-triggered request other than the navigation document — on a redirect document, other than the one navigation to its own target (`assertRedirectOnly`) | No | Fail the gate, deploy nothing |
 | `RedirectNotFollowed` | A redirect document's capture recorded no navigation to that document's own target. Raised by `assertRedirectOnly`; added 2026-12-19 | No | Fail the gate, deploy nothing |
 | `DeckNotRequested` | `/investors/`'s capture recorded no `GET` to `pitchDeckUrl`. Raised by `assertDeckRequestOnly` (`V17`); arrives with `S31` | No | Fail the gate, deploy nothing |
+| `DeckContentMismatch` | Something the deck's author wrote is missing from `/investors/`, or is out of order, or the page shows deck text the document does not have. Names the section and the first difference. Raised by `assertDeckContent` (`V3`, `V18`); arrives with `S30` | No | Fail the build |
 | `ScriptElementPresent` | An emitted document contains a script element beyond the fixed pair `assertSelfContained` admits — a `src` attribute on either permitted kind, a **second** block of either kind, an element of neither kind, an opening tag with no matching close, or either permitted element's own content containing a `</script` sequence in any case (`V13`, `X6`, `X10`). The pair is fixed rather than the document's own, so this code does **not** fire for a first inline script on the miss document or a redirect document — `V13`'s per-document counts have no producing function, per that invariant's own closing clause | No | Fail the build |
 | `LinkedStylesheetPresent` | An emitted document links a stylesheet rather than inlining it | No | Fail the build |
 | `ExternalAssetReference` | An emitted document references an asset by URL other than a data URI. Two things are not asset references and do not raise it: an outbound link, and the document's own `<link rel="canonical">`. The second is an exemption `A1` forces rather than a relaxation — `metadata.canonicalUrl` is required of every route, and it names the address of the document already loaded, so no browser fetches it. Without the exemption `V13` and `A1` would contradict each other on every document this design emits | No | Fail the build |
@@ -1520,7 +1633,8 @@ Adapter declares none of its own either, and **does not handle `ContentError`** 
 the 2026-08-11 migration and is written out in *Public signatures* § *Adapter*. Adapter declares both
 document validators; the package's loader invokes each, flattens every `ContentError` into the single
 `message` the `Validator` contract permits, and refuses to call `compose` (`A5`). Adapter's own
-refusal is the malformed-`GITHUB_SHA` process exit, which carries no error type either. There is no
+refusal is the malformed-`GITHUB_SHA` process exit, which carries no error type either; from `S30` a
+malformed deck pin is refused the same way. There is no
 Adapter-specific failure to name — malformed content is a Content fault, and Composition has no
 failure of its own, both its functions being total.
 
@@ -1562,14 +1676,15 @@ where a separate module checks it, that is said in the row.
 | **C11** | `ecosystemTree` has one group per `Stage` in `stageOrder` order; within a group projects ascend by `id`; every project appears exactly once across all groups | Content |
 | **C12** | `countByStage` has one entry per `Stage` in `stageOrder` order, and its counts sum to `projectTotal` | Content |
 | **C13** | `resolvedHomes` yields one entry per `own` and `within` home and none for `none` | Content |
-| **C14** | Nothing imports `projectsDocumentValidator` or `testimonialsDocumentValidator` except Adapter, which declares them against the two build-time sources, and the tests that exercise them directly. No derivation function, no Composition entry and no Artifact step reads either of them. **Reachability, not naming**: a namespace import, an `export *`, a namespace re-export and a dynamic `import()` each reach a validator without writing its name, and the check fails closed on a clause shape it does not recognise. The set is closed by enumeration, so a third document validator that is not added here is one this invariant does not cover. It named four validators from 2026-08-21 to 2026-12-19, when the CV and portfolio validators were withdrawn **From `S30` it closes over a third, `pitchDeckBaselineValidator`**, on the same terms. | Content |
+| **C14** | Nothing imports `projectsDocumentValidator` or `testimonialsDocumentValidator` except Adapter, which declares them against the two build-time sources, and the tests that exercise them directly. No derivation function, no Composition entry and no Artifact step reads either of them. **Reachability, not naming**: a namespace import, an `export *`, a namespace re-export and a dynamic `import()` each reach a validator without writing its name, and the check fails closed on a clause shape it does not recognise. The set is closed by enumeration, so a third document validator that is not added here is one this invariant does not cover. It named four validators from 2026-08-21 to 2026-12-19, when the CV and portfolio validators were withdrawn **From `S30` it closes over a third, `pitchDeckBaselineValidator`**, on the same terms, with one more permitted reader: the networked link check, which needs the baseline's addresses and must not take them from an unchecked file. | Content |
 | **C15** | `parseCommitId` is the only implementation of the `CommitId` pattern in the repository | Content |
 | **C17** | `checkedLinks` is the only enumeration of `V4`'s target set, **exemptions included** — it applies `linkCheckExemptions` itself, so its return value is the set the gate runs over with nothing added and nothing removed. Every outbound URL any document renders **from the inventory, from `redirectDocuments` or from the masthead package's preset ecosystem list** is either in `checkedLinks`, or named by `linkCheckExemptions`, or is not an HTTP address at all; no other function, test or workflow step assembles, filters or extends a list for `checkLinks`. The filter clause is what the informal test-local skip of 2026-08-21 breached and is stated explicitly for that reason. **`Testimonial.url` is excluded by name and by ruling** — a testimonial's standing is unsettled by design, so a gate over its citation would assert what the collection exists not to assert; the reasoning is in § *Content* above and in [`90-decisions.md`](90-decisions.md), 2026-08-23. The clause said *every outbound URL any route renders* from 2026-08-21 until then, one day after `X8` gave testimonials a rendered citation, and was false the whole time **From `S30`** the set also covers every absolute address in the pitch deck's baseline, and `pitchDeckUrl`. A live document's own links are outside it and are checked by `Data`'s release (§ *The pitch deck*). | Content |
 | **C18** | **Retired 2026-12-19**, with the portfolio document. It bounded a `TechNode` tree at three levels. Not reused | — |
 | **C19** | Every `linkCheckExemption` is **live, justified and not this repository's own address**: its `url` is carried by `resolvedHomes(inventory)`, by a `redirectDocuments` target or by the masthead package's preset ecosystem list, over the committed documents and the pinned package, its `reason` is non-empty after trimming, and it is never `sourceUrl`. The liveness clause is what stops the set accumulating carve-outs for addresses the content no longer has — a stale member would silently re-exempt the URL the day someone adds it back — and the `sourceUrl` clause is what keeps `checkedLinks` non-empty. `linkCheckExemptions` carries no duplicate `url`. Checked by a test, not by the typechecker | Content |
-| **C20** | `src/content/pitch-deck.ts` contains no import of any kind, types included, and `validatePitchDeck` refers to nothing outside its own body but standard globals present in both Node 22 and a browser. This is what lets `Data` run the file alone and lets the page carry the function as source text. Checked by evaluating the function's own source in an empty context, not by reading it. From `S29` | Content |
-| **C21** | `validatePitchDeck` fails closed: it accepts a document only when every rule in § *The pitch deck* holds, reports every fault rather than the first, and never throws, whatever it is given. Every rule has at least one fixture it rejects. From `S29` | Content |
+| **C20** | `src/content/pitch-deck.ts` contains no import of any kind, types included. `validatePitchDeck` refers to nothing outside its own body but standard globals present in both Node 22 and a browser, and `readPitchDeck` to nothing further than those, `validatePitchDeck` and `pitchDeckMaxBytes`. This is what lets `Data` run the file alone and lets the page carry the function as source text. Checked by evaluating the functions' own source in a context holding only that limit and the `__name` helper, not by reading it. From `S29` | Content |
+| **C21** | `validatePitchDeck` fails closed: it accepts a document only when every rule in § *The pitch deck* holds, reports every fault rather than the first, and never throws, whatever it is given; `readPitchDeck` never throws either, and accepts nothing `validatePitchDeck` would not. Every rule has at least one fixture it rejects. From `S29` | Content |
 | **C22** | No file this repository tracks contains the deck. The pin carries a commit and a digest only, `site/generated/` is ignored by git, and no section heading or sentence of the deck appears in `src`, `site` or `tests` (an address may, since the inventory and the redirects already carry some of the same ones); tests use a fixture deck that is visibly not the real one. From `S30` | Content |
+| **C23** | `pitchDeckMaxBytes` is the only size limit on a deck, and it is a limit on the serialized JSON's UTF-8 bytes. It binds `Data`'s release gate, over the file it uploads; the baseline fetch and the build, over the converted text; and the page, over the bytes received. All of them apply it through `readPitchDeck`, and none measures characters, a parsed value or a rewritten document. A document `Data` can publish is therefore never one the page refuses for its size, as long as `Data`'s validator pin is no newer than the released site. From `S29`; each caller from the slice that adds it | Content |
 | **P1** | Nothing in Presentation references a linked font, an external stylesheet, a gradient or an illustration asset. Neither `--font-sans` nor `--font-mono` names a webfont, and no rule is an `@font-face` | Presentation |
 | **P2** | The rendered page is legible in greyscale, in two parts. **(a)** Every foreground colour resolved against the background it is rendered on meets WCAG AA — 4.5:1, or 3:1 at `1.563rem` and above, WCAG's large-text threshold and the value `--step-2` names. The threshold is stated as a size rather than as a token because no rule references that token. `--rule` is **exempt, by name**: record separation is carried by the **spacing around a record**, so a divider reinforces and never signals. This clause named `--space-1` as that spacing until 2026-08-08; the `entry` primitive separates records with its own `clamp()` padding, so the exemption rests on the separation existing rather than on which value expresses it. **(b)** No meaning is carried by hue alone, which obliges the `link` primitive to declare a `text-decoration`, or a font weight distinct from body text. Part (b) is what makes this say greyscale rather than contrast: `--link` against `--fg` is 1.50:1, far below the 4.5:1 body-text threshold, so a link is not reliably separable from body text by luminance alone. The margin against `--bg` is not what is at issue — `--link` clears (a) there at 11.17:1 — which is why (b) is a separate half rather than a consequence of (a) | Presentation |
 | **P3** | Nothing **moves** under `prefers-reduced-motion: reduce`: no transform, translation, scale, rotation, position change or scroll behaviour is animated or transitioned. A transition of a non-positional property — `link`'s and `card`'s hover colour changes are the cases in the primitive set — is not motion and is permitted. Motion itself is not forbidden outright, only under `reduce`: `card`'s hover lift is the one rule in the set that moves, and it sits inside a `prefers-reduced-motion: no-preference` block, so under `reduce` the rule is absent rather than overridden. The preference addresses vestibular motion rather than change as such, which is why this names motion and not animation. `00-brief.md` § *Definition of done* states this same narrowed form as of its 2026-08-07 amendment, so the two agree — see [`90-decisions.md`](90-decisions.md) and [`U10`](#u10--p3-is-narrowed-to-motion-pending-an-owner-edit-to-the-brief) | Presentation |
@@ -1591,16 +1706,17 @@ where a separate module checks it, that is said in the row.
 | **X11** | **Retired 2026-12-19**, with this site's own outbound nav entries. It required exactly one of this site's three own-path entries to be marked current on each route carrying the masthead. `X12` states what replaces it. Not reused | — |
 | **X12** | The apex carries exactly one masthead, rendered by `renderMasthead` at the pinned version with brand `SubZeroDev` linking to `./`, the meta line `X1` describes, `primarySlogan`, the apex's four section tabs as its local navigation row in section order, the preset's `ecosystem` as its ecosystem list under the preset's `ecosystemLabel`, and the preset's `darkTheme` as its theme with `spaceInlineInset` set to `"0"` — the value `apexMastheadInput` returns. **It passes no theme but the preset's own with that one token changed, and exactly two further inputs, each a constant no content reaches:** `slots.asideHtml`, the reading controls, and `extraCss`, the controls' styling, the preset's `lightTheme` colours under `:root[data-theme="light"]` and the Journal's look for the local navigation row (`S27`). **No other slot, and no other CSS, is passed.** This was "no `extraCss`, no raw-HTML slot" on the owner's ruling of 2026-12-20, amended 2026-12-21 for the inset (the page already pads its own column, so the package's inline padding doubled it) and again the same day for the Journal's controls, which the package has no typed field for. The two constants are outside `U12`'s obligations by the package's design — the markup and the CSS are this site's — and are bounded instead here: the slot is fixed text carrying no event-handler attribute, no `src` and no `script` element, whose buttons are `hidden` until `X10`'s script reveals them; the CSS is built from the package's own validated `lightTheme` values and fixed selectors, sets the masthead rule's colour to the page text colour mixed toward the background (the Journal's brighter line), loads nothing (no `url(`, no `@import`) and contains no `</style` sequence in any case (`P5`). Everything else in the masthead is still inside `U12`'s guarantees. In the masthead's ecosystem row **exactly one** entry carries `aria-current="page"`, and it is the entry whose `href` has this site's origin; which entries the row carries is the preset's. **The footer's outbound row is this site's markup**, on the owner's ruling of 2026-12-20: the preset's entries in order with the same entry marked current through `link-current` and `aria-current="page"`, then a `Projects` link to `sourceUrl`, and no package class. The miss route and the redirect documents carry no masthead. Every class the **package** emits in the masthead begins with its fixed prefix, and no primitive's `className` does. The classes this site's slot adds, `reading-controls` and `reading-controls-size`, are not primitives and carry no prefix; they are styled only by the `extraCss` constant, and no primitive's rules name them, so the package's stylesheet and the primitives still reach only their own elements. Added 2026-12-19; `site: "com"` replaced by the origin flag, and the no-injection and footer clauses added, 2026-12-20; the slot and `extraCss` admitted 2026-12-21 **From `S30`** `/investors/` carries one too, by the same function and within the same limits, differing only as `X14` says. | Composition |
 | **X13** | `renderMasthead(apexMastheadInput(inventory, origin))` returns `ok: true` over the committed inventory, Adapter's origin and the pinned package. **Checked by a test in the stage every build job needs** (`.github/workflows/ci.yml`'s `typecheck-and-test`), which on failure reports every `MastheadError`'s code and path, so a preset or a pin bump that fails the package's validation goes red on its pull request before any build. `composeApex` throws on an error result as a backstop this check keeps unreachable in CI. Added 2026-12-20, on the owner's ruling that this is a validation check rather than a build failure | Composition |
-| **X14** | The investors body is, in order: `X15`'s script, the masthead, and one deck region that is exactly `renderPitchDeck`'s output for the baseline. The region has one `h1`, the first section's heading; every other section heading is an `h2` and no level is skipped; a section list linking to every section in order; each section under its own `id`; and one closing line giving `reviewedOn` and the first twelve digits of the digest. Every value from the deck is HTML-escaped in text and in attributes (`X5`). The words that are Composition's own are the five status words, the section list's name and the closing line's, and nothing else. It carries no JSON-LD. The masthead is `investorsMastheadInput`'s: the apex's values, with `brand.href` `"../"` and **no local navigation row**, and `X12`'s limits on slots and CSS apply to it; `X13` covers it too. From `S30` | Composition |
-| **X15** | The investors document carries exactly **one** script element, inline, first in the body, with no `src` and no `</script` sequence. Before paint it restores the theme and text size `X10`'s script stores, from the same source as the apex's. After parsing it wires the same two controls and *(from `S31`)* makes one request for `pitchDeckUrl` with credentials omitted, no referrer, redirects refused, and an eight-second limit, and never a second. It accepts the response only if the status is 200, the body is at most `pitchDeckMaxBytes`, it parses, and `validatePitchDeck` returns `ok`. The validator and the renderer in it are the source of the functions the build calls, preceded by a declaration of the `__name` helper `tsx`'s output refers to; neither is written a second time. `P3` and `P4` bind it | Composition |
-| **X16** | A live read never leaves the page worse than it found it. If the digest equals the baseline's, the deck region is not touched. If it differs and the document is valid, the region is replaced whole, in one step, with the section in view, the address's fragment and keyboard focus kept where the section still exists. On any failure the region's sections are byte for byte the baseline's and only the closing line changes, to say this is the saved copy. No partly loaded and no empty state exists. From `S31` | Composition |
+| **X14** | The investors body is, in order: `X15`'s script, the masthead, and one deck region that is exactly `renderPitchDeck`'s output for the baseline. The region has one `h1`, the first section's heading; every other section heading is an `h2` and no level is skipped; a section list linking to every section in order; each section under its own `id`, its fields in the order the types declare them; and one closing line giving `reviewedOn` and the first twelve digits of the digest. Every value from the deck is HTML-escaped in text and in attributes (`X5`). The words that are Composition's own are the five status words, the section list's name and the closing line's, and nothing else. It carries no JSON-LD. The masthead is `investorsMastheadInput`'s: the apex's values, with `brand.href` `"../"` and **no local navigation row**, and `X12`'s limits on slots and CSS apply to it; `X13` covers it too. From `S30` | Composition |
+| **X15** | The investors document carries exactly **one** script element, inline, first in the body, with no `src` and no `</script` sequence. Before paint it restores the theme and text size `X10`'s script stores, from the same source as the apex's. After parsing it wires the same two controls and *(from `S31`)* makes one request for `pitchDeckUrl`, with the settings in § *The pitch deck*, and never a second. It accepts the response only if the status is 200, the whole body has arrived within eight seconds of the request and within `pitchDeckMaxBytes`, and `readPitchDeck` returns `ok` for those bytes. It never holds more than the limit and the one chunk that passed it. The digest it shows is of the bytes received. The validator and the renderer in it are the source of the functions the build calls, preceded by a declaration of the `__name` helper `tsx`'s output refers to; neither is written a second time. `P3` and `P4` bind it | Composition |
+| **X16** | A live read never leaves the page worse than it found it. If the digest equals the baseline's, the deck region is not touched. If it differs and the document is valid, the region is replaced whole, in one step, with the section in view, the address's fragment and keyboard focus kept where the section still exists. On any failure, whether of the request, its size, its time or its content, the region's sections are byte for byte the baseline's and only the closing line changes, to say this is the saved copy. No partly loaded and no empty state exists. From `S31` | Composition |
 | **A1** | Every URL in route metadata is built from `origin`; no origin string is written twice. Each route's `canonicalUrl` and `openGraph.url` equal `origin` concatenated with that route's `path` | Adapter |
 | **A2** | Every entry in `metadata.icons` carries a `DataUri` as its `href`; no icon is a linked asset | Adapter |
-| **A3** | Adapter obtains everything renderable from Composition; it imports Content only for `projectsDocumentValidator`, `testimonialsDocumentValidator`, `parseCommitId` and the types `BuildContext`, `Inventory` and `Testimonials`, and Presentation only for `themeColor` and `iconDataUri` — never a derivation function, a copy constant, a primitive or the stylesheet. It does not import the masthead package. Both import lists are enumerated, and nothing renderable is on either. Composition and the external landing-page package are closed as **modules**, not as name lists: `A3` bounds which modules Adapter may reach, and only Content's and Presentation's edges are further narrowed to exact names **From `S30`** Content's list gains `pitchDeckBaselineValidator` and the type `PitchDeckBaseline`. | Adapter |
+| **A3** | Adapter obtains everything renderable from Composition; it imports Content only for `projectsDocumentValidator`, `testimonialsDocumentValidator`, `parseCommitId` and the types `BuildContext`, `Inventory` and `Testimonials`, and Presentation only for `themeColor` and `iconDataUri` — never a derivation function, a copy constant, a primitive or the stylesheet. It does not import the masthead package. Both import lists are enumerated, and nothing renderable is on either. Composition and the external landing-page package are closed as **modules**, not as name lists: `A3` bounds which modules Adapter may reach, and only Content's and Presentation's edges are further narrowed to exact names **From `S30`** Content's list gains `pitchDeckBaselineValidator`, `parsePitchDeckPin` and the types `PitchDeckBaseline` and `PitchDeckPin`. | Adapter |
 | **A4** | Exactly two routes are declared, in this order: `apexPath`, `missPath`. The miss is last because it is the fallback rather than a peer, and `RoutePath`'s member order states the same sequence. It named four from 2026-08-21 to 2026-12-19; `/cv/` and `/portfolio/` are now Artifact's redirect documents (`R8`), not routes **From `S30` it is three**: `apexPath`, `investorsPath` (`/investors/`), `missPath`, the miss still last. `investorsPath`'s `title` and `description`, and its Open Graph pair, are the baseline deck's; every other metadata rule applies unchanged. | Adapter |
-| **A5** | Each of the two content documents is validated exactly once per build, before any route is composed, against one `BuildContext` read once. On any document's failure every `ContentError` from that document is reported — not the first — and no route body, stylesheet or document is produced. Adapter declares the validators; the package's loader invokes them and refuses to call `compose`, which is why this is stated as a property of the build rather than as a call Adapter makes **From `S30`** the deck baseline is a third such document. Its validator's faults are reported the same way. | Adapter |
+| **A5** | Each of the two content documents is validated exactly once per build, before any route is composed, against one `BuildContext` read once. On any document's failure every `ContentError` from that document is reported — not the first — and no route body, stylesheet or document is produced. Adapter declares the validators; the package's loader invokes them and refuses to call `compose`, which is why this is stated as a property of the build rather than as a call Adapter makes **From `S30`** the deck baseline is a third such document. Its validator's faults are reported the same way, and `A8` says what it checks. | Adapter |
 | **A6** | Both routes are `LandingPageBodyRoute` values: none declares `entry`, `hydrate` or `noScript`, and the configuration declares no `styles`, `publicDir` or `allow`. Each route's stylesheet travels in its own `stylesheet` field **From `S30`** the same is true of the third route. | Adapter |
 | **A7** | No colour literal and no data URI is written in Adapter. `metadata.themeColor` is Presentation's `themeColor` and every `metadata.icons[].href` is Presentation's `iconDataUri`, by reference — the same rule `A1` applies to `origin`, applied to visual identity | Adapter |
+| **A8** | The build uses a deck baseline only if it is the pinned one. The baseline's commit and digest equal the pin's, the SHA-256 of the original JSON text it carries equals them too, and `readPitchDeck` accepts that text. A missing, stale, altered, malformed or mismatched baseline, or a malformed pin, ends the build before any route is composed, with no document emitted. The build does this with no network and no knowledge of whether the last fetch succeeded. From `S30` | Adapter |
 | **R1** | Every emitted document carries exactly one build marker, and it carries the commit being built | Artifact |
 | **R2** | `missRootEntry` is a byte-identical copy of the document the package emitted at `missEmittedEntry`, asserted at the copy; and `missEmittedEntry` is **absent** from the finished tree, **as is the directory that held it where removing the file leaves that directory empty**, so the miss document has exactly one published path and `/404/` resolves on no host — neither as a 200 directory index nor as the 403 an empty directory answers with. The directory clause was implicit until 2026-08-21 and is stated because the property it protects is not the file's: removing the file alone satisfies "no host can serve it with a 200" while leaving `/404/` answering, which is a path that still exists at a status the design never chose. Only the miss route's directory is removed — `cv/` and `portfolio/` hold the redirect documents `R8` writes | Artifact |
 | **R3** | Artifact compiles nothing, bundles nothing and resolves no module; the only change it makes to a document is the marker | Artifact |
@@ -1611,11 +1727,11 @@ where a separate module checks it, that is said in the row.
 | **R8** | The finished tree carries exactly two redirect documents, at `cv/index.html` and `portfolio/index.html`, each the output of `redirectDocumentFor` for the matching `redirectDocuments` entry plus the build marker (`R1`). Each is a complete HTML document whose head carries a `meta` refresh with a delay of `0` to its target, a canonical link to its target and a `noindex` robots directive, and whose body carries exactly one link, to its target. It carries no script element, no masthead, no linked asset and no `src` attribute. Both are written before the marker pass, are served with a 200 on both targets, and are byte-identical between them (`V11`). Added 2026-12-19 | Artifact |
 | **V1** | No document reaches publication unless it carries the exact commit's marker | Verification |
 | **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against the **apex** and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. **Each redirect document** is checked by `assertRedirectOnly` instead: exactly one further request, the navigation to its own target, and nothing else. That is the brief's one scoped exception to its no-load-triggered-request non-goal, and it is asserted rather than assumed. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; `/cv/` and `/portfolio/` were checked as content routes from 2026-08-21 to 2026-12-19 **From `S31`** `/investors/` is checked by `assertDeckRequestOnly` instead (`V17`), which is the brief's second scoped exception; in `S30`, before the live read exists, it is checked as the apex is. | Verification |
-| **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed **From `S30`** the same is asserted of every section heading, item title and link in the baseline deck, on `/investors/`. | Verification |
+| **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed **From `S30`** the same holds on `/investors/` for **every authored field of the baseline deck, in the document's order**: the section list's labels, headings, lead paragraphs, points, steps, item titles, text and points, status words, closing paragraphs, and every link's label and address. `assertDeckContent` compares the whole sequence, so an omission, a duplicate and a changed order each fail. | Verification |
 | **V4** | Every `CheckedLink` in `checkedLinks(inventory)` responds 2xx or 3xx before release — the inventory's resolved homes, `sourceUrl`, the two redirect targets and every address in the masthead package's preset ecosystem list, **less exactly the members of `linkCheckExemptions`** and no others. It covered the CV document's outbound URLs from 2026-08-21 to 2026-12-19. What an exemption costs is stated plainly rather than hidden: an exempt address is the one kind of outbound link on a published page that no gate observes, and `C19` is the whole of what bounds that set. A redirect target that answers proves only that: it does not prove the page shows the CV, which is the accepted risk [`90-decisions.md`](90-decisions.md) records on 2026-12-19. The Pages preview does not wait on this networked gate **From `S30`** the set includes the baseline deck's absolute addresses and `pitchDeckUrl` (`C17`). | Verification |
 | **V5** | An `Attestation` is valid for exactly one `CommitId` and is never accepted for another. It gates the **release path only** — the registry push and the redeploy — and not the Pages deploy, which is why the preview's every-commit cadence is real; the cost is recorded in `10-design.md` § *Publication targets* | Verification |
 | **V6** | Publication happens only while this run's commit is the deployment-branch head, and a run that has lost that check moves **none of the three mutable locations** — the Pages deployment, the registry's `latest` tag, and the deployed stack, which a redeploy trigger moves by pulling whatever `latest` then names. The commit-tagged image is immutable by construction and could safely be pushed by a run that lost the check; it is deliberately **not** carved out, because a rule with one carve-out is a rule the next author finds a second one in. The head is checked **once per target, after every gate in front of that target and immediately before it is moved** — for the release, after the approval, since a human gate is of unbounded duration and a check taken before it proves nothing after it (`V7`). The two targets do not share a critical section: the Pages check, deployment and read-back hold one non-cancelling concurrency group; the release's push, redeploy and read-back hold none, so its read-back can fail when a newer release redeploys first, and never claim the newer commit (`V8`) | Verification |
-| **V7** | After content validation → render → package build → Artifact → offline verification, publication forks. The preview branch performs branch-head check → Pages deploy → Pages read-back (exact marker, bytes, unknown path) without waiting on the image gate, link gate or attestation. In parallel the release-preparation branch performs image build → in-CI image gate, **and the networked link check alongside it rather than behind it** — the two are independent and join at the attestation — and continues on its own through truth attestation → **branch-head check** → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live claim. **The two branches never join**, and neither waits on the other: `V11`'s two halves each compare a served response against the corresponding emitted document rather than against each other, so neither is evidence the other needs, and nothing orders one branch's publication against the other's. The release's head check follows its human gate because that gate is of unbounded duration, and a check taken before it proves nothing after it | Verification |
+| **V7** | After content validation → render → package build → Artifact → offline verification, publication forks. The preview branch performs branch-head check → Pages deploy → Pages read-back (exact marker, bytes, unknown path) without waiting on the image gate, link gate or attestation. In parallel the release-preparation branch performs image build → in-CI image gate, **and the networked link check alongside it rather than behind it** — the two are independent and join at the attestation — and continues on its own through truth attestation → **branch-head check** → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live claim. **The two branches never join**, and neither waits on the other: `V11`'s two halves each compare a served response against the corresponding emitted document rather than against each other, so neither is evidence the other needs, and nothing orders one branch's publication against the other's. The release's head check follows its human gate because that gate is of unbounded duration, and a check taken before it proves nothing after it **From `S30`** the baseline fetch runs before the build in each job that needs the baseline, and is not part of the build. The live check (`V19`) is in neither branch. | Verification |
 | **V8** | No live URL is stated or implied until `pollForCommit` returns `ok` for the exact commit **and** the unknown-path check passes **against the target that claim is about** — Pages for the preview URL, the endpoint for the site. A read-back on one target licenses no claim about the other | Verification |
 | **V9** | No image is pushed to the registry unless the in-CI gate passed for that image | Verification |
 | **V10** | The image tag equals the full commit id, and equals the marker the running image serves | Verification |
@@ -1626,7 +1742,8 @@ where a separate module checks it, that is said in the row.
 | **V15** | After the registry push, the redeploy is triggered and the endpoint serves the pushed commit's marker, with a unique unknown path answering 404 carrying the emitted miss document, before anything claims the site is deployed. **A successful push is not a deployment.** Both checks reuse `pollForCommit` and `assertUnknownPathResponse` against the endpoint; the trigger itself is workflow configuration and has no surface here, on the same footing as the registry push | Verification |
 | **V16** | The module import graph is exactly the one *Public signatures*, `C1`, `C14`, `X2` and `A3` describe — checked over `src` plus Adapter's own file, with the edges observed by the caller. **`assertImportGraph` is declared above and has no implementation**; the graph is currently checked by `tests/content/import-graph.test.ts` against a test-local AST helper, which is the arrangement `assertImportGraph` was written to replace and has not yet. It is the checkable home for the three import rules carrying no other id: Presentation imports only `Branded`, Artifact imports only `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments`, and no repository module imports Verification | Verification |
 | **V17** | Loading `/investors/` triggers exactly one request beyond the navigation, a `GET` to `pitchDeckUrl`, and nothing else, whether that request succeeds, fails, times out or returns an invalid deck. `assertDeckRequestOnly` reports any other record as `UnexpectedRequest` and none at all as `DeckNotRequested`. The browser test answers the request itself, so the build stays off the network. From `S31` | Verification |
-| **V18** | The page's script and the build produce the same markup: for one deck and one `DeckShown`, the region after a live read equals `renderPitchDeck`'s return value, compared in a browser as parsed DOM. It is run on a deck using every layout, every status and all five characters `X5` names. With the site's files unchanged, serving a different valid deck at `pitchDeckUrl` changes the page to match it. From `S31` | Verification |
+| **V18** | The page's script and the build produce the same markup: for one deck and one `DeckShown`, the region after a live read equals `renderPitchDeck`'s return value, compared in a browser as parsed DOM. It is run on a deck using every layout, every status, every optional field and all five characters `X5` names. With the site's files unchanged, serving a different valid deck at `pitchDeckUrl` changes the page to match it, and `assertDeckContent` passes over the result for the document served. From `S31` | Verification |
+| **V19** | Evidence about the built site and evidence about the live document are kept apart. Tests and gates in this repository answer `pitchDeckUrl` themselves and are never described as showing what `Data` serves; only `L1` to `L9`, run against the real addresses, show that. No pull request, note or report calls the investor introduction ready to send to anyone before `S31.7` is recorded as passed. From `S30` | Verification |
 
 **`C18` and `X11` are retired and are not reused** (2026-12-19), with the portfolio document and this
 site's own outbound nav entries; `X12` is a new id rather than a reused one.

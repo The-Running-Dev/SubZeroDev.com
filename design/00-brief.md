@@ -66,15 +66,17 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 
   **A second exception, scoped to one document and one address** (amended 2026-12-21): `/investors/`
   makes one request after it loads, a read of the published pitch-deck JSON from the `Data` repository's
-  GitHub Pages address, and nothing else. It sends no credentials, does not retry and does not poll. The
-  page is complete before that request is made and stays complete if it fails.
+  GitHub Pages address, and nothing else. It sends no credentials, does not retry and does not poll, and
+  it is limited in both size and time. The page is complete before that request is made and stays
+  complete if it fails.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
   The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next
   clause, is one exception (amended 2026-12-19; the preset named 2026-12-20). The other is the pitch
   deck at `/investors/` (amended 2026-12-21), whose words, order and links belong to the `Data`
   repository. The copy of it inside the built page is fetched in a step before the build, from one exact
-  `Data` commit and checked against a recorded digest; the build itself still reads no network.
+  `Data` commit and checked against a recorded digest. The build reads no network and checks that copy
+  against the same record again, so it cannot publish a stale or altered one.
 - **No new cross-repo contract.** Projects do not publish a manifest for this site to consume.
 
   **One exception, named rather than general** (amended 2026-12-19): the shared masthead package, the
@@ -167,7 +169,9 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   approved change published by `Data` appears on the page without this site being rebuilt, and when that
   document cannot be read, or fails validation, the page keeps the last approved copy it was built with
   and says so. Every capability it names carries a stated status, and it states no revenue, customer
-  count, valuation or funding figure.
+  count, valuation or funding figure. I approve its exact wording before any of it reaches a public
+  repository, branches included. It is ready to send to anyone only after a wording change published in
+  `Data` has been seen on the live page.
 - The page is legible in greyscale, **moves** nothing under `prefers-reduced-motion: reduce`, and is
   keyboard-traversable in visual order. Moves means no transform, translation, scale, rotation,
   position change or scroll behaviour, animated or transitioned. A transition of a non-positional
