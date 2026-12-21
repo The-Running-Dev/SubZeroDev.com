@@ -144,6 +144,11 @@ export const primitives: PrimitiveSet = {
   border-top: 1px solid var(--rule);
 }
 
+.entry > h3 {
+  font-size: clamp(1.05rem, 1.6vw, 1.1rem);
+  line-height: 1.25;
+}
+
 .entry .stack {
   margin-top: clamp(0.5rem, 1vw, 0.8rem);
   padding-left: clamp(0.6rem, 1.6vw, 1.1rem);

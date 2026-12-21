@@ -175,8 +175,7 @@ describe("every in-page anchor resolves to a section that exists in the same doc
 });
 
 describe("S23.10 — the old header machinery is gone", () => {
-  it("emits no <h1> and no bar-class header nav", () => {
-    expect(bodyHtml).not.toContain("<h1");
+  it("emits no bar-class header nav", () => {
     expect(bodyHtml).not.toContain(`<nav class="${primitives.bar.className}"`);
   });
 });
@@ -198,5 +197,24 @@ describe("S23.8 — every HTTP address in the masthead and footer rows is checke
       }
     }
     expect(checked.has(sourceUrl)).toBe(true);
+  });
+});
+
+describe("S24 — the apex has exactly one h1", () => {
+  const headings = [...bodyHtml.matchAll(/<h([1-6])[\s>][^]*?<\/h\1>/g)];
+
+  it("has exactly one non-empty h1, outside the masthead, carrying the slogan", () => {
+    const h1s = headings.filter((m) => m[1] === "1");
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]![0]).toBe(`<h1>${primarySlogan}</h1>`);
+    expect(masthead.html).not.toMatch(/<h[1-6][\s>]/);
+  });
+
+  it("does not skip a heading level", () => {
+    const levels = headings.map((m) => Number(m[1]));
+    levels.reduce((prev, level) => {
+      expect(level).toBeLessThanOrEqual(prev + 1);
+      return level;
+    }, 0);
   });
 });

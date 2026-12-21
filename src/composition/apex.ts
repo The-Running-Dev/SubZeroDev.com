@@ -217,7 +217,7 @@ function renderContaminationNode(
   return [
     `<div class="${primitives.entry.className}">`,
     `<p class="${primitives.meta.className}">${edge}${escapeHtml(node.project.id)}</p>`,
-    `<h4>${renderProjectName(node.project, hrefById)}</h4>`,
+    `<h3>${renderProjectName(node.project, hrefById)}</h3>`,
     children,
     `</div>`,
   ].join("");
@@ -309,6 +309,9 @@ export function composeApex(
     `<div class="${primitives.stack.className}">`,
     // The package's masthead closes with its own rule.
     masthead.value.html,
+    // The page's one `h1` (S24). The package's brand is a link, not a heading, so the page
+    // owns its level; the sections below it are `h2`.
+    `<h1>${primarySlogan}</h1>`,
     // The four sections are siblings of the outer stack, in their own
     // numbered order — 01 through 04 — rather than sharing a `row`. Which one
     // is shown is Presentation's `view` primitive, in CSS (`X9`); this

@@ -847,7 +847,7 @@ portfolio to `portfolio.subzerodev.com` and takes the masthead from the shared p
 it carries the amendment's least-proven mechanism, a document that is required to trigger exactly one
 request, and because neither route can be withdrawn until something answers its path. `S23` also
 waits on something outside this repository: the masthead package's first published release
-(`U12`). The next allocated slice is `S24`.
+(`U12`). `S24` was added 2026-12-21 for a gap `S23` left. The next allocated slice is `S25`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1028,6 +1028,29 @@ bump, never by a local patch, because a local patch is a fourth copy. Adopting t
 Journal or the Portfolio site. Giving the miss route or the redirect documents a masthead. Removing
 `link-current` from `PrimitiveName`. Building the `P2`–`P4` Verification surface, which stays under
 [`## Blocked`](#blocked) as `U9`.
+
+---
+
+## S24 — The apex has its own h1
+
+Delivers: A screen-reader user or a search engine reading the apex finds one top-level heading,
+"Well… Why not?", with the four sections beneath it, where before the page had none.
+
+Touches: Composition — `src/composition/apex.ts` writes one `h1` after the masthead, and the
+contamination entries' names become `h3` so the outline no longer jumps from `h2` to `h4`.
+Presentation — the `entry` primitive carries a rule giving that `h3` the size the `h4` had.
+Tests — `tests/composition/apex-navigation.test.ts`.
+
+Depends on: S23.
+
+Acceptance:
+  - S24.1 The emitted apex has exactly one `h1`, it is non-empty, it is outside the masthead's markup, and its text is `primarySlogan`. The masthead's own markup carries no heading element, because the package's brand is a link and the page owns its heading level.
+  - S24.2 No heading level in the apex is skipped: every heading is at most one level deeper than the one before it, the first being the `h1`.
+  - S24.3 The miss document keeps its single `h1`.
+  - S24.4 Removing the `h1` from `composeApex` turns S24.1 and S24.2 red. Verified once by doing it.
+
+Out of scope: A package option that renders the brand as a heading. The accessibility audit over the
+built page, which is `U9`'s and stays under [`## Blocked`](#blocked).
 
 ---
 
