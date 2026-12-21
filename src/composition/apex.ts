@@ -10,14 +10,24 @@
 // referenced below is read from `primitives`, exactly as `composeMiss` does,
 // so `stylesheetFor`'s output can never drift from what this body uses.
 
+import { pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
+import type { MastheadInput } from "subzerodev-platform-ui-masthead";
+import {
+  darkTheme,
+  ecosystem,
+  ecosystemLabel,
+} from "subzerodev-platform-ui-masthead/presets/subzerodev";
+
 import {
   apexFooterQuote,
   contaminationForest,
   countByStage,
   ecosystemTree,
+  primarySlogan,
   projectTotal,
   resolvedHomes,
   sinceYear,
+  sourceUrl,
 } from "../content";
 import type {
   AbsoluteUrl,
@@ -28,10 +38,9 @@ import type {
   Testimonials,
 } from "../content";
 import { primitives, stylesheetFor } from "../presentation";
-import type { BodyHtml } from "../presentation";
+import type { BodyHtml, StylesheetText } from "../presentation";
 import { enhancementScript } from "./enhancement";
 import { escapeHtml } from "./escape-html";
-import { ownRoutePaths, renderHeader, renderOutbound } from "./header";
 import { organizationJsonLd } from "./json-ld";
 import { renderTestimonials, testimonialsHeading } from "./testimonials";
 import type { ComposedRoute } from "./types";
@@ -127,7 +136,7 @@ function openSection(section: Section): string {
   return [
     `<div class="${primitives.stack.className} ${primitives.view.className}" id="${section.anchor}">`,
     label,
-    `<h2>${section.heading}</h2>`,
+    `<h2 class="${pageHeadingClass}">${section.heading}</h2>`,
   ].join("");
 }
 
@@ -228,19 +237,66 @@ function renderTestimonialsSection(testimonials: Testimonials): string {
   return [openSection(testimonialsSection), renderTestimonials(testimonials), `</div>`].join("");
 }
 
+// Flags the preset entry that is this site, by origin: a filter, not a lookup that can fail. A
+// preset with no entry at this origin yields a row with nothing current (X12 turns that red); one
+// with two is the package's `current-not-unique` error (X13 turns that red first). Total: the
+// comparison is on strings, so a malformed `origin` flags nothing rather than throwing.
+function originOf(href: string): string {
+  return new URL(href).origin;
+}
+
+// The masthead input (X12): this site's four values plus the preset's list, label and dark theme.
+// Sets no `extraCss` and no `slots`. Exported so X13's test validates exactly the value the page is
+// rendered from. The package receives only the derived meta line, never an `Inventory` (X1).
+export function apexMastheadInput(inventory: Inventory, origin: string): MastheadInput {
+  const here = origin.replace(/\/+$/, "");
+  return {
+    brand: { text: "SubZeroDev", href: "./" },
+    meta: `Professional uncertainty since ${sinceYear(inventory)}.`,
+    slogan: primarySlogan,
+    localNav: sections.map((s) => ({ href: `#${s.anchor}`, label: s.navLabel ?? s.heading })),
+    ecosystem: ecosystem.map((entry) =>
+      originOf(entry.href) === here ? { ...entry, current: true } : entry,
+    ),
+    labels: { ecosystem: ecosystemLabel },
+    theme: darkTheme,
+  };
+}
+
+// The footer's outbound row is this site's markup over the same flagged list the masthead is
+// rendered from, then a Projects link to `sourceUrl`; it carries no class of the package's.
+function renderFooterOutbound(input: MastheadInput): string {
+  const link = (href: string, label: string, current: boolean): string => {
+    const classAttr = current
+      ? `${primitives.link.className} ${primitives["link-current"].className}`
+      : primitives.link.className;
+    const currentAttr = current ? ` aria-current="page"` : "";
+    return `<a class="${classAttr}" href="${escapeHtml(href)}"${currentAttr}>${escapeHtml(label)}</a>`;
+  };
+  const entries = (input.ecosystem ?? []).map((e) => link(e.href, e.label, e.current === true));
+  return [...entries, link(sourceUrl, "Projects", false)].join("");
+}
+
 export function composeApex(
   inventory: Inventory,
   testimonials: Testimonials,
   origin: string,
 ): ComposedRoute {
   const hrefById = new Map(resolvedHomes(inventory).map((h) => [h.projectId, h.url] as const));
-  const inPageLinks = sections.map((s) => ({ anchor: s.anchor, label: s.navLabel ?? s.heading }));
+  const mastheadInput = apexMastheadInput(inventory, origin);
+  const masthead = renderMasthead(mastheadInput);
+  if (!masthead.ok) {
+    // A backstop, not a path: X13 runs this same call in the test stage, before any build.
+    throw new Error(
+      `The apex masthead input is invalid: ${masthead.errors.map((e) => `${e.code} at ${e.path}`).join("; ")}`,
+    );
+  }
 
   const bodyHtml = [
     `<div class="${primitives.page.className}">`,
     `<div class="${primitives.stack.className}">`,
-    renderHeader(inPageLinks, hrefById, origin, sinceYear(inventory), ownRoutePaths.apex),
-    `<hr class="${primitives.rule.className}" />`,
+    // The package's masthead closes with its own rule.
+    masthead.value.html,
     // The four sections are siblings of the outer stack, in their own
     // numbered order — 01 through 04 — rather than sharing a `row`. Which one
     // is shown is Presentation's `view` primitive, in CSS (`X9`); this
@@ -257,7 +313,7 @@ export function composeApex(
     `<footer class="${primitives.stack.className}">`,
     `<div class="${primitives.bar.className}">`,
     `<p>${apexFooterQuote}</p>`,
-    `<p class="${primitives.meta.className}">${renderOutbound(hrefById, origin, ownRoutePaths.apex)}</p>`,
+    `<p class="${primitives.meta.className}">${renderFooterOutbound(mastheadInput)}</p>`,
     `</div>`,
     `</footer>`,
     `</div>`,
@@ -268,6 +324,6 @@ export function composeApex(
 
   return {
     bodyHtml,
-    stylesheet: stylesheetFor(bodyHtml),
+    stylesheet: `${stylesheetFor(bodyHtml)}\n\n${masthead.value.css}` as StylesheetText,
   };
 }

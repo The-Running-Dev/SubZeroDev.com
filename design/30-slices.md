@@ -1184,10 +1184,9 @@ mechanism choice should take.
 [`## Outstanding`](#outstanding), and none has a tracker item yet. Once they do, the `## Open` entry in
 [`90-decisions.md`](90-decisions.md) that staged this work has a carrier and comes out.
 
-**`S21` and `S22` can be built now; `S23` cannot.** It waits on the masthead package's first published
-release, which belongs to `SubZeroDev.Platform.UI.Masthead` and is planned there, not here. Until that
-release exists, the masthead in the tree is the one `src/composition/header.ts` writes, and its CV and
-Portfolio entries reach the Portfolio site through the two redirects.
+**`S21` and `S22` could be built first; `S23` waited.** It waited on the masthead package's first published
+release, which belongs to `SubZeroDev.Platform.UI.Masthead` and is planned there, not here. Release 0.0.2
+was published on 2026-12-21, and `S23` adopts it.
 
 **Removal is not ordered behind the Portfolio site.** `S21` and `S22` may land before
 `portfolio.subzerodev.com` serves the CV from the `Data` repository, on the owner's ruling recorded in

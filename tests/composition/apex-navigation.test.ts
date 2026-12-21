@@ -1,31 +1,23 @@
-// The header and footer navigation added on 2026-08-07, five entries wide
-// since S18. These cases use a fixture Inventory rather than `projects`
-// (C14); the committed-inventory half — that `publishing` still resolves so
-// the nav's one remaining derived link does not silently vanish, and that
-// `portfolio` still resolves so the ecosystem list keeps its own link
-// (S18.7) — lives in tests/content/inventory.test.ts, the permitted call site.
+// The apex's navigation since S23: the masthead is the shared package's output, and the footer's
+// outbound row is this site's markup over the same flagged preset list (X12). These cases use a
+// fixture Inventory rather than `projects` (C14); the committed-inventory half lives in
+// tests/composition/masthead-input.test.ts and tests/content/inventory.test.ts.
 
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-import ts from "typescript";
+import { renderMasthead } from "subzerodev-platform-ui-masthead";
+import {
+  darkTheme,
+  ecosystem,
+  ecosystemLabel,
+} from "subzerodev-platform-ui-masthead/presets/subzerodev";
 import { describe, expect, it } from "vitest";
 
-import { composeApex } from "../../src/composition";
-import { escapeHtml } from "../../src/composition/escape-html";
-import { sourceUrl } from "../../src/content";
+import { apexMastheadInput, composeApex } from "../../src/composition";
+import { checkedLinks, primarySlogan, sinceYear, sourceUrl } from "../../src/content";
 import type { Inventory, Project, Testimonials } from "../../src/content";
-import { primitives } from "../../src/presentation";
+import { primitives, stylesheetFor } from "../../src/presentation";
+import type { BodyHtml } from "../../src/presentation";
 import { assertStyleAgreement } from "../../src/verification";
-import { listTsFiles } from "../helpers/import-graph";
-import {
-  makeProject,
-  makeTestimonial,
-  pid,
-  TEST_ORIGIN,
-  url,
-} from "../content/fixtures";
+import { makeProject, makeTestimonial, pid, TEST_ORIGIN, url, yr } from "../content/fixtures";
 
 const publishing = makeProject({
   id: pid("publishing"),
@@ -34,335 +26,168 @@ const publishing = makeProject({
   home: { kind: "own", url: url("https://blog.example.test") },
 });
 
-const portfolio = makeProject({
-  id: pid("portfolio"),
-  name: "Portfolio",
-  stage: "Curiosity",
-  home: { kind: "own", url: url("https://portfolio.example.test") },
-});
-
 const inventory = (...ps: readonly [Project, ...Project[]]): Inventory => ps;
-
-const full: Inventory = inventory(publishing, portfolio);
-
+const full: Inventory = inventory(publishing, makeProject({ id: pid("portfolio"), name: "Portfolio" }));
 const testimonials: Testimonials = [makeTestimonial()];
 
-describe("the nav bar renders through the `bar` primitive", () => {
-  const { bodyHtml } = composeApex(full, testimonials, TEST_ORIGIN);
+function mastheadOf(input: ReturnType<typeof apexMastheadInput>): { html: string; css: string } {
+  const result = renderMasthead(input);
+  if (!result.ok) throw new Error(result.errors.map((e) => `${e.code} at ${e.path}`).join("; "));
+  return result.value;
+}
 
-  it("carries the bar class", () => {
-    expect(bodyHtml).toContain(`class="${primitives.bar.className}"`);
+const { bodyHtml, stylesheet } = composeApex(full, testimonials, TEST_ORIGIN);
+const masthead = mastheadOf(apexMastheadInput(full, TEST_ORIGIN));
+
+describe("S23.3 — the apex carries exactly one masthead, from renderMasthead over apexMastheadInput", () => {
+  it("the body opens with the package's output for the same input", () => {
+    expect(bodyHtml.startsWith(`<div class="${primitives.page.className}"><div class="${primitives.stack.className}">${masthead.html}`)).toBe(true);
+    expect(bodyHtml.split('<header class="mh-masthead"').length - 1).toBe(1);
   });
 
-  it("uses it twice — once in the header nav, once in the footer", () => {
-    const occurrences = bodyHtml.split(`class="${primitives.bar.className}"`).length - 1;
-    expect(occurrences).toBe(2);
+  it("the input is this site's four values plus the preset's list, label and dark theme", () => {
+    const input = apexMastheadInput(full, TEST_ORIGIN);
+    expect(input.brand).toEqual({ text: "SubZeroDev", href: "./" });
+    expect(input.meta).toBe(`Professional uncertainty since ${sinceYear(full)}.`);
+    expect(input.slogan).toBe(primarySlogan);
+    expect(input.localNav?.map((l) => l.href)).toEqual([
+      "#effortless-action",
+      "#echo-system",
+      "#contamination",
+      "#testimonials",
+    ]);
+    expect(input.labels).toEqual({ ecosystem: ecosystemLabel });
+    expect(input.theme).toBe(darkTheme);
+    expect(input.ecosystem?.map((e) => e.href)).toEqual(ecosystem.map((e) => e.href));
   });
 
-  it("the header nav is a <nav> element and precedes the first rule", () => {
-    expect(bodyHtml).toContain(`<nav class="${primitives.bar.className}">`);
-    expect(bodyHtml.indexOf("<nav")).toBeLessThan(bodyHtml.indexOf("<hr"));
+  it("the meta year is derived: an earlier project changes it (X1)", () => {
+    const earlier = inventory(makeProject({ id: pid("old"), year: yr(1999) }), publishing);
+    expect(apexMastheadInput(earlier, TEST_ORIGIN).meta).toContain("since 1999");
+    expect(apexMastheadInput(full, TEST_ORIGIN).meta).not.toContain("since 1999");
+    expect(composeApex(earlier, testimonials, TEST_ORIGIN).bodyHtml).toContain("since 1999.");
+  });
+});
+
+describe("S23.12 — apexMastheadInput sets no extraCss and no slots", () => {
+  it("asserted on the returned value, not inferred from the output", () => {
+    const input = apexMastheadInput(full, TEST_ORIGIN);
+    expect("extraCss" in input).toBe(false);
+    expect("slots" in input).toBe(false);
+  });
+});
+
+describe("S23.4 — exactly one ecosystem entry is current, in the masthead and the footer", () => {
+  const mastheadRow = bodyHtml.match(/<nav class="mh-ecosystem".*?<\/nav>/s)![0];
+  const footer = bodyHtml.slice(bodyHtml.indexOf("<footer"));
+
+  it("the masthead row carries one aria-current, on the entry at this origin", () => {
+    expect([...mastheadRow.matchAll(/aria-current="page"/g)]).toHaveLength(1);
+    expect(mastheadRow).toContain(`href="${TEST_ORIGIN}/" aria-current="page"`);
+  });
+
+  it("the footer row carries the preset's entries in order, one current, then Projects", () => {
+    const links = [...footer.matchAll(/<a class="([^"]*)" href="([^"]*)"( aria-current="page")?>([^<]*)<\/a>/g)];
+    const outbound = links.slice(-(ecosystem.length + 1));
+    expect(outbound.map((m) => m[4])).toEqual([...ecosystem.map((e) => e.label), "Projects"]);
+    expect(outbound.map((m) => m[2])).toEqual([...ecosystem.map((e) => e.href), sourceUrl]);
+    const current = outbound.filter((m) => m[3] !== undefined);
+    expect(current).toHaveLength(1);
+    expect(current[0]![1]).toBe(`${primitives.link.className} ${primitives["link-current"].className}`);
+    expect(footer).not.toContain('class="mh-');
+  });
+
+  it("an origin matching no preset entry flags nothing, which the assertions above would reject", () => {
+    const other = apexMastheadInput(full, "https://elsewhere.example.test");
+    expect(other.ecosystem?.some((e) => e.current === true)).toBe(false);
+    const { bodyHtml: html } = composeApex(full, testimonials, "https://elsewhere.example.test");
+    expect(html).not.toContain('aria-current="page"');
+  });
+});
+
+describe("S23.5 — class prefix, style agreement and stylesheet shape", () => {
+  it("every class in the masthead begins with mh-, and no primitive's does", () => {
+    const classes = [...masthead.html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1]!.split(/\s+/));
+    expect(classes.length).toBeGreaterThan(0);
+    for (const c of classes) expect(c.startsWith("mh-")).toBe(true);
+    for (const p of Object.values(primitives)) expect(p.className.startsWith("mh-")).toBe(false);
+  });
+
+  it("assertStyleAgreement is ok for the apex (X4)", () => {
+    expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
+  });
+
+  it("the stylesheet is stylesheetFor(body) followed by the package's css verbatim (P6), with no </style", () => {
+    expect(stylesheet).toBe(`${stylesheetFor(bodyHtml as BodyHtml)}\n\n${masthead.css}`);
+    expect(stylesheet.toLowerCase()).not.toContain("</style");
+  });
+
+  it("the section headings carry the package's page-heading class", () => {
+    expect([...bodyHtml.matchAll(/<h2 class="mh-page-heading">/g)]).toHaveLength(4);
+    expect(bodyHtml).not.toMatch(/<h2>/);
+  });
+});
+
+describe("S23.6 — hostile brand and slogan arrive escaped through the package (X5)", () => {
+  it("none of < > & \" ' reaches the masthead HTML unescaped", () => {
+    const hostile = `<b>&"'`;
+    const html = mastheadOf({ brand: { text: hostile, href: "./" }, slogan: hostile }).html;
+    expect(html).not.toContain("<b>");
+    expect(html).toContain("&lt;b&gt;&amp;");
+    expect(html).not.toMatch(/>[^<]*["'][^<]*</);
   });
 });
 
 describe("every in-page anchor resolves to a section that exists in the same document", () => {
-  const { bodyHtml } = composeApex(full, testimonials, TEST_ORIGIN);
   const anchors = [...bodyHtml.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]!);
 
-  it("emits four in-page anchors — Effortless Action, The Echo System, Contamination and Testimonials, all on the same document", () => {
-    expect(anchors).toHaveLength(4);
-  });
-
-  it.each(["effortless-action", "echo-system", "contamination", "testimonials"])(
-    "#%s has a matching id in the body",
-    (anchor) => {
-      expect(anchors).toContain(anchor);
-      expect(bodyHtml).toContain(`id="${anchor}"`);
-    },
-  );
-
-  it("no anchor points at an id the body does not carry", () => {
-    for (const anchor of anchors) {
-      expect(bodyHtml).toContain(`id="${anchor}"`);
+  it("emits four in-page anchors, each with a matching id and no hidden attribute", () => {
+    expect(anchors).toEqual(["effortless-action", "echo-system", "contamination", "testimonials"]);
+    for (const a of anchors) {
+      expect(bodyHtml).toContain(`id="${a}"`);
+      expect(bodyHtml).not.toMatch(new RegExp(`id="${a}"[^>]*\\shidden`));
     }
   });
-
-  it("none of the four sections carries a hidden attribute — all stay visible on the one page", () => {
-    for (const anchor of anchors) {
-      expect(bodyHtml).not.toMatch(new RegExp(`id="${anchor}"[^>]*\\shidden`));
-    }
-  });
-});
-
-describe("the nav link text is the section heading, not a second copy of it", () => {
-  const { bodyHtml } = composeApex(full, testimonials, TEST_ORIGIN);
 
   it.each(["Effortless Action", "The Echo System", "Contamination"])(
-    "%s appears as both a heading and a nav link",
+    "%s is both a heading and a tab",
     (heading) => {
-      expect(bodyHtml).toContain(`<h2>${heading}</h2>`);
+      expect(bodyHtml).toContain(`>${heading}</h2>`);
       expect(bodyHtml).toContain(`>${heading}</a>`);
     },
   );
-});
 
-describe("the testimonials nav link is a short label, distinct from its own heading", () => {
-  const { bodyHtml } = composeApex(full, testimonials, TEST_ORIGIN);
-
-  it("the nav carries a #testimonials link labelled Testimonials", () => {
+  it("the testimonials tab is a short label, distinct from its own heading", () => {
     expect(bodyHtml).toContain(`href="#testimonials">Testimonials</a>`);
-  });
-
-  it("the section's own heading is the long joke sentence, not the nav's short label", () => {
     expect(bodyHtml).toContain(
-      "<h2>You Can Absolutely 1,000% Believe Something Written on a Page of Internet.</h2>",
+      "You Can Absolutely 1,000% Believe Something Written on a Page of Internet.</h2>",
     );
   });
 });
 
-const cvPath = "/cv/";
-const portfolioPath = "/portfolio/";
-
-// S18 — the masthead's five entries. Since S22 the apex is the only route that
-// renders one: /cv/ and /portfolio/ are redirect documents (R8). The entries
-// for CV and Portfolio stay, pointing at the redirects, until S23.
-const routes = [{ name: "apex", ...composeApex(full, testimonials, TEST_ORIGIN), path: "/" }];
-
-// The two `bar` elements a route emits: the header's `<nav>` and the footer's
-// `<div>`. Extracted once here rather than by each assertion, because every
-// S18 criterion below is a property of those two rather than of the whole
-// document — a label like "Portfolio" is also a project `name` and renders a
-// third time in the ecosystem list.
-function barsOf(bodyHtml: string): readonly string[] {
-  return [...bodyHtml.matchAll(/<(nav|div) class="bar">(.*?)<\/\1>/gs)].map((m) => m[2]!);
-}
-
-// The outbound group inside one bar — `renderOutbound`'s own output, which is
-// what `S18.4` compares between the header and the footer. It is the *last*
-// `meta` paragraph in both positions: the header nav puts the in-page links
-// in the first, and the apex and CV footers put their quote ahead of it.
-function outboundOf(bar: string): string {
-  const metas = [...bar.matchAll(/<p class="meta">(.*?)<\/p>/gs)].map((m) => m[1]!);
-  return metas[metas.length - 1]!;
-}
-
-describe("the outbound group carries SubZeroDev.com, Blog, Projects, Portfolio and CV", () => {
-  const { bodyHtml } = composeApex(full, testimonials, TEST_ORIGIN);
-
-  it("SubZeroDev.com's href is the origin, slashed", () => {
-    expect(bodyHtml).toContain(`href="${TEST_ORIGIN}/" aria-current="page">SubZeroDev.com</a>`);
+describe("S23.10 — the old header machinery is gone", () => {
+  it("emits no <h1> and no bar-class header nav", () => {
+    expect(bodyHtml).not.toContain("<h1");
+    expect(bodyHtml).not.toContain(`<nav class="${primitives.bar.className}"`);
   });
+});
 
-  // S18.1 is asserted against each of the three routes that carry the
-  // masthead, not against the apex alone: the order is the criterion, and a
-  // route that composed the group some other way would otherwise pass.
-  it.each(routes)("S18.1 — $name renders the five in order in both bars", ({ bodyHtml: html }) => {
-    const bars = barsOf(html);
-    expect(bars).toHaveLength(2);
-    for (const bar of bars) {
-      const indices = [">SubZeroDev.com</a>", ">Blog</a>", ">Projects</a>", ">Portfolio</a>", ">CV</a>"].map(
-        (needle) => bar.indexOf(needle),
-      );
-      for (const i of indices) expect(i).toBeGreaterThanOrEqual(0);
-      for (let i = 1; i < indices.length; i++) {
-        expect(indices[i - 1]!).toBeLessThan(indices[i]!);
+describe("S23.8 — every HTTP address in the masthead and footer rows is checked (C17, subset direction)", () => {
+  it("is a member of checkedLinks", () => {
+    const checked = new Set<string>(checkedLinks(full).map((l) => l.url));
+    const rows = [
+      bodyHtml.match(/<nav class="mh-ecosystem".*?<\/nav>/s)![0],
+      bodyHtml.slice(bodyHtml.indexOf("<footer")),
+    ];
+    for (const row of rows) {
+      for (const [, href] of row.matchAll(/href="(https?:[^"]*)"/g)) {
+        // The footer also links project homes from the inventory fixture; only the row's own
+        // entries are asserted here, which are the preset's list and `sourceUrl`.
+        if (ecosystem.some((e) => e.href === href) || href === sourceUrl) {
+          expect(checked.has(href!)).toBe(true);
+        }
       }
     }
-  });
-
-  it("Blog's href is the publishing project's own home, not a restated URL", () => {
-    expect(bodyHtml).toContain(`href="https://blog.example.test">Blog</a>`);
-  });
-
-  it("S18.2 — Portfolio's masthead entry is origin + portfolioPath, not the inventory's portfolio home", () => {
-    expect(bodyHtml).toContain(`href="${TEST_ORIGIN}${portfolioPath}">Portfolio</a>`);
-    // The inventory's own portfolio record keeps its own link in the
-    // ecosystem list (S18.7) — its href is checked in the two nav bars only,
-    // since the ecosystem entry legitimately shares the same href and label.
-    const bars = [...bodyHtml.matchAll(/<(nav|div) class="bar">(.*?)<\/\1>/gs)].map((m) => m[2]!);
-    for (const bar of bars) {
-      expect(bar).not.toContain(`href="https://portfolio.example.test">Portfolio</a>`);
-    }
-  });
-
-  it("S18.2 — CV's href is origin + cvPath", () => {
-    expect(bodyHtml).toContain(`href="${TEST_ORIGIN}${cvPath}">CV</a>`);
-  });
-
-  it("Projects' href is Content's sourceUrl", () => {
-    expect(bodyHtml).toContain(`href="${sourceUrl}">Projects</a>`);
-  });
-
-  // Counted inside the two bars rather than over the whole document: a label
-  // like "Portfolio" is also a project `name`, so it legitimately renders a
-  // third time in the ecosystem list and a naive count over bodyHtml is wrong.
-  it.each(["SubZeroDev.com", "Blog", "Projects", "Portfolio", "CV"])(
-    "%s appears in both the header nav and the footer",
-    (label) => {
-      const bars = [...bodyHtml.matchAll(/<(nav|div) class="bar">(.*?)<\/\1>/gs)].map((m) => m[2]!);
-      expect(bars).toHaveLength(2);
-      for (const bar of bars) {
-        expect(bar).toContain(`>${label}</a>`);
-      }
-    },
-  );
-
-  it("SubZeroDev.com carries link-current and aria-current=page in both bars", () => {
-    expect(bodyHtml).toContain(
-      `class="${primitives.link.className} ${primitives["link-current"].className}" href="${TEST_ORIGIN}/" aria-current="page">SubZeroDev.com</a>`,
-    );
-    const occurrences = bodyHtml.split(">SubZeroDev.com</a>").length - 1;
-    expect(occurrences).toBe(2);
-    expect(
-      bodyHtml.split(
-        `class="${primitives.link.className} ${primitives["link-current"].className}"`,
-      ).length - 1,
-    ).toBe(2);
-  });
-
-  it.each(["Blog", "Projects", "Portfolio", "CV"])(
-    "%s does not carry link-current or aria-current on the apex",
-    (label) => {
-      for (const match of bodyHtml.matchAll(new RegExp(`<a class="([^"]*)"[^>]*>${label}</a>`, "g"))) {
-        expect(match[1]).not.toContain(primitives["link-current"].className);
-        expect(match[0]).not.toContain("aria-current");
-      }
-    },
-  );
-});
-
-describe("S18.3, S18.4 — exactly one masthead entry is current", () => {
-  const labelFor: Record<string, string> = { "/": "SubZeroDev.com" };
-
-  it.each(routes)("$name marks exactly the entry whose href equals origin + its own path", ({ bodyHtml, path }) => {
-    const bars = [...bodyHtml.matchAll(/<(nav|div) class="bar">(.*?)<\/\1>/gs)].map((m) => m[2]!);
-    expect(bars).toHaveLength(2);
-    const currentLabel = labelFor[path]!;
-    for (const bar of bars) {
-      const currentMatches = [
-        ...bar.matchAll(new RegExp(`<a class="([^"]*)" href="([^"]*)" aria-current="page">([^<]*)</a>`, "g")),
-      ];
-      expect(currentMatches).toHaveLength(1);
-      const [, classAttr, href, label] = currentMatches[0]!;
-      expect(label).toBe(currentLabel);
-      expect(href).toBe(`${TEST_ORIGIN}${path}`);
-      expect(classAttr).toContain(primitives["link-current"].className);
-    }
-  });
-
-  // Compared as strings rather than counted: a footer passing a different
-  // `currentPath` still renders exactly one current entry per bar, so a count
-  // of one-per-bar passes while the two bars disagree about which route is
-  // being read. Identity is the criterion, and it is what "from the same
-  // helper" means.
-  it.each(routes)("S18.4 — $name's footer repeats the header's group verbatim", ({ bodyHtml: html }) => {
-    const bars = barsOf(html);
-    expect(bars).toHaveLength(2);
-    const [header, footer] = bars.map(outboundOf) as [string, string];
-    expect(footer).toBe(header);
-    expect([...header.matchAll(/aria-current="page"/g)]).toHaveLength(1);
-  });
-});
-
-describe("S18.5 — Blog is still dropped, not faked, when the inventory carries no publishing id", () => {
-  it("apex: no Blog link when the inventory has no publishing record", () => {
-    const only = inventory(portfolio);
-    const { bodyHtml } = composeApex(only, testimonials, TEST_ORIGIN);
-    expect(bodyHtml).not.toContain(">Blog</a>");
-  });
-});
-
-// S18.6 asserted rather than reviewed. The criterion's own wording is "has no
-// call site, asserted over `src/composition/`" — a comment claiming Portfolio
-// is a lookup, or a reintroduced lookup contradicting the comment, is what
-// this suite catches. The call sites are found on the AST rather than by
-// scanning text, on `tests/helpers/import-graph.ts`'s reasoning: a call form
-// quoted inside a comment or a string is not a call site.
-describe("S18.6 — homeOf resolves Blog alone, and header.ts's comment says so", () => {
-  const compositionDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../src/composition");
-
-  function homeOfIds(source: string): string[] {
-    const file = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, true);
-    const ids: string[] = [];
-    const visit = (node: ts.Node): void => {
-      if (
-        ts.isCallExpression(node) &&
-        ts.isIdentifier(node.expression) &&
-        node.expression.text === "homeOf" &&
-        node.arguments.length > 1 &&
-        ts.isStringLiteralLike(node.arguments[1]!)
-      ) {
-        ids.push((node.arguments[1] as ts.StringLiteralLike).text);
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(file);
-    return ids;
-  }
-
-  it("no file under src/composition calls homeOf with any id but publishing", () => {
-    const files = listTsFiles(compositionDir);
-    expect(files.length).toBeGreaterThan(0);
-    const ids = files.flatMap((file) => homeOfIds(readFileSync(file, "utf8")));
-    expect([...new Set(ids)]).toEqual(["publishing"]);
-  });
-
-  it("the check has teeth: a reintroduced portfolio lookup is flagged", () => {
-    expect(homeOfIds('const p = target("Portfolio", homeOf(hrefById, "portfolio"));')).toEqual([
-      "portfolio",
-    ]);
-  });
-
-  it("homeOf's comment names Blog and no longer names Portfolio", () => {
-    const source = readFileSync(resolve(compositionDir, "header.ts"), "utf8");
-    const comment = source.slice(0, source.indexOf("function homeOf(")).split("\n\n").at(-1)!;
-    expect(comment).toContain("Blog");
-    expect(comment).not.toContain("Portfolio");
-  });
-});
-
-describe("S18.8 — assertStyleAgreement holds for the route carrying the five-entry masthead", () => {
-  it.each(routes)("$name", ({ bodyHtml, stylesheet }) => {
-    expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
-  });
-});
-
-describe('S18.9 — a fixture origin containing <, >, &, ", \' is escaped in the href', () => {
-  const dirtyOrigin = `https://sub<>&"'zerodev.test`;
-
-  it("Portfolio's and CV's hrefs are escaped on the apex", () => {
-    const { bodyHtml } = composeApex(full, testimonials, dirtyOrigin);
-    expect(bodyHtml).toContain(`href="${escapeHtml(dirtyOrigin)}${portfolioPath}">Portfolio</a>`);
-    expect(bodyHtml).toContain(`href="${escapeHtml(dirtyOrigin)}${cvPath}">CV</a>`);
-    expect(bodyHtml).not.toContain(`href="${dirtyOrigin}${portfolioPath}"`);
-  });
-});
-
-// The fragility the composition comment names, pinned rather than described:
-// the two derived links are found by the id strings written in apex.ts, so a
-// renamed record drops its link with no error. This is what that looks like.
-describe("a derived link is dropped — not faked — when its project is absent", () => {
-  it("no Blog link when nothing carries the publishing id — Portfolio survives, being S18's own route rather than a lookup", () => {
-    const { bodyHtml } = composeApex(inventory(portfolio), testimonials, TEST_ORIGIN);
-    expect(bodyHtml).not.toContain(">Blog</a>");
-    expect(bodyHtml).toContain(">Portfolio</a>");
-  });
-
-  it("Projects and Portfolio survive regardless, being constants rather than lookups", () => {
-    const { bodyHtml } = composeApex(
-      inventory(makeProject({ id: pid("unrelated") })),
-      testimonials,
-      TEST_ORIGIN,
-    );
-    expect(bodyHtml).toContain(`href="${sourceUrl}">Projects</a>`);
-    expect(bodyHtml).toContain(`href="${TEST_ORIGIN}${portfolioPath}">Portfolio</a>`);
-    expect(bodyHtml).not.toContain(">Blog</a>");
-  });
-});
-
-describe("X4 — the nav does not break markup/stylesheet agreement", () => {
-  it("assertStyleAgreement holds for a body carrying the nav", () => {
-    const { bodyHtml, stylesheet } = composeApex(full, testimonials, TEST_ORIGIN);
-    expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
+    expect(checked.has(sourceUrl)).toBe(true);
   });
 });
