@@ -13,6 +13,11 @@ export const pitchDeckMaxBytes = 262144; // of the serialized JSON, in UTF-8. Th
 
 export type DeckStatus = "available" | "preview" | "in-development" | "proposed" | "concept";
 export type DeckLayout = "title" | "statement" | "cards" | "columns" | "close";
+// The diagram a section is drawn as (S32). A closed list of names: a word says which composition the
+// page uses and carries no styling, markup or address.
+export type DeckVisual =
+  | "hero" | "paths" | "credentials" | "proof" | "groups" | "families" | "layers"
+  | "workflow" | "channels" | "showcase" | "grid" | "concepts" | "lanes" | "invitation";
 
 export type DeckLink = { readonly label: string; readonly href: string };
 export type DeckStep = { readonly label: string; readonly status?: DeckStatus };
@@ -26,6 +31,7 @@ export type DeckItem = {
 export type DeckSection = {
   readonly id: string;
   readonly layout: DeckLayout;
+  readonly visual?: DeckVisual; // optional: a section without one is drawn from its layout
   readonly label: string; // the section list's text
   readonly heading: string;
   readonly lead?: readonly string[]; // paragraphs before the items
@@ -62,6 +68,10 @@ export function validatePitchDeck(raw: unknown): PitchDeckResult {
     const maxUnknownReported = 5;
     const statuses = ["available", "preview", "in-development", "proposed", "concept"];
     const layouts = ["title", "statement", "cards", "columns", "close"];
+    const visuals = [
+      "hero", "paths", "credentials", "proof", "groups", "families", "layers",
+      "workflow", "channels", "showcase", "grid", "concepts", "lanes", "invitation",
+    ];
     const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
     const controlCharacter = /[\u0000-\u001f\u007f-\u009f]/;
     const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
@@ -330,7 +340,7 @@ export function validatePitchDeck(raw: unknown): PitchDeckResult {
     const sections = checkList(root.sections, "sections", maxSections);
     if (sections !== null) {
       const sectionFields = [
-        "id", "layout", "label", "heading", "lead", "points", "steps", "items", "closing", "links",
+        "id", "layout", "visual", "label", "heading", "lead", "points", "steps", "items", "closing", "links",
       ];
       for (const section of sections) {
         if (isPlainObject(section)) {
@@ -356,6 +366,13 @@ export function validatePitchDeck(raw: unknown): PitchDeckResult {
             fault(at + ".id", "repeats an earlier section's id");
           }
           seen.add(text);
+        }
+
+        if (own(section, "visual")) {
+          const visual = section.visual;
+          if (typeof visual !== "string" || !visuals.includes(visual)) {
+            fault(at + ".visual", "must be one of " + visuals.join(", "));
+          }
         }
 
         const layout = section.layout;

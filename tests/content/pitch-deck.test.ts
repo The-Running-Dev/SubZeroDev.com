@@ -37,6 +37,16 @@ describe("S29.1 — the fixture deck is accepted unchanged", () => {
     if (result.ok) expect(result.value).toEqual(fixtureDeck());
   });
 
+  it("accepts every visual name, and a section with none", () => {
+    const names = ["hero", "paths", "credentials", "proof", "groups", "families", "layers", "workflow", "channels", "showcase", "grid", "concepts", "lanes", "invitation"];
+    for (const name of names) {
+      const d = deck();
+      section(d, 1).visual = name;
+      expect(validatePitchDeck(d).ok, name).toBe(true);
+    }
+    expect(validatePitchDeck(deck()).ok).toBe(true);
+  });
+
   it("uses every layout and every status", () => {
     const d = deck();
     const layouts = new Set<string>(d.sections.map((s: Json) => s.layout));
@@ -86,6 +96,9 @@ const rejected: Case[] = [
   { name: "a second title section", mutate: (d) => { section(d, 1).layout = "title"; }, path: "sections[1].layout" },
   { name: "close not last", mutate: (d) => { section(d, 1).layout = "close"; }, path: "sections[1].layout" },
   { name: "close twice", mutate: (d) => { section(d, 3).layout = "close"; }, path: "sections[3].layout" },
+  { name: "unknown visual", mutate: (d) => { section(d, 1).visual = "gallery"; }, path: "sections[1].visual" },
+  { name: "a visual that is not a string", mutate: (d) => { section(d, 1).visual = 3; }, path: "sections[1].visual" },
+  { name: "an empty visual", mutate: (d) => { section(d, 1).visual = ""; }, path: "sections[1].visual" },
   { name: "unknown layout", mutate: (d) => { section(d, 1).layout = "gallery"; }, path: "sections[1].layout" },
   { name: "cards without items", mutate: (d) => { delete section(d, 2).items; }, path: "sections[2].items" },
   { name: "columns without items", mutate: (d) => { delete section(d, 3).items; }, path: "sections[3].items" },
