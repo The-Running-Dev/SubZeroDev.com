@@ -230,9 +230,13 @@ describe("S30.6 — statuses read as words, text meets contrast, Tab reaches eve
   it("Tab reaches every link and control in reading order", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
-      const expected = await page.evaluate(() =>
-        [...document.querySelectorAll("a[href], button:not([hidden])")].map((e) => e.getAttribute("href") ?? e.getAttribute("data-control") ?? ""),
-      );
+      await page.getByRole("button", { name: "Read as a page" }).click();
+      await page.getByRole("button", { name: "Present as slides" }).focus();
+      const expected = await page.evaluate(() => {
+        const all = [...document.querySelectorAll("a[href], button:not([hidden])")];
+        const start = all.indexOf(document.activeElement!);
+        return all.slice(start + 1).map((e) => e.getAttribute("href") ?? e.getAttribute("data-control") ?? "");
+      });
       expect(expected.length).toBeGreaterThan(baseline.deck.sections.length);
       const visited: string[] = [];
       for (let i = 0; i < expected.length; i++) {
@@ -246,13 +250,62 @@ describe("S30.6 — statuses read as words, text meets contrast, Tab reaches eve
   it("nothing moves under prefers-reduced-motion: no animation runs, and no deck element transitions a transform", async () => {
     await withPage({ reducedMotion: "reduce" }, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
-      await page.hover(".deck a");
+      await page.hover(".deck a:visible");
       await page.waitForTimeout(200);
       const moving = await page.evaluate(() => ({
         animations: document.getAnimations().filter((a: any) => a.playState === "running" && !(a instanceof CSSTransition && a.transitionProperty === "color")).length,
         transforms: [...document.querySelectorAll(".deck, .deck *")].filter((e) => /transform|all/.test(getComputedStyle(e).transitionProperty) && parseFloat(getComputedStyle(e).transitionDuration) > 0).length,
       }));
       expect(moving).toEqual({ animations: 0, transforms: 0 });
+    });
+  });
+});
+
+describe("S30.11 — the page opens as slides, and a reader can leave and re-enter them", () => {
+  const visible = (page: Page) => page.locator(".deck > section:visible").count();
+  const position = (page: Page) => page.locator("[data-position]").innerText();
+  const total = baseline.deck.sections.length;
+
+  it("opens with exactly one visible section and the counter at 1 of N", async () => {
+    await withPage({}, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      expect(await visible(page)).toBe(1);
+      expect(await position(page)).toBe(`1 of ${total}`);
+    });
+  });
+
+  it("ArrowRight, Next and ArrowLeft move the counter", async () => {
+    await withPage({}, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await page.keyboard.press("ArrowRight");
+      expect(await position(page)).toBe(`2 of ${total}`);
+      await page.getByRole("button", { name: "Next" }).click();
+      expect(await position(page)).toBe(`3 of ${total}`);
+      await page.keyboard.press("ArrowLeft");
+      expect(await position(page)).toBe(`2 of ${total}`);
+      expect(await visible(page)).toBe(1);
+    });
+  });
+
+  it("Read as a page shows every section, Present as slides returns to one, Escape leaves", async () => {
+    await withPage({}, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await page.getByRole("button", { name: "Read as a page" }).click();
+      expect(await visible(page)).toBe(total);
+      await page.getByRole("button", { name: "Present as slides" }).click();
+      expect(await visible(page)).toBe(1);
+      await page.keyboard.press("Escape");
+      expect(await visible(page)).toBe(total);
+    });
+  });
+
+  it("opens the slide a fragment names", async () => {
+    await withPage({}, async (page) => {
+      const id = baseline.deck.sections[4]!.id;
+      await page.goto(url(`/investors/#${id}`), { waitUntil: "load" });
+      expect(await position(page)).toBe(`5 of ${total}`);
+      expect(await page.locator(`.deck > section#${id}`).isVisible()).toBe(true);
+      expect(await visible(page)).toBe(1);
     });
   });
 });
