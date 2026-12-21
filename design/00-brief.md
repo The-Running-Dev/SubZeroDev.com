@@ -16,6 +16,10 @@
 > rather than SubZeroDev's own, and the ecosystem link row and the shared look come from its SubZeroDev
 > preset. The wording is a model's, as above.
 
+> **Amended 2026-12-21**, on decisions I gave in session: this site gains one investor introduction at
+> `/investors/`, its content belongs to the `Data` repository and is read from there as JSON, and that
+> page alone may make one request after it loads. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -39,7 +43,9 @@ Four audiences, deliberately unranked:
 - me, as a personal index across the subdomains
 
 A manifesto serves all four without compromise, because the manifesto *is* the evidence — which is
-not true of a project index, where each audience wants a different framing. Single author. Expert.
+not true of a project index, where each audience wants a different framing. A fifth audience,
+prospective investors and commercial partners, has its own page at `/investors/` (amended 2026-12-21);
+the apex is not written for them and does not change for them. Single author. Expert.
 Traffic is assumed negligible and is not designed for.
 
 ## Non-goals
@@ -56,11 +62,19 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   **One exception, scoped to two documents** (amended 2026-12-19): the redirect documents at `/cv/` and
   `/portfolio/` each trigger exactly one load-triggered request, a navigation to that document's own
   target on `portfolio.subzerodev.com`, and nothing else. Every other document on this site is bound by
-  the clause above as written.
+  the clause above as written, except as the next paragraph says.
+
+  **A second exception, scoped to one document and one address** (amended 2026-12-21): `/investors/`
+  makes one request after it loads, a read of the published pitch-deck JSON from the `Data` repository's
+  GitHub Pages address, and nothing else. It sends no credentials, does not retry and does not poll. The
+  page is complete before that request is made and stays complete if it fails.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
   The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next
-  clause, is the one exception (amended 2026-12-19; the preset named 2026-12-20).
+  clause, is one exception (amended 2026-12-19; the preset named 2026-12-20). The other is the pitch
+  deck at `/investors/` (amended 2026-12-21), whose words, order and links belong to the `Data`
+  repository. The copy of it inside the built page is fetched in a step before the build, from one exact
+  `Data` commit and checked against a recorded digest; the build itself still reads no network.
 - **No new cross-repo contract.** Projects do not publish a manifest for this site to consume.
 
   **One exception, named rather than general** (amended 2026-12-19): the shared masthead package, the
@@ -72,8 +86,13 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   sites share. This site renders the masthead with that preset and supplies its own brand, meta line,
   slogan and section tabs. The ecosystem link row is therefore the one piece of rendered content this
   site takes from another repository. The project list, every page's copy and every derived figure stay hand-authored or
-  derived here, and *no content derived from sibling repositories* still binds them. A second cross-repo contract needs its own
-  amendment.
+  derived here, and *no content derived from sibling repositories* still binds them.
+
+  **A second exception, also named** (amended 2026-12-21): the pitch-deck document. `Data` publishes one
+  JSON document for this site's `/investors/` page, and both repositories check it with the same
+  validator, which this repository owns. It covers that one document and that one page. It is not a
+  general way for this site to take content from `Data`, and it is not the start of a reusable deck
+  component. A third cross-repo contract needs its own amendment.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
   That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
   2026-12-19; they were routes of this site from 2026-08-21).
@@ -143,12 +162,20 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   fabricated, save where one is genuinely citable and carries its citation. The section is presented
   with the same corporate seriousness as the rest of the site and names nothing on it as fictional,
   satirical or fake.
+- **`/investors/` serves the investor introduction** (amended 2026-12-21). Its content is owned by the
+  `Data` repository and none of it is written in this one. It reads in full with scripting off. An
+  approved change published by `Data` appears on the page without this site being rebuilt, and when that
+  document cannot be read, or fails validation, the page keeps the last approved copy it was built with
+  and says so. Every capability it names carries a stated status, and it states no revenue, customer
+  count, valuation or funding figure.
 - The page is legible in greyscale, **moves** nothing under `prefers-reduced-motion: reduce`, and is
   keyboard-traversable in visual order. Moves means no transform, translation, scale, rotation,
   position change or scroll behaviour, animated or transitioned. A transition of a non-positional
   property — a colour change on hover or focus — is not motion and is permitted. The preference
   addresses vestibular motion rather than change as such.
-- No count, project total or figure anywhere on the page is a typed literal.
+- No count, project total or figure anywhere on the page is a typed literal. The pitch deck's figures
+  are the exception (amended 2026-12-21): they are statements about my career, authored and approved in
+  `Data`.
 
 ## Environment
 
@@ -160,7 +187,8 @@ CI workflow runs may overlap and must be ordered around publication. Consumes
 `SubZeroDev.Platform.UI.LandingPage` through its custom `defineLandingPage` adapter — not its generic
 README renderer — matching the pattern `SubZeroDev.Platform` proved in its L2 slice.
 
-Single author, single deployment target, hand-authored content committed to this repository.
+Single author, single deployment target, hand-authored content committed to this repository — the
+pitch deck excepted, whose content is committed to `Data` (amended 2026-12-21).
 
 Domain, DNS and hosting are settled outside this work — see *Non-goals*. The design assumes only that
 a built static artifact can be published and then read back at a known address.

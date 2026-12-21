@@ -51,8 +51,9 @@ release proves nothing about the release.
 ## Data model
 
 Nothing is persisted. There is no database, no server, no runtime state, no session, no cookie, no
-`localStorage`. Every entity below is a compile-time constant in this repository, materialised into
-HTML by the build and immutable thereafter. "Lifecycle" throughout means *the lifecycle of the record
+`localStorage`. (The apex's two reading preferences are the exception since `S27`, 2026-12-21, and
+`/investors/` reads the same two.) Every entity below but one is a compile-time constant in this repository, materialised into
+HTML by the build and immutable thereafter; the exception is the *Pitch deck*, which `Data` owns. "Lifecycle" throughout means *the lifecycle of the record
 in this repository*, not a row's lifecycle in a store.
 
 ### Project
@@ -298,9 +299,66 @@ owner ruled on 2026-12-19 that both paths go to the site. A visitor arriving fro
 lands on the Portfolio site and navigates from there. Pointing `/cv/` at a page within it later is a
 one-line change to Content's constant.
 
+### Pitch deck
+
+**The investor introduction at `/investors/` is the one page whose content this repository does not
+hold** (amended 2026-12-21). On the owner's decision, its words, its section order, its status labels
+and its links are one YAML document in the `Data` repository, published as JSON on that repository's
+GitHub Pages, the way the Portfolio site's documents are. This site owns the route, the look, the
+finite set of layouts, the validator and the loading behaviour. It holds none of the copy, and no
+fallback copy either.
+
+**One document, read twice.** The page is built from a **baseline**: the deck as it stood at one exact
+`Data` commit. When the page loads it makes one request for the **live** document and shows that
+instead, if it is different and valid. The baseline makes the page complete with scripting off, for a
+crawler, and when the live document cannot be used. The live read is what lets an approved change in
+`Data` reach the page without a release here.
+
+| Part | Where it lives | What it is |
+|---|---|---|
+| Deck source | `Data`, `config/pitch-deck/pitchDeck.yml` | The authored copy. The only place it is written |
+| Live document | `https://the-running-dev.github.io/Data/pitch-deck/pitchDeck.json` | `Data`'s build output, served by its Pages |
+| Pin | this repository, `site/pitch-deck.pin.json` | A `Data` commit and the SHA-256 of the JSON that commit builds. It holds no copy and no address |
+| Baseline | `site/generated/`, git-ignored | Fetched before the build from the pinned commit, converted, checked against the pin, never committed |
+| Validator | this repository, one file in Content | Used by the baseline fetch, the page, and `Data`'s own release gate, which fetches it at a pinned commit |
+
+**The baseline is rebuilt from the commit, not downloaded from the live address.** GitHub Pages serves
+only the latest build, so a pin to a live file stops resolving at the next `Data` release. The YAML at a
+commit is immutable. Both repositories convert YAML with `subzerodev-data-json`, and the two versions
+they pin, `0.1.0` and `0.2.0`, produce the same bytes for the same document (checked 2026-12-21 on a
+sample), so one digest names the baseline and the live file alike. If a later converter changes its
+output, the digest check fails the fetch rather than letting the two drift.
+
+A deck is a version, a title, a description, a review date and an ordered, non-empty list of sections.
+A section has a stable `id`, which is its address on the page (`/investors/#<id>`), a layout from a
+closed set, a heading, and plain text, items, steps and links. Everything is plain text or an approved
+link. There is no HTML, Markdown, style, script, image or remote asset in the document, and an unknown
+field fails validation rather than being ignored.
+
+**A capability's status is not the inventory's `Stage`.** `Stage` places a project in its lifecycle and
+says nothing about whether a visitor can use it. An investor reads a claim, so a deck item may carry one
+of five statuses, each with a condition someone can check:
+
+| Status | True when |
+|---|---|
+| `available` | Anyone can use it today at a public address, without asking |
+| `preview` | A public pre-release exists and can be downloaded or used |
+| `in-development` | It exists and works for its author; there is nothing public to use yet |
+| `proposed` | It extends something that exists, and it is not built |
+| `concept` | It is being explored, and nothing is built |
+
+The status is always shown as a word, never by colour alone. It is authored in `Data` and attested by
+the owner's approval of the `Data` pull request. The validator can check that a status is one of the
+five, not that it is true.
+
+**Everything in the deck is public from the moment it is pushed**, because both repositories are public.
+Notes, sources, open questions about a claim, and anything not approved for the page stay out of both.
+
 ### Route
 
-**Two: `/` is the apex and the miss route is last.** There were four from 2026-08-21 to 2026-12-19,
+**Three since 2026-12-21: `/` is the apex, `/investors/` is the investor introduction, and the miss
+route is last.** The paragraphs below describe the apex and the miss route; *Pitch deck* above and
+*Control flow* 3c describe the other. Before that there were two. There were four from 2026-08-21 to 2026-12-19,
 when `/cv/` and `/portfolio/` were routes; they are now the two redirect documents described above,
 written by Artifact rather than declared, so they are not routes in this sense.
 
@@ -329,7 +387,9 @@ A `Route` carries:
   embedded as data URIs in that existing field** rather than as linked assets. No package change is
   needed for this, and no additional request is triggered.
 
-**The masthead is the shared package's, and only the apex carries it.** The miss route carries none;
+**The masthead is the shared package's, and the apex and `/investors/` carry it.** On `/investors/` it
+has no local navigation row, because the deck's section list can change when the live document loads and
+belongs beside the sections it names. The miss route carries none;
 it is the one document with no way back except its own single link, and the redirect documents carry
 none because nothing is read on them. The ecosystem row marks this site as the current one, on the
 flag Composition sets (*Masthead* above). The
@@ -343,7 +403,8 @@ off; on a document that needs no scripting there is no fallback for it to descri
 element, so the two documents agree — see [`90-decisions.md`](90-decisions.md) and
 [`20-contract.md`](20-contract.md) § `U5`.
 
-**Nothing bounds the document's size, and that is recorded rather than checked.** Everything this
+**Nothing bounds the document's size, and that is recorded rather than checked** — except the pitch
+deck, whose validator does bound it, because that text arrives from outside this repository. Everything this
 design ships is inline by construction — the stylesheet, the icon data URI and the JSON-LD block — so
 page weight is the one property that could degrade without any assertion noticing. It is accepted
 because it cannot degrade quietly: the icon is a single small SVG letterform, the inventory is
@@ -532,6 +593,25 @@ reused by another commit: the CI provider records the approver, the run and the 
 while the value this repository reads back from that record carries the commit and the approver — see
 [`20-contract.md`](20-contract.md) § `U3`. Exposes nothing.
 
+**The pitch deck adds no module** (amended 2026-12-21). Content owns its types, its validator, the live
+address and the pin's validator. Presentation owns one `deck` primitive holding every layout's rules.
+Composition owns the renderer and the page's script. Adapter declares the baseline as a third build-time
+source and `/investors/` as a route. A command-line tool outside `src` fetches the baseline.
+
+**The validator and the renderer each exist once and run in both places.** The build calls them, and
+the page's script carries the same functions' own source text. A second implementation for the browser
+would be free to disagree with the first, and the disagreement would show only when the live document
+changed. This has one cost, found by trying it on 2026-12-21: the package loads this repository's
+TypeScript through `tsx`, whose output calls a helper named `__name` that does not exist in a browser,
+so a function's source embedded alone fails there. The script therefore declares that helper before the
+embedded source, and the functions may refer to nothing outside themselves.
+
+**External: the `Data` repository** — owns the deck's content and publishes it. It checks the document
+with this repository's validator, fetched at a pinned commit and digest exactly as it already fetches
+the Portfolio site's validators. The two pins point in opposite directions and neither is a release
+dependency: `Data` pins a validator that has already merged here, and this site pins a deck that has
+already merged there.
+
 **External: the masthead package, `subzerodev-platform-ui-masthead`** — a general-purpose masthead,
 shared with the Journal and the Portfolio site. Its core owns the masthead's markup, its structural
 stylesheet and the page-heading class; its SubZeroDev preset, at a separate entry point, owns the
@@ -575,12 +655,13 @@ import.
 Content ──────► Masthead package (the preset's ecosystem list only)
 Presentation ─► Content (Branded)
 Composition ──► Content, Presentation, Masthead package
-Adapter ──────► Composition, External package, Content (two document validators, parseCommitId),
+Adapter ──────► Composition, External package, Content (three document validators, parseCommitId),
                 Presentation (themeColor, iconDataUri)
 Artifact ─────► Content (CommitId, parseCommitId, Result, redirect targets), emitted tree
 Verification ─► any module, emitted tree, running image
 
-Two JSON documents ─validated by─► Content's document validators
+Data (one commit) ─fetched, converted, digest-checked before the build─► deck baseline
+Two JSON documents and the deck baseline ─validated by─► Content's document validators
                                        │
 Package CLI ──loads──► Adapter ────────┴─emits──► tree ──► Artifact ──► publishable tree
                                                                    │
@@ -605,10 +686,10 @@ asserted. That is why byte identity is checked at the image gate rather than arg
 
 ### 1. Author changes content, and the site redeploys
 
-The only content write path. Author edits `site/projects.json`, `site/testimonials.json`, or copy in
+The only content write path, the pitch deck excepted (3c). Author edits `site/projects.json`, `site/testimonials.json`, or copy in
 Content → the network-free build resolves both declared sources and validates each exactly once —
 structurally, then semantically — and recomputes Content's derivations → Composition
-renders the apex, masthead included, and the miss composition → Adapter declares those two routes → the package CLI emits the documents →
+renders the apex, masthead included, the investor introduction from the fetched baseline, and the miss composition → Adapter declares those three routes → the package CLI emits the documents →
 **Artifact** produces root
 `404.html`, writes the two redirect documents, injects the commit marker into every emitted document and emits the server configuration → offline Verification
 asserts against the finished output, not intent. The flow then forks. Pages publishes and is read back
@@ -729,6 +810,24 @@ document for that path, with a 200 status and the same bytes on both targets. Th
 follow it shows one link to the same address. **This is the only load-triggered request on the site**,
 and it leaves the site: nothing on this origin is requested after the document. Until 2026-12-19 this
 path served the CV or the portfolio itself.
+
+### 3c. Visitor requests `/investors/`
+
+1. The served document already contains the whole deck, from the baseline. With scripting off this is
+   the end of it: every section reads top to bottom, and the section list at the top links to each.
+2. With scripting on, the page's script restores the reader's stored theme and text size before the
+   first paint, as on the apex.
+3. Once the document is parsed, the script requests the live document once: no credentials, no referrer,
+   an eight-second limit, no retry.
+4. It checks the size, the digest and the validator, in that order of cost. If the digest is the
+   baseline's, nothing on the page changes. If it differs and the document is valid, the deck region is
+   replaced by the same renderer's output for the live document. The section in view, the address's
+   fragment and keyboard focus are kept where the section still exists.
+5. On any failure the baseline stays exactly as it was.
+
+One line at the foot of the deck states the review date, the first twelve characters of the digest being
+shown, and, after a failed live read, that this is the saved copy and the current one could not be
+loaded. The digest is computed from the bytes, so nobody has to remember to update a revision number.
 
 ### 4. Visitor requests an unknown path
 
@@ -989,6 +1088,41 @@ a local patch, because a local patch is the fourth copy this package exists to r
 order over the masthead now fails the build job, through the package's own rendered-page audit run
 over the built apex (`S25`). `P2`–`P4` over the page body, and `P2`'s hue clause anywhere, still have
 no Verification surface (`20-contract.md` § `U9`).
+
+### The live pitch deck is unreachable, invalid or unsafe
+
+**What fails:** the `Data` address does not answer, answers slowly, redirects, loses its cross-origin
+header, or serves something that is not a valid deck: malformed, truncated, a newer schema version, an
+unknown layout, a link to a host that is not on the list.
+
+**Detected by:** the page's script, on every load. Before that, `Data`'s release gate runs the same
+validator on the same bytes and does not publish a document that fails it.
+
+**Response:** the baseline stays. The reader sees the whole deck and one line saying it is the saved
+copy. Nothing is partly replaced, because rendering happens only after the whole document has passed.
+
+**Known limit:** nobody is told. The site has no analytics, so a live read that fails for every visitor
+looks, to the owner, like a page that has stopped picking up changes.
+
+### Something in the deck has to be withdrawn
+
+**What fails:** a statement turns out to be wrong or should not be public, and it is removed in `Data`.
+
+**What that does and does not do:** readers whose live read succeeds stop seeing it as soon as `Data`'s
+Pages updates. **The baseline still contains it**, in the page's source, for every crawler and every
+reader without scripting, and on screen whenever the live read fails.
+
+**Response:** a withdrawal is two steps: the `Data` change, and a pull request here that moves the pin.
+Until the second is released the statement is still published. Git history in both repositories keeps it
+regardless, which is why approval comes before the first push and not after.
+
+### The baseline cannot be fetched
+
+**What fails:** the pinned commit's file does not answer, or its converted bytes do not match the pin.
+
+**Detected by:** the fetch step, before the build starts.
+
+**Response:** the build does not run. The previously published site is untouched.
 
 ### A redirect target moves or dies
 
@@ -1396,6 +1530,44 @@ for. If it ever needs one, that is a contract amendment to `X12`, not an impleme
 **Rejected — a site identifier in the core, as the 2026-12-19 scaffold had.** A union of three
 SubZeroDev site names is exactly the knowledge a general-purpose core must not carry. A flag on the
 entry lets each consumer say which entry is current from what it already knows — here, its origin.
+
+### The pitch deck is owned by `Data` and read live, over a built-in copy
+
+**Chosen:** content in `Data`, one request per page load, and a baseline from a pinned commit underneath
+it. The ownership and the live read are the owner's decision of 2026-12-21; the baseline is how the page
+keeps working without scripting, which every other page here does.
+
+**Rejected — the deck in this repository.** Simplest, and the owner declined it by name.
+
+**Rejected — built from `Data`, with no live read.** No exception to the no-request rule is needed, and
+every wording change then needs a pull request and a release here. The owner asked for content that
+updates on its own.
+
+**Rejected — live only, with no baseline.** Less to build: no pin and no fetch step. The page would be
+empty to a crawler, to a reader without scripting and whenever GitHub Pages is unreachable, which for a
+link handed to someone deciding whether to reply is the worst time to be empty.
+
+**Rejected — committing the fetched JSON here.** It removes the fetch step and creates a second copy of
+the deck in this repository, which is what the owner ruled out.
+
+**Rejected — a server-side or edge include.** Pages cannot do it, and the two targets must serve the
+same bytes.
+
+**The costs, stated plainly.** Each visit to `/investors/` tells GitHub that some address opened it; the
+request carries no credentials and no referrer, but an IP address is visible to whoever serves the
+file. The page's head — title, description, link previews — comes from the baseline and changes only
+when the pin moves. A crawler can index older wording than a visitor reads.
+
+### One finite set of layouts, rather than a layout language in the document
+
+**Chosen:** a closed list of layouts, with one stylesheet block carrying all of them, so a live document
+may use any layout whether or not the baseline did.
+
+**Rejected — emitting only the layouts the baseline uses**, as the other primitives do. A `Data` update
+that used a different one would arrive unstyled.
+
+**Rejected — styling hints in the document.** It is the start of the general slide format the owner
+deferred, and it would let a content change break the page's legibility.
 
 ### Redirect documents, rather than keeping the routes or redirecting on the server
 

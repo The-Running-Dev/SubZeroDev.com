@@ -851,7 +851,9 @@ waits on something outside this repository: the masthead package's first publish
 package released in 0.0.4. `S26` and `S27` were added the same day for the owner's ask that the apex's
 header and spacing match the Journal's; `S26` changes no contract surface but the primitive set, and
 `S27` carries its own contract amendments ([`90-decisions.md`](90-decisions.md), 2026-12-21). `S28` followed the
-same day, for the owner's ask that the apex's type match the Journal's. The next allocated slice is `S29`.
+same day, for the owner's ask that the apex's type match the Journal's. `S29` to `S31` were appended
+2026-12-21 for the investor introduction at `/investors/`, and run in number order with one piece of
+work in `Data` between the first two. The next allocated slice is `S32`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1199,6 +1201,102 @@ Acceptance:
   - S28.6 The test is demonstrated red, at both widths, by reverting `--font-sans` to the Inter stack (S28.1) and by removing the `h2` letter-spacing (S28.3); S28.2, S28.4 and S28.5 are not individually demonstrated.
 
 Out of scope: The manifesto's alternating layout, the stage filter chips and the testimonial cards, which have no Journal counterpart. The Journal's own search box and its blog-list layout. Self-hosting any face (`P1`).
+
+---
+
+## S29 — A pitch deck can be checked before anyone publishes it
+
+Delivers: The owner can write the investor deck in `Data` and have a mistake refused before it is
+public: a missing heading, a link to somewhere unapproved, a section linking to one that does not exist.
+`Data` and this site cannot disagree about what counts as a valid deck, because they run the same file.
+
+Touches: Content — `src/content/pitch-deck.ts` (new): the types and `validatePitchDeck`, as
+`20-contract.md` § *The pitch deck* writes them; that scaffold becomes a pointer. Tests —
+`tests/content/pitch-deck.test.ts` and a fixture deck using every layout and status, whose text is
+visibly not the real deck's.
+
+Depends on: this amendment, approved.
+
+Acceptance:
+  - S29.1 The fixture deck returns `ok: true`, and its value is deep-equal to the input.
+  - S29.2 For every rule in § *The pitch deck*'s list there is at least one fixture that breaks only that rule and is rejected with the path of the fault. The test states how many are accepted and how many rejected.
+  - S29.3 A document with three separate faults reports three, and a document at `schemaVersion` 2 reports one.
+  - S29.4 `null`, an array, a string, a number, a 100-level nested object and an object with a throwing getter each return `ok: false` and throw nothing.
+  - S29.5 `javascript:`, `data:`, `http:`, protocol-relative, credentialed and ported addresses, `https://subzerodev.com.example.org/`, `https://github.com/someone-else/` and a fragment naming no section are each rejected.
+  - S29.6 The file has no import (`C20`). The function's own source, compiled by `tsx` as the build compiles it and evaluated in an empty context with only the `__name` helper declared, accepts the fixture and rejects one broken deck; without the helper it fails, which is what shows the helper is needed.
+  - S29.7 The emitted site is byte-identical before and after this slice for one commit value.
+
+Out of scope: Any page, fetch or change to `Data`. The real deck's text, in any file.
+
+**Then, in `Data`, before `S30`.** This is not a slice of this repository and allocates no number. The
+validator is fetched at `S29`'s merged commit and its digest, the way the Portfolio site's validators
+are; `config/pitch-deck/pitchDeck.yml` is added; its JSON is validated before the Pages upload, with a
+rejected fixture proving the gate can fail; and its links are checked. The Portfolio documents and their
+gates do not change. **It starts only after the owner has approved the exact public wording**, because
+`Data` is public and a pushed branch is already publication.
+
+---
+
+## S30 — The investor introduction is at `/investors/`
+
+Delivers: Someone given the link `https://subzerodev.com/investors/` reads the whole introduction, on a
+phone or a desktop, with scripting on or off, and can be sent to one section of it. It looks like the
+rest of the site, and each capability says plainly whether it is available, a preview, in development,
+proposed or a concept.
+
+Touches: Tooling — `tools/fetch-pitch-deck.mjs`, `site/pitch-deck.pin.json`, `site/sources.public.yml`,
+`.gitignore`, and a fetch step in the `build` and `link-check` jobs of `.github/workflows/ci.yml`.
+Content — the baseline validator, `pitchDeckUrl`, `checkedLinks`' second argument. Presentation — the
+`deck` primitive. Composition — `renderPitchDeck`, `composeInvestors`, `investorsMastheadInput`, and the
+theme and text-size part of the apex's script split out so both documents use one copy. Adapter — the
+third route and source. Verification and its tests, the image gate and both read-backs, which gain the
+route. `U14`, if the owner has named a contact by then.
+
+Depends on: S29, and the deck merged in `Data`.
+
+Acceptance:
+  - S30.1 `npm run fetch-pitch-deck` writes the baseline for the pinned commit. A wrong digest, an unknown commit and an invalid deck each exit non-zero and write nothing. The digest equals that of the JSON `Data` serves for that commit.
+  - S30.2 `npm run build` makes no network request, and fails with a message naming the fetch command when the baseline is absent.
+  - S30.3 `/investors/` with scripting never executed carries every section heading, item title, status word and link of the baseline, in its order (`V3`), and no request but the navigation is made in this slice.
+  - S30.4 There is one `h1`, no heading level is skipped, and following each link in the section list reaches that section.
+  - S30.5 At 390px and 1640px wide, and at 390px with large text, nothing scrolls sideways and no text is cut off, in both themes. Screenshots of both widths and both themes are given to the owner before the pull request is opened.
+  - S30.6 Every status is readable as a word with colour removed. Text and links meet `P2`'s contrast against both themes, computed in a test. Every link and control is reached by Tab in reading order, and nothing moves under `reduce`.
+  - S30.7 `auditMasthead` returns `ok: true` on `/investors/` in both themes, and its masthead starts at the same place as the apex's.
+  - S30.8 `C22` holds: a test takes every heading and sentence in the fetched baseline and finds none in a tracked file under `src`, `site` or `tests`.
+  - S30.9 The apex, the miss document and both redirect documents are byte-identical before and after this slice for one commit value, apart from what the split script requires, which the pull request names.
+  - S30.10 The image gate and the Pages read-back compare `/investors/` byte for byte (`V11`), and an unknown path below it, such as `/investors/nothing/`, is a 404.
+  - S30.11 `checkLinks` covers every absolute address in the baseline deck and `pitchDeckUrl`.
+
+Out of scope: The live read, which is `S31`. A link to `/investors/` from the apex, which the owner has
+not asked for. A slide-by-slide presentation mode, print styling, a PDF and images. **Merging this slice
+publishes the page**, since the release follows `main` with no approval in between.
+
+---
+
+## S31 — A wording change in `Data` reaches the page on its own
+
+Delivers: The owner corrects a sentence in `Data`, and the next visitor to `/investors/` reads the
+corrected one with nothing released here. A visitor whose browser cannot get the current version still
+reads the whole deck, with one line saying it is the saved copy.
+
+Touches: Composition — the live half of `X15`'s script, and `X16`. Verification —
+`assertDeckRequestOnly` and `DeckNotRequested`. Tests — browser tests that answer `pitchDeckUrl`
+themselves.
+
+Depends on: S30.
+
+Acceptance:
+  - S31.1 With the live document equal to the baseline, exactly one request is made (`V17`) and the deck region's markup is unchanged.
+  - S31.2 With a different valid deck served, and no file of the site changed, the page shows its text, order, layouts and links, and the closing line shows its digest. `V18` holds.
+  - S31.3 A 404, a 500, a refused connection, a redirect, a missing cross-origin header, a reply slower than eight seconds, a body over the size limit, truncated JSON, `{}`, a deck at version 2 and a deck with one unapproved link each leave every section as the baseline had it, change the closing line to say so, and cause no second request.
+  - S31.4 A live deck whose text contains `<img src=x onerror=…>` and a closing script tag shows both as text, and no request or script results.
+  - S31.5 Loaded at `/investors/#<id>`, and with a link in that section focused, a live change to another section leaves the same section in view and the same link focused. If the section is gone, focus moves to the deck's heading and nothing throws.
+  - S31.6 The request carries no cookie and no referrer.
+  - S31.7 After release, the owner publishes one small approved wording change in `Data`, and the page is seen to show it while its build marker is unchanged. The pull request or its follow-up comment records both digests.
+
+Out of scope: Telling the owner when live reads are failing. Refreshing a page that is already open.
+Moving the pin automatically: a withdrawal needs it moved by pull request
+([`10-design.md`](10-design.md) § *Something in the deck has to be withdrawn*).
 
 ---
 
