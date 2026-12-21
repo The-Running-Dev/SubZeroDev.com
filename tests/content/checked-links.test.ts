@@ -17,6 +17,9 @@ import {
 import type { AbsoluteUrl, Inventory, LinkCheckExemption, Project } from "../../src/content";
 import { context, makeProject, pid, url } from "./fixtures";
 import { projects } from "../helpers/site-data";
+import { fixtureDeck } from "./pitch-deck-fixture";
+import { deckAbsoluteAddresses } from "../../src/content";
+import { pitchDeckUrl } from "../../src/content/links";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../..");
@@ -40,20 +43,30 @@ function committedInventory(): Inventory {
   return inventory.value;
 }
 
-describe("S22.4 — checkedLinks(inventory) (invariant C17) takes one parameter", () => {
+describe("S22.4, S30.11 — checkedLinks(inventory, deck) (invariant C17) takes two parameters", () => {
   it("yields sourceUrl, one entry per resolved home, per redirect document and per preset ecosystem entry, and nothing else", () => {
     const inventory = inventoryOf(
       { id: pid("owner"), home: { kind: "own", url: url("https://blog.subzerodev.com") } },
       { id: pid("homeless"), home: { kind: "none" } },
     );
 
-    const links = checkedLinks(inventory);
+    const links = checkedLinks(inventory, fixtureDeck());
 
-    expect(checkedLinks.length).toBe(1);
-    expect(links).toHaveLength(4 + ecosystem.length);
+    const deckAddresses = deckAbsoluteAddresses(fixtureDeck());
+    expect(checkedLinks.length).toBe(2);
+    expect(links).toHaveLength(5 + ecosystem.length + deckAddresses.length);
     expect(links.map((l) => l.label).sort()).toEqual(
-      ["/cv/", "/portfolio/", "owner", "sourceUrl", ...ecosystem.map((e) => e.label)].sort(),
+      [
+        "/cv/",
+        "/portfolio/",
+        "owner",
+        "sourceUrl",
+        "pitchDeckUrl",
+        ...deckAddresses.map(() => "pitch deck"),
+        ...ecosystem.map((e) => e.label),
+      ].sort(),
     );
+    expect(links.find((l) => l.label === "pitchDeckUrl")?.url).toBe(pitchDeckUrl);
     expect(links.find((l) => l.label === "sourceUrl")?.url).toBe(sourceUrl);
   });
 });
@@ -63,7 +76,7 @@ describe("S21.12 — checkedLinks carries one entry per redirect document, unded
     const target = redirectDocuments[0].target;
     const inventory = inventoryOf({ id: pid("portfolio"), home: { kind: "own", url: target } });
 
-    const links = checkedLinks(inventory);
+    const links = checkedLinks(inventory, fixtureDeck());
 
     expect(links.filter((l) => l.label === "/cv/")).toEqual([{ label: "/cv/", url: target }]);
     expect(links.filter((l) => l.label === "/portfolio/")).toEqual([{ label: "/portfolio/", url: target }]);
@@ -74,7 +87,7 @@ describe("S21.12 — checkedLinks carries one entry per redirect document, unded
 
 describe("S23.8 — checkedLinks carries one entry per preset ecosystem entry, labelled by the entry", () => {
   it("reads the same list the masthead is rendered from", () => {
-    const links = checkedLinks(inventoryOf({ id: pid("only") }));
+    const links = checkedLinks(inventoryOf({ id: pid("only") }), fixtureDeck());
     for (const entry of ecosystem) {
       expect(links.filter((l) => l.label === entry.label && l.url === entry.href)).toHaveLength(1);
     }
@@ -88,7 +101,7 @@ describe("S14.4 — checkedLinks does not deduplicate", () => {
       { id: pid("second"), home: { kind: "own", url: url("https://example.subzerodev.com") } },
     );
 
-    const links = checkedLinks(inventory).filter((l) => l.url === "https://example.subzerodev.com");
+    const links = checkedLinks(inventory, fixtureDeck()).filter((l) => l.url === "https://example.subzerodev.com");
 
     expect(links).toHaveLength(2);
     expect(links.map((l) => l.label).sort()).toEqual(["first", "second"]);
@@ -97,7 +110,7 @@ describe("S14.4 — checkedLinks does not deduplicate", () => {
 
 describe("S14.5 — checkedLinks over the committed inventory reaches sourceUrl", () => {
   it("contains sourceUrl, and is a non-empty tuple indexable with no narrowing check", () => {
-    const links = checkedLinks(committedInventory());
+    const links = checkedLinks(committedInventory(), fixtureDeck());
     const first: (typeof links)[0] = links[0];
 
     expect(first).toBeDefined();
@@ -115,12 +128,12 @@ describe("S22.4 — linkCheckExemptions is empty", () => {
     // exercised through the one place it is applied: the result carries every
     // address the constant does not name.
     const inventory = inventoryOf({ id: pid("only"), home: { kind: "own", url: url("https://derivco.com/careers") } });
-    const links = checkedLinks(inventory);
+    const links = checkedLinks(inventory, fixtureDeck());
     expect(links.some((l) => l.url === "https://derivco.com/careers")).toBe(true);
   });
 });
 
-describe("S19.8 — the live shard passes checkedLinks(inventory) to checkLinks unmodified (C17)", () => {
+describe("S19.8 — the live shard passes checkedLinks(inventory, fixtureDeck()) to checkLinks unmodified (C17)", () => {
   it("the shard's own source carries no .filter, .slice or .concat between the two calls", () => {
     const source = readFileSync(
       resolve(repoRoot, "tests/verification/live/link-check.test.ts"),
@@ -128,7 +141,7 @@ describe("S19.8 — the live shard passes checkedLinks(inventory) to checkLinks 
     );
     const call = source.match(/await checkLinks\(([\s\S]*?),\s*linkCheckRetry\)/)?.[1];
     expect(call).toBeDefined();
-    expect(call).toBe("checkedLinks(inventory.value)");
+    expect(call).toBe("checkedLinks(inventory.value, baseline.deck)");
     expect(call).not.toMatch(/\.filter\(|\.slice\(|\.concat\(/);
   });
 });

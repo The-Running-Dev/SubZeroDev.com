@@ -372,6 +372,8 @@ describe("the adapter imports Composition, the external package, document valida
   const ALLOWED_ANY_NAMES = new Set([
     "subzerodev-platform-ui-landing-page",
     "../src/composition",
+    // The deck's pin (A3, S30): a data file, not a module of this repository.
+    "./pitch-deck.pin.json",
   ]);
   const ALLOWED_NAMES: Record<string, readonly string[]> = {
     "../src/content": [
@@ -385,6 +387,10 @@ describe("the adapter imports Composition, the external package, document valida
       "CvData",
       "PortfolioData",
       "parseCommitId",
+      "parsePitchDeckPin",
+      "pitchDeckBaselineValidator",
+      "PitchDeckBaseline",
+      "PitchDeckPin",
     ],
     "../src/presentation": ["themeColor", "iconDataUri"],
   };

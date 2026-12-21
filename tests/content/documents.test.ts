@@ -31,14 +31,14 @@ describe("S15.1/S22.1 — projects.json and testimonials.json", () => {
     expect(rawTestimonialsDocument.provenance).toBeUndefined();
   });
 
-  it("are the only site documents: cv.json and portfolio.json are gone, and sources.public.yml declares two sources", () => {
+  it("are the only site documents: cv.json and portfolio.json are gone, and sources.public.yml declares three sources (the third is the deck baseline, S30)", () => {
     const siteDir = resolve(import.meta.dirname, "../../site");
     expect(existsSync(resolve(siteDir, "cv.json"))).toBe(false);
     expect(existsSync(resolve(siteDir, "portfolio.json"))).toBe(false);
     const declared = [...readFileSync(resolve(siteDir, "sources.public.yml"), "utf8").matchAll(/^ {2}(\w+):$/gm)].map(
       (m) => m[1],
     );
-    expect(declared).toEqual(["projects", "testimonials"]);
+    expect(declared).toEqual(["projects", "testimonials", "pitchDeck"]);
   });
 });
 

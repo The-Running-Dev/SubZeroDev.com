@@ -43,3 +43,10 @@ export const redirectDocuments: readonly [RedirectDocument, RedirectDocument] = 
   { path: "/cv/", target: portfolioSiteRoot },
   { path: "/portfolio/", target: portfolioSiteRoot },
 ];
+
+// The live deck's address (S30). Parsed at module load, as `sourceUrl` is: a malformed or non-https
+// literal fails the build at once rather than failing a networked gate later. From S31 the page
+// requests it; from S30 `V4` covers it through `checkedLinks`.
+export const pitchDeckUrl = absoluteHttpsUrl(
+  "https://the-running-dev.github.io/Data/pitch-deck/pitchDeck.json",
+);

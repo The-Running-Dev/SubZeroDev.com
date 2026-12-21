@@ -26,7 +26,8 @@ export type VerificationErrorCode =
   | "ImageTagCommitMismatch"
   | "ManifestoAbsent"
   | "ProjectNameAbsent"
-  | "StaleDeploymentCandidate";
+  | "StaleDeploymentCandidate"
+  | "DeckContentMismatch";
 
 export type VerificationError = {
   readonly code: VerificationErrorCode;

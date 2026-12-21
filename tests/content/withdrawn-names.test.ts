@@ -44,12 +44,19 @@ describe("S22.3 — no file under src/ or site/ names a withdrawn CV or portfoli
   });
 });
 
-describe("S22.5 / S23 — Composition's functions are exactly composeApex, composeMiss and apexMastheadInput", () => {
+describe("S22.5 / S23 / S30 — Composition's functions are exactly the apex's two, the investors' two, renderPitchDeck and composeMiss", () => {
   it("exports no other function", () => {
     const functions = Object.entries(composition)
       .filter(([, value]) => typeof value === "function")
       .map(([name]) => name)
       .sort();
-    expect(functions).toEqual(["apexMastheadInput", "composeApex", "composeMiss"]);
+    expect(functions).toEqual([
+      "apexMastheadInput",
+      "composeApex",
+      "composeInvestors",
+      "composeMiss",
+      "investorsMastheadInput",
+      "renderPitchDeck",
+    ]);
   });
 });

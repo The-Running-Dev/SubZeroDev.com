@@ -8,3 +8,7 @@ sources:
     at: build
     path: site/testimonials.json
     cache: manual
+  pitchDeck:
+    at: build
+    path: site/generated/pitch-deck.baseline.json
+    cache: manual
