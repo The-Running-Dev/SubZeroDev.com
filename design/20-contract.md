@@ -232,10 +232,13 @@ cost is the mechanism working.
 | `ClassName` | Matches `/^[a-z][a-z0-9-]*$/` |
 | `Primitive.rules` | CSS text. Every selector in it either **begins with** that primitive's own class selector or carries it in the selector's **subject compound** — the rightmost compound, after the last top-level combinator — and each selector in a selector list is checked independently. The property that has to hold is that no rule reaches an element outside the class's reach, and the two forms establish it by different means: an opening anchor bounds every match to a subtree rooted at the class, which is what lets `page` style an `h1` and `row` size a `> *`; a subject compound bounds the match to an element carrying the class itself, which is what `.stack > .view` and `#effortless-action.view:target` do. This read *begins with* alone until 2026-08-20, which was never a statement of the property — it excluded both of those while admitting nothing safer, and the check written from it compared *contains* instead, which admits selectors that satisfy neither form. What follows an opening anchor is unconstrained: any pseudo-class, pseudo-element, combinator or universal selector. A reusable Presentation rule that could match without the class belongs in the token block, not in a primitive, because `stylesheetFor` emits a primitive's rules only when its class is present. **One exception, named rather than general** — `view`'s five nav-colouring selectors, described below. The fold's composition-wiring rules were a second until 2026-08-10, and `stylesheetFor` now emits the token block and matching primitive rules and nothing else. Rules may sit inside an `@media` block: `page`, `row`, `bar` and `grid` each wrap at `720px`, and `card` guards its hover lift behind `prefers-reduced-motion: no-preference`. Contains no `</style` sequence (`P5`) |
 
-`PrimitiveName` is **closed at twelve**. The set reached ten with the 2026-08-08 amendment adding
+`PrimitiveName` is **closed at thirteen**. The set reached ten with the 2026-08-08 amendment adding
 `grid` and `card` for the testimonials route, which followed the 2026-08-07 amendment adding `bar`
 and, before it, `row`; `view` and `link-current` were added by the two 2026-08-10 and 2026-08-13
-amendments described below. See [`90-decisions.md`](90-decisions.md). Composition references a
+amendments described below, and `visually-hidden` on 2026-12-21 (`S26`). `visually-hidden` keeps an
+element in the accessibility tree and out of the painted page — clipped to a 1px box, not
+`display: none`, `visibility: hidden` or `aria-hidden` — and its one user is the apex's `h1`, whose
+text the masthead already paints as the slogan. See [`90-decisions.md`](90-decisions.md). Composition references a
 primitive through `primitives`, so a further member is a contract amendment rather than a class
 someone adds to markup. `rule` and `link` appear in both `ColorToken` and `PrimitiveName` and are
 different things in each — a colour custom property in the first, a class in the second.
@@ -330,7 +333,8 @@ the emission is derived from the body rather than declared.
 
 **The narrower verb is load-bearing.** This read "the only primitive whose rules reach elements it
 does not name" until 2026-08-08, and that was never true of the set: `page` carries typography and
-spacing rules for `header`, `h1`–`h4`, `p`, `section`, `article`, `footer` and `.stack`, and `entry`
+spacing rules for `h1`–`h4`, `p`, `section`, `article`, `footer` and `.stack` (and for `header` until
+2026-12-21, when `S26` removed that rule because its one match was the masthead's own element), and `entry`
 carries rules for a nested `.stack`. Those reach a descendant to style it, which any primitive may do
 within the `Primitive.rules` anchoring constraint. Imposing a *width* on an unnamed child is the thing
 only `row` does, and it is the thing the paragraph was distinguishing. (The count in that sentence was
@@ -705,7 +709,9 @@ It is pure and total: no body is malformed for its purposes, and an empty refere
 token block alone.
 
 **The token block.** It declares exactly these custom properties on `:root`, and one further `:root`
-rule applying `--bg` and `--fg` as the document's background and colour. That rule is the token
+rule applying `--bg` and `--fg` as the document's background and colour and setting the root font size
+to `112.5%` — 18px at the browser's default, the Journal's root size, written as a percentage so a
+reader's own default still scales it (`S26`, 2026-12-21). Every `rem` below is of that root. That rule is the token
 block's and not a primitive's for two reasons: a custom property on its own paints nothing, and a
 dark-first page whose background is set inside a primitive has a light viewport gutter outside it.
 Nothing else is in the block. The five colour values are emitted from `palette` rather than written a
@@ -735,7 +741,9 @@ second time.
 Both scales are the single 1.25 ratio the ruling settles, a spacing token advancing two steps of it.
 **The step indices are fixed by two statements in that ruling and are not a free choice**: the measure
 is "roughly 65 characters at `--step-0`", which puts `1rem` at index 0, and `P2` requires 3:1 at
-`1.563rem` and above, which is WCAG's large-text threshold and therefore index 2 at a 16px root. The
+`1.563rem` and above, which is WCAG's large-text threshold and therefore index 2 at a 16px root. At
+the 18px root `S26` set, `1.563rem` is about 28px, above that threshold, so `P2`'s 3:1 clause is
+stricter than WCAG requires there and no weaker. The
 `0.8rem` step takes `--step--1` as a consequence. The spacing indices run from 0 over the same five
 values.
 
