@@ -1,7 +1,8 @@
 // Content — `checkedLinks` (contract's Content § derived shapes / C17, C19).
 //
 // The single enumeration of `V4`'s target set: the inventory's resolved
-// homes, `sourceUrl` and the redirect documents' targets — less the
+// homes, `sourceUrl`, the redirect documents' targets and the masthead
+// package's preset ecosystem list — less the
 // addresses `linkCheckExemptions` names.
 //
 // Deliberately does not deduplicate: two records naming the same URL yield
@@ -11,9 +12,11 @@
 // informal `.filter()` accepted in session on 2026-08-21 and recorded
 // nowhere. See design/20-contract.md and design/90-decisions.md.
 
+import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
+
 import { redirectDocuments, sourceUrl } from "./links";
 import { resolvedHomes } from "./resolved-homes";
-import type { CheckedLink, Inventory, LinkCheckExemption } from "./types";
+import type { AbsoluteUrl, CheckedLink, Inventory, LinkCheckExemption } from "./types";
 
 // Empty since S22: the one address that was exempt, https://derivco.com
 // (bot-blocking, not a dead link), was carried only by the CV, and C19's
@@ -31,7 +34,17 @@ export function checkedLinks(inventory: Inventory): readonly [CheckedLink, ...Ch
     label: redirect.path,
     url: redirect.target,
   }));
-  const all = [{ label: "sourceUrl", url: sourceUrl }, ...fromHomes, ...fromRedirects];
+  // The masthead's ecosystem row, read from the export the masthead is rendered from (C17).
+  const fromEcosystem: CheckedLink[] = ecosystem.map((entry) => ({
+    label: entry.label,
+    url: entry.href as AbsoluteUrl,
+  }));
+  const all = [
+    { label: "sourceUrl", url: sourceUrl },
+    ...fromHomes,
+    ...fromRedirects,
+    ...fromEcosystem,
+  ];
 
   // sourceUrl is unconditional and no exemption may name it (C19), so the
   // subtraction can never empty the tuple.

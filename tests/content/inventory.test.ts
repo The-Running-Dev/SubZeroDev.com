@@ -208,30 +208,23 @@ describe("S5.5 — composeApex(inventory)'s bodyHtml over the committed inventor
   });
 });
 
-// The masthead derives its Blog link by looking up the id string
-// `publishing` (header.ts, not apex.ts). Composition is total and cannot
-// fail, so a renamed or removed record drops that link silently, and the
-// first assertion below goes red instead — see 90-decisions.md, 2026-08-07.
-//
-// Since S18 the `portfolio` id is no longer one of those lookups: the
-// masthead's Portfolio entry is this site's own `/portfolio/` route. What the
-// id still guards is the **ecosystem list's** link to the subdomain, which is
-// the one outbound link S18 could have lost by accident (S18.7,
-// 90-decisions.md 2026-08-21) — so it is asserted by that record's own href
-// rather than by the label, which the masthead now renders unconditionally.
-describe("the committed inventory still resolves the ids Composition looks up", () => {
+// Since S23 the masthead's ecosystem row is the package's preset, not a lookup of inventory ids.
+// What the `publishing` and `portfolio` ids still guard is the ecosystem *list's* own links to the
+// two subdomains, which the apex renders from the inventory (S18.7, 90-decisions.md 2026-08-21), so
+// a renamed record drops that link silently and this goes red instead.
+describe("the committed inventory still resolves the ids the apex's ecosystem list relies on", () => {
   it.each(["publishing", "portfolio"])("a project with id %s exists and has a resolvable home", (id) => {
     const project = projects.find((p) => p.id === id);
-    expect(project, `no project carries the id "${id}" that Composition looks up`).toBeDefined();
+    expect(project, `no project carries the id "${id}"`).toBeDefined();
     expect(project?.home.kind, `project "${id}" must have a home a link can point at`).not.toBe(
       "none",
     );
   });
 
-  it("composeApex over the committed inventory renders the masthead's five entries", () => {
+  it("composeApex over the committed inventory renders the masthead's three preset entries and the footer's Projects link", () => {
     const { bodyHtml } = composeApex(committed, testimonials, TEST_ORIGIN);
-    for (const label of ["SubZeroDev.com", "Blog", "Projects", "Portfolio", "CV"]) {
-      expect(bodyHtml, `the masthead lost its ${label} link`).toContain(`>${label}</a>`);
+    for (const label of ["SubZeroDev.com", "Journal", "Portfolio", "Projects"]) {
+      expect(bodyHtml, `the apex lost its ${label} link`).toContain(`>${label}</a>`);
     }
   });
 

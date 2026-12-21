@@ -259,6 +259,67 @@ describe("S4.14 — Composition imports only Content and Presentation", () => {
   });
 });
 
+const CORE = "subzerodev-platform-ui-masthead";
+const PRESET = "subzerodev-platform-ui-masthead/presets/subzerodev";
+const REACT = "subzerodev-platform-ui-masthead/react";
+
+// The names each src file binds from each of the package's entry points, keyed by entry point.
+function packageImports(dir: string): Map<string, Set<string>> {
+  const merged = new Map<string, Set<string>>();
+  for (const entry of readEntries(listTsFiles(dir))) {
+    for (const [specifier, names] of importedNamesBySpecifier(entry.source)) {
+      if (!specifier.startsWith(CORE)) continue;
+      const set = merged.get(specifier) ?? new Set<string>();
+      for (const n of names) set.add(n);
+      merged.set(specifier, set);
+    }
+  }
+  return merged;
+}
+
+describe("S23.9 — the package edge (X2, A3)", () => {
+  const repoSrc = resolve(repoRoot, "src");
+
+  it("Composition imports exactly renderMasthead, defineTheme, pageHeadingClass and types from the core, and exactly ecosystem, ecosystemLabel and darkTheme from the preset", () => {
+    const imports = packageImports(compositionDir);
+    expect([...(imports.get(CORE) ?? [])].sort()).toEqual(["MastheadInput", "defineTheme", "pageHeadingClass", "renderMasthead"]);
+    expect([...(imports.get(PRESET) ?? [])].sort()).toEqual(["darkTheme", "ecosystem", "ecosystemLabel"]);
+    expect([...imports.keys()].sort()).toEqual([CORE, PRESET]);
+  });
+
+  it("nothing in src or Adapter imports the React wrapper's entry point", () => {
+    expect(packageImports(repoSrc).has(REACT)).toBe(false);
+    const adapter = readFileSync(resolve(repoRoot, "site/landing.config.ts"), "utf8");
+    expect([...importedNamesBySpecifier(adapter).keys()].some((s) => s.startsWith(CORE))).toBe(false);
+  });
+
+  it("Content imports exactly ecosystem from the preset entry point and nothing else from the package", () => {
+    const imports = packageImports(contentDir);
+    expect([...imports.keys()]).toEqual([PRESET]);
+    expect([...imports.get(PRESET)!]).toEqual(["ecosystem"]);
+  });
+
+  it("Presentation, Artifact and Verification import nothing from the package", () => {
+    for (const dir of [presentationDir, artifactDir, verificationDir]) {
+      expect([...packageImports(dir).keys()]).toEqual([]);
+    }
+  });
+
+  it("the check has teeth: a React wrapper import is seen", () => {
+    expect(importedNamesBySpecifier(`import { Masthead } from "${REACT}";`).has(REACT)).toBe(true);
+  });
+});
+
+describe("S23.10 — the old header machinery is gone", () => {
+  it("header.ts does not exist and no src file names homeOf, renderOutbound, renderHeader or ownRoutePaths", () => {
+    expect(() => readFileSync(resolve(compositionDir, "header.ts"), "utf8")).toThrow();
+    const names = /\b(homeOf|renderOutbound|renderHeader|ownRoutePaths)\b/;
+    for (const entry of readEntries(listTsFiles(resolve(repoRoot, "src")))) {
+      expect(entry.source, entry.file).not.toMatch(names);
+    }
+  });
+});
+
 describe("S6.13 — nothing imports Composition except Adapter (X2)", () => {
   // Scoped to non-test source: `src` plus Adapter's file, which lives outside
   // it at site/landing.config.ts because that path is the package CLI's own

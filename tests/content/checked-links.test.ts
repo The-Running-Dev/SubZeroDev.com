@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 import { describe, expect, it } from "vitest";
 
 import { absoluteHttpsUrl } from "../../src/content/links";
@@ -40,7 +41,7 @@ function committedInventory(): Inventory {
 }
 
 describe("S22.4 — checkedLinks(inventory) (invariant C17) takes one parameter", () => {
-  it("yields sourceUrl, one entry per resolved home and one per redirect document, and nothing else", () => {
+  it("yields sourceUrl, one entry per resolved home, per redirect document and per preset ecosystem entry, and nothing else", () => {
     const inventory = inventoryOf(
       { id: pid("owner"), home: { kind: "own", url: url("https://blog.subzerodev.com") } },
       { id: pid("homeless"), home: { kind: "none" } },
@@ -49,8 +50,10 @@ describe("S22.4 — checkedLinks(inventory) (invariant C17) takes one parameter"
     const links = checkedLinks(inventory);
 
     expect(checkedLinks.length).toBe(1);
-    expect(links).toHaveLength(4);
-    expect(links.map((l) => l.label).sort()).toEqual(["/cv/", "/portfolio/", "owner", "sourceUrl"]);
+    expect(links).toHaveLength(4 + ecosystem.length);
+    expect(links.map((l) => l.label).sort()).toEqual(
+      ["/cv/", "/portfolio/", "owner", "sourceUrl", ...ecosystem.map((e) => e.label)].sort(),
+    );
     expect(links.find((l) => l.label === "sourceUrl")?.url).toBe(sourceUrl);
   });
 });
@@ -64,7 +67,17 @@ describe("S21.12 — checkedLinks carries one entry per redirect document, unded
 
     expect(links.filter((l) => l.label === "/cv/")).toEqual([{ label: "/cv/", url: target }]);
     expect(links.filter((l) => l.label === "/portfolio/")).toEqual([{ label: "/portfolio/", url: target }]);
-    expect(links.filter((l) => l.url === target)).toHaveLength(3);
+    // The portfolio home, both redirects and the preset's Portfolio entry.
+    expect(links.filter((l) => l.url === target)).toHaveLength(4);
+  });
+});
+
+describe("S23.8 — checkedLinks carries one entry per preset ecosystem entry, labelled by the entry", () => {
+  it("reads the same list the masthead is rendered from", () => {
+    const links = checkedLinks(inventoryOf({ id: pid("only") }));
+    for (const entry of ecosystem) {
+      expect(links.filter((l) => l.label === entry.label && l.url === entry.href)).toHaveLength(1);
+    }
   });
 });
 
@@ -125,6 +138,7 @@ describe("C19 — every linkCheckExemption is live, justified and not this repos
     return new Set([
       ...resolvedHomes(committedInventory()).map((h) => h.url),
       ...redirectDocuments.map((r) => r.target),
+      ...ecosystem.map((e) => e.href as AbsoluteUrl),
     ]);
   }
 

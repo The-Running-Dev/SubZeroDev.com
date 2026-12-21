@@ -49,7 +49,7 @@ package.** On the owner's decisions of that date, recorded in [`90-decisions.md`
 - `/cv/` and `/portfolio/` are two **redirect documents** Artifact writes after the build (`R8`), whose
   targets are Content's `redirectDocuments` ([`U13`](#u13--where-the-cv-redirect-points)).
 - The masthead is rendered by the shared package `subzerodev-platform-ui-masthead`, pinned exactly
-  ([`U12`](#u12--the-masthead-package-is-not-yet-published)). `X12` replaces `X11`.
+  ([`U12`](#u12--the-masthead-packages-surface)). `X12` replaces `X11`.
 - `checkedLinks` keeps `CheckedLink`, `sourceUrl` and the exemption mechanism, and its CV half is
   replaced by the redirect targets and the package's ecosystem addresses.
 - `X1`'s derivation half applies to every route again, so the brief and this document agree on it.
@@ -64,7 +64,7 @@ scaffold, on the rule stated above: it becomes a pointer in the commit that impl
 **Amended 2026-12-20: the masthead package is general-purpose.** On the owner's decisions of that
 date, recorded in [`90-decisions.md`](90-decisions.md): the package's core knows nothing about
 SubZeroDev, and a SubZeroDev preset at its own entry point carries the ecosystem list and the theme.
-[`U12`](#u12--the-masthead-package-is-not-yet-published)'s scaffold is rewritten to that shape, after
+[`U12`](#u12--the-masthead-packages-surface)'s scaffold is rewritten to that shape, after
 the package's own draft contract — `SiteId`, the `site` input and `renderEcosystemRow` are gone,
 `renderMasthead` returns a result rather than throwing, and the current entry is a flag this site sets.
 `X2`, `X12`, `C17`, `C19` and `V4` follow it. `X12` now also asserts that this site passes the core
@@ -559,7 +559,7 @@ definition of `V4`'s set: one entry per `ResolvedHome`, one for `sourceUrl`, one
 `redirectDocuments` target, and one per entry of the masthead package's preset ecosystem list — **less
 the addresses `linkCheckExemptions` names**. It takes `checkedLinks(inventory)` alone: the redirect
 targets are a Content constant, and the ecosystem addresses are read from the preset's exported
-`ecosystem` ([`U12`](#u12--the-masthead-package-is-not-yet-published)), which is **Content's
+`ecosystem` ([`U12`](#u12--the-masthead-packages-surface)), which is **Content's
 one import from the package** and is not a repository module, so `C1` is untouched. That list is the one place the row's
 addresses are written, and the row on the page is rendered from the same package version, so the gate
 and the page cannot disagree about which addresses exist. It is non-empty because `sourceUrl` is
@@ -774,7 +774,7 @@ returns.** It is pure and total, and returns the core's `MastheadInput`: this si
 `brand` `{ text: "SubZeroDev", href: "./" }`, the meta line built from `sinceYear(inventory)`,
 `primarySlogan`, and the four section tabs as `localNav` — plus the preset's `ecosystem`, with
 `current: true` set on the entries whose `href` has `origin` as its origin and on no other, the
-preset's `ecosystemLabel` as the ecosystem row's label, and the preset's `darkTheme` as `theme`. It
+preset's `ecosystemLabel` as the ecosystem row's label, and the preset's `darkTheme` as `theme` with `spaceInlineInset` set to `"0"` (`X12`). It
 sets no `extraCss` and no `slots` (`X12`). It is exported so that `X13`'s test validates exactly the
 value the page is rendered from, rather than a copy of it.
 
@@ -790,7 +790,7 @@ order, through `link` and `link-current`, followed by a `Projects` link to `sour
 renders no footer, and the GitHub account is not in the preset, so the row is Composition's — but its
 site entries come from the one list the masthead is rendered from, never from a second list. The
 apex's section headings carry the package's page-heading class. The surface all of this calls is
-[`U12`](#u12--the-masthead-package-is-not-yet-published).
+[`U12`](#u12--the-masthead-packages-surface).
 
 **Flagging by origin is this site's, and it is a filter, not a lookup that can fail.** The preset
 decides which entries exist; `apexMastheadInput` decides only which of them is this site, from the
@@ -1410,7 +1410,7 @@ where a separate module checks it, that is said in the row.
 | **P6** | A route's stylesheet is the token block followed by the `rules` of exactly those primitives whose `className` occurs in that route's `bodyHtml`, followed — on the apex, the one route carrying the masthead — by the masthead package's `css` verbatim, and nothing else. `stylesheetFor` derives every primitive inclusion from the body, so no caller states it; the package's `css` is appended by `composeApex` and is not filtered here, which is why `X4` runs over the whole stylesheet. The masthead clause was added 2026-12-19 | Presentation |
 | **P7** | Exactly one primitive's `rules` reference `--font-mono`; no other primitive and no token-block rule does. What that primitive may carry is `X1`'s, not restated here | Presentation |
 | **X1** | No count, total, year or other figure on any route is a typed literal in Composition's source, and each such figure is a Content **derivation**, computed from the inventory or the testimonial collection and never authored. The meta line handed to the masthead package counts: its year is `sinceYear(inventory)`, derived here and passed as text, never typed and never the package's. From 2026-08-21 to 2026-12-19 the derivation half was narrowed to the apex, because `/cv/` and `/portfolio/` carried authored figures; with those routes withdrawn it applies to every route again and agrees with `00-brief.md` § *Definition of done* as written, so `U11` is closed | Composition |
-| **X2** | Composition imports only Content, Presentation and the masthead package, and nothing imports Composition except Adapter. From the package's core entry point it imports `renderMasthead`, `pageHeadingClass` and their types, and from its preset entry point `ecosystem`, `ecosystemLabel` and `darkTheme`, and nothing else ([`U12`](#u12--the-masthead-package-is-not-yet-published)). It never imports the React wrapper's entry point. It does not import `RoutePath`. The package edge was added 2026-12-19 and split across the two entry points 2026-12-20 | Composition |
+| **X2** | Composition imports only Content, Presentation and the masthead package, and nothing imports Composition except Adapter. From the package's core entry point it imports `renderMasthead`, `defineTheme`, `pageHeadingClass` and their types, and from its preset entry point `ecosystem`, `ecosystemLabel` and `darkTheme`, and nothing else ([`U12`](#u12--the-masthead-packages-surface)). It never imports the React wrapper's entry point. It does not import `RoutePath`. The package edge was added 2026-12-19 and split across the two entry points 2026-12-20 | Composition |
 | **X3** | The page contains no form, no analytics, no consent surface and no third-party script | Composition |
 | **X4** | For each `ComposedRoute`, every class referenced in `bodyHtml` has a matching selector in `stylesheet`, and every **class** selector in `stylesheet` has a user in `bodyHtml` — checked by `assertStyleAgreement`. The token block's `:root` rules fall outside both halves and need no exemption clause: they carry no class selector, and `Primitive.rules` roots every other rule at its own `className` | Composition |
 | **X5** | Every Content value interpolated into `bodyHtml` is HTML-escaped, in attribute position as well as in text position; `<`, `>`, `&`, `"` and `'` never reach the document unescaped from a content value. The rule is over every interpolated value, not over a named list of fields. The attribute half is not implied by the text half — `"` and `'` are inert in text and are exactly what closes an attribute early — a `ResolvedHome.url` carried in an `href` is the case the apex composition has, a `Testimonial.url` in the `Source` link's `href` (`X8`) is a second one on the same document, and the values handed to the masthead package are a third set, escaped by the package and asserted here through it (§ *Composition*). Asserted with a fixture project carrying all five characters, in both positions. **One exception, and it is not a relaxation**: inside the `application/ld+json` block (`X6`) HTML escaping would corrupt the JSON — `&amp;` in a URL is a different URL — so values there are JSON-string-escaped instead, and `X6`'s `</script` guard is what keeps that safe rather than the escaping | Composition |
@@ -1420,7 +1420,7 @@ where a separate module checks it, that is said in the row.
 | **X9** | The apex body carries its four sections — Effortless Action, The Echo System, Contamination and Testimonials — each reached by a fragment link in the apex navigation, and each carrying the `view` primitive's class. Which one is visible is decided by that primitive's `:target` rules and by nothing the composition states; a document requested with no fragment shows the first. Those rules remain the whole of section selection with `X10`'s script never executed — the script enhances the switch and does not replace it | Composition |
 | **X10** | The apex body carries **at most one** script element beyond `X6`'s JSON-LD block: an **inline enhancement script** with no `src` attribute, containing no `</script` sequence in any case. The miss body and the redirect documents carry none — what the script enhances is the apex's tab switch, its stage filtering and its detail overlay, none of which any other document has, so a copy there would be an element with nothing to act on. It initiates **no** network request of any kind — no `fetch`, no `XMLHttpRequest`, no dynamic `import()`, and no element insertion that loads a resource — which is what keeps `V2` true of a document that now executes something. It is **strictly additive**: it may reveal, hide, filter, reorder or overlay content already present in `bodyHtml`, and is never the sole source of any content, figure or link on the page. That constraint is not review-enforced — `V3` asserts every manifesto sentence and project `name` in built HTML **with scripting never executed**, so a script that became load-bearing for content turns `V3` red. `P3` and `P4` bind it as they bind the primitive set: it introduces no motion under `prefers-reduced-motion: reduce`, and any overlay it opens preserves focus order and keyboard reachability | Composition |
 | **X11** | **Retired 2026-12-19**, with this site's own outbound nav entries. It required exactly one of this site's three own-path entries to be marked current on each route carrying the masthead. `X12` states what replaces it. Not reused | — |
-| **X12** | The apex carries exactly one masthead, rendered by `renderMasthead` at the pinned version with brand `SubZeroDev` linking to `./`, the meta line `X1` describes, `primarySlogan`, the apex's four section tabs as its local navigation row in section order, the preset's `ecosystem` as its ecosystem list under the preset's `ecosystemLabel`, and the preset's `darkTheme` as its theme — the value `apexMastheadInput` returns. **It passes no `extraCss`, no raw-HTML slot and no theme but the preset's own**, on the owner's ruling of 2026-12-20, so every byte of the masthead is inside `U12`'s guarantees; using either is an amendment to this invariant. In the masthead's ecosystem row **exactly one** entry carries `aria-current="page"`, and it is the entry whose `href` has this site's origin; which entries the row carries is the preset's. **The footer's outbound row is this site's markup**, on the owner's ruling of 2026-12-20: the preset's entries in order with the same entry marked current through `link-current` and `aria-current="page"`, then a `Projects` link to `sourceUrl`, and no package class. The miss route and the redirect documents carry no masthead. Every class the masthead HTML carries begins with the package's fixed prefix, and no primitive's `className` does, so neither stylesheet reaches the other's elements. Added 2026-12-19; `site: "com"` replaced by the origin flag, and the no-injection and footer clauses added, 2026-12-20 | Composition |
+| **X12** | The apex carries exactly one masthead, rendered by `renderMasthead` at the pinned version with brand `SubZeroDev` linking to `./`, the meta line `X1` describes, `primarySlogan`, the apex's four section tabs as its local navigation row in section order, the preset's `ecosystem` as its ecosystem list under the preset's `ecosystemLabel`, and the preset's `darkTheme` as its theme with `spaceInlineInset` set to `"0"` — the value `apexMastheadInput` returns. **It passes no `extraCss`, no raw-HTML slot and no theme but the preset's own with that one token changed**, on the owner's ruling of 2026-12-20, amended 2026-12-21 for the inset: the page already pads its own column, so the package's inline padding doubled it. The changed value is the constant `"0"`, so every byte of the masthead is still inside `U12`'s guarantees; using `extraCss` or a slot, or changing another token, is an amendment to this invariant. In the masthead's ecosystem row **exactly one** entry carries `aria-current="page"`, and it is the entry whose `href` has this site's origin; which entries the row carries is the preset's. **The footer's outbound row is this site's markup**, on the owner's ruling of 2026-12-20: the preset's entries in order with the same entry marked current through `link-current` and `aria-current="page"`, then a `Projects` link to `sourceUrl`, and no package class. The miss route and the redirect documents carry no masthead. Every class the masthead HTML carries begins with the package's fixed prefix, and no primitive's `className` does, so neither stylesheet reaches the other's elements. Added 2026-12-19; `site: "com"` replaced by the origin flag, and the no-injection and footer clauses added, 2026-12-20 | Composition |
 | **X13** | `renderMasthead(apexMastheadInput(inventory, origin))` returns `ok: true` over the committed inventory, Adapter's origin and the pinned package. **Checked by a test in the stage every build job needs** (`.github/workflows/ci.yml`'s `typecheck-and-test`), which on failure reports every `MastheadError`'s code and path, so a preset or a pin bump that fails the package's validation goes red on its pull request before any build. `composeApex` throws on an error result as a backstop this check keeps unreachable in CI. Added 2026-12-20, on the owner's ruling that this is a validation check rather than a build failure | Composition |
 | **A1** | Every URL in route metadata is built from `origin`; no origin string is written twice. Each route's `canonicalUrl` and `openGraph.url` equal `origin` concatenated with that route's `path` | Adapter |
 | **A2** | Every entry in `metadata.icons` carries a `DataUri` as its `href`; no icon is a linked asset | Adapter |
@@ -1874,93 +1874,18 @@ nothing — `X1` stays Composition's to maintain, and the two routes ship under 
 as `P3` shipped under `U10`. The ruling and its rejected alternatives are in
 [`90-decisions.md`](90-decisions.md), 2026-08-21.
 
-### U12 — The masthead package is not yet published
+### U12 — The masthead package's surface
 
 `subzerodev-platform-ui-masthead` is decided — its repository, registry, versioning and role are in
 [`10-design.md`](10-design.md) § *Module boundaries* and [`90-decisions.md`](90-decisions.md),
-2026-12-19, and its general-purpose shape in the same log, 2026-12-20 — and does not exist yet. This is
-its surface **as this site depends on it**, written out as a scaffold in `U1`'s shape. **The canonical
-copy will be the package's published `exports`**; once it is published, this becomes a pointer, and a
-published surface that differs from it is a contract amendment for this site rather than something an
-implementing slice reconciles quietly.
-
-**This scaffold follows the package's contract**, `design/20-contract.md` in
-`The-Running-Dev/SubZeroDev.Platform.UI.Masthead` as amended 2026-12-21, reduced to what this site
-imports. Where the published `exports` differ from it, that is the amendment the paragraph above
-describes; a rename alone changes none of the obligations below.
-
-```ts
-// Core entry point: "subzerodev-platform-ui-masthead". Knows nothing about SubZeroDev.
-export type MastheadLink = {
-  readonly href: string;
-  readonly label: string;
-  readonly current?: boolean;
-};
-
-export type MastheadContent = {
-  readonly brand: { readonly text: string; readonly href: string };
-  readonly meta?: string;
-  readonly slogan?: string;
-  readonly localNav?: readonly MastheadLink[];
-  readonly ecosystem?: readonly MastheadLink[];
-  readonly labels?: { readonly localNav?: string; readonly ecosystem?: string };
-};
-
-export type ThemeTokens = {
-  readonly colorBackground?: string;
-  readonly colorText?: string;
-  readonly colorTextMuted?: string;
-  readonly colorRule?: string;
-  readonly colorLink?: string;
-  readonly colorFocus?: string;
-  readonly fontBody?: string;
-  readonly fontMono?: string;
-  readonly sizeBrand?: string;
-  readonly sizeSlogan?: string;
-  readonly sizeSmall?: string;
-  readonly sizePageHeading?: string;
-  readonly spaceGutter?: string;
-  readonly spaceGap?: string;
-};
-
-// Branded and frozen at runtime: only the package's own constants and its validating constructor
-// produce one. This site uses only the preset's darkTheme.
-declare const validated: unique symbol;
-export type Theme = {
-  readonly [validated]: true;
-  readonly tokens: Readonly<Required<ThemeTokens>>;
-};
-
-export type MastheadInput = MastheadContent & {
-  readonly theme?: Theme;
-  readonly extraCss?: string;                                            // unused here (X12)
-  readonly slots?: { readonly asideHtml?: string; readonly navHtml?: string }; // unused here (X12)
-};
-
-export type RenderedMasthead = { readonly html: string; readonly css: string };
-
-export type MastheadError = {
-  readonly code:
-    | "token-invalid"
-    | "href-scheme"
-    | "current-not-unique"
-    | "nav-conflict"
-    | "text-empty";
-  readonly path: string;
-  readonly message: string;
-};
-export type Result<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly errors: readonly MastheadError[] };
-
-export declare const pageHeadingClass: string;
-export function renderMasthead(input: MastheadInput): Result<RenderedMasthead>;
-
-// Preset entry point: "subzerodev-platform-ui-masthead/presets/subzerodev".
-export declare const ecosystem: readonly MastheadLink[];
-export declare const ecosystemLabel: string;
-export declare const darkTheme: Theme;
-```
+2026-12-19, and its general-purpose shape in the same log, 2026-12-20. **The canonical copy of its
+surface is the pinned release's published `exports`** (`package.json`'s exact pin names the release;
+`npm view subzerodev-platform-ui-masthead@<pin> exports` or the installed `dist/*.d.ts` state it), and
+this site imports only what *X2* names: from the core entry point `renderMasthead`, `pageHeadingClass`
+and the `MastheadInput` type, from the preset entry point `ecosystem`, `ecosystemLabel` and `darkTheme`, and from the core `defineTheme`, which this site calls once to set `darkTheme`'s `spaceInlineInset` to `"0"`.
+A published surface that differs from the obligations below is a contract amendment for this site
+rather than something an implementing slice reconciles quietly. The scaffold this entry carried until
+`S23` was verified against release 0.0.2 (re-checked at 0.0.3, which only adds a theme token) and replaced by this pointer.
 
 **What this site relies on, which the types cannot carry.** Each obligation is stated over the
 package's own output: its markup, the typed fields, its stylesheet and its own themes. `extraCss`,
@@ -1977,7 +1902,7 @@ this site passes none of them (`X12`), so for this site the obligations cover th
    `@import`, no `@font-face`, no `url(`, and no `</style` sequence in any case (`P1`, `P5`, `V13`).
    This holds for the package's own themes, `darkTheme` among them. A theme built from consumer-supplied
    token values is outside it — the package's validation is a blocklist that stops a value breaking
-   out of its declaration but not every value that loads — and this site builds none.
+   out of its declaration but not every value that loads — and this site's one built theme changes a single token to the constant `"0"`, not a value derived from content.
 4. **One fixed class prefix.** Every class in `html` and `pageHeadingClass` begins with it, and so does
    every custom property the theme is emitted as. Every class selector in `css` names such a class and
    has a user in `html` or is `pageHeadingClass` (`X4`).
@@ -1992,9 +1917,11 @@ this site passes none of them (`X12`), so for this site the obligations cover th
 8. **A change to anything above is a major version.** This site pins exactly regardless, so this is
    what tells the author of a pin bump that the contract may have moved.
 
-**Settled when** the package's first release is published and verified against this list by the slice
-that adopts it, which then replaces this scaffold with a pointer. Until then nothing in this site
-imports it, and the masthead in the tree is the one `header.ts` writes.
+**Settled 2026-12-21** by `S23`, against release 0.0.3: the exports match the scaffold this entry
+carried, and obligations 1, 3 and 5 are asserted over the package's output by
+[`tests/composition/masthead-obligations.test.ts`](../tests/composition/masthead-obligations.test.ts).
+`P2`–`P4` are not checked over the package's output by any gate (`U9`), so contrast, motion and
+keyboard order are reviewed by hand on each pin bump.
 
 ### U13 — Where the CV redirect points
 

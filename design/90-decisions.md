@@ -70,6 +70,12 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-21 — The apex passes the preset's dark theme with no inline inset
+Context: adopting 0.0.2, the masthead's text sat about 26px further in than the page content below it, because the package pads `.mh-masthead` with `spaceGutter` on all sides and the apex already pads its column. 0.0.3 added a `spaceInlineInset` token but the preset's `darkTheme` kept it at the gutter value, so the offset stayed. `X12`, as ruled on 2026-12-20, allowed no theme but the preset's own.
+Chosen: `apexMastheadInput` passes `defineTheme({ ...darkTheme.tokens, spaceInlineInset: "0" })`. `X2` admits `defineTheme`; `X12` and `U12` obligation 3 name the one changed token, a constant, not content-derived. The owner's words: earlier rulings are guidelines that bend when circumstances they did not foresee arise.
+Rejected: a preset flush theme in the package (needs a package release, and the preset's inset serves the Journal); accepting the offset (visible on every load).
+Reversibility: cheap
+
 ### 2026-12-21 — `U12`'s scaffold follows the package's committed contract
 Context: `U12`'s scaffold was written after the package's draft contract of 2026-12-20. A review of
 that contract amended it on 2026-12-21, and the owner adopted the package's `P2`: blank brand text,
