@@ -1,11 +1,11 @@
 // Adapter — the module the package CLI loads (contract's Adapter section;
 // S6, widened by S15). It is the only importer of Composition and of
 // `themeColor`/`iconDataUri` from Presentation. Imports exactly:
-// Composition, the external package, Content's four document validators,
-// `BuildContext`, `Inventory`, `Testimonials`, `CvData`, `PortfolioData`
-// and `parseCommitId`, and Presentation's `themeColor` and `iconDataUri`.
+// Composition, the external package, Content's two document validators,
+// `BuildContext`, `Inventory`, `Testimonials` and `parseCommitId`, and
+// Presentation's `themeColor` and `iconDataUri`.
 //
-// Adapter declares the four build-time JSON sources and hands each its
+// Adapter declares the two build-time JSON sources and hands each its
 // validator; the package's loader is what invokes them, once per document,
 // before `compose` runs. So Adapter no longer *calls* `validateInventory` or
 // `validateTestimonials` itself — `src/content/documents.ts` holds those call
@@ -21,14 +21,8 @@ import { defineLandingPage, defineLandingPageData } from "subzerodev-platform-ui
 import type { LandingPageConfig } from "subzerodev-platform-ui-landing-page";
 
 import { composeApex, composeMiss } from "../src/composition";
-import {
-  cvDocumentValidator,
-  parseCommitId,
-  portfolioDocumentValidator,
-  projectsDocumentValidator,
-  testimonialsDocumentValidator,
-} from "../src/content";
-import type { BuildContext, CvData, Inventory, PortfolioData, Testimonials } from "../src/content";
+import { parseCommitId, projectsDocumentValidator, testimonialsDocumentValidator } from "../src/content";
+import type { BuildContext, Inventory, Testimonials } from "../src/content";
 import { iconDataUri, themeColor } from "../src/presentation";
 
 export const origin = "https://subzerodev.com" as const;
@@ -56,17 +50,15 @@ function buildContext(): BuildContext {
 }
 
 const context = buildContext();
-// `cv` and `portfolio` are still loaded and validated until S22 removes them,
-// and no route reads them: /cv/ and /portfolio/ are redirect documents that
-// Artifact writes after the build (R8).
+// /cv/ and /portfolio/ are not routes: they are redirect documents that
+// Artifact writes after the build (R8), so Adapter declares no source for
+// either page's content.
 function compose({
   projects,
   testimonials,
 }: {
   projects: Inventory;
   testimonials: Testimonials;
-  cv: CvData;
-  portfolio: PortfolioData;
 }): LandingPageConfig {
   const apex = composeApex(projects, testimonials, origin);
   const miss = composeMiss();
@@ -118,8 +110,6 @@ export default defineLandingPageData(
   {
     projects: { id: "projects", validate: projectsDocumentValidator(context) },
     testimonials: { id: "testimonials", validate: testimonialsDocumentValidator },
-    cv: { id: "cv", validate: cvDocumentValidator(context) },
-    portfolio: { id: "portfolio", validate: portfolioDocumentValidator },
   },
   compose,
 );

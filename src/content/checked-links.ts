@@ -1,7 +1,7 @@
 // Content — `checkedLinks` (contract's Content § derived shapes / C17, C19).
 //
 // The single enumeration of `V4`'s target set: the inventory's resolved
-// homes, `sourceUrl`, the redirect documents' targets, and the CV's four link-bearing field paths — less the
+// homes, `sourceUrl` and the redirect documents' targets — less the
 // addresses `linkCheckExemptions` names.
 //
 // Deliberately does not deduplicate: two records naming the same URL yield
@@ -13,47 +13,14 @@
 
 import { redirectDocuments, sourceUrl } from "./links";
 import { resolvedHomes } from "./resolved-homes";
-import type { AbsoluteUrl, CheckedLink, CvData, Inventory, LinkCheckExemption } from "./types";
+import type { CheckedLink, Inventory, LinkCheckExemption } from "./types";
 
-// https://derivco.com answers 403 to every automated request (curl, with or
-// without a browser user-agent) while remaining a real, human-reachable
-// site — observed by hand on 2026-08-21. Bot-blocking, not a dead link.
-export const linkCheckExemptions: readonly LinkCheckExemption[] = [
-  {
-    url: "https://derivco.com" as AbsoluteUrl,
-    reason: "Answers 403 to every automated request (observed by hand, 2026-08-21) while remaining reachable by a person; bot-blocking, not a dead link.",
-  },
-];
+// Empty since S22: the one address that was exempt, https://derivco.com
+// (bot-blocking, not a dead link), was carried only by the CV, and C19's
+// liveness clause forbids an exemption nothing carries.
+export const linkCheckExemptions: readonly LinkCheckExemption[] = [];
 
-export function cvOutboundLinks(cv: CvData): readonly CheckedLink[] {
-  const links: CheckedLink[] = cv.header.links.map((link, i) => ({
-    label: `header.links[${i}].href`,
-    url: link.href,
-  }));
-
-  cv.roles.forEach((role, i) => {
-    if (role.website !== undefined) {
-      links.push({ label: `roles[${i}].website`, url: role.website });
-    }
-  });
-
-  cv.projects.forEach((project, i) => {
-    links.push({ label: `projects[${i}].link`, url: project.link });
-  });
-
-  cv.openSource.forEach((entry, i) => {
-    if (entry.link !== undefined) {
-      links.push({ label: `openSource[${i}].link`, url: entry.link });
-    }
-  });
-
-  return links;
-}
-
-export function checkedLinks(
-  inventory: Inventory,
-  cv: CvData,
-): readonly [CheckedLink, ...CheckedLink[]] {
+export function checkedLinks(inventory: Inventory): readonly [CheckedLink, ...CheckedLink[]] {
   const fromHomes: CheckedLink[] = resolvedHomes(inventory).map((home) => ({
     label: home.projectId,
     url: home.url,
@@ -64,12 +31,7 @@ export function checkedLinks(
     label: redirect.path,
     url: redirect.target,
   }));
-  const all = [
-    { label: "sourceUrl", url: sourceUrl },
-    ...fromHomes,
-    ...fromRedirects,
-    ...cvOutboundLinks(cv),
-  ];
+  const all = [{ label: "sourceUrl", url: sourceUrl }, ...fromHomes, ...fromRedirects];
 
   // sourceUrl is unconditional and no exemption may name it (C19), so the
   // subtraction can never empty the tuple.

@@ -15,10 +15,10 @@ process.env.GITHUB_SHA ??= "a".repeat(40);
 
 const adapter = await import("../../site/landing.config");
 const { iconDataUri, themeColor } = await import("../../src/presentation");
-const { validateCv, validateInventory, validatePortfolio, validateTestimonials } = await import(
+const { validateInventory, validateTestimonials } = await import(
   "../../src/content"
 );
-const { cv, portfolio, projects, testimonials } = await import("../helpers/site-data");
+const { projects, testimonials } = await import("../helpers/site-data");
 const { ownRoutePaths } = await import("../../src/composition/header");
 
 const { default: declaration, origin, apexPath, missPath } = adapter;
@@ -29,16 +29,12 @@ const buildContext = {
 };
 const inventory = validateInventory(projects, buildContext);
 const validatedTestimonials = validateTestimonials(testimonials);
-const validatedCv = validateCv(cv, buildContext);
-const validatedPortfolio = validatePortfolio(portfolio);
-if (!inventory.ok || !validatedTestimonials.ok || !validatedCv.ok || !validatedPortfolio.ok) {
+if (!inventory.ok || !validatedTestimonials.ok) {
   throw new Error("committed JSON failed to validate");
 }
 const config = declaration.config({
   projects: inventory.value,
   testimonials: validatedTestimonials.value,
-  cv: validatedCv.value,
-  portfolio: validatedPortfolio.value,
 });
 
 const here = dirname(fileURLToPath(import.meta.url));

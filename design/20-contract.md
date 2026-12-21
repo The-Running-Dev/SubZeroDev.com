@@ -54,8 +54,9 @@ package.** On the owner's decisions of that date, recorded in [`90-decisions.md`
   replaced by the redirect targets and the package's ecosystem addresses.
 - `X1`'s derivation half applies to every route again, so the brief and this document agree on it.
 
-**The tree is behind this amendment until its slices land**, and the pointers in this document to CV
-and portfolio files describe files the slices will delete. Where a pointer below names something the
+**The tree is behind this amendment only for the masthead package**: the redirect and withdrawal
+slices (`S21`, `S22`) have landed, and no pointer in this document names a CV or portfolio file the tree
+still holds. Where a pointer below names something the
 tree does not yet have — the masthead package's surface — the declaration is written out as a
 scaffold, on the rule stated above: it becomes a pointer in the commit that implements it. The 2026-08-21 amendments these replace are in git history and in
 [`90-decisions.md`](90-decisions.md).

@@ -12,16 +12,14 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { composeApex, composeCv, composePortfolio } from "../../src/composition";
+import { composeApex } from "../../src/composition";
 import { escapeHtml } from "../../src/composition/escape-html";
 import { sourceUrl } from "../../src/content";
-import type { CvData, Inventory, PortfolioData, Project, Testimonials } from "../../src/content";
+import type { Inventory, Project, Testimonials } from "../../src/content";
 import { primitives } from "../../src/presentation";
 import { assertStyleAgreement } from "../../src/verification";
 import { listTsFiles } from "../helpers/import-graph";
 import {
-  makeCv,
-  makePortfolio,
   makeProject,
   makeTestimonial,
   pid,
@@ -122,20 +120,13 @@ describe("the testimonials nav link is a short label, distinct from its own head
   });
 });
 
-const cv = makeCv() as CvData;
-const portfolioData = makePortfolio() as PortfolioData;
 const cvPath = "/cv/";
 const portfolioPath = "/portfolio/";
 
-// S18 — the masthead's five entries. Each route composes the same header and
-// footer, and each marks a different one of the three current — asserted
-// once per route below rather than only against the apex, since S18.3 and
-// S18.8 are properties of all three.
-const routes = [
-  { name: "apex", ...composeApex(full, testimonials, TEST_ORIGIN), path: "/" },
-  { name: "CV", ...composeCv(full, cv, TEST_ORIGIN), path: cvPath },
-  { name: "portfolio", ...composePortfolio(full, portfolioData, TEST_ORIGIN), path: portfolioPath },
-];
+// S18 — the masthead's five entries. Since S22 the apex is the only route that
+// renders one: /cv/ and /portfolio/ are redirect documents (R8). The entries
+// for CV and Portfolio stay, pointing at the redirects, until S23.
+const routes = [{ name: "apex", ...composeApex(full, testimonials, TEST_ORIGIN), path: "/" }];
 
 // The two `bar` elements a route emits: the header's `<nav>` and the footer's
 // `<div>`. Extracted once here rather than by each assertion, because every
@@ -240,8 +231,8 @@ describe("the outbound group carries SubZeroDev.com, Blog, Projects, Portfolio a
   );
 });
 
-describe("S18.3, S18.4 — exactly one masthead entry is current, on each of the three routes", () => {
-  const labelFor: Record<string, string> = { "/": "SubZeroDev.com", [cvPath]: "CV", [portfolioPath]: "Portfolio" };
+describe("S18.3, S18.4 — exactly one masthead entry is current", () => {
+  const labelFor: Record<string, string> = { "/": "SubZeroDev.com" };
 
   it.each(routes)("$name marks exactly the entry whose href equals origin + its own path", ({ bodyHtml, path }) => {
     const bars = [...bodyHtml.matchAll(/<(nav|div) class="bar">(.*?)<\/\1>/gs)].map((m) => m[2]!);
@@ -274,14 +265,9 @@ describe("S18.3, S18.4 — exactly one masthead entry is current, on each of the
 });
 
 describe("S18.5 — Blog is still dropped, not faked, when the inventory carries no publishing id", () => {
-  it.each(routes.map((r) => r.name))("%s: no Blog link when the inventory has no publishing record", (name) => {
+  it("apex: no Blog link when the inventory has no publishing record", () => {
     const only = inventory(portfolio);
-    const bodyHtml =
-      name === "apex"
-        ? composeApex(only, testimonials, TEST_ORIGIN).bodyHtml
-        : name === "CV"
-          ? composeCv(only, cv, TEST_ORIGIN).bodyHtml
-          : composePortfolio(only, portfolioData, TEST_ORIGIN).bodyHtml;
+    const { bodyHtml } = composeApex(only, testimonials, TEST_ORIGIN);
     expect(bodyHtml).not.toContain(">Blog</a>");
   });
 });
@@ -335,13 +321,13 @@ describe("S18.6 — homeOf resolves Blog alone, and header.ts's comment says so"
   });
 });
 
-describe("S18.8 — assertStyleAgreement holds for all three routes carrying the five-entry masthead", () => {
+describe("S18.8 — assertStyleAgreement holds for the route carrying the five-entry masthead", () => {
   it.each(routes)("$name", ({ bodyHtml, stylesheet }) => {
     expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
   });
 });
 
-describe('S18.9 — a fixture origin containing <, >, &, ", \' is escaped in the href on all three routes', () => {
+describe('S18.9 — a fixture origin containing <, >, &, ", \' is escaped in the href', () => {
   const dirtyOrigin = `https://sub<>&"'zerodev.test`;
 
   it("Portfolio's and CV's hrefs are escaped on the apex", () => {
@@ -349,16 +335,6 @@ describe('S18.9 — a fixture origin containing <, >, &, ", \' is escaped in the
     expect(bodyHtml).toContain(`href="${escapeHtml(dirtyOrigin)}${portfolioPath}">Portfolio</a>`);
     expect(bodyHtml).toContain(`href="${escapeHtml(dirtyOrigin)}${cvPath}">CV</a>`);
     expect(bodyHtml).not.toContain(`href="${dirtyOrigin}${portfolioPath}"`);
-  });
-
-  it("SubZeroDev.com's href is escaped on the CV route", () => {
-    const { bodyHtml } = composeCv(full, cv, dirtyOrigin);
-    expect(bodyHtml).toContain(`href="${escapeHtml(dirtyOrigin)}/">SubZeroDev.com</a>`);
-  });
-
-  it("SubZeroDev.com's href is escaped on the portfolio route", () => {
-    const { bodyHtml } = composePortfolio(full, portfolioData, dirtyOrigin);
-    expect(bodyHtml).toContain(`href="${escapeHtml(dirtyOrigin)}/">SubZeroDev.com</a>`);
   });
 });
 
