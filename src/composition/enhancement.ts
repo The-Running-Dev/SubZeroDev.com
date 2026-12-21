@@ -18,7 +18,10 @@
 // `assertStyleAgreement`'s class scan (both read the same raw body text this
 // script travels inside of).
 //
-// Four behaviours, each additive over markup already in the DOM, and each a
+// The script runs at the top of the body: it sets the stored theme and text size at once and does
+// the rest when the document has been parsed (S27).
+//
+// Four further behaviours, each additive over markup already in the DOM, and each a
 // transcription of the imported prototype (`SubZeroDev Landing.dc.html`)
 // rather than an invention of this module. The prototype's nav shows exactly
 // one section at a time by toggling a `view` state; this site does the same,
@@ -27,8 +30,6 @@
 // same-document anchors, nothing here intercepts their click, and the switch
 // holds with this script absent or broken. All four sections are in the
 // response body either way, which is what `V3` asserts:
-//   - each section's heading is moved above its index label, the order the
-//     prototype uses — a reorder of nodes already present, never a rewrite;
 //   - the manifesto's lines are numbered and alternated left/right, and its
 //     closing statement is pulled into a ruled block, as the prototype lays
 //     them out;
@@ -56,6 +57,73 @@ export function enhancementScript(): string {
   "use strict";
   try {
     var doc = document;
+    var root = doc.documentElement;
+
+    // ---- the reader's theme and text size -------------------------------
+    //
+    // Set on the root element now, while the body is still empty, so the
+    // first paint already has them. Storage may be refused; the page is then
+    // dark and standard.
+    var THEMES = ["dark", "light"];
+    var SIZES = ["standard", "large", "small"];
+    function stored(key, allowed) {
+      try {
+        var value = window.localStorage.getItem(key);
+        return allowed.indexOf(value) === -1 ? allowed[0] : value;
+      } catch (refused) {
+        return allowed[0];
+      }
+    }
+    function store(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (refused) {}
+    }
+    var theme = stored("szd-theme", THEMES);
+    var size = stored("szd-text-size", SIZES);
+    root.setAttribute("data-theme", theme);
+    root.setAttribute("data-text-size", size);
+
+    function wireControls() {
+      var themeButton = doc.querySelector('[data-control="theme"]');
+      var sizeButton = doc.querySelector('[data-control="size"]');
+      if (!themeButton || !sizeButton) return;
+      function title(word) {
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      }
+      function next() {
+        return SIZES[(SIZES.indexOf(size) + 1) % SIZES.length];
+      }
+      function paint() {
+        themeButton.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        themeButton.title = title(theme) + " theme";
+        sizeButton.setAttribute("data-size", size);
+        sizeButton.title = "Text size: " + title(size);
+        sizeButton.setAttribute(
+          "aria-label",
+          "Text size: " + title(size) + ". Switch to " + next()
+        );
+      }
+      themeButton.addEventListener("click", function () {
+        theme = theme === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", theme);
+        store("szd-theme", theme);
+        paint();
+      });
+      sizeButton.addEventListener("click", function () {
+        size = next();
+        root.setAttribute("data-text-size", size);
+        store("szd-text-size", size);
+        paint();
+      });
+      paint();
+      themeButton.hidden = false;
+      sizeButton.hidden = false;
+    }
+
+    function enhance() {
+    try {
+    wireControls();
     var page = doc.querySelector(".page");
     if (!page) return;
 
@@ -87,29 +155,14 @@ export function enhancementScript(): string {
       return out;
     }
 
-    // ---- heading above index label, the prototype's section order -------
-
-    var sectionAnchors = ["#effortless-action", "#echo-system", "#contamination", "#testimonials"];
-
-    sectionAnchors.forEach(function (h) {
-      var section = doc.getElementById(h.slice(1));
-      if (!section) return;
-      var heading = section.querySelector("h2");
-      var label = directChildren(section, "P")[0];
-      if (!heading || !label) return;
-      if (heading.compareDocumentPosition(label) & 2) section.insertBefore(heading, label);
-    });
-
     // ---- the manifesto's numbered, alternating lines --------------------
 
     (function layOutManifesto() {
       var section = doc.getElementById("effortless-action");
       if (!section) return;
-      // The index label is the one paragraph the server rendered here that
-      // opens with a two-digit section number; the rest are the manifesto.
-      var paragraphs = directChildren(section, "P").filter(function (p) {
-        return !/^[0-9]{2} \\//.test(p.textContent.trim());
-      });
+      // Every paragraph the server rendered here is the manifesto's; the
+      // section opens with its h2 and has no index label (S26.2).
+      var paragraphs = directChildren(section, "P");
       if (paragraphs.length < 3) return;
 
       var closing = paragraphs.slice(-2);
@@ -118,7 +171,7 @@ export function enhancementScript(): string {
       var list = doc.createElement("div");
       list.style.cssText =
         "display:flex;flex-direction:column;gap:clamp(0.45rem,1vw,0.7rem);" +
-        "margin-top:clamp(0.5rem,1.2vw,0.9rem);padding-right:clamp(1.5rem,8vw,7rem);";
+        "padding-right:clamp(1.5rem,8vw,7rem);";
       section.insertBefore(list, lines[0]);
 
       lines.forEach(function (paragraph, index) {
@@ -137,8 +190,8 @@ export function enhancementScript(): string {
           "font-size:0.72rem;letter-spacing:0.1em;color:var(--rule);";
 
         paragraph.style.cssText =
-          "margin:0;font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.35;" +
-          "letter-spacing:-0.015em;font-weight:500;text-align:" +
+          "margin:0;font-size:1rem;line-height:1.65;" +
+          "text-align:" +
           (toTheLeft ? "left;" : "right;color:var(--fg-muted);");
 
         row.appendChild(num);
@@ -385,8 +438,7 @@ export function enhancementScript(): string {
       searchInput.style.cssText =
         "width:100%;background:transparent;border:1px solid var(--rule);" +
         "border-radius:0.4rem;padding:0.55rem 0.7rem;color:var(--fg);" +
-        "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-        "font-size:0.85rem;letter-spacing:0.04em;";
+        "font-family:var(--font-sans);font-size:0.85rem;";
       controls.appendChild(searchInput);
 
       var chipsWrap = doc.createElement("div");
@@ -473,9 +525,16 @@ export function enhancementScript(): string {
 
       searchInput.addEventListener("input", applyFilter);
     }
+    } catch (err) {
+      /* additive only — a failure here must leave the server-rendered page
+         exactly as it was before this script ran. */
+    }
+    }
+
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", enhance);
+    else enhance();
   } catch (err) {
-    /* additive only — a failure here must leave the server-rendered page
-       exactly as it was before this script ran. */
+    /* additive only, as above */
   }
 })();`;
 }

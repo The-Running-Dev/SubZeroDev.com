@@ -233,7 +233,7 @@ govern.** It supplies four values:
 | local navigation | the apex's four section tabs | The tabs select this document's own sections, and nothing outside this document knows them |
 
 Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
-preset's dark theme, because this site is dark-first and has no light mode.
+preset's dark theme as the default, because this site is dark-first, and gives the light one through two constants of its own (below).
 
 **The ecosystem link row is the one rendered content this site takes from another repository**, and
 it is that exception, rather than the package as code, that the brief amendment is about. The row names
@@ -266,8 +266,8 @@ verbatim, and raw-HTML slots — an aside and a local-navigation replacement —
 exist for consumers whose needs a typed field cannot carry, the Journal's reading controls and its own
 navigation row being the case in hand, and the
 package's guarantees deliberately do not cover them: whatever goes in is the consumer's to escape and
-gate. This site has no colour modes and no interactive controls, and its tabs fit the typed local
-navigation field, so it passes neither, and `X12` asserts that it does not. **One theme token is the exception, on the owner's ruling of 2026-12-21:** the page pads its own column, so the package's inline padding doubled it, and this site passes the preset's `darkTheme` with `spaceInlineInset` set to the constant `"0"`. That keeps every byte of
+gate. Until 2026-12-21 this site passed neither, because it had no colour modes and no interactive controls and its tabs fit the typed local
+navigation field. It now passes one constant of each (`S27`), both from `src/composition/reading-controls.ts`: the Journal's two reading controls, a text-size cycle and a light/dark toggle, in the aside slot, and an `extraCss` carrying the preset's light colours under `:root[data-theme="light"]`, the controls' own styling, and the Journal's look for the local navigation row (monospace capitals). Both are fixed text built at module load with nothing from content, and `X12` asserts that nothing else is passed. **One theme token is the exception, on the owner's ruling of 2026-12-21:** the page pads its own column, so the package's inline padding doubled it, and this site passes the preset's `darkTheme` with `spaceInlineInset` set to the constant `"0"`. That keeps every byte of
 the masthead this site inlines inside the package's own guarantees (`20-contract.md` § `U12`) as well
 as inside this site's gates.
 

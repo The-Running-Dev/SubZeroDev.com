@@ -1,4 +1,4 @@
-// Presentation — the twelve layout primitives (contract's `primitives`).
+// Presentation — the thirteen layout primitives (contract's `primitives`).
 //
 // Every selector in a primitive's `rules` is rooted at that primitive's own
 // `className` (P6/S4.4): a selector that could match without the class
@@ -22,35 +22,40 @@ const className = (value: string): ClassName => value as ClassName;
 export const primitives: PrimitiveSet = {
   page: {
     className: className("page"),
+    // The inline padding is the masthead package's SubZeroDev gutter, which
+    // the Journal uses as its page gutter too; the masthead's own inset is
+    // "0" (X12), so this padding is what places it. Nothing above the
+    // masthead: its own top padding is the only space there, as on the
+    // Journal (S26.4).
+    //
+    // The margin reset is one class of specificity, not a class and a type:
+    // the masthead's meta line and slogan are paragraphs under .page, and the
+    // package's one-class rules for them come later in the stylesheet, so at
+    // equal weight theirs win (S26.7). The outer stack's gap, with the
+    // masthead's own bottom padding and the package's page-heading margin,
+    // puts the section heading as far below the masthead's rule as the
+    // Journal puts its page heading (S26.6).
     rules: `.page {
-  width: min(100%, 1120px);
   min-height: 100vh;
-  margin: 0 auto;
-  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem)
-    clamp(3rem, 6vw, 5rem);
+  margin: 0;
+  padding: 0 1.618rem clamp(3rem, 6vw, 5rem);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   font-family: var(--font-sans);
   font-size: var(--step-0);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .page > .stack {
-  gap: clamp(1.1rem, 2.2vw, 1.9rem);
+  gap: 0.7rem;
 }
 
-.page header {
-  max-width: 880px;
-  justify-content: center;
-  gap: clamp(0.6rem, 1.5vw, 1.1rem);
-}
-
-.page h1,
-.page h2,
-.page h3,
-.page h4,
-.page p {
+.page :where(h1),
+.page :where(h2),
+.page :where(h3),
+.page :where(h4),
+.page :where(p) {
   margin: 0;
 }
 
@@ -64,29 +69,19 @@ export const primitives: PrimitiveSet = {
 
 .page h2 {
   max-width: 56ch;
-  font-size: clamp(1.3rem, 1.7vw, 1.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 .page h3 {
   font-size: clamp(1.15rem, 2vw, 1.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .page h4 {
-  font-size: clamp(1.05rem, 1.6vw, 1.1rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.page header > p:not(.meta) {
-  max-width: 40ch;
-  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-size: 1.1rem;
+  line-height: 1.45;
 }
 
 .page section {
@@ -99,24 +94,26 @@ export const primitives: PrimitiveSet = {
 }
 
 .page footer {
-  max-width: 760px;
-  padding-bottom: var(--space-1);
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.page footer > div {
+  flex-direction: column;
+  align-items: center;
 }
 
 .page footer p {
-  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.page footer p + p {
+  font-size: var(--step--1);
   line-height: 1.4;
 }
 
-@media (max-width: 720px) {
-  .page {
-    padding-top: 2rem;
-  }
-
-  .page > .stack {
-    gap: 1.1rem;
-  }
-}`,
+`,
   },
   stack: {
     className: className("stack"),
@@ -142,6 +139,10 @@ export const primitives: PrimitiveSet = {
 .entry + .entry {
   padding-top: clamp(0.75rem, 1.5vw, 1.1rem);
   border-top: 1px solid var(--rule);
+}
+
+.entry > p:not(.meta) {
+  color: var(--fg-muted);
 }
 
 .entry > h3 {
@@ -310,6 +311,7 @@ export const primitives: PrimitiveSet = {
 .page:has(#contamination.view:target) nav [href="#contamination"],
 .page:has(#testimonials.view:target) nav [href="#testimonials"] {
   color: var(--fg);
+  font-weight: 700;
 }`,
   },
   card: {
@@ -343,6 +345,25 @@ export const primitives: PrimitiveSet = {
 
 .card figcaption {
   margin: 0;
+}`,
+  },
+  "visually-hidden": {
+    className: className("visually-hidden"),
+    // In the accessibility tree, out of the painted page (S26.1): the apex's
+    // h1 repeats the slogan the masthead already paints. Clipped rather than
+    // `display: none` or `visibility: hidden`, both of which would take it
+    // out of the tree too.
+    rules: `.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }`,
   },
 };

@@ -60,14 +60,14 @@ underneath it since; an em dash means the slice's criteria still describe the tr
 | **S1** | Repository scaffold and the content gate | [#7](https://github.com/The-Running-Dev/SubZeroDev.com/pull/7) | `ContentErrorCode` has grown from the thirteen `S1.3` counts against to twenty-eight — five testimonial codes with `S11`, `TestimonialUrlInvalid` with the 2026-08-20 citation ruling, and five CV plus four portfolio codes with `S15` |
 | **S2** | The project inventory | [#8](https://github.com/The-Running-Dev/SubZeroDev.com/pull/8) | The `projects` export this slice's `Touches` names is **gone**: the records moved to `site/projects.json`, reachable only through `projectsDocumentValidator` (2026-08-11, [#83](https://github.com/The-Running-Dev/SubZeroDev.com/pull/83)). `S2.8`'s import check is now over the two document validators, which is `C14` as rewritten 2026-08-20 |
 | **S3** | Outbound link verification | [#10](https://github.com/The-Running-Dev/SubZeroDev.com/pull/10) | `checkLinks` took `readonly ResolvedHome[]` until 2026-08-21 ([`S14`](#s14--the-link-gate-stops-caring-what-a-link-belongs-to)) and now takes `readonly CheckedLink[]`; `LinkCheckResult.target` is a `CheckedLink`. `S3.2`–`S3.6`'s fixtures are asserted against that shape, and a failing target's diagnostic is named by `label` rather than `projectId`. `S3.1`, which exercises `resolvedHomes` alone, is unaffected |
-| **S4** | The visual language and the miss page | [#27](https://github.com/The-Running-Dev/SubZeroDev.com/pull/27) | `PrimitiveName` is closed at **twelve**, not the six `S4.3` counts: `row` and `bar` (2026-08-07), `grid` and `card` (2026-08-08, `S11.3`), `view` (2026-08-10) and `link-current` (2026-08-13). `S4.9`'s single `--font-mono` user is unchanged and is still `meta` |
+| **S4** | The visual language and the miss page | [#27](https://github.com/The-Running-Dev/SubZeroDev.com/pull/27) | `PrimitiveName` is closed at **thirteen**, not the six `S4.3` counts: `row` and `bar` (2026-08-07), `grid` and `card` (2026-08-08, `S11.3`), `view` (2026-08-10), `link-current` (2026-08-13) and `visually-hidden` (2026-12-21, `S26`). `S4.9`'s single `--font-mono` user is unchanged and is still `meta` |
 | **S5** | The apex composition | [#28](https://github.com/The-Running-Dev/SubZeroDev.com/pull/28) | `composeApex` takes `(inventory, testimonials, origin)` since 2026-08-10; `S5.5`–`S5.10` name the two-parameter form. The apex carries four sections rather than the three this slice composed |
 | **S6** | The emitted document | [#30](https://github.com/The-Running-Dev/SubZeroDev.com/pull/30) | The pin `S6.1` names is **`0.4.1`**, not `0.3.0` (2026-08-11), and the default export is a `LandingPageDataConfig` built by `defineLandingPageData`, so `A5`'s refusal is the package loader's rather than Adapter's. `S6.7`'s `projects` import is now the two document validators. `S6.3`'s two-route count went to three under `S11` and is two again. **Its route copy is still placeholder text and now stays that way**: [`S13`](#s13--the-apexs-real-title-and-description) was withdrawn on 2026-08-21 and nothing replaces it |
 | **S7** | The publishable tree | [#31](https://github.com/The-Running-Dev/SubZeroDev.com/pull/31) | — |
 | **S8** | The browser request capture | [#32](https://github.com/The-Running-Dev/SubZeroDev.com/pull/32) | `S8.5` names issue #17; the issue it actually closed is [#16](https://github.com/The-Running-Dev/SubZeroDev.com/issues/16), recorded 2026-08-06. The finding it reports — no automatic `/favicon.ico` request — is unaffected |
 | **S9** | The container image and its in-CI gate | [#34](https://github.com/The-Running-Dev/SubZeroDev.com/pull/34) | — |
 | **S10** | Publication | [#35](https://github.com/The-Running-Dev/SubZeroDev.com/pull/35), [#45](https://github.com/The-Running-Dev/SubZeroDev.com/pull/45) | — |
-| **S11** | The testimonials route | [#66](https://github.com/The-Running-Dev/SubZeroDev.com/pull/66), [#73](https://github.com/The-Running-Dev/SubZeroDev.com/pull/73) | **The route is withdrawn** (2026-08-10, [#77](https://github.com/The-Running-Dev/SubZeroDev.com/pull/77)). `composeTestimonials` is now `renderTestimonials`, composing one section of the apex; `testimonialsPath` and the third route are deleted. `S11.11`'s three route entries are two, and **`S11.15` asserts the opposite of the tree** — `tests/types/route-path.type-check.ts` pins `RoutePath` to two members. `S11.3`'s ten primitives are twelve. Its `Touches` line counts three new error codes where `S11.1` names five. What survives untouched: the collection, `validateTestimonials`, `testimonialTotal`, `grid`, `card`, the escaping and the content-agnosticism suite |
+| **S11** | The testimonials route | [#66](https://github.com/The-Running-Dev/SubZeroDev.com/pull/66), [#73](https://github.com/The-Running-Dev/SubZeroDev.com/pull/73) | **The route is withdrawn** (2026-08-10, [#77](https://github.com/The-Running-Dev/SubZeroDev.com/pull/77)). `composeTestimonials` is now `renderTestimonials`, composing one section of the apex; `testimonialsPath` and the third route are deleted. `S11.11`'s three route entries are two, and **`S11.15` asserts the opposite of the tree** — `tests/types/route-path.type-check.ts` pins `RoutePath` to two members. `S11.3`'s ten primitives are thirteen. Its `Touches` line counts three new error codes where `S11.1` names five. What survives untouched: the collection, `validateTestimonials`, `testimonialTotal`, `grid`, `card`, the escaping and the content-agnosticism suite |
 | **S12** | The inline enhancement script | [#76](https://github.com/The-Running-Dev/SubZeroDev.com/pull/76) | **The fold went with the route** (2026-08-10, [#77](https://github.com/The-Running-Dev/SubZeroDev.com/pull/77)): `foldRoutes` is deleted and `enhancementScript()` is emitted into one apex body, not two folded ones, so `S12.3`'s three emitted documents are two. The view switch `S12.6` names was removed with it and then **restored** as the `view` primitive's `:target` rules ([#79](https://github.com/The-Running-Dev/SubZeroDev.com/pull/79), adjudicated 2026-08-20), guarded by `tests/build/section-layout.test.ts` rather than by `:has()`. The search box, stage chips, detail overlay, manifesto layout and every criterion from `S12.7` to `S12.10` survive as written |
 | **S14** | The link gate stops caring what a link belongs to | [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) | `checkedLinks` took `inventory` alone as this slice shipped it and takes `(inventory, cv)` since `S15` ([`S15.14`](#s15--the-cv-and-portfolio-content-documents)), so `S14.3` through `S14.6` name the one-parameter form. **`S14.6`'s shard does not pass the derivation unmodified**: `S15` added a `.filter()` removing `https://derivco.com`, accepted in session and recorded nowhere, so `C17` is breached in the tree until [`S19`](#s19--the-link-gates-exemptions-become-a-reviewed-list) lands. `S14.7`'s single-caller clause and `S14.8`'s index edit are unaffected |
 | **S15** | The CV and portfolio content documents | [#92](https://github.com/The-Running-Dev/SubZeroDev.com/pull/92) | `S15.9`'s brand holds and the shape behind it does not: a `/cr` pass inside this slice ([`e0f7c8d`](https://github.com/The-Running-Dev/SubZeroDev.com/commit/e0f7c8d)) retyped every list on `CvDocument` and `PortfolioDocument` to a plain array, so `CvData` and `PortfolioData` promise nothing about emptiness where [`20-contract.md`](20-contract.md) declares non-empty tuples — [`S20`](#s20--the-cv-and-portfolio-shapes-stop-promising-less-than-they-enforce) restores it. `S15.2` has no assertion of its own — nothing reads the committed `site/sources.public.yml` — and `S15.12` was ruled on 2026-08-21 to cover the substance. `S15.14`'s closing claim is qualified by the `.filter()` `S14`'s row names |
@@ -848,7 +848,10 @@ it carries the amendment's least-proven mechanism, a document that is required t
 request, and because neither route can be withdrawn until something answers its path. `S23` also
 waits on something outside this repository: the masthead package's first published release
 (`U12`). `S24` was added 2026-12-21 for a gap `S23` left, and `S25` the same day for the masthead audit the
-package released in 0.0.4. The next allocated slice is `S26`.
+package released in 0.0.4. `S26` and `S27` were added the same day for the owner's ask that the apex's
+header and spacing match the Journal's; `S26` changes no contract surface but the primitive set, and
+`S27` carries its own contract amendments ([`90-decisions.md`](90-decisions.md), 2026-12-21). `S28` followed the
+same day, for the owner's ask that the apex's type match the Journal's. The next allocated slice is `S29`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1012,16 +1015,16 @@ in its own repository and is not a slice of this one.
 Acceptance:
   - S23.1 **The slice's first act is a check, not code.** The published release's exports are compared with the `U12` scaffold and its eight numbered obligations. Each of the eight is reported by number in the pull request, with what verified it. Any difference stops the slice: per `U12`, *"a published surface that differs from it is a contract amendment for this site rather than something an implementing slice reconciles quietly."*
   - S23.2 `package.json` pins `subzerodev-platform-ui-masthead` to an exact version, with no range operator. `npm ci` on a clean checkout installs that version and nothing else for it. `package-lock.json` carries no `react` or `react-dom` entry, which shows the React wrapper's export path brought no React into this build (`U12`, obligation 7).
-  - S23.3 The emitted apex carries exactly one masthead, from `renderMasthead` called with `brand: { text: "SubZeroDev", href: "./" }`, a meta line whose year is `sinceYear(inventory)`, `primarySlogan`, the four section tabs as `localNav` in section order, the preset's `ecosystem` with `current: true` on the entries whose `href` has `origin` as its origin and on no other, the preset's `ecosystemLabel` as `labels.ecosystem`, and the preset's `darkTheme` with `spaceInlineInset` set to `"0"` as `theme` — the value `apexMastheadInput(inventory, origin)` returns (`X12`). Asserted by comparing the apex body's leading markup with the package's output for the same input. A fixture inventory with a different earliest year changes the meta line, which shows the year is derived and not typed (`X1`).
+  - S23.3 The emitted apex carries exactly one masthead, from `renderMasthead` called with `brand: { text: "SubZeroDev", href: "./" }`, a meta line whose year is `sinceYear(inventory)`, `primarySlogan`, the four section tabs as `localNav` in section order, the preset's `ecosystem` with `current: true` on the entries whose `href` has `origin` as its origin and on no other, the preset's `ecosystemLabel` as `labels.ecosystem`, and the preset's `darkTheme` with `spaceInlineInset` set to `"0"` as `theme` — the value `apexMastheadInput(inventory, origin)` returns (`X12`). Asserted by comparing the apex body's leading markup with the package's output for the same input. A fixture inventory with a different earliest year changes the meta line, which shows the year is derived and not typed (`X1`). **Superseded in part 2026-12-21 by [`S27`](#s27--the-apex-has-a-light-theme-and-a-text-size-control):** the value now also carries `slots.asideHtml` and `extraCss` (`S27.8`), and the body opens with the enhancement script, then the masthead (`S27.10`).
   - S23.4 In the masthead's ecosystem row exactly one entry carries `aria-current="page"`, and it is the entry whose `href` has this site's origin. The footer's outbound row carries the preset's entries in order, each through `link`, the same entry marked current through `link-current` and `aria-current="page"` and no other, then a `Projects` link to `sourceUrl`; it carries no class with the package's prefix. A fixture `origin` that matches no preset entry makes the assertion fail, which shows the flag is computed rather than assumed.
-  - S23.5 Every class in the masthead HTML and the ecosystem row begins with the package's fixed prefix, and no primitive's `className` does (`X12`). `assertStyleAgreement` returns `{ ok: true }` for the apex (`X4`). The apex's stylesheet is `stylesheetFor(body)` followed by the package's `css` verbatim (`P6`), and it contains no `</style` sequence in any case (`P5`).
+  - S23.5 Every class in the masthead HTML and the ecosystem row begins with the package's fixed prefix, and no primitive's `className` does (`X12`). `assertStyleAgreement` returns `{ ok: true }` for the apex (`X4`). The apex's stylesheet is `stylesheetFor(body)` followed by the package's `css` verbatim (`P6`), and it contains no `</style` sequence in any case (`P5`). **Superseded in part 2026-12-21 by [`S27`](#s27--the-apex-has-a-light-theme-and-a-text-size-control):** the classes this site adds inside the masthead through the aside slot, `reading-controls` and `reading-controls-size`, do not begin with the prefix (`S27.8`).
   - S23.6 A brand and a slogan carrying `<`, `>`, `&`, `"` and `'`, passed through the package, reach the masthead HTML with none of them unescaped (`X5`). The test is written so that a package release that stopped escaping fails it.
   - S23.7 The emitted apex still passes `assertSelfContained`, its browser capture still records no request beyond the navigation document (`V2`), and every manifesto sentence and project name still appears with scripting never executed (`V3`). The miss document and both redirect documents carry no masthead markup.
   - S23.8 `checkedLinks(inventory)` carries one `CheckedLink` per entry of the preset's `ecosystem` list, labelled with the entry's `label`, read from the same export the masthead is rendered from. Every `href` in the emitted masthead and footer rows that is an HTTP address is a member of `checkedLinks` or of `linkCheckExemptions` (`C17`, subset direction).
-  - S23.9 The import graph test asserts that Composition imports exactly `renderMasthead`, `defineTheme`, `pageHeadingClass` and the package's types from the core entry point and exactly `ecosystem`, `ecosystemLabel` and `darkTheme` from the preset entry point (`X2`), that nothing imports the React wrapper's entry point, that Content imports exactly `ecosystem` from the preset entry point, and that Adapter imports nothing from the package (`A3`).
+  - S23.9 The import graph test asserts that Composition imports exactly `renderMasthead`, `defineTheme`, `pageHeadingClass` and the package's types from the core entry point and exactly `ecosystem`, `ecosystemLabel` and `darkTheme` from the preset entry point (`X2`), that nothing imports the React wrapper's entry point, that Content imports exactly `ecosystem` from the preset entry point, and that Adapter imports nothing from the package (`A3`). **Superseded in part 2026-12-21 by [`S27`](#s27--the-apex-has-a-light-theme-and-a-text-size-control):** the preset entry point also supplies `lightTheme` (`S27.8`).
   - S23.10 `src/composition/header.ts` does not exist, and no file under `src/` names `homeOf`, `renderOutbound`, `renderHeader` or `ownRoutePaths`. The inventory's `publishing` record still appears in the apex's ecosystem list, which is the apex's own grouping of projects and not the masthead row.
   - S23.11 The `U12` scaffold in `20-contract.md` is replaced by a pointer to the pinned release's exports, in this slice's pull request. The pull request states that `P2`–`P4` are not checked over the package's output by any gate (`U9`), so contrast, motion and keyboard order are reviewed by hand on this bump.
-  - S23.12 `apexMastheadInput` sets no `extraCss` and no `slots` (`X12`, owner's ruling of 2026-12-20). Asserted on the value it returns, not inferred from the output. Added 2026-12-20.
+  - S23.12 `apexMastheadInput` sets no `extraCss` and no `slots` (`X12`, owner's ruling of 2026-12-20). Asserted on the value it returns, not inferred from the output. Added 2026-12-20. **Superseded in part 2026-12-21 by [`S27`](#s27--the-apex-has-a-light-theme-and-a-text-size-control):** withdrawn: `apexMastheadInput` sets `extraCss` and `slots.asideHtml`, each a fixed constant, and no other slot (`S27.8`).
   - S23.13 A test in the `typecheck-and-test` stage asserts `renderMasthead(apexMastheadInput(inventory, origin))` is `ok: true` over the committed inventory, Adapter's origin and the pinned package, and on failure its message lists every error's `code` and `path` (`X13`). Verified by a fixture preset carrying two entries at this site's origin, which turns it red with `current-not-unique`. `composeApex` throws on an error result, and a test asserts the thrown message names the same codes and paths. Added 2026-12-20.
 
 Out of scope: Changing the package. A defect in its output is fixed by a package release and a pin
@@ -1053,6 +1056,11 @@ Acceptance:
 Out of scope: A package option that renders the brand as a heading. The accessibility audit over the
 built page, which is `U9`'s and stays under [`## Blocked`](#blocked).
 
+**Amended 2026-12-21 by [`S26`](#s26--the-apexs-header-and-spacing-match-the-journal).** The `h1` is
+kept, with the same text and position, and is made visually hidden, so the slogan is painted once, in
+the masthead. `S24.1` to `S24.4` hold unchanged; what this slice's decision entry said about the
+slogan appearing twice is what changed.
+
 ---
 
 ## S25 — The masthead's contrast, motion and keyboard order are checked on every build
@@ -1071,7 +1079,7 @@ Depends on: S23, S24.
 
 Acceptance:
   - S25.1 `package.json` pins `subzerodev-platform-ui-masthead` at exactly 0.0.4 and `axe-core` at exactly the version the package's own tests run against, and the lockfile resolves both exactly.
-  - S25.2 On the built apex, served the way the other browser tests in the build shard serve it, `auditMasthead(page)` returns `ok: true`. No `themes` option is passed, because this site ships one theme and does not respond to `prefers-color-scheme`.
+  - S25.2 On the built apex, served the way the other browser tests in the build shard serve it, `auditMasthead(page)` returns `ok: true`. No `themes` option is passed, because this site ships one theme and does not respond to `prefers-color-scheme`. **Superseded in part 2026-12-21 by [`S27`](#s27--the-apex-has-a-light-theme-and-a-text-size-control):** the test runs the audit over both themes, each applied by setting `data-theme` (`S27.5`).
   - S25.3 The passing report shows the checks ran over something: `h1Count` is 1, `links` is above zero, and `contrastIncomplete` is zero, so no masthead element needs a hand review of contrast.
   - S25.4 The gate can fail on this page: with a low-contrast rule injected over the masthead the result carries `contrast`, and with a `transform` transition injected on its links it carries `motion`. Removing the apex's `h1` turns S25.2 red with `h1-count`; verified once by doing it.
   - S25.5 Nothing in `src` or Adapter imports the package's `audit` entry point.
@@ -1081,6 +1089,116 @@ Out of scope: Checks over the page body outside the masthead, and `P2`(b) anywhe
 under [`## Blocked`](#blocked) (owner's choice, 2026-12-21). A `VerificationErrorCode` or a function
 in Verification's public surface for the audit: it is the package's code, called from a test. Adding
 the audit to the Journal or the Portfolio site.
+
+---
+
+## S26 — The apex's header and spacing match the Journal
+
+Delivers: A reader moving between the apex and the Journal sees the same masthead in the same place
+— flush to the same narrow gutter, with no band of space above it — and the same distance from the
+masthead to the page's heading. The slogan "Well… Why not?" is shown once, under the brand, and each
+section shows its name once, as its heading. Before, the apex sat in a centred column about four
+times further in than the Journal, with extra space above the masthead, the slogan repeated as a
+large heading and every section name repeated as an `01 / …` label.
+
+Touches: Presentation — `src/presentation/primitives.ts`: `page` drops its column width, its top
+padding and its rules for a bare `header` and for `h2` sizing, and pads its inline sides with the
+preset's gutter; a thirteenth primitive, `visually-hidden`. `src/presentation/stylesheet.ts`: the
+token block's root rule sets the root font size to `112.5%`. Composition — `src/composition/apex.ts`:
+the `h1` carries `visually-hidden`, and the sections lose their index labels;
+`src/composition/enhancement.ts` loses the heading-above-label reorder that only those labels needed.
+Contract — `PrimitiveName` closed at thirteen, and the token block's root rule, in `20-contract.md`.
+Tests — the composition, presentation and build-shard tests that name either.
+
+Depends on: S24, S25.
+
+Acceptance:
+  - S26.1 The apex's `h1` carries the `visually-hidden` class and nothing else changes about it: `S24.1` to `S24.3` hold. In a browser its box is at most 1px each way, it is not `display: none`, `visibility: hidden` or `aria-hidden`, and `auditMasthead` still reports `h1Count` 1.
+  - S26.2 No section of the apex carries an `NN / Name` index label: each `view` section's first child is its `h2`. The enhancement script no longer moves a heading above a label.
+  - S26.3 In a browser, every section `h2`'s computed `font-size`, `font-family` and `line-height` are the ones the package's `pageHeadingClass` rule gives it; no rule of this site's sets them.
+  - S26.4 In a browser at 1640px and 390px wide, the masthead's brand, its rule's left end and the visible section's `h2` all start at the same x, which is `1.618rem` of the root font size; the rule's right end is the same distance from the viewport's right edge; and the masthead's top edge is at y 0.
+  - S26.5 The root font size is `112.5%`, 18px at the browser default, the Journal's size; the token block's root rule sets it and nothing else does. The token block's `body` rule zeroes the body's margin.
+  - S26.6 In a browser at 1640px and 390px wide, the distance from the bottom of the masthead's rule to the top of the visible section's `h2` box, and from the bottom of that `h2` box to the top of the next visible block, are each within 4px of the Journal home page's distances from its masthead rule to its `h1` and from that `h1` to its next block, measured the same way. The Journal's figures and the apex's at both widths are in the pull request; the build-shard test asserts the apex's against the Journal's figures recorded there, with the same tolerance.
+  - S26.7 The `page` primitive has no selector whose subject is a bare `header` element, and none of its rules outranks the package's own rule for an element inside `.mh-masthead`: in a browser, the meta line's and the slogan's computed top margins are the package's `.25rem`, and the section `h2`'s is the package's `--mh-space-gap`.
+  - S26.8 `PrimitiveName` has thirteen members, and `assertStyleAgreement` returns `{ ok: true }` for the apex and the miss document; the miss document's `h1` is still visible.
+
+Out of scope: The light theme and the text-size control, which are [`S27`](#s27--the-apex-has-a-light-theme-and-a-text-size-control).
+The manifesto's alternating left-and-right lines. The body font: the Journal sets Verdana for prose
+and this site sets `--font-sans`; only the headings, through the package's token, now match. Any
+change to the masthead package or to `X12`: the inset stays `"0"` and the page pads its own sides.
+**The body-font and manifesto-line exclusions were lifted the same day by [`S28`](#s28--the-apexs-type-matches-the-journals)**, on the owner's ask that the apex look as much like the Journal as it can; the layout of the alternating lines is unchanged.
+
+---
+
+## S27 — The apex has a light theme and a text-size control
+
+Delivers: A reader on the apex can switch between dark and light and between small, standard and
+large text with the same two controls the Journal has, in the same corner of the masthead, and the
+choice is kept on their next visit to the apex. A reader with scripting off gets the dark page at
+standard size and no controls that do nothing.
+
+Touches: Contract — `X12` admits `slots.asideHtml`, carrying the two controls, and `extraCss`,
+carrying the controls' styling, the preset's `lightTheme` colours under `:root[data-theme="light"]` and
+the Journal's look for the local navigation row, and names the two classes the slot adds; `X2` admits
+`lightTheme`; `X10`'s one script moves to the start of the body, restores the two stored preferences
+onto the root element before the page paints, and reveals and wires the controls once the document has
+been parsed; the token block gains the light rule and the two non-default text sizes; `view`'s five
+nav-colouring rules gain `font-weight: 700`; `10-design.md`'s "no colour modes and no interactive
+controls" sentence goes; `S23.3`, `S23.5`, `S23.9`, `S23.12` and `S25.2` carry supersession notes.
+`PrimitiveName` stays at thirteen. Presentation — `src/presentation/palette.ts` (`lightPalette`),
+`stylesheet.ts`, `primitives.ts`. Composition — `src/composition/reading-controls.ts` (new), `apex.ts`,
+`enhancement.ts`. Tests — the composition, presentation and build-shard tests that name any of these.
+
+Depends on: S26.
+
+Acceptance:
+  - S27.1 With scripting never executed, the apex is dark, its root font size is `112.5%`, and both controls carry the `hidden` attribute.
+  - S27.2 The theme control is a `button` whose accessible name states the current theme and whose `aria-pressed` is true in dark; pressing it sets `data-theme` on the root element to the other theme and stores the choice under `szd-theme`. After a reload, the stored theme is on the root element before the first paint: the first screenshot taken after navigation already shows the stored background.
+  - S27.3 The text-size control is a `button` whose accessible name states the current size and the next; pressing it cycles standard, large, small, and sets the root font size to `112.5%`, `125%` and `100%` respectively through a root attribute, and stores the choice under `szd-text-size`, which is restored before the first paint as in `S27.2`.
+  - S27.4 The light palette's five colours are the preset `lightTheme`'s; `palette.ts` is still the only file with a six-digit hex literal; text, muted text and link colours each reach at least 4.5:1 against the light background, computed in a test.
+  - S27.5 `auditMasthead` returns `ok: true` over both themes, each applied by setting `data-theme`.
+  - S27.6 The enhancement script still initiates no request (`S12.5`'s capture still sees one), the apex still carries exactly two script elements, and an exception in it leaves the dark, standard page.
+  - S27.7 Neither control animates position under `prefers-reduced-motion: reduce`, and both are reached by Tab, in masthead order, with a visible focus outline.
+  - S27.8 `apexMastheadInput` sets `slots.asideHtml` and `extraCss`, each equal to the constant exported by `src/composition/reading-controls.ts`, and no other slot. The slot's markup carries no `src`, no event-handler attribute and no `script` element; the CSS contains no `url(`, no `@import` and no `</style` in any case. Every class in the masthead's markup begins with the package's prefix or is `reading-controls` or `reading-controls-size`, and no primitive's `className` is any of these. `renderMasthead` over that input returns `ok: true` (`X13`). Composition imports `lightTheme` from the preset entry point and nothing further (`X2`).
+  - S27.9 In a browser, the local navigation row's links compute to the monospace face, `text-transform: uppercase` and a `letter-spacing` of `0.1em`, as the Journal's do, in light as well as dark; the current section's link is weight 700.
+  - S27.10 The enhancement script is the first element of the apex body and the structured-data block the last. Loaded with scripting executed, the behaviours that existed before this slice (`S12`'s stage filtering and detail overlay, and the tab switch) still work: the existing `tests/build/enhancement.test.ts` passes unmodified apart from any selector that named the body's last element.
+  - S27.11 In dark, the masthead's rule computes to a light grey within 20 per channel of the Journal's `rgb(190, 195, 201)`, and in light it is not the page's rule colour: the rule is the page text colour mixed toward the background, not the `--rule` token, which stays the quiet divider elsewhere.
+
+Out of scope: Following `prefers-color-scheme` when nothing is stored; the Journal starts dark
+regardless, and so does this site. Sharing the choice with the Journal, which is another origin. The
+Journal's focus-mode control, which has no use on a page without side columns.
+
+
+---
+
+## S28 — The apex's type matches the Journal's
+
+Delivers: A reader moving between the apex and the Journal sees the same typeface, the same prose
+size and spacing, the same weight and tightness in page headings, and the same centred footer, so the
+two read as one site. The apex's own components (the manifesto's alternating lines, the stage
+filter chips, the testimonial cards) keep their layout, which has no Journal counterpart.
+
+Touches: Presentation — `src/presentation/stylesheet.ts`: `--font-sans` becomes `Verdana, Geneva,
+sans-serif`. `src/presentation/primitives.ts`: `page`'s line height `1.65`, `h2` at weight 800 and
+`-0.025em`, `h3` and `h4` adjusted, the footer a centred column with its quote at `1rem` and its
+links at `--step--1`, and an `entry`'s text other than its meta line muted. Composition —
+`src/composition/enhancement.ts`: the manifesto lines at `1rem` on `1.65` in normal weight, and the
+stage filter's search box in `--font-sans`. `src/composition/reading-controls.ts`: the size button at
+the Journal's size. Contract — the `--font-sans` ruling of 2026-08-07 is superseded in
+`90-decisions.md`; `20-contract.md` describes the token as a stack of locally-resolved faces, which
+still holds. Tests — the build-shard test for this slice.
+
+Depends on: S26, S27.
+
+Acceptance:
+  - S28.1 In a browser, prose, section headings and the footer quote compute to `Verdana, Geneva, sans-serif`, the Journal's face; no webfont is referenced (`P1`).
+  - S28.2 A project entry's description computes to 18px on a 29.7px line, weight 400, in the muted text colour `rgb(154, 152, 159)` in dark — the Journal's prose, measured on its home page 2026-12-21.
+  - S28.3 A section `h2` computes to weight 800 and a letter-spacing of `-0.025em`, as the Journal's page heading does; its size, face and line height are still the package's (`S26.3`).
+  - S28.4 The footer's text is centred and its box is wider than 80% of the viewport, at 1640px and at 390px.
+  - S28.5 The text-size button is within 1.5px of the Journal's 44.7 by 45.6px at both widths.
+  - S28.6 The test is demonstrated red, at both widths, by reverting `--font-sans` to the Inter stack (S28.1) and by removing the `h2` letter-spacing (S28.3); S28.2, S28.4 and S28.5 are not individually demonstrated.
+
+Out of scope: The manifesto's alternating layout, the stage filter chips and the testimonial cards, which have no Journal counterpart. The Journal's own search box and its blog-list layout. Self-hosting any face (`P1`).
 
 ---
 

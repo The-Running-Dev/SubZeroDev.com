@@ -1,20 +1,20 @@
 // Presentation — the per-route stylesheet (contract's `stylesheetFor`).
 //
 // The token block is fixed text, built from `palette` rather than a second
-// copy of its values. The twelve primitives are appended only when their class
+// copy of its values. The thirteen primitives are appended only when their class
 // is present in `body` — the referenced set is observed, not declared — in
 // `PrimitiveName` declaration order (P6). That is what leaves
 // `assertStyleAgreement`'s `ClassWithoutRule` half checkable against markup
 // Composition wrote by hand, and makes `SelectorWithoutUser` structurally
 // true over the primitives.
 
-import { palette } from "./palette";
+import { lightPalette, palette } from "./palette";
 import { primitives } from "./primitives";
 import type { BodyHtml, StylesheetText } from "./types";
 
 function tokenBlock(): string {
   return `:root {
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: Verdana, Geneva, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
   --step--1: 0.8rem;
   --step-0: 1rem;
@@ -37,6 +37,28 @@ function tokenBlock(): string {
 :root {
   background-color: var(--bg);
   color: var(--fg);
+  font-size: 112.5%;
+}
+
+:root[data-text-size="large"] {
+  font-size: 125%;
+}
+
+:root[data-text-size="small"] {
+  font-size: 100%;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: ${lightPalette.bg};
+  --fg: ${lightPalette.fg};
+  --fg-muted: ${lightPalette["fg-muted"]};
+  --rule: ${lightPalette.rule};
+  --link: ${lightPalette.link};
+}
+
+body {
+  margin: 0;
 }`;
 }
 

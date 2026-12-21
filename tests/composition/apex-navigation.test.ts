@@ -41,7 +41,9 @@ const masthead = mastheadOf(apexMastheadInput(full, TEST_ORIGIN));
 
 describe("S23.3 — the apex carries exactly one masthead, from renderMasthead over apexMastheadInput", () => {
   it("the body opens with the package's output for the same input", () => {
-    expect(bodyHtml.startsWith(`<div class="${primitives.page.className}"><div class="${primitives.stack.className}">${masthead.html}`)).toBe(true);
+// The one script comes first (S27.2), then the page.
+    expect(bodyHtml.startsWith("<script>")).toBe(true);
+    expect(bodyHtml).toContain(`</script><div class="${primitives.page.className}"><div class="${primitives.stack.className}">${masthead.html}`);
     expect(bodyHtml.split('<header class="mh-masthead"').length - 1).toBe(1);
   });
 
@@ -78,11 +80,12 @@ describe("the masthead carries no inline inset of its own (X12)", () => {
   });
 });
 
-describe("S23.12 — apexMastheadInput sets no extraCss and no slots", () => {
-  it("asserted on the returned value, not inferred from the output", () => {
+describe("S27 / X12 — the masthead carries this site's row styling and the two reading controls", () => {
+  it("passes extraCss and the aside slot alone", () => {
     const input = apexMastheadInput(full, TEST_ORIGIN);
-    expect("extraCss" in input).toBe(false);
-    expect("slots" in input).toBe(false);
+    expect(input.extraCss).toContain(".mh-local .mh-link");
+    expect(Object.keys(input.slots ?? {})).toEqual(["asideHtml"]);
+    expect(input.slots?.asideHtml?.match(/<button [^>]* hidden>/g)).toHaveLength(2);
   });
 });
 
@@ -118,8 +121,8 @@ describe("S23.5 — class prefix, style agreement and stylesheet shape", () => {
   it("every class in the masthead begins with mh-, and no primitive's does", () => {
     const classes = [...masthead.html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1]!.split(/\s+/));
     expect(classes.length).toBeGreaterThan(0);
-    for (const c of classes) expect(c.startsWith("mh-")).toBe(true);
-    for (const p of Object.values(primitives)) expect(p.className.startsWith("mh-")).toBe(false);
+    for (const c of classes) expect(c.startsWith("mh-") || c.startsWith("reading-controls")).toBe(true);
+    for (const p of Object.values(primitives)) expect(p.className.startsWith("mh-") || p.className.startsWith("reading-controls")).toBe(false);
   });
 
   it("assertStyleAgreement is ok for the apex (X4)", () => {
@@ -206,7 +209,8 @@ describe("S24 — the apex has exactly one h1", () => {
   it("has exactly one non-empty h1, outside the masthead, carrying the slogan", () => {
     const h1s = headings.filter((m) => m[1] === "1");
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]![0]).toBe(`<h1>${primarySlogan}</h1>`);
+    // Visually hidden since S26.1; the element, its text and its position are S24's.
+    expect(h1s[0]![0]).toBe(`<h1 class="visually-hidden">${primarySlogan}</h1>`);
     expect(masthead.html).not.toMatch(/<h[1-6][\s>]/);
   });
 
@@ -216,5 +220,26 @@ describe("S24 — the apex has exactly one h1", () => {
       expect(level).toBeLessThanOrEqual(prev + 1);
       return level;
     }, 0);
+  });
+});
+
+describe("S26 — the apex paints each name once", () => {
+  it("S26.1 — the h1 carries the visually-hidden primitive's class and no other", () => {
+    const h1 = bodyHtml.match(/<h1([^>]*)>/)!;
+    expect(h1[1]).toBe(' class="visually-hidden"');
+  });
+
+  it("S26.2 — every view section opens with its h2 and carries no NN / Name label", () => {
+    const sections = [...bodyHtml.matchAll(/<div class="stack view" id="([^"]+)">(<[^>]+>)/g)];
+    expect(sections.map((m) => m[1])).toEqual([
+      "effortless-action",
+      "echo-system",
+      "contamination",
+      "testimonials",
+    ]);
+    for (const [, , firstChild] of sections) {
+      expect(firstChild).toMatch(/^<h2[\s>]/);
+    }
+    expect(bodyHtml).not.toMatch(/>\s*0[1-9] \/ /);
   });
 });

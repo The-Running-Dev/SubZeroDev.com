@@ -42,6 +42,7 @@ import type { BodyHtml, StylesheetText } from "../presentation";
 import { enhancementScript } from "./enhancement";
 import { escapeHtml } from "./escape-html";
 import { organizationJsonLd } from "./json-ld";
+import { mastheadExtraCss, readingControlsHtml } from "./reading-controls";
 import { renderTestimonials, testimonialsHeading } from "./testimonials";
 import type { ComposedRoute } from "./types";
 
@@ -57,38 +58,33 @@ const organizationName = "SubZeroDev (placeholder name — replace before public
 const organizationDescription =
   "Placeholder description for the SubZeroDev organisation — replace before publication.";
 
-// A section's anchor, its `meta` index label and its heading, in one place.
-// The header nav links to the same three headings, and a second copy of the
-// heading text is a promise the nav and the h2 will drift. `navLabel` is the
-// one deliberate exception: the testimonials section's own heading is the
-// long joke sentence, and the nav needs a short tab-shaped label distinct
-// from it, exactly as the imported prototype (`SubZeroDev Landing.dc.html`)
-// gives it a "Testimonials" tab pointing at a different heading string.
-// `label` is absent for testimonials alone: the prototype gives the other
-// three an `NN / Name` index line under the heading and gives that one only
-// its count line, which is what every screenshot of the tab shows.
+// A section's anchor and its heading, in one place. The masthead's local nav
+// links to the same headings, and a second copy of the heading text is a
+// promise the nav and the h2 will drift. `navLabel` is the one deliberate
+// exception: the testimonials section's own heading is the long joke
+// sentence, and the nav needs a short tab-shaped label distinct from it,
+// exactly as the imported prototype (`SubZeroDev Landing.dc.html`) gives it a
+// "Testimonials" tab pointing at a different heading string. The prototype's
+// `NN / Name` index line under each heading went on 2026-12-21 (S26.2): it
+// painted the section's name a second time.
 type Section = {
   readonly anchor: string;
-  readonly label?: string;
   readonly heading: string;
   readonly navLabel?: string;
 };
 
 const manifestoSection: Section = {
   anchor: "effortless-action",
-  label: "01 / Effortless Action",
   heading: "Effortless Action",
 };
 
 const ecosystemSection: Section = {
   anchor: "echo-system",
-  label: "02 / The Ecosystem",
   heading: "The Echo System",
 };
 
 const contaminationSection: Section = {
   anchor: "contamination",
-  label: "03 / Contamination",
   heading: "Contamination",
 };
 
@@ -125,17 +121,12 @@ const manifestoParagraphs: readonly string[] = [
   "The absence of a plan is the plan.",
 ];
 
-// Opens a top-level section: the anchor the nav targets, the index label and
-// the heading, all from the one `Section` record.
+// Opens a top-level section: the anchor the nav targets and the heading, both
+// from the one `Section` record. The heading's size, face and line height are
+// the package's page-heading rule's (S26.3), the same as the Journal's.
 function openSection(section: Section): string {
-  const label =
-    section.label === undefined
-      ? ""
-      : `<p class="${primitives.meta.className}">${section.label}</p>`;
-
   return [
     `<div class="${primitives.stack.className} ${primitives.view.className}" id="${section.anchor}">`,
-    label,
     `<h2 class="${pageHeadingClass}">${section.heading}</h2>`,
   ].join("");
 }
@@ -258,7 +249,7 @@ function originOf(href: string): string {
 }
 
 // The masthead input (X12): this site's four values plus the preset's list, label and dark theme.
-// Sets no `extraCss` and no `slots`. Exported so X13's test validates exactly the value the page is
+// `extraCss` and `slots` carry the Journal's row styling and reading controls (S27). Exported so X13's test validates exactly the value the page is
 // rendered from. The package receives only the derived meta line, never an `Inventory` (X1).
 export function apexMastheadInput(inventory: Inventory, origin: string): MastheadInput {
   const here = origin.replace(/\/+$/, "");
@@ -272,6 +263,8 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
     ),
     labels: { ecosystem: ecosystemLabel },
     theme: apexTheme,
+    extraCss: mastheadExtraCss,
+    slots: { asideHtml: readingControlsHtml },
   };
 }
 
@@ -305,15 +298,18 @@ export function composeApex(
   }
 
   const bodyHtml = [
+    // First in the body, so the stored theme and size are set before anything paints (S27.2).
+    ENHANCEMENT_SCRIPT_TAG,
     `<div class="${primitives.page.className}">`,
     `<div class="${primitives.stack.className}">`,
     // The package's masthead closes with its own rule.
     masthead.value.html,
     // The page's one `h1` (S24). The package's brand is a link, not a heading, so the page
-    // owns its level; the sections below it are `h2`.
-    `<h1>${primarySlogan}</h1>`,
+    // owns its level; the sections below it are `h2`. Visually hidden (S26.1): the masthead
+    // already paints the same text as its slogan.
+    `<h1 class="${primitives["visually-hidden"].className}">${primarySlogan}</h1>`,
     // The four sections are siblings of the outer stack, in their own
-    // numbered order — 01 through 04 — rather than sharing a `row`. Which one
+    // order — the masthead's tab order — rather than sharing a `row`. Which one
     // is shown is Presentation's `view` primitive, in CSS (`X9`); this
     // composition writes the class and states nothing about the outcome.
     // The `row` went on 2026-08-10, in the two-day window between the fold's
@@ -334,7 +330,6 @@ export function composeApex(
     `</div>`,
     `</div>`,
     `<script type="application/ld+json">${organizationJsonLd(organizationName, organizationDescription, origin)}</script>`,
-    ENHANCEMENT_SCRIPT_TAG,
   ].join("") as BodyHtml;
 
   return {

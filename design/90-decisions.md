@@ -68,11 +68,52 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   check settles `U12`). `/track` opens their issues, and this item comes out when it does. Until then
   this is the carrier `agent.md` § *Drift* requires for an amendment with no tracked item.
 
-- **`S24` and `S25` have no tracker items yet.** Staged 2026-12-21. Both were added to `30-slices.md`
-  and implemented in the same day's pull requests. `/track` opens their issues, and this item comes
-  out when it does.
+- **`S24` to `S27` have no tracker items yet.** Staged 2026-12-21. All four were added to
+  `30-slices.md` the same day; `S24` and `S25` were implemented in that day's pull requests, `S26` is
+  implemented in the pull request that adds it, and `S27` follows in its own. `/track` opens their
+  issues, and this item comes out when it does.
 
 ---
+
+### 2026-12-21 — The apex's body type matches the Journal's, superseding the Inter ruling
+Context: after `S26` and `S27` the owner asked for the apex to look as much like the Journal as it can, "the font, the spacing, everything". A computed-style comparison of the live Journal and the built apex at 1640px and 390px, in both themes, found the masthead the same and the body different: the Journal is Verdana throughout, with 18px prose on a 29.7px line in normal weight and muted colour, and page headings at weight 800 and `-0.025em`; the apex's prose, subheadings and footer were Inter at 21.6px and weight 500. `S26` had left the body font out of scope, and `2026-08-07` had set `--font-sans` to lead with Inter.
+Chosen: `--font-sans` becomes `Verdana, Geneva, sans-serif` and the prose, heading, footer and control figures in `S28` are the Journal's measured ones. The owner's earlier rulings are guidelines, so this amends the Inter ruling in the same pull request rather than refusing on its basis. The apex's own components keep their layout: the manifesto lines change size and weight but still alternate left and right, and the filter chips and testimonial cards have no Journal counterpart. `P1` still holds: Verdana is resolved locally and no face is linked.
+Rejected: **Fixing only the masthead-adjacent differences (button size, heading tracking)** — it leaves the page reading as two typefaces and was the option the owner declined. **Self-hosting Inter, or Verdana, so the face is guaranteed** — `P1` forbids linked and bundled faces, and the Journal itself relies on the local face. **Leaving the apex as is** — the owner's ask.
+Reversibility: cheap — one token and a handful of primitive rules.
+
+### 2026-12-21 — The apex gets the Journal's reading controls and local-navigation look, through the package's two escape hatches
+Context: after `S26` the owner compared the apex with the Journal and found what was left: the local navigation row's face (the Journal's is monospace capitals, the package's typed row is Verdana), the rule under that row, and the two reading controls, text size and theme, in the masthead's right corner. The owner had decided on 2026-12-21 that the apex gets both controls. `X12`, as ruled on 2026-12-20, forbade passing `extraCss` or a slot, and the package has no token for the navigation row's face.
+Chosen: `X12` admits exactly two constants — `slots.asideHtml` (the controls) and `extraCss` (the controls' styling, the preset's `lightTheme` colours under `:root[data-theme="light"]`, and the navigation row's face and spacing) — both fixed text built at module load in `src/composition/reading-controls.ts` and bounded in `X12` itself, since `U12` does not cover them. The controls' two classes are not primitives, so `PrimitiveName` stays at thirteen and the `mh-` prefix clause names them as the exception. The light colours have one home, `lightPalette` in `palette.ts`, which the token block and a test both read. `X10`'s single script moves to the start of the body so the stored theme and size reach the root element before the first paint; everything else in it waits for the document to be parsed. Preferences live in `localStorage` under `szd-theme` and `szd-text-size`, and dark and standard are the page with scripting off or storage refused. The current section's tab is bold, through the one existing `view` exception, and the masthead's rule is brighter than the package's token gives (the owner's screenshot of the Journal), as a mix of the text colour and the background so it holds in both themes. Of two implementations of this on the owner's table, the owner kept the one that had been built and previewed on the owner's own machine.
+Rejected: **A package release adding a navigation-row style option and the controls** — the right long-term home if a third consumer wants them, but it waits on the package's own release, and the Journal already carries its own copy of this CSS. **Styling the package's elements from a `page`-rooted rule in Presentation** — it is what `S26` removed, and it breaks the guarantee that neither stylesheet reaches the other's elements. **A fourteenth primitive for the controls** — it would have kept the controls' styling with the palette tokens, but a primitive whose class appears inside the package's markup is a new kind of thing for `Primitive.rules`; two named classes in one `extraCss` constant cost less. **`mh-` classes on the controls** — it would put this site's markup in the package's namespace, where a later package class of the same name would collide. **`prefers-color-scheme` as the default** — the Journal starts dark regardless and the apex is dark-first. **Leaving the script at the end of the body** — a reader who chose light would see a flash of dark. **A second script for the pre-paint part** — `X10` and `V13` hold the apex to two script elements.
+Reversibility: cheap — three source files; the contract text reverts with them.
+
+### 2026-12-21 — The apex's header and spacing match the Journal's
+Context: the owner compared the apex with the Journal and found the apex's masthead in a centred
+column about 260px in at a 1640px viewport against the Journal's 29px, a band of space above it, the
+slogan painted twice (masthead and `S24`'s `h1`), and every section's name painted twice (its `h2`
+and an `NN / Name` label). The owner asked for the same header and spacing as the Journal, and decided three
+questions the same day: the `h1` stays and is visually hidden; each section keeps its `h2` and loses
+its label; the apex gets the Journal's light/dark and text-size controls (`S27`). Two of the causes
+were this site's own rules reaching the package's element: `page`'s bare `header` rule capped the
+masthead at 880px and centred it, and `page`'s `h2` rule outranked the package's page-heading size.
+Chosen: `S26`. `page` drops its 1120px column, its top padding, its `header` rule and its `h2`
+sizing, and pads its sides with the preset's gutter, `1.618rem`; the masthead keeps `X12`'s inset of
+`"0"`, so the page's padding is the masthead's inset, as before. The root font size becomes `112.5%`,
+the Journal's 18px written as a percentage. A thirteenth primitive, `visually-hidden`, carries the
+`h1`. The section labels go from Composition, and the script's reorder that existed only for them goes
+too. `S24`'s criteria are unchanged; its entry's sentence that the slogan appears in the masthead and
+in the `h1` no longer holds.
+Rejected: **Flipping `X12`'s inset to the preset's `1.618rem` and leaving the page unpadded** —
+identical on screen, but the masthead is the first child of the padded stack, so every other child
+would need its own inset rule; keeping `"0"` changes no contract clause. **A structural selector such
+as `.page > .stack > h1` instead of a class** — the miss document's `h1` sits at the same depth, so it
+would be hidden too. **Naming `.mh-masthead` in a `page` selector to hide the `h1` after it** — a
+selector over the package's class in this site's stylesheet, which `X12`'s separation exists to
+prevent, and one with no user on the miss document. **A root of `18px`** — what the Journal writes,
+but it overrides a reader's own default size. **Matching the Journal's body font (Verdana)** — not
+asked for; only the headings, which go through the package's token, now share a face.
+Reversibility: cheap — Presentation rules and one Composition attribute; the primitive can be removed
+with its one user.
 
 ### 2026-12-21 — The masthead's accessibility is checked by the package's audit; the page body stays open
 Context: `S23.11` left contrast, reduced motion and keyboard order over the package's output to a hand

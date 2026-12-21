@@ -16,6 +16,15 @@ export const palette: Palette = {
   link: hex("#6FD3FF"),
 };
 
+// The preset's `lightTheme`, by value (S27.4): a test holds the two equal.
+export const lightPalette: Palette = {
+  bg: hex("#FFFFFF"),
+  fg: hex("#20242A"),
+  "fg-muted": hex("#535B66"),
+  rule: hex("#D5DAE0"),
+  link: hex("#006A96"),
+};
+
 // Derived from `--bg` rather than chosen separately (U2's ruling): the
 // document's background colour and the browser chrome colour are the same
 // fact, not two.

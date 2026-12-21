@@ -44,4 +44,9 @@ describe("S24.3 — the miss page keeps its single h1", () => {
   it("emits exactly one h1", () => {
     expect(composeMiss().bodyHtml.match(/<h1[\s>]/g)).toHaveLength(1);
   });
+
+  it("S26.8 — and it is not visually hidden: the class is the apex's alone", () => {
+    expect(composeMiss().bodyHtml).toMatch(/<h1>/);
+    expect(composeMiss().bodyHtml).not.toContain("visually-hidden");
+  });
 });
