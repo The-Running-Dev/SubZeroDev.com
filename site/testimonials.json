@@ -7,8 +7,25 @@
       "role": "Enquiry not converted"
     },
     {
+      "quote": "The ogre tracks every hour. I have a pond and a five-year plan. Apparently I’m management.",
+      "author": "The Goose",
+      "role": "Strategic Planning"
+    },
+    {
+      "quote": "They said I’d only be needed in an emergency. I’ve been invited to the Christmas party.",
+      "author": "The Rollback Button"
+    },
+    {
       "quote": "Delivery was on time. I have been unable to establish what the plan was.",
       "author": "Programme Manager"
+    },
+    {
+      "quote": "They made the curse work offline. I thought I was safe on the train.",
+      "author": "Former Owner of a Cursed Object"
+    },
+    {
+      "quote": "I ate a maintenance manual. I’m now the only member of staff who’s read it.",
+      "author": "The Goat Behind the Server Room"
     },
     {
       "quote": "The documentation is excellent. It is also longer than the software.",
@@ -84,6 +101,54 @@
     {
       "quote": "I gave humanity free will. SubZeroDev is making me reconsider.",
       "author": "God"
+    },
+    {
+      "quote": "The minutes say I agreed. I am a chair.",
+      "author": "Chair of the Steering Committee"
+    },
+    {
+      "quote": "They offered me deterministic replay. I can now relive the exact moment I chose the wrong door.",
+      "author": "A Dungeon’s Previous Tenant"
+    },
+    {
+      "quote": "I expired in five minutes. That was seven years ago. I have grandchildren.",
+      "author": "A Cache Entry"
+    },
+    {
+      "quote": "The future is unknowable. They opened an issue and asked for an estimate.",
+      "author": "An Oracle"
+    },
+    {
+      "quote": "This is the third time I’ve been introduced as the small script. I have a release schedule and a successor.",
+      "author": "A PowerShell Script"
+    },
+    {
+      "quote": "I was built to light the coast. I now have three endings, including one where I stay off and everyone has to live with it.",
+      "author": "The Widowlight Beacon"
+    },
+    {
+      "quote": "I’ve been in the backlog since it was a list on paper. I’m now eligible for a pension.",
+      "author": "A Minor Improvement"
+    },
+    {
+      "quote": "I approved the budget. It was a picture of a budget they found on the internet.",
+      "author": "Treasurer of the Moon"
+    },
+    {
+      "quote": "The calendar says Friday. Their release notes say Thursday. The villagers have stopped naming days.",
+      "author": "Village Clerk"
+    },
+    {
+      "quote": "We audited the ghosts. Two lacked a source of truth. The third was the source of truth.",
+      "author": "Department of Unresolved Spirits"
+    },
+    {
+      "quote": "I was promised a corner office. They put me in all four corners of the screen.",
+      "author": "The Hot Corners Intern"
+    },
+    {
+      "quote": "Please stop putting me in JSON. I have a family.",
+      "author": "The Concept of a Weekend"
     },
     {
       "quote": "Vision doc says \"two kinds ship in v1\"; the repository ships three",

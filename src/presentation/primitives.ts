@@ -408,6 +408,59 @@ export const primitives: PrimitiveSet = {
   }
 }
 
+.view [data-testimonials-lead] {
+  margin: 0;
+  border-inline-start: 3px solid var(--link);
+  padding: clamp(1.15rem, 3vw, 2.15rem);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+
+.view [data-testimonials-lead] blockquote {
+  max-width: 39ch;
+  font-size: clamp(1.35rem, 3.2vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.view [data-testimonials-lead] figcaption {
+  margin-top: 0.6rem;
+}
+
+.view [data-testimonials-grid] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.55rem, 1.5vw, 1rem);
+}
+
+@media (min-width: 700px) {
+  .view [data-testimonials-grid] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1050px) {
+  .view [data-testimonials-grid] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.view [data-testimonials-grid] > .card {
+  margin: 0;
+  justify-content: space-between;
+}
+
+.view [data-testimonials-rest] {
+  border-block-start: 1px solid var(--rule);
+}
+
+.view [data-testimonials-rest] summary {
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 700;
+  padding: 0.65rem 0;
+}
+
 .view [data-contamination-intro] {
   display: grid;
   gap: 0.3rem;

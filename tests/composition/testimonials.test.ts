@@ -61,6 +61,25 @@ describe("composeApex renders every testimonial quote and author, in input order
   });
 });
 
+describe("the testimonials disclosure", () => {
+  it("shows a lead and six quotes, with the remaining quotes under a closed disclosure", () => {
+    const quotes = Array.from({ length: 8 }, (_, index) =>
+      makeTestimonial({ quote: `Extra quote ${index + 1}.` }),
+    );
+    const { bodyHtml } = composeApex(inventory, testimonials(first, ...quotes), TEST_ORIGIN);
+    const section = testimonialsSectionOf(bodyHtml);
+    const [opening, remaining] = section.split("<details data-testimonials-rest>");
+
+    expect(opening).toContain("data-testimonials-lead");
+    expect(opening!.match(/<figure\b/g)).toHaveLength(7);
+    expect(opening).toContain("Extra quote 6.");
+    expect(opening).not.toContain("Extra quote 7.");
+    expect(remaining).toContain("<summary>Read 2 more testimonials</summary>");
+    expect(remaining).toContain("Extra quote 7.");
+    expect(remaining).toContain("Extra quote 8.");
+  });
+});
+
 describe("the metadata line reflects exactly the fields present (X8)", () => {
   it("role but no organization renders role, omits an organization line", () => {
     const { bodyHtml } = composeApex(
