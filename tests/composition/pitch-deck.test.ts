@@ -194,13 +194,14 @@ describe("S30 / X14, X15, X12 — composeInvestors", () => {
     expect(body).not.toContain("application/ld+json");
   });
 
-  it("the script restores the stored theme and size and wires the same two controls, and requests nothing", () => {
+  it("the script restores the stored theme and size and wires the same two controls, and makes the one live request", () => {
     const script = body.slice("<script>".length, body.indexOf("</script>"));
     expect(script).toContain('"szd-theme"');
     expect(script).toContain('"szd-text-size"');
     expect(script).toContain('[data-control="theme"]');
     expect(script).toContain('[data-control="size"]');
-    expect(script).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(/);
+    expect(script.match(/fetch\(/g)).toHaveLength(1);
+    expect(script).not.toMatch(/XMLHttpRequest|sendBeacon|WebSocket|import\(|EventSource/);
   });
 
   it("has one h1 and the apex's reading controls, and no local navigation row", () => {

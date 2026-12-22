@@ -26,6 +26,7 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { fetchedBaseline } from "../helpers/fetched-baseline";
+import { serveBaseline } from "./deck-route";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
@@ -88,6 +89,7 @@ async function withPage<T>(options: Options, body: (page: Page, context: Browser
         [options.theme ?? "dark", options.text ?? "standard"],
       );
     }
+    await serveBaseline(context);
     const page = await context.newPage();
     return await body(page, context);
   } finally {

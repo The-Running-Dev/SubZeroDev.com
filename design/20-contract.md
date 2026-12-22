@@ -96,7 +96,7 @@ of that date, recorded in [`90-decisions.md`](90-decisions.md):
   live document is separate from evidence about the built site (`V19`).
 - [`U14`](#u14--where-the-pitch-deck-sends-an-interested-reader) is open and blocks no code.
 
-**The tree is behind this amendment until `S29` to `S31` land.** Until then § *The pitch deck* below is
+**The tree is behind this amendment until `S29` to `S31` land; `S31`'s code has landed and `S31.7` is not yet recorded (`V19`).** Until then § *The pitch deck* below is
 a scaffold, and every clause elsewhere marked *(from `S30`)* or *(from `S31`)* describes what those
 slices make true. Each becomes a pointer or loses its mark in the commit that implements it.
 
@@ -1575,7 +1575,7 @@ enforced is worse than one known not to be.
 | `PollExhausted` | `deploymentPollRetry` was consumed without an exact marker match | No | Report the deploy failed. **Announce no live URL** |
 | `UnexpectedRequest` | The browser capture recorded a load-triggered request other than the navigation document — on a redirect document, other than the one navigation to its own target (`assertRedirectOnly`) | No | Fail the gate, deploy nothing |
 | `RedirectNotFollowed` | A redirect document's capture recorded no navigation to that document's own target. Raised by `assertRedirectOnly`; added 2026-12-19 | No | Fail the gate, deploy nothing |
-| `DeckNotRequested` | `/investors/`'s capture recorded no `GET` to `pitchDeckUrl`. Raised by `assertDeckRequestOnly` (`V17`); arrives with `S31` | No | Fail the gate, deploy nothing |
+| `DeckNotRequested` | `/investors/`'s capture recorded no `GET` to `pitchDeckUrl`. Raised by `assertDeckRequestOnly` (`V17`) | No | Fail the gate, deploy nothing |
 | `DeckContentMismatch` | Something the deck's author wrote is missing from `/investors/`, or is out of order, or the page shows deck text the document does not have. Names the section and the first difference. Raised by `assertDeckContent` (`V3`, `V18`); arrives with `S30` | No | Fail the build |
 | `ScriptElementPresent` | An emitted document contains a script element beyond the fixed pair `assertSelfContained` admits — a `src` attribute on either permitted kind, a **second** block of either kind, an element of neither kind, an opening tag with no matching close, or either permitted element's own content containing a `</script` sequence in any case (`V13`, `X6`, `X10`). The pair is fixed rather than the document's own, so this code does **not** fire for a first inline script on the miss document or a redirect document — `V13`'s per-document counts have no producing function, per that invariant's own closing clause | No | Fail the build |
 | `LinkedStylesheetPresent` | An emitted document links a stylesheet rather than inlining it | No | Fail the build |
