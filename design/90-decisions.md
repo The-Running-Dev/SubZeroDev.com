@@ -75,6 +75,19 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-22 — The deck keeps the site's full header, one arrangement at every text size, and no Details
+Context: on the live deck the masthead and menu are hidden behind the stage, Large text switches to a
+different single-column arrangement with a smaller heading, Small barely changes anything, and Details
+exists only because slides hide fields.
+Chosen (owner's decision, 2026-12-22): the full masthead with the apex's menu row above the slides and the
+slide controls at the bottom; text size scales the type and never the arrangement, with the slide
+scrolling if needed; Details removed, every field on the slide; full screen shows slides and controls
+only. Carried out in `S33`; `X14`, `X17` and `V20` amended, and the package's `R8`-`R10` with them.
+Rejected: a compact header on the deck (recommended for the extra slide height; the owner chose the full
+one); keeping the stage over the whole window (hides the site); a single column at large text (the
+arrangement changes under the reader).
+Reversibility: cheap.
+
 ### 2026-12-22 — The deck moves to a presentation package of its own repository, with a PDF and a PowerPoint file
 Context: the owner asked for a genuine, reusable presentation system with browser, full screen, PDF and
 editable PowerPoint output, with this site as a consumer. The evaluation (project files,
