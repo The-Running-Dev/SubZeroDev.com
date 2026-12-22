@@ -613,7 +613,7 @@ describe("S32.12 — each slide is drawn as the composition it was meant for", (
       "introduction": "hero", "opportunity": "paths", "founder": "credentials", "commercial-track-record": "proof",
       "consultancy": "groups", "product-studio": "families", "shared-technology": "layers", "godcomplex": "workflow",
       "interactive-experiences": "channels", "ai-assisted-creation": "workflow", "games": "showcase",
-      "desktop-and-developer-tools": "grid", "emerging-opportunities": "concepts", "commercial-pathways": "lanes",
+      "desktop-software": "showcase", "developer-tools": "layers", "emerging-opportunities": "concepts", "commercial-pathways": "lanes",
       "invitation": "invitation",
     };
     await withPage({}, async (page) => {

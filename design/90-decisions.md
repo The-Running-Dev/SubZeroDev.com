@@ -89,6 +89,16 @@ Reversibility: cheap
 
 ---
 
+### 2026-12-22 — The pin moves to the sixteen-section Data deck
+Context: Data PR 16 split desktop and developer tools into two sections and was merged (93118c0). The baked
+baseline at the previous pin had fifteen sections, so a visitor without JavaScript, or one whose live fetch
+failed, saw the old deck.
+Chosen: `site/pitch-deck.pin.json` names 93118c0 and the digest of the JSON the owner approved (the converter
+reproduces it from the commit). The drawing-map test names sixteen sections, and the editorial note in
+`30-slices.md` says sixteen.
+Rejected: **Waiting for the live fetch to cover it** (the static page and the saved-copy state would stay on the old deck).
+Reversibility: cheap
+
 ### 2026-12-22 — The temporary drawing table is removed; the pin moves to the Data deck that names `visual`
 Context: The owner approved the Data deck's JSON digest and Data PR 15 merged (b88d694), so every section
 now names its own drawing in Data.
