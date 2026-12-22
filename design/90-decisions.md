@@ -89,6 +89,31 @@ Reversibility: cheap
 
 ---
 
+### 2026-12-22 — The deck is measured in CI with a Verdana-width face; the drawings are tightened to fit it
+Context: Review of the sixteen-section deck found slide 10 taller than the stage and slides 6, 7, 13 and 15
+with the lead covered by the cards, on a machine with Verdana. CI had not seen them: the runner has no
+Verdana and falls back to a narrower face, and the pinned deck then carried no drawings of its own.
+Chosen: The build tests bind the family name `Verdana` to the installed Verdana, else DejaVu Sans (about as
+wide), and CI installs `fonts-dejavu-core`. The `workflow`, `families`, `layers`, `lanes` and `channels`
+drawings use smaller card text and padding (never under the 14px floor S32.1 asserts). A product's name may
+break after its dot (`<wbr>`, added by the renderer), and only inside a word when nothing else is left. The
+`showcase` drawing dashes a card by its status (concept, proposed, in development) rather than by position.
+A live replacement keeps the control bar last while presenting.
+Rejected: **A bundled font file** (a new dependency for a test); **hiding the card text on slide 10**
+(the slide exists to say what each step is); **keying the dashed card by a new attribute** (`:has()` on the
+status badge already in the markup needs no markup change).
+Reversibility: cheap
+
+### 2026-12-22 — The pin moves to the sixteen-section Data deck
+Context: Data PR 16 split desktop and developer tools into two sections and was merged (93118c0). The baked
+baseline at the previous pin had fifteen sections, so a visitor without JavaScript, or one whose live fetch
+failed, saw the old deck.
+Chosen: `site/pitch-deck.pin.json` names 93118c0 and the digest of the JSON the owner approved (the converter
+reproduces it from the commit). The drawing-map test names sixteen sections, and the editorial note in
+`30-slices.md` says sixteen.
+Rejected: **Waiting for the live fetch to cover it** (the static page and the saved-copy state would stay on the old deck).
+Reversibility: cheap
+
 ### 2026-12-22 — The temporary drawing table is removed; the pin moves to the Data deck that names `visual`
 Context: The owner approved the Data deck's JSON digest and Data PR 15 merged (b88d694), so every section
 now names its own drawing in Data.

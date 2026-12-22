@@ -1250,7 +1250,7 @@ converter and `readPitchDeck` there. The approval names the SHA-256 of the resul
 all of the following. An item is met when the register names its evidence; an item that cannot be met is
 settled by changing the text, not by a note.
 
-  - E1 Each of the fifteen sections of the approved narrative is present, in its order. Combining or leaving out a section is the owner's decision, recorded in the register with its reason.
+  - E1 Each of the sixteen sections of the approved narrative is present, in its order. Combining or leaving out a section is the owner's decision, recorded in the register with its reason.
   - E2 Each of the ten commercial opportunities listed in the register can be found by a reader and told apart from the others. Grouping or leaving one out is recorded the same way.
   - E3 Every product's status is the one whose condition in [`10-design.md`](10-design.md) § *Pitch deck* is true on the day of approval, checked then rather than copied from an earlier document.
   - E4 Every link to evidence, a demonstration or a download has been opened, signed out, on the day of approval, and shows what the sentence beside it says it shows.
@@ -1260,7 +1260,7 @@ settled by changing the text, not by a note.
   - E8 Nothing confidential about how a product is built appears: no private repository, internal address, unpublished design or security detail.
   - E9 There is no revenue, customer count, price, valuation, funding request, investment term, forecast or claim of profitability, and no measurement that was not measured. Possible ways to earn are described as possibilities.
 
-**These lists are editorial.** The numbers fifteen and ten, the sections' names and the opportunities'
+**These lists are editorial.** The numbers sixteen and ten, the sections' names and the opportunities'
 names are in no schema, validator, fixture, id or source file in either repository. A later deck with
 nine sections is as valid as this one.
 
