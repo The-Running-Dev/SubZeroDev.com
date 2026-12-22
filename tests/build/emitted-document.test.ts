@@ -11,11 +11,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { missRootEntry, redirectDocumentFor } from "../../src/artifact";
-import { composeApex } from "../../src/composition";
 import { redirectDocuments, validateInventory, validateTestimonials } from "../../src/content";
 import { iconDataUri } from "../../src/presentation";
 import { assertContentPresent, assertSelfContained } from "../../src/verification";
-import { context, makeProject, pid, TEST_ORIGIN } from "../content/fixtures";
+import { context } from "../content/fixtures";
 import { projects, testimonials } from "../helpers/site-data";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -71,12 +70,7 @@ describe("S21.6/R8 — the build emits the two redirect documents, each exactly 
   });
 });
 
-// X5 escapes every interpolated character, so a raw quote or author carrying
-// one of the five reaches the built HTML escaped — the same reason
-// tests/content/inventory.test.ts and this file's own S6.11 suite name
-// "Ogre's Kitchen" as a documented exception to a literal containment check
-// rather than a bug. Comparing the escaped form here is the fix for
-// testimonials, not a workaround.
+// Compare the quote and author in the escaped form the built document carries (X5).
 function escapedForCompare(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -124,41 +118,13 @@ const manifestoSentences = [
   "We do the next interesting thing well. Then we see what happened.",
 ] as const;
 
-describe("S6.11 — assertContentPresent holds for the emitted apex", () => {
-  it("returns ok: true for a fixture inventory whose names carry no HTML-escaped character", () => {
-    // The committed inventory's "Ogre's Kitchen" is the documented exception
-    // below — X5 escapes its apostrophe, so assertContentPresent's literal
-    // comparison cannot match it (design/90-decisions.md, 2026-08-06, "Four
-    // orphan error codes get producers"; tests/content/inventory.test.ts names
-    // the same project by the same reasoning). This fixture avoids that
-    // character so the positive case is demonstrated against a genuinely
-    // composed, self-contained body rather than worked around.
-    const fixtureInventory = [
-      makeProject({ id: pid("alpha"), name: "Alpha Systems" }),
-      makeProject({ id: pid("bravo"), name: "Bravo Labs" }),
-    ] as const;
-    const validated = validateTestimonials(testimonials);
-    if (!validated.ok) throw new Error("committed testimonials failed to validate");
-    const { bodyHtml } = composeApex(fixtureInventory, validated.value, TEST_ORIGIN);
-    expect(assertContentPresent(bodyHtml, manifestoSentences, fixtureInventory)).toEqual({
-      ok: true,
-      value: null,
-    });
-  });
-
-  it("the committed inventory's one apostrophe-bearing name is the documented, accepted exception", () => {
+describe("S6.11 - assertContentPresent holds for the emitted apex", () => {
+  it("contains the manifesto and every project in the committed inventory", () => {
     const validated = validateInventory(projects, context);
     if (!validated.ok) throw new Error("committed inventory failed to validate");
     expect(assertContentPresent(apexHtml, manifestoSentences, validated.value)).toEqual({
-      ok: false,
-      errors: [
-        {
-          code: "ProjectNameAbsent",
-          detail: expect.stringContaining("Ogre's Kitchen"),
-          observed: null,
-          expected: "Ogre's Kitchen",
-        },
-      ],
+      ok: true,
+      value: null,
     });
   });
 });

@@ -132,6 +132,10 @@ export const primitives: PrimitiveSet = {
   gap: clamp(0.55rem, 1.1vw, var(--space-0));
 }
 
+.stack[hidden] {
+  display: none;
+}
+
 .stack > .stack {
   margin-top: clamp(0.5rem, 1vw, 0.9rem);
 }`,
@@ -145,6 +149,10 @@ export const primitives: PrimitiveSet = {
   padding: 0 0 clamp(0.75rem, 1.5vw, 1.1rem);
 }
 
+.entry[hidden] {
+  display: none;
+}
+
 .entry + .entry {
   padding-top: clamp(0.75rem, 1.5vw, 1.1rem);
   border-top: 1px solid var(--rule);
@@ -152,6 +160,11 @@ export const primitives: PrimitiveSet = {
 
 .entry > p:not(.meta) {
   color: var(--fg-muted);
+}
+
+.entry > h3,
+.entry > h4 {
+  overflow-wrap: anywhere;
 }
 
 .entry > h3 {
@@ -321,6 +334,76 @@ export const primitives: PrimitiveSet = {
 .page:has(#testimonials.view:target) nav [href="#testimonials"] {
   color: var(--fg);
   font-weight: 700;
+}
+
+.view [data-ecosystem-toolbar] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.view [data-ecosystem-pages]:not([hidden]) {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.view [data-ecosystem-pages] button {
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  color: var(--fg);
+  background: transparent;
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.view [data-ecosystem-pages] button[aria-disabled="true"] {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.view [data-ecosystem-grid] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.55rem, 1.5vw, 0.9rem);
+}
+
+.view [data-ecosystem-grid] > .entry {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.view [data-ecosystem-grid] > .entry:focus-within,
+.view [data-ecosystem-grid] > .entry[role="button"]:hover {
+  border-color: var(--link);
+}
+
+.view[data-ecosystem-enhanced] [data-ecosystem-grid] .meta {
+  display: none;
+}
+
+.view[data-ecosystem-enhanced] [data-ecosystem-grid] > .entry > p:not(.meta) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+@media (min-width: 700px) {
+  .view [data-ecosystem-grid] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .view [data-ecosystem-grid] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }`,
   },
   card: {

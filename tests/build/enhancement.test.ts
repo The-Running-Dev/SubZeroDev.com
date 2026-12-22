@@ -74,6 +74,10 @@ describe("with scripting disabled, the tab switch still selects one section at a
         for (const id of ids) {
           expect(await page.locator(`#${id}`).isVisible()).toBe(id === selected);
         }
+        if (selected === "echo-system") {
+          expect(await page.locator("#echo-system .entry:visible").count()).toBe(projects.length);
+          expect(await page.getByRole("navigation", { name: "Project pages" }).isVisible()).toBe(false);
+        }
       }
 
       await page.goto(server.url + "/");
@@ -114,35 +118,63 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
       const after = await entries.count();
       expect(after).toBe(before);
 
-      const visibleAfter = await entries.evaluateAll(
-        (els: readonly { hidden: boolean }[]) => els.filter((e) => !e.hidden).length,
-      );
-      expect(visibleAfter).toBe(0);
+      expect(await page.locator("#echo-system .entry:visible").count()).toBe(0);
+      expect(await page.getByText("No projects match. Try a different search or stage.").isVisible()).toBe(true);
     } finally {
       await page.close();
     }
   });
 
-  it("a matching search reveals only the matching entries, and clearing it reveals all of them again", async () => {
-    const page = await browser.newPage();
+  it("paginates the roster, searches beyond the current page, and resets after a filter change", async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     try {
       await page.goto(server.url + "/#echo-system");
       const entries = page.locator("#echo-system .entry");
       const total = await entries.count();
+      const visibleEntries = page.locator("#echo-system .entry:visible");
+      expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
+      expect(await visibleEntries.count()).toBe(6);
+      const firstPage = await visibleEntries.locator("h4").allTextContents();
+      const pager = page.getByRole("navigation", { name: "Project pages" });
+      const previous = pager.getByRole("button", { name: "Previous" });
+      const next = pager.getByRole("button", { name: "Next" });
+      const count = page.locator("[data-ecosystem-count]");
+      expect(await count.innerText()).toBe(`1–6 OF ${total} PROJECTS`);
+      expect(await previous.isDisabled()).toBe(true);
+
+      await next.focus();
+      await next.press("Enter");
+      expect(await visibleEntries.count()).toBe(6);
+      const secondPage = await visibleEntries.locator("h4").allTextContents();
+      expect(secondPage.every((name) => !firstPage.includes(name))).toBe(true);
+      expect(await count.innerText()).toBe(`7–12 OF ${total} PROJECTS`);
+      expect(await previous.isEnabled()).toBe(true);
+
+      await page.getByRole("button", { name: "Reusable", exact: true }).click();
+      expect(await visibleEntries.count()).toBe(6);
+      expect(await previous.isDisabled()).toBe(true);
 
       const search = page.locator("#echo-system input[type='search']");
-      await search.fill("documentation");
-      const visible = await entries.evaluateAll(
-        (els: readonly { hidden: boolean }[]) => els.filter((e) => !e.hidden).length,
-      );
-      expect(visible).toBeGreaterThan(0);
-      expect(visible).toBeLessThan(total);
+      await search.fill("AgentKit");
+      expect(await visibleEntries.count()).toBe(1);
+      expect(await visibleEntries.first().innerText()).toContain("AgentKit");
+      expect(await pager.isVisible()).toBe(false);
+      expect(await count.innerText()).toBe("1 PROJECT");
+      expect(await page.locator("#echo-system .stack:visible > h3").allTextContents()).toEqual([
+        expect.stringMatching(/^Reusable \(\d+\)$/),
+      ]);
 
       await search.fill("");
-      const visibleAgain = await entries.evaluateAll(
-        (els: readonly { hidden: boolean }[]) => els.filter((e) => !e.hidden).length,
-      );
-      expect(visibleAgain).toBe(total);
+      await page.getByRole("button", { name: "Reusable", exact: true }).click();
+      expect(await visibleEntries.locator("h4").allTextContents()).toEqual(firstPage);
+
+      for (let pageIndex = 1; pageIndex < Math.ceil(total / 6); pageIndex++) {
+        await next.click();
+      }
+      expect(await count.innerText()).toMatch(new RegExp(`–${total} OF ${total} PROJECTS$`));
+      expect(await visibleEntries.count()).toBe(((total - 1) % 6) + 1);
+      expect(await next.isDisabled()).toBe(true);
+      expect(await page.evaluate("document.activeElement?.textContent === 'Next'")).toBe(true);
     } finally {
       await page.close();
     }
@@ -200,7 +232,7 @@ describe("S12.9 — under prefers-reduced-motion: reduce, the script applies no 
       const search = page.locator("#echo-system input[type='search']");
       await search.fill("documentation");
 
-      const trigger = page.locator("#echo-system .entry").first();
+      const trigger = page.locator("#echo-system .entry:visible").first();
       await trigger.click();
 
       const motionFound = await page.evaluate(`(() => {
