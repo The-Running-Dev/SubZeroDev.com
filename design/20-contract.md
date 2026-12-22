@@ -544,7 +544,11 @@ each with a path such as `sections[3].links[0].href`:
   length before its entries are visited, so an oversized or sparse list is refused without a traversal,
   and an object carrying unknown keys is reported for at most the first five of them.
 - `schemaVersion` is exactly `1`. Any other value is one fault, and nothing else is checked.
-- No object carries a key its type does not name. No optional key is present and empty.
+- No object carries a key its type does not name. No optional key is present and empty. A section's
+  optional `visual` is one of `DeckVisual`'s fourteen names (`hero`, `paths`, `credentials`, `proof`,
+  `groups`, `families`, `layers`, `workflow`, `channels`, `showcase`, `grid`, `concepts`, `lanes`,
+  `invitation`) and nothing else: a word that picks a composition, never a style, a markup fragment or an
+  address.
 - Every string is non-empty after trimming, has no leading or trailing whitespace, has no control
   character, is at most 1,200 characters (Unicode characters, so a supplementary character counts as one),
   and is made of Unicode scalar values: an unpaired or misordered surrogate, which strict UTF-8 cannot
