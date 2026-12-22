@@ -75,6 +75,30 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-22 — The deck moves to a presentation package of its own repository, with a PDF and a PowerPoint file
+Context: the owner asked for a genuine, reusable presentation system with browser, full screen, PDF and
+editable PowerPoint output, with this site as a consumer. The evaluation (project files,
+`plans/presentation-eval/evaluation.md`) prototyped candidates against the real sixteen-section deck and
+this contract. This site's deck draws thirteen per-section compositions, hides 55 authored elements
+behind Details at 1280x720, and has no PDF or PowerPoint output.
+Chosen (owner's decisions, 2026-12-22): extract and generalise this site's renderer and slide controller
+into `SubZeroDev.Platform.UI.Presentation`, a repository and npm package of its own; six templates and
+four variants chosen from layout, steps and `visual` in place of the drawings; every field on its slide;
+a print stylesheet for PDF; PptxGenJS at build time for an editable PowerPoint file; slices `S33`–`S35`;
+the brief's deferred reusable component is now this package; `A6`, `X14`, `X15`, `X17`, `V11`, `V19`, `V20`
+amended and `X18` added. The validator, pin, baseline, live read and request checks stay here unchanged.
+Rejected: Reveal.js (fixed-canvas scaling gave ~4 px text at 390x844 against `V20`'s 14px floor; rewrites
+`#id` to `#/id`; `disabled` end controls against `X17`); a PowerPoint-first viewer (18 MB runtime, canvas
+so no reading fallback, arrowheads lost in its PDFs); Spectacle (adds React); Marp, react-pptx and
+`@nice2dev/ui-presentations` (image PowerPoint or a second source; unmaintained; licence and format
+concerns); keeping the drawings and adding exports to them (thirteen bespoke compositions to reproduce
+in PowerPoint, and the hidden content stays hidden); a module inside this repository first (this site
+would own the engine, which the owner ruled out); a PowerPoint file made in the reader's browser for a
+newer live version (PptxGenJS in the page, about 126 KB gzip, or a second request; deferred until shown
+to be needed).
+Reversibility: cheap until `S33` merges (the current renderer stays on `main`); after it, reverting
+`S33` restores this site's renderer.
+
 ### 2026-12-22 — U14: the deck's closing section keeps its two site links
 Context: The closing section invites a conversation and no contact destination was named.
 Chosen: The default stands. The section links to the apex and the Portfolio site, which the validator already admits. No `mailto:` and no new host.

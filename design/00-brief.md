@@ -20,6 +20,10 @@
 > `/investors/`, its content belongs to the `Data` repository and is read from there as JSON, and that
 > page alone may make one request after it loads. The wording is a model's, as above.
 
+> **Amended 2026-12-22**, on decisions I gave in session after the presentation evaluation: the deck is
+> drawn by a reusable presentation package of its own repository, every field is on its slide, and the
+> page offers the deck as a PDF and a PowerPoint file. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -93,8 +97,12 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   **A second exception, also named** (amended 2026-12-21): the pitch-deck document. `Data` publishes one
   JSON document for this site's `/investors/` page, and both repositories check it with the same
   validator, which this repository owns. It covers that one document and that one page. It is not a
-  general way for this site to take content from `Data`, and it is not the start of a reusable deck
-  component. A third cross-repo contract needs its own amendment.
+  general way for this site to take content from `Data`. A reusable deck component was deferred until
+  the first implementation existed (amended 2026-12-22): that implementation is now extracted into
+  `SubZeroDev.Platform.UI.Presentation`, which draws the deck at `/investors/` and makes its PDF and
+  PowerPoint file. Like the masthead package it is versioned, pinned to an exact version and consumed at
+  build time; its stylesheet and slide controller are inlined into the page, and it holds no content of
+  its own. The deck's words still come only from `Data`.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
   That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
   2026-12-19; they were routes of this site from 2026-08-21).
@@ -167,8 +175,10 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 - **`/investors/` serves the investor introduction** (amended 2026-12-21). Its content is owned by the
   `Data` repository and none of it is written in this one. **It is a deck first** (amended 2026-12-21,
   on the owner's clarification that the scrolling document was only the fallback): with scripting on it
-  opens as slides, one section to a widescreen stage, each drawn as its own diagram, with the controls,
-  slide picker, full screen and a view of each slide's detail. The scrolling document is the secondary
+  opens as slides, one section to a widescreen stage, with the controls, slide picker and full screen.
+  From 2026-12-22 each slide is drawn by one of the presentation package's templates and shows every
+  field of its section, so there is no separate detail view, and the page offers the deck as a PDF and
+  as an editable PowerPoint file, each naming the version it came from. The scrolling document is the secondary
   view and what a reader without scripting gets. It reads in full with scripting off. An
   approved change published by `Data` appears on the page without this site being rebuilt, and when that
   document cannot be read, or fails validation, the page keeps the last approved copy it was built with

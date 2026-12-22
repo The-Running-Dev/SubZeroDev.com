@@ -858,7 +858,9 @@ header and spacing match the Journal's; `S26` changes no contract surface but th
 `S27` carries its own contract amendments ([`90-decisions.md`](90-decisions.md), 2026-12-21). `S28` followed the
 same day, for the owner's ask that the apex's type match the Journal's. `S29` to `S31` were appended
 2026-12-21 for the investor introduction at `/investors/`, and run in number order with one piece of
-work in `Data` between the first two. The next allocated slice is `S32`.
+work in `Data` between the first two. `S32` followed on 2026-12-22. `S33` to `S35` were appended
+2026-12-22 for the presentation package the owner chose that day; they wait on the package's own
+slices in `SubZeroDev.Platform.UI.Presentation`. The next allocated slice is `S36`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1415,6 +1417,76 @@ Acceptance:
 
 Out of scope: Imagery and screenshots (`P8`'s no-image rule stands), speaker notes, slide transitions,
 printing, any wording written for slides, and a reusable component.
+
+---
+
+## S33 — The deck is drawn by the presentation package
+
+Delivers: `/investors/` shows the same deck through `SubZeroDev.Platform.UI.Presentation`'s templates
+instead of this site's own drawings. Every authored field is on its slide at the widescreen size; Details
+goes, because there is nothing left for it to show. Navigation, the address, history, focus, full screen,
+the live read and the saved copy behave exactly as before. Nothing else on the site changes.
+
+Touches: Composition — `renderPitchDeck` becomes a call to the package's `compose` and `renderSlides`
+(still carried as source text, `C20`, `V18`); the stage half of `X15`'s script becomes the package's
+`stageSource` with this site's words. Presentation — the `deck` primitive's drawing rules (about 1,180
+lines) are removed and the package's stylesheet, with its SubZeroDev preset, is inlined. A new pinned
+package dependency (decision-log entry). Tests: `tests/build/investors-deck.test.ts` keeps every check
+that remains this site's and drops the ones the package now owns (`R10` there).
+
+Depends on: the package's S1–S4 and S7 merged and a version published (owner's go-ahead), pinned here
+to an exact version.
+
+Acceptance:
+  - S33.1 `X14` as amended: the region is the package's output for the baseline, under one `h1`, every field in the deck's order, `assertDeckContent` passing over it, and the section list and closing line kept.
+  - S33.2 `V20` as amended: at 1280x720 and 1920x1080, both themes, every slide shows every authored field without scrolling, clipping or text under 14px; reflow at 390x844, 844x390, half-size windows and large text; a picture of every slide given to the owner before merge.
+  - S33.3 `X17` holds, each behaviour by a browser test against the built page, including the address staying `#<id>`.
+  - S33.4 `V17`, `V18` and `X16` hold unchanged: one request, the page's script and the build produce the same markup, any failure leaves the baseline with the saved-copy line.
+  - S33.5 The apex, the miss document and both redirect documents are byte-identical before and after.
+  - S33.6 No section id, deck word or address is in a tracked file of this site or of the package (`C22`, package `R1`).
+  - S33.7 The pull request lists what was removed and which tests moved to the package, by name.
+
+## S34 — A PDF of the deck
+
+Delivers: a reader can save the deck as a PDF, one widescreen page per slide, with working links, and the
+file names the version it came from. The reader's own print gives the same for whatever version is on
+screen, live or saved copy.
+
+Touches: Composition — the package's print stylesheet inlined; one control, *Save as PDF*, that opens the
+browser's print. Artifact — a build-time PDF of the pinned baseline beside `/investors/` (`A6`, `V11` as
+amended). Tests.
+
+Depends on: S33; the package's S5.
+
+Acceptance:
+  - S34.1 Printing `/investors/` with scripting on or off gives one 1280x720 page per slide, backgrounds included, nothing clipped, compared page by page with the slide pictures.
+  - S34.2 The build-time PDF has every authored string as text and every absolute address as a link, names the baseline digest on every page, and is under 1 MB.
+  - S34.3 It is byte-identical across two builds of one commit, and the image and Pages read-back compare it (`V11`).
+  - S34.4 Loading the page still makes only `V17`'s one request; the PDF is fetched only when a reader follows its link.
+  - S34.5 No link to it is shown before `S31.7` is recorded as passed (`V19`).
+
+## S35 — An editable PowerPoint file of the deck
+
+Delivers: a reader can download the deck as a PowerPoint file with native, editable text and shapes,
+live links and the version it came from. It is offered only while the page shows that same version.
+
+Touches: Artifact — a build-time `.pptx` of the pinned baseline from the package's `…/pptx` beside
+`/investors/` (`A6`, `V11`). Composition — one control, *Download PowerPoint*, shown only while the shown
+digest equals the file's (`X18`). Tests. A decision-log entry for `pptxgenjs` as a build dependency.
+
+Depends on: S34; the package's S6.
+
+Acceptance:
+  - S35.1 The file has one slide per slide, every authored string as text, every absolute address as a hyperlink, no picture element, and the full digest in its properties (package `R12`, `R13`).
+  - S35.2 LibreOffice Impress renders every slide with its text inside its frames, in CI.
+  - S35.3 Two builds of one commit give the same bytes; the read-back compares it (`V11`).
+  - S35.4 When a live read shows a different digest, the PowerPoint control is withdrawn and the line `X18` names is shown; when the live read fails, the control stays (the saved copy is the file's version).
+  - S35.5 The owner opens it in PowerPoint on Windows and the pull request records the result.
+  - S35.6 No link to it is shown before `S31.7` is recorded as passed (`V19`).
+
+Out of scope for S33–S35: a PowerPoint file made in the reader's browser for a newer live version (it
+needs PptxGenJS in the page or a second request, both amendments of their own), speaker notes,
+transitions, and any wording written for slides.
 
 ---
 
