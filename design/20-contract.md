@@ -1023,7 +1023,7 @@ total, and none performs I/O: a validated document cannot be malformed by constr
 **`apexMastheadInput(inventory, origin)` builds the masthead input, and `composeApex` renders what it
 returns.** It is pure and total, and returns the core's `MastheadInput`: this site's four values —
 `brand` `{ text: "SubZeroDev", href: "./" }`, the meta line built from `sinceYear(inventory)`,
-`primarySlogan`, and the four section tabs, then an `Investors` link to `./investors/`, as `localNav` — plus the preset's `ecosystem`, with
+`primarySlogan`, and the four section tabs, then a `For Investors` link to `./investors/`, as `localNav` — plus the preset's `ecosystem`, with
 `current: true` set on the entries whose `href` has `origin` as its origin and on no other, the
 preset's `ecosystemLabel` as the ecosystem row's label, and the preset's `darkTheme` as `theme` with `spaceInlineInset` set to `"0"` (`X12`). It
 also sets `slots.asideHtml` to the reading controls and `extraCss` to the controls' styling, the light colours and the local

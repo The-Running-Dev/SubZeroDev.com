@@ -1449,7 +1449,7 @@ Acceptance:
   - S33.5 The apex, the miss document and both redirect documents are byte-identical before and after.
   - S33.6 No section id, deck word or address is in a tracked file of this site or of the package (`C22`, package `R1`).
   - S33.7 The pull request lists what was removed and which tests moved to the package, by name.
-  - S33.8 With slides showing, the full masthead is above them with the apex's menu row, `Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
+  - S33.8 With slides showing, the full masthead is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
   - S33.9 At small, standard and large text each slide keeps the same columns and order, the type is visibly smaller or larger in that order, including headings, and a slide that no longer fits scrolls to its end above the controls.
 
 ## S34 — A PDF of the deck

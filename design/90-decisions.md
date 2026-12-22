@@ -4574,3 +4574,9 @@ Context: The VPS stacks move to OpenTofu (`SubZeroDev.Infra`, `modules/app`): Po
 Chosen: `finalizeArtifact` writes `__health.json` (`{"revision":"<commit>"}`) into the tree (`R7`, `S7.15`); nginx is unchanged because the file is served as a static file. `docker-compose.yml` takes the image from variable `SUBZERODEV_COM_IMAGE` instead of `:latest`, which the deploy pins by digest. The `image` job no longer calls the Portainer webhook; a `deploy` job calls the Infra action, and the read-back (`tools/ci/read-back-release.sh`, `V15`) still runs afterwards against the live site, so `V15` keeps being the only thing that licenses a live claim. `www.subzerodev.com` moves to the tunnel; the apex A record stays where it is.
 Rejected: A `/health` location in nginx (breaks `S7.7`/`R4`, and nginx is `U7`'s). Reading the revision from the HTML marker in the deploy action (the action polls JSON and is shared by every app). Moving the apex to the tunnel now: eight other hostnames are CNAMEs to it (Portainer, git, proxy, uptime, watchdog, dropbox, ftp, pictures) and would break until each has its own route.
 Reversibility: cheap — remove the file and its test, restore the webhook job and the `:latest` tag. The DNS change for `www` is one record.
+
+### 2026-12-22 — The menu item reads `For Investors`
+Context: The owner asked for the investors entry in the menu row to read "for investors".
+Chosen: The label is `For Investors` on the apex and on `/investors/`. The address, the document title and the deck are unchanged.
+Rejected: `Investors`, which named the audience's members rather than who the page is for.
+Reversibility: cheap

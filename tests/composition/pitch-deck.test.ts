@@ -193,10 +193,10 @@ describe("S30 / X14, X15, X12 — composeInvestors", () => {
     expect(body).toContain('href="../"');
   });
 
-  it("passes the apex's values to the masthead, with every address one level up and Investors current", () => {
+  it("passes the apex's values to the masthead, with every address one level up and For Investors current", () => {
     const input = investorsMastheadInput(inventory, TEST_ORIGIN);
     expect(input.brand).toEqual({ text: "SubZeroDev", href: "../" });
-    expect(input.localNav?.at(-1)).toEqual({ href: "./", label: "Investors", current: true });
+    expect(input.localNav?.at(-1)).toEqual({ href: "./", label: "For Investors", current: true });
     expect(input.localNav?.slice(0, -1).every((link) => link.href.startsWith("../#"))).toBe(true);
     expect(renderMasthead(input).ok).toBe(true);
   });

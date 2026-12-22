@@ -350,12 +350,12 @@ describe("S33.8 and S33.9 — the masthead stays above the slides, and text size
     });
   }
 
-  it("shows the masthead with its menu, Investors marked, and no control of the stage's own for it", async () => {
+  it("shows the masthead with its menu, For Investors marked, and no control of the stage's own for it", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
       const row = page.locator(".mh-local");
       await row.waitFor();
-      expect(await row.locator('[aria-current="page"]').textContent()).toBe("Investors");
+      expect(await row.locator('[aria-current="page"]').textContent()).toBe("For Investors");
       expect((await row.locator("a").evaluateAll((a: any[]) => a.map((e) => e.getAttribute("href")))).filter((h: string) => h.startsWith("../#")).length).toBeGreaterThan(0);
       expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(0);
       const head = await page.locator(".mh-masthead").boundingBox();
@@ -501,8 +501,8 @@ describe("S32.6 — the keyboard stays on the stage, and leaving it puts the rea
         await page.keyboard.press("Tab");
         reached.add((await where(page)).label);
       }
-      for (const name of ["Investors", "Previous", "Next", "Full screen", "Read as a page"]) {
-        if (name === "Investors") continue;
+      for (const name of ["For Investors", "Previous", "Next", "Full screen", "Read as a page"]) {
+        if (name === "For Investors") continue;
         expect([...reached].some((label) => label.startsWith(name)), `${name} is reachable by Tab`).toBe(true);
       }
       expect([...reached].some((label) => label.startsWith("Journal")), "the masthead is reachable").toBe(true);

@@ -493,7 +493,7 @@ ${liveReadScript}
 }
 
 // The apex's values with every address pointing from one level down: the brand and the menu row's
-// section tabs lead up to the apex, and `Investors` is this page (X14). It is built from the apex's own
+// section tabs lead up to the apex, and `For Investors` is this page (X14). It is built from the apex's own
 // input so the two mastheads cannot drift, and `X12`'s limits bind it too.
 export function investorsMastheadInput(inventory: Inventory, origin: string): MastheadInput {
   const apex = apexMastheadInput(inventory, origin);
