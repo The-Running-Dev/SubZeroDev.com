@@ -38,6 +38,7 @@ const baseUrl = process.env.SMOKE_URL ?? process.env.SERVED_BASE_URL ?? "http://
 // against its own emitted document.
 describe.each([
   ["the apex", "/", "index.html"],
+  ["the investors page", "/investors/", "investors/index.html"],
   ["the CV redirect document", "/cv/", "cv/index.html"],
   ["the portfolio redirect document", "/portfolio/", "portfolio/index.html"],
 ] as const)("S9.3/S9.4/S21.11 — the running image serves %s byte for byte, tagged with its commit", (_name, path, emittedPath) => {
@@ -57,6 +58,21 @@ describe.each([
     if (!marker.ok) return;
 
     expect(assertImageIdentity(imageTag, marker.value, commit)).toEqual({
+      ok: true,
+      value: null,
+    });
+  });
+});
+
+// S30.10 — a path below /investors/ that nothing was built for is still the emitted miss document with
+// a bare 404, not the investors page and not a directory listing.
+describe("S30.10 — an unknown path below /investors/ answers the emitted miss document with a bare 404", () => {
+  it("assertUnknownPathResponse returns ok: true", async () => {
+    const emittedMissDocument = readFileSync(resolve(distDir, missRootEntry), "utf8");
+    const response = await fetch(`${baseUrl}/investors/${randomUUID()}-does-not-exist/`);
+    const body = await response.text();
+
+    expect(assertUnknownPathResponse({ status: response.status, body }, emittedMissDocument)).toEqual({
       ok: true,
       value: null,
     });

@@ -18,9 +18,10 @@ const EXPECTED_NAMES: PrimitiveName[] = [
   "view",
   "card",
   "visually-hidden",
+  "deck",
 ];
 
-describe("S4.3/S11.3 — primitives has exactly the thirteen PrimitiveName keys (S26.8), valid classNames, no duplicates", () => {
+describe("S4.3/S11.3 — primitives has exactly the fourteen PrimitiveName keys (S26.8, S30), valid classNames, no duplicates", () => {
   it("has exactly the expected keys", () => {
     expect(Object.keys(primitives).sort()).toEqual([...EXPECTED_NAMES].sort());
   });
@@ -136,5 +137,32 @@ describe("S26.7 — page has no selector whose subject is a bare header element"
       /(^|[\s>+~])header$/.test(subjectCompound(selector)) || /^header\b/.test(subjectCompound(selector)),
     );
     expect(bare).toEqual([]);
+  });
+});
+
+describe("S30 / P8 — the deck primitive covers every layout and every status through attribute selectors anchored at .deck", () => {
+  const { rules } = primitives.deck;
+  const layouts = ["title", "statement", "cards", "columns", "close"];
+  const statuses = ["available", "preview", "in-development", "proposed", "concept"];
+
+  it("names every DeckLayout in a [data-layout] selector", () => {
+    for (const layout of layouts) expect(rules).toContain(`[data-layout="${layout}"]`);
+  });
+
+  it("names every DeckStatus in a [data-status] selector", () => {
+    for (const status of statuses) expect(rules).toContain(`[data-status="${status}"]`);
+  });
+
+  it("every selector begins with .deck and adds no further class", () => {
+    const selectors = extractSelectors(rules);
+    expect(selectors.length).toBeGreaterThan(20);
+    for (const selector of selectors) {
+      expect(selector, selector).toMatch(/^\.deck(?![\w-])/);
+      expect(selector.slice(1).match(/\.[a-z]/g) ?? [], selector).toEqual([]);
+    }
+  });
+
+  it("has no animation, so nothing moves under prefers-reduced-motion", () => {
+    expect(rules).not.toMatch(/transition|animation|@keyframes|scroll-behavior/);
   });
 });

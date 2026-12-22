@@ -9,3 +9,6 @@ site/server/
 deploy/.terraform/
 deploy/backend.hcl
 deploy/*.tfvars.json
+
+# The pitch deck baseline: fetched from the pinned Data commit before the build, never committed (C22).
+site/generated/

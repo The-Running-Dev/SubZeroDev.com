@@ -17,6 +17,7 @@ import type { Inventory, Project, Testimonials } from "../../src/content";
 import { primitives, stylesheetFor } from "../../src/presentation";
 import type { BodyHtml } from "../../src/presentation";
 import { assertStyleAgreement } from "../../src/verification";
+import { fixtureDeck } from "../content/pitch-deck-fixture";
 import { makeProject, makeTestimonial, pid, TEST_ORIGIN, url, yr } from "../content/fixtures";
 
 const publishing = makeProject({
@@ -185,7 +186,7 @@ describe("S23.10 — the old header machinery is gone", () => {
 
 describe("S23.8 — every HTTP address in the masthead and footer rows is checked (C17, subset direction)", () => {
   it("is a member of checkedLinks", () => {
-    const checked = new Set<string>(checkedLinks(full).map((l) => l.url));
+    const checked = new Set<string>(checkedLinks(full, fixtureDeck()).map((l) => l.url));
     const rows = [
       bodyHtml.match(/<nav class="mh-ecosystem".*?<\/nav>/s)![0],
       bodyHtml.slice(bodyHtml.indexOf("<footer")),

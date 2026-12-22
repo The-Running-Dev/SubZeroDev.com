@@ -308,6 +308,42 @@ GitHub Pages, the way the Portfolio site's documents are. This site owns the rou
 finite set of layouts, the validator and the loading behaviour. It holds none of the copy, and no
 fallback copy either.
 
+**The deck is the primary view** (amended 2026-12-21, *the owner's clarification*; the decision log has
+the reasons). With scripting on, the page opens as slides. Reading as a document is the secondary view,
+reached by a button, and is what a reader without scripting, a crawler and the baseline get. Both are the
+same markup: the sections are in the document in full, and the stage is attributes and CSS over them.
+
+- **The stage.** One section at a time, on a 16:9 canvas that fills the window's height and width and is
+  centred, with the controls in a bar under it. Every size on the stage is a multiple of one unit of the
+  canvas's width, so a section scales as one picture. This applies where the window is at least 720px
+  wide and 480px tall, at least 1.3 times as wide as tall, and the reader's text size is not the large
+  one. Elsewhere the section fills the window above the controls, is set in ordinary units and **scrolls
+  inside itself**. That covers a phone in either orientation, a window zoomed to 200% (which is a
+  window of half the width) and larger text, so zoom and text size make text bigger instead of
+  scaling the picture back down. The widescreen stage is never allowed to scroll: it is a defect for any
+  of a deck's sections not to fit.
+- **A slide is a drawing, not a paragraph.** Its `visual` (or the one its layout implies) picks one of
+  fourteen compositions drawn in CSS from the section's own fields: the title as three capabilities
+  joined by a line, two paths, a founder's credentials, proof cards with the patent set apart, three
+  connected groups, product families, stacked layers, a creation-to-play workflow, channels with their
+  status, a showcase, a product grid, concept-stage directions, three lanes with numbered validation
+  steps, and the invitation. A drawing joins items to each other only as the section's own steps and
+  order say, never by an invented dependency.
+- **Density.** The slide shows the heading, the first lead paragraph and the drawing. The rest of the
+  section is kept, not cut: **Details** shows the section as the document shows it, inside the stage,
+  scrolling there. No wording exists only for slides.
+- **Navigation.** Previous and Next stop at the ends. The arrow keys, Page Up and Down, Home and End move;
+  Escape closes Details, then leaves the stage. None of them is taken from a link, a field or a
+  modifier-key chord. A slide picker holds one button per slide and names each. A fragment link to a
+  section shows it. The address names the slide by its fragment, written when the reader moves and
+  cleared on the introduction, never rewritten on arrival; back, forward and a typed fragment move to the
+  slide. Focus stays on a button the reader used, goes to the slide's heading when a link, the picker or
+  the address chose the slide, and returns to the mode button when the stage is left. Full screen is the
+  reader's to ask for; a refusal or a browser without it is said in words and changes nothing else.
+- **A live document.** The sections are what a live document replaces; the controls, the slide picker and
+  the focus are not inside them. The position is kept by `id`, and by place in the list when the `id` is
+  gone (`X16`).
+
 **One document, read twice.** The page is built from a **baseline**: the deck as it stood at one exact
 `Data` commit. When the page loads it makes one request for the **live** document and shows that
 instead, if it is different and valid. The baseline makes the page complete with scripting off, for a

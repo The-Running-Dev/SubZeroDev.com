@@ -52,6 +52,8 @@
 // The prototype's scroll reveal is deliberately absent: S12's *Out of scope*
 // rules it out by name, because it sets `opacity: 0` before observing and
 // `S12.9`'s second clause requires a reveal to only ever add visibility.
+import { readingPreferencesScript } from "./reading-preferences-script";
+
 export function enhancementScript(): string {
   return `(function () {
   "use strict";
@@ -59,67 +61,7 @@ export function enhancementScript(): string {
     var doc = document;
     var root = doc.documentElement;
 
-    // ---- the reader's theme and text size -------------------------------
-    //
-    // Set on the root element now, while the body is still empty, so the
-    // first paint already has them. Storage may be refused; the page is then
-    // dark and standard.
-    var THEMES = ["dark", "light"];
-    var SIZES = ["standard", "large", "small"];
-    function stored(key, allowed) {
-      try {
-        var value = window.localStorage.getItem(key);
-        return allowed.indexOf(value) === -1 ? allowed[0] : value;
-      } catch (refused) {
-        return allowed[0];
-      }
-    }
-    function store(key, value) {
-      try {
-        window.localStorage.setItem(key, value);
-      } catch (refused) {}
-    }
-    var theme = stored("szd-theme", THEMES);
-    var size = stored("szd-text-size", SIZES);
-    root.setAttribute("data-theme", theme);
-    root.setAttribute("data-text-size", size);
-
-    function wireControls() {
-      var themeButton = doc.querySelector('[data-control="theme"]');
-      var sizeButton = doc.querySelector('[data-control="size"]');
-      if (!themeButton || !sizeButton) return;
-      function title(word) {
-        return word.charAt(0).toUpperCase() + word.slice(1);
-      }
-      function next() {
-        return SIZES[(SIZES.indexOf(size) + 1) % SIZES.length];
-      }
-      function paint() {
-        themeButton.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
-        themeButton.title = title(theme) + " theme";
-        sizeButton.setAttribute("data-size", size);
-        sizeButton.title = "Text size: " + title(size);
-        sizeButton.setAttribute(
-          "aria-label",
-          "Text size: " + title(size) + ". Switch to " + next()
-        );
-      }
-      themeButton.addEventListener("click", function () {
-        theme = theme === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", theme);
-        store("szd-theme", theme);
-        paint();
-      });
-      sizeButton.addEventListener("click", function () {
-        size = next();
-        root.setAttribute("data-text-size", size);
-        store("szd-text-size", size);
-        paint();
-      });
-      paint();
-      themeButton.hidden = false;
-      sizeButton.hidden = false;
-    }
+${readingPreferencesScript}
 
     function enhance() {
     try {

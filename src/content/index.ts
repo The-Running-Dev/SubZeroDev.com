@@ -37,7 +37,25 @@ export {
 export { resolvedHomes } from "./resolved-homes";
 export { checkedLinks, linkCheckExemptions } from "./checked-links";
 export { primarySlogan, apexFooterQuote } from "./copy";
-export { redirectDocuments, sourceUrl } from "./links";
+export { pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
+export {
+  deckAbsoluteAddresses,
+  parsePitchDeckPin,
+  pitchDeckBaselineValidator,
+} from "./pitch-deck-baseline";
+export type { PitchDeckBaseline, PitchDeckPin } from "./pitch-deck-baseline";
+export { pitchDeckMaxBytes, pitchDeckSchemaVersion, readPitchDeck, validatePitchDeck } from "./pitch-deck";
+export type {
+  DeckItem,
+  DeckLayout,
+  DeckLink,
+  DeckSection,
+  DeckStatus,
+  DeckStep,
+  PitchDeck,
+  PitchDeckFault,
+  PitchDeckResult,
+} from "./pitch-deck";
 export {
   contaminationForest,
   countByStage,

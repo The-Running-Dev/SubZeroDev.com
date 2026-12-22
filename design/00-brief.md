@@ -165,7 +165,11 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   with the same corporate seriousness as the rest of the site and names nothing on it as fictional,
   satirical or fake.
 - **`/investors/` serves the investor introduction** (amended 2026-12-21). Its content is owned by the
-  `Data` repository and none of it is written in this one. It reads in full with scripting off. An
+  `Data` repository and none of it is written in this one. **It is a deck first** (amended 2026-12-21,
+  on the owner's clarification that the scrolling document was only the fallback): with scripting on it
+  opens as slides, one section to a widescreen stage, each drawn as its own diagram, with the controls,
+  slide picker, full screen and a view of each slide's detail. The scrolling document is the secondary
+  view and what a reader without scripting gets. It reads in full with scripting off. An
   approved change published by `Data` appears on the page without this site being rebuilt, and when that
   document cannot be read, or fails validation, the page keeps the last approved copy it was built with
   and says so. Every capability it names carries a stated status, and it states no revenue, customer

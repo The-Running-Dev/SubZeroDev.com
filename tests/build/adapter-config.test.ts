@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { fixtureDeck } from "../content/pitch-deck-fixture";
+
 process.env.GITHUB_SHA ??= "a".repeat(40);
 
 const adapter = await import("../../site/landing.config");
@@ -20,7 +22,7 @@ const { validateInventory, validateTestimonials } = await import(
 );
 const { projects, testimonials } = await import("../helpers/site-data");
 
-const { default: declaration, origin, apexPath, missPath } = adapter;
+const { default: declaration, origin, apexPath, investorsPath, missPath } = adapter;
 const { redirectDocuments } = await import("../../src/content");
 const buildContext = {
   commit: "a".repeat(40) as import("../../src/content").CommitId,
@@ -31,22 +33,39 @@ const validatedTestimonials = validateTestimonials(testimonials);
 if (!inventory.ok || !validatedTestimonials.ok) {
   throw new Error("committed JSON failed to validate");
 }
+// A baseline over the fixture deck, which is visibly not any real deck (C22). The pin it claims is the
+// fixture's own; the adapter's validator is exercised by tests/build/pitch-deck-baseline.test.ts.
+const fixtureBaseline = {
+  commit: "b".repeat(40) as import("../../src/content").CommitId,
+  sha256: "c".repeat(64),
+  deck: fixtureDeck(),
+};
 const config = declaration.config({
   projects: inventory.value,
   testimonials: validatedTestimonials.value,
+  pitchDeck: fixtureBaseline,
 });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const adapterSource = readFileSync(resolve(here, "../../site/landing.config.ts"), "utf8");
 
-describe("S6.3/S21.5 — config.routes has exactly two entries: apex, miss", () => {
-  it("has exactly two routes", () => {
-    expect(config.routes).toHaveLength(2);
+describe("S6.3/S21.5/S30 — config.routes has exactly three entries: apex, investors, miss (A4)", () => {
+  it("has exactly three routes", () => {
+    expect(config.routes).toHaveLength(3);
   });
 
-  it("the order is apex, miss", () => {
+  it("the order is apex, investors, miss — the miss last", () => {
     expect(config.routes[0]!.path).toBe(apexPath);
-    expect(config.routes[1]!.path).toBe(missPath);
+    expect(config.routes[1]!.path).toBe(investorsPath);
+    expect(config.routes[2]!.path).toBe(missPath);
+  });
+
+  it("the investors route's title, description and Open Graph pair are the baseline deck's (A4)", () => {
+    const route = config.routes[1]!;
+    expect(route.metadata.title).toBe(fixtureBaseline.deck.title);
+    expect(route.metadata.description).toBe(fixtureBaseline.deck.description);
+    expect(route.metadata.openGraph?.title).toBe(fixtureBaseline.deck.title);
+    expect(route.metadata.openGraph?.description).toBe(fixtureBaseline.deck.description);
   });
 
   it("exports neither cvPath nor portfolioPath", () => {
@@ -58,7 +77,8 @@ describe("S6.3/S21.5 — config.routes has exactly two entries: apex, miss", () 
 describe("S6.4 — canonicalUrl and openGraph.url are origin concatenated with the route's path", () => {
   it.each([
     [0, apexPath],
-    [1, missPath],
+    [1, investorsPath],
+    [2, missPath],
   ] as const)("route %i", (index, path) => {
     const route = config.routes[index]!;
     expect(route.metadata.canonicalUrl).toBe(`${origin}${path}`);
@@ -75,7 +95,7 @@ describe("S6.4 — canonicalUrl and openGraph.url are origin concatenated with t
 });
 
 describe("S6.5 — themeColor and the icon are Presentation's, by reference", () => {
-  it.each([0, 1] as const)("route %i", (index) => {
+  it.each([0, 1, 2] as const)("route %i", (index) => {
     const route = config.routes[index]!;
     expect(route.metadata.themeColor).toBe(themeColor);
     expect(route.metadata.icons).toHaveLength(1);
@@ -89,7 +109,7 @@ describe("S6.5 — themeColor and the icon are Presentation's, by reference", ()
 });
 
 describe("S6.6 — no route declares entry, hydrate or noScript; config declares no styles, publicDir or allow", () => {
-  it.each([0, 1] as const)("route %i", (index) => {
+  it.each([0, 1, 2] as const)("route %i", (index) => {
     const route = config.routes[index]!;
     expect("entry" in route).toBe(false);
     expect("hydrate" in route).toBe(false);
@@ -104,7 +124,7 @@ describe("S6.6 — no route declares entry, hydrate or noScript; config declares
 });
 
 describe("U6 — no social image asset is declared", () => {
-  it.each([0, 1] as const)("route %i", (index) => {
+  it.each([0, 1, 2] as const)("route %i", (index) => {
     const route = config.routes[index]!;
     expect(route.metadata.socialImageUrl).toBeUndefined();
     expect(route.metadata.openGraph?.imageUrl).toBeUndefined();

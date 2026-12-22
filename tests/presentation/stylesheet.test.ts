@@ -5,7 +5,7 @@ import type { HexColor, PrimitiveName } from "../../src/presentation";
 import { bodyHtml } from "./fixtures";
 
 const ALL_PRIMITIVES = bodyHtml(
-  '<div class="page"><h1 class="visually-hidden">h</h1><nav class="bar"></nav><div class="row"><div class="stack"><div class="entry"><span class="meta"></span><hr class="rule" /><a class="link">x</a><a class="link-current">y</a></div></div></div><div class="view"></div><div class="grid"><figure class="card"></figure></div></div>',
+  '<div class="page"><h1 class="visually-hidden">h</h1><nav class="bar"></nav><div class="row"><div class="stack"><div class="entry"><span class="meta"></span><hr class="rule" /><a class="link">x</a><a class="link-current">y</a></div></div></div><div class="view"></div><div class="grid"><figure class="card"></figure></div><div class="deck"></div></div>',
 );
 
 // The contract's token-block table: property name and expected literal value
@@ -102,12 +102,12 @@ describe("S4.7 — no StylesheetText contains </style in any case", () => {
     expect(composeMiss().stylesheet.toLowerCase()).not.toContain("</style");
   });
 
-  it("a fixture body referencing all thirteen primitives carries none", () => {
+  it("a fixture body referencing all fourteen primitives carries none", () => {
     expect(stylesheetFor(ALL_PRIMITIVES).toLowerCase()).not.toContain("</style");
   });
 });
 
-describe("S4.8 — the stylesheet for a body referencing all thirteen primitives carries no forbidden construct", () => {
+describe("S4.8 — the stylesheet for a body referencing all fourteen primitives carries no forbidden construct", () => {
   const sheet = stylesheetFor(ALL_PRIMITIVES);
 
   it("no @font-face", () => {

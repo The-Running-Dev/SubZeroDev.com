@@ -23,10 +23,14 @@ export const readingControlsHtml = [
 
 const light = lightTheme.tokens;
 
-export const mastheadExtraCss = `.mh-masthead{line-height:1.65}
-.mh-masthead .mh-local{gap:max(.5rem,min(1.5vw,.75rem));align-items:center;min-height:2rem}
-.mh-masthead .mh-local .mh-link{font-family:var(--mh-font-mono);font-size:var(--mh-size-small);line-height:1.4;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:.2em}
-.mh-masthead .mh-rule{border-top-color:color-mix(in srgb,var(--mh-color-text) 75%,var(--mh-color-background))}
+// The apex's masthead CSS is three parts: the masthead's line height, the Journal's local-row look, and
+// the rest (the rule's colour, the controls, the light theme's colours). `/investors/` has no local row,
+// so it takes the first and third only: a selector for a row that is not there would be a selector with
+// no user (`X4`). Both constants are built from the same three strings, so the apex's CSS is unchanged.
+const mastheadHeadCss = `.mh-masthead{line-height:1.65}`;
+const mastheadLocalRowCss = `.mh-masthead .mh-local{gap:max(.5rem,min(1.5vw,.75rem));align-items:center;min-height:2rem}
+.mh-masthead .mh-local .mh-link{font-family:var(--mh-font-mono);font-size:var(--mh-size-small);line-height:1.4;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:.2em}`;
+const mastheadControlsCss = `.mh-masthead .mh-rule{border-top-color:color-mix(in srgb,var(--mh-color-text) 75%,var(--mh-color-background))}
 .mh-aside-slot{display:flex}
 .reading-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;font-size:.8rem}
 .reading-controls button{display:inline-flex;align-items:center;justify-content:center;min-width:2.3rem;min-height:2.3rem;padding:.35rem .6rem;font:inherit;color:var(--fg);background:color-mix(in srgb,var(--fg) 3%,var(--bg));border:1px solid var(--rule);border-radius:.3rem;cursor:pointer}
@@ -42,3 +46,7 @@ export const mastheadExtraCss = `.mh-masthead{line-height:1.65}
 :root[data-theme="light"] .reading-controls [data-icon="sun"]{display:inline}
 :root[data-theme="light"] .reading-controls [data-icon="moon"]{display:none}
 :root[data-theme="light"]{--mh-color-background:${light.colorBackground};--mh-color-text:${light.colorText};--mh-color-text-muted:${light.colorTextMuted};--mh-color-rule:${light.colorRule};--mh-color-link:${light.colorLink};--mh-color-focus:${light.colorFocus}}`;
+
+
+export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadControlsCss}`;
+export const investorsMastheadExtraCss = `${mastheadHeadCss}\n${mastheadControlsCss}`;

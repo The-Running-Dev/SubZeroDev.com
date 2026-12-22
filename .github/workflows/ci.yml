@@ -40,10 +40,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The deck's baseline is fetched from the pinned Data commit before the build and is never
+      # committed. The build itself makes no network request and trusts only the pin (A8, V7).
+      - run: npm run fetch-pitch-deck
       - run: npm run build
       # verification: true
       - name: Interrogate the build artifact
         run: npx vitest run --config vitest.build.config.ts
+        env:
+          # Every slide, at each size and theme the deck tests visit, written as a picture.
+          DECK_SHOTS: ${{ github.workspace }}/deck-review
+      # The pictures are review evidence: a passing run says the slides fit, not that they are good.
+      - name: Keep the pictures of every slide
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deck-review
+          path: deck-review
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: publishable-tree
@@ -144,6 +159,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The deck's addresses are read through the baseline's own validator (S30.11).
+      - run: npm run fetch-pitch-deck
       # verification: true
       - name: Check links
         run: npm run check-links
