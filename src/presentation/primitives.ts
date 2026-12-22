@@ -1147,16 +1147,6 @@ export const primitives: PrimitiveSet = {
   line-height: 1.4;
 }
 
-.deck[data-mode="present"]:not([data-fit]) > section > h1,
-.deck[data-mode="present"]:not([data-fit]) > section > h2 {
-  font-size: calc(var(--u) * 3);
-}
-
-.deck[data-mode="present"]:not([data-fit]) > section[data-layout="title"] > h1,
-.deck[data-mode="present"]:not([data-fit]) > section[data-layout="close"] > h2 {
-  font-size: calc(var(--u) * 3.8);
-}
-
 .deck[data-mode="present"]:not([data-fit]) {
   min-height: 100dvh;
 }
@@ -1229,18 +1219,17 @@ export const primitives: PrimitiveSet = {
   font-size: calc(var(--u) * 1.5);
 }
 
-.deck[data-mode="present"] > section > h1,
-.deck[data-mode="present"] > section > h2 {
+.deck[data-mode="present"] > section[data-current] > h1,
+.deck[data-mode="present"] > section[data-current] > h2 {
   margin: calc(var(--u) * 0.8) 0 0;
-  font-size: calc(var(--u) * 2.7);
+  font-size: calc(var(--u) * 2.45);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-.deck[data-mode="present"] > section[data-layout="title"] > h1,
-.deck[data-mode="present"] > section[data-layout="close"] > h2 {
-  font-size: calc(var(--u) * 5.4);
-  line-height: 1.02;
+.deck[data-mode="present"] > section[data-current][data-layout="title"] > h1,
+.deck[data-mode="present"] > section[data-current][data-layout="close"] > h2 {
+  font-size: calc(var(--u) * 2.9);
 }
 
 .deck[data-mode="present"] > section > p[data-part="lead"] {

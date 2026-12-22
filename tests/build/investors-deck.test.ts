@@ -71,7 +71,7 @@ function writeReviewPage(dir: string): void {
   writeFileSync(resolve(dir, "index.html"), html);
 }
 
-type Options = { width?: number; height?: number; theme?: "dark" | "light"; text?: "large" | "standard"; js?: boolean; reducedMotion?: boolean };
+type Options = { width?: number; height?: number; theme?: "dark" | "light"; text?: "large" | "standard" | "small"; js?: boolean; reducedMotion?: boolean };
 
 async function withPage<T>(options: Options, body: (page: Page, context: BrowserContext) => Promise<T>): Promise<T> {
   const context = await browser.newContext({
@@ -286,6 +286,47 @@ describe("presented slide headings share the same top inset", () => {
           expect(Math.abs(offset.extra), `${id} heading is displaced from the top inset by ${offset.extra}px`).toBeLessThanOrEqual(1);
         }
       });
+    });
+  }
+});
+
+// The fit and flowing stages must use the same modest heading hierarchy at every text size.
+// Check computed sizes: the document-mode heading selector used to win on ordinary slides.
+describe("presented slide heading typography follows the text size", () => {
+  for (const viewport of [{ width: 1363, height: 936 }, { width: 390, height: 844 }]) {
+    it(`${viewport.width}x${viewport.height}: all headings scale without oversized cover and closing titles`, async () => {
+      const sizes = new Map<string, number>();
+      for (const text of ["small", "standard", "large"] as const) {
+        await withPage({ ...viewport, text }, async (page) => {
+          await page.goto(url("/investors/"), { waitUntil: "load" });
+          const measured: number[] = [];
+          for (let index = 0; index < sections.length; index++) {
+            const section = sections[index]!;
+            const m = await page.evaluate(() => {
+              const slide = document.querySelector(".deck > section[data-current]");
+              const heading = slide.querySelector(":scope > h1, :scope > h2");
+              return {
+                id: slide.id,
+                heading: parseFloat(getComputedStyle(heading).fontSize),
+                body: parseFloat(getComputedStyle(slide).fontSize),
+              };
+            });
+            const where = `${text}: ${section.id}`;
+            expect(m.id, where).toBe(section.id);
+            const cover = section.layout === "title" || section.layout === "close";
+            expect(m.heading / m.body, where).toBeCloseTo((cover ? 2.9 : 2.45) / 1.4, 2);
+            const previous = sizes.get(m.id);
+            if (previous !== undefined) expect(m.heading, where).toBeGreaterThan(previous);
+            sizes.set(m.id, m.heading);
+            measured.push(m.heading);
+            if (index < sections.length - 1) await page.keyboard.press("ArrowRight");
+          }
+          // Check the actual relationship even if a future stylesheet changes the unit itself.
+          const regular = measured[1]!;
+          expect(measured[0]! / regular).toBeLessThanOrEqual(1.25);
+          expect(measured[measured.length - 1]! / regular).toBeLessThanOrEqual(1.25);
+        });
+      }
     });
   }
 });
