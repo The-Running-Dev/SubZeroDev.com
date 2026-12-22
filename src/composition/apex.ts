@@ -267,7 +267,7 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
     slogan: primarySlogan,
     localNav: [
       ...sections.map((s) => ({ href: `#${s.anchor}`, label: s.navLabel ?? s.heading })),
-      { href: "./investors/", label: "Investors" },
+      { href: "./investors/", label: "For Investors" },
     ],
     ecosystem: ecosystem.map((entry) =>
       originOf(entry.href) === here ? { ...entry, current: true } : entry,

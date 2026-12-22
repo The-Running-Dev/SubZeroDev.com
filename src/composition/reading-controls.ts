@@ -23,8 +23,8 @@ export const readingControlsHtml = [
 
 const light = lightTheme.tokens;
 
-// The investors page shares the masthead's line height, rule, and controls.
-// Only the apex has the local navigation row and the matching footer rule.
+// The investors page shares the masthead's line height, local row, rule, and controls. Only the apex
+// has a footer and the rule that matches it.
 const mastheadHeadCss = `.mh-masthead{line-height:1.65}`;
 const mastheadLocalRowCss = `.mh-masthead .mh-local{gap:max(.5rem,min(1.5vw,.75rem));align-items:center;min-height:2rem}
 .mh-masthead .mh-local .mh-link{font-family:var(--mh-font-mono);font-size:var(--mh-size-small);line-height:1.4;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:.2em}`;
@@ -49,4 +49,4 @@ const mastheadControlsCss = `.mh-aside-slot{display:flex}
 
 
 export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${footerRuleCss}\n${mastheadControlsCss}`;
-export const investorsMastheadExtraCss = `${mastheadHeadCss}\n${mastheadRuleCss}\n${mastheadControlsCss}`;
+export const investorsMastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${mastheadControlsCss}`;

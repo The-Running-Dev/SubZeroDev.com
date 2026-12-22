@@ -1427,7 +1427,9 @@ instead of this site's own drawings. Every authored field is on its slide at the
 goes, because there is nothing left for it to show. The site's masthead, with its menu, text size and
 theme, stays above the slides, and the slide controls stay at the bottom. Text size makes the type larger
 or smaller and leaves the arrangement alone. Navigation, the address, history, focus, full screen, the
-live read and the saved copy behave as before. Nothing else on the site changes.
+live read and the saved copy behave as before. Nothing else on the site changes. The header, the menu,
+the text-size behaviour and the removal of Details were put on the existing drawings on 2026-12-22,
+ahead of this slice; the slice keeps them.
 
 Touches: Composition — `renderPitchDeck` becomes a call to the package's `compose` and `renderSlides`
 (still carried as source text, `C20`, `V18`); the stage half of `X15`'s script becomes the package's
@@ -1447,7 +1449,7 @@ Acceptance:
   - S33.5 The apex, the miss document and both redirect documents are byte-identical before and after.
   - S33.6 No section id, deck word or address is in a tracked file of this site or of the package (`C22`, package `R1`).
   - S33.7 The pull request lists what was removed and which tests moved to the package, by name.
-  - S33.8 With slides showing, the full masthead is above them with the apex's menu row, `Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
+  - S33.8 With slides showing, the full masthead is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
   - S33.9 At small, standard and large text each slide keeps the same columns and order, the type is visibly smaller or larger in that order, including headings, and a slide that no longer fits scrolls to its end above the controls.
 
 ## S34 — A PDF of the deck

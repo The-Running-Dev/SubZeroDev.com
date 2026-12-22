@@ -189,14 +189,15 @@ describe("S30 / X14, X15, X12 — composeInvestors", () => {
   it("has one h1 and the apex's reading controls, and no local navigation row", () => {
     expect(body.match(/<h1[ >]/g)).toHaveLength(1);
     expect(body).toContain('data-control="theme"');
-    expect(body).not.toContain("mh-local");
+    expect(body).toContain("mh-local");
     expect(body).toContain('href="../"');
   });
 
-  it("passes the apex's values to the masthead, with the brand up and no row, and the package accepts it", () => {
+  it("passes the apex's values to the masthead, with every address one level up and For Investors current", () => {
     const input = investorsMastheadInput(inventory, TEST_ORIGIN);
     expect(input.brand).toEqual({ text: "SubZeroDev", href: "../" });
-    expect(input.localNav).toBeUndefined();
+    expect(input.localNav?.at(-1)).toEqual({ href: "./", label: "For Investors", current: true });
+    expect(input.localNav?.slice(0, -1).every((link) => link.href.startsWith("../#"))).toBe(true);
     expect(renderMasthead(input).ok).toBe(true);
   });
 
