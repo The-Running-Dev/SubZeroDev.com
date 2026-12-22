@@ -87,6 +87,17 @@ Chosen: One more entry, `Investors`, after the four section tabs in the apex's `
 Rejected: The footer's outbound row (quieter, and the recommendation while the live check S31.7 is open; the owner chose the masthead). A sentence in the page body (adds copy the manifesto rules treat as content).
 Reversibility: cheap
 
+---
+
+### 2026-12-22 — The temporary drawing table is removed; the pin moves to the Data deck that names `visual`
+Context: The owner approved the Data deck's JSON digest and Data PR 15 merged (b88d694), so every section
+now names its own drawing in Data.
+Chosen: `renderPitchDeck` no longer carries the id table and the test that pinned it is removed; a section
+without a `visual` still falls back to steps or layout. `site/pitch-deck.pin.json` names the merged Data
+commit and the JSON digest the owner approved.
+Rejected: **Keeping the table as a second source** (two places would name the same drawing and diverge).
+Reversibility: cheap
+
 ### 2026-12-22 — A temporary id-to-drawing table in the composition until Data carries `visual`
 Context: The owner wants the final drawings live and told this thread to leave the Data pin for now. The
 design says a section's drawing is named in Data and not by an id here, and `visual` is not yet published
