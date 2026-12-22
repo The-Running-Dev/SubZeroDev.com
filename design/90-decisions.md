@@ -75,6 +75,18 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-22 — U14: the deck's closing section keeps its two site links
+Context: The closing section invites a conversation and no contact destination was named.
+Chosen: The default stands. The section links to the apex and the Portfolio site, which the validator already admits. No `mailto:` and no new host.
+Rejected: A `mailto:` address or a contact page on a named site: the owner declined to name one now; either needs one line in `validatePitchDeck`'s address rule and a new approved digest in Data.
+Reversibility: cheap
+
+### 2026-12-22 — The apex links to /investors/ from the masthead's navigation row
+Context: The deck at `/investors/` had no way in from the home page. The owner chose the placement.
+Chosen: One more entry, `Investors`, after the four section tabs in the apex's `localNav`, href `./investors/` (the package admits `./` paths, not bare relative ones). The investors masthead still carries no navigation row (`X14`).
+Rejected: The footer's outbound row (quieter, and the recommendation while the live check S31.7 is open; the owner chose the masthead). A sentence in the page body (adds copy the manifesto rules treat as content).
+Reversibility: cheap
+
 ### 2026-12-22 — A temporary id-to-drawing table in the composition until Data carries `visual`
 Context: The owner wants the final drawings live and told this thread to leave the Data pin for now. The
 design says a section's drawing is named in Data and not by an id here, and `visual` is not yet published
