@@ -97,14 +97,12 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   **A second exception, also named** (amended 2026-12-21): the pitch-deck document. `Data` publishes one
   JSON document for this site's `/investors/` page, and both repositories check it with the same
   validator, which this repository owns. It covers that one document and that one page. It is not a
-  general way for this site to take content from `Data`, and it is not the start of a reusable deck
-  component. A third cross-repo contract needs its own amendment.
-
-  **A third exception, also named** (amended 2026-12-22): the presentation package,
+  general way for this site to take content from `Data`. A reusable deck component was deferred until
+  the first implementation existed (amended 2026-12-22): that implementation is now extracted into
   `SubZeroDev.Platform.UI.Presentation`, which draws the deck at `/investors/` and makes its PDF and
   PowerPoint file. Like the masthead package it is versioned, pinned to an exact version and consumed at
   build time; its stylesheet and slide controller are inlined into the page, and it holds no content of
-  its own. It covers `/investors/` only. The deck's words still come only from `Data`.
+  its own. The deck's words still come only from `Data`.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
   That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
   2026-12-19; they were routes of this site from 2026-08-21).

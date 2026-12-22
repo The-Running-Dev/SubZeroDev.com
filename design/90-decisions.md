@@ -85,7 +85,7 @@ Chosen (owner's decisions, 2026-12-22): extract and generalise this site's rende
 into `SubZeroDev.Platform.UI.Presentation`, a repository and npm package of its own; six templates and
 four variants chosen from layout, steps and `visual` in place of the drawings; every field on its slide;
 a print stylesheet for PDF; PptxGenJS at build time for an editable PowerPoint file; slices `S33`–`S35`;
-brief amended with a third named cross-repo exception; `A6`, `X14`, `X15`, `X17`, `V11`, `V19`, `V20`
+the brief's deferred reusable component is now this package; `A6`, `X14`, `X15`, `X17`, `V11`, `V19`, `V20`
 amended and `X18` added. The validator, pin, baseline, live read and request checks stay here unchanged.
 Rejected: Reveal.js (fixed-canvas scaling gave ~4 px text at 390x844 against `V20`'s 14px floor; rewrites
 `#id` to `#/id`; `disabled` end controls against `X17`); a PowerPoint-first viewer (18 MB runtime, canvas
