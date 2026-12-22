@@ -1441,7 +1441,7 @@ to an exact version.
 
 Acceptance:
   - S33.1 `X14` as amended: the region is the package's output for the baseline, under one `h1`, every field in the deck's order, `assertDeckContent` passing over it, and the section list and closing line kept.
-  - S33.2 `V20` as amended: at 1280x720 and 1920x1080, both themes, in full screen every slide shows every authored field without scrolling, clipping or text under 14px; single column at 390x844, 844x390 and half-size windows; a picture of every slide given to the owner before merge.
+  - S33.2 `V20` as amended: at 1280x720 and 1920x1080, both themes, in full screen every slide shows every authored field without scrolling, clipping or text under 14px; single column at 390x844, 844x390 and 640x360; a picture of every slide given to the owner before merge.
   - S33.3 `X17` holds, each behaviour by a browser test against the built page, including the address staying `#<id>`.
   - S33.4 `V17`, `V18` and `X16` hold unchanged: one request, the page's script and the build produce the same markup, any failure leaves the baseline with the saved-copy line.
   - S33.5 The apex, the miss document and both redirect documents are byte-identical before and after.
