@@ -1219,8 +1219,6 @@ export const primitives: PrimitiveSet = {
   font-size: calc(var(--u) * 1.5);
 }
 
-/* Match the specificity of the document-mode heading rules. The same scale applies to
-   the widescreen and flowing stages; the cover and invitation have only a modest emphasis. */
 .deck[data-mode="present"] > section[data-current] > h1,
 .deck[data-mode="present"] > section[data-current] > h2 {
   margin: calc(var(--u) * 0.8) 0 0;
