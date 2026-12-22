@@ -49,4 +49,11 @@ const mastheadControlsCss = `.mh-aside-slot{display:flex}
 
 
 export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${footerRuleCss}\n${mastheadControlsCss}`;
-export const investorsMastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${mastheadControlsCss}`;
+// Presenting leaves the brand, the site links, the reading controls and the section links above the stage and
+// drops the two taglines, so the stage keeps the height.
+const mastheadPresentCss = `body:has(.deck[data-mode="present"]) .mh-masthead{padding-block:.6rem .4rem}
+body:has(.deck[data-mode="present"]) .mh-masthead .mh-meta,body:has(.deck[data-mode="present"]) .mh-masthead .mh-slogan{display:none}
+body:has(.deck[data-mode="present"]) .mh-masthead .mh-aside{flex-direction:row;align-items:center}
+body:has(.deck[data-mode="present"]) .mh-masthead .mh-local{margin-top:.3rem}
+body:has(.deck[data-mode="present"]) .mh-masthead .mh-rule{margin-top:.4rem}`;
+export const investorsMastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${mastheadControlsCss}\n${mastheadPresentCss}`;
