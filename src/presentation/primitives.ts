@@ -1079,14 +1079,6 @@ export const primitives: PrimitiveSet = {
   min-height: 0;
 }
 
-.deck[data-mode="present"]:not([data-fit]) > section[data-current] > :first-child {
-  margin-top: auto;
-}
-
-.deck[data-mode="present"]:not([data-fit]) > section[data-current] > :last-child {
-  margin-bottom: auto;
-}
-
 .deck[data-mode="present"]:not([data-fit]) > section > [data-part="items"],
 .deck[data-mode="present"]:not([data-fit]) > section > [data-part="steps"],
 .deck[data-mode="present"]:not([data-fit]) > section > [data-part="points"] {
@@ -1159,7 +1151,7 @@ export const primitives: PrimitiveSet = {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 1.2);
-  padding: calc(var(--u) * 3.2) 0 calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 2.6) 0 calc(var(--u) * 1);
   font-size: calc(var(--u) * 1.4);
   line-height: 1.4;
 }
@@ -1192,7 +1184,7 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"] > section > h1,
 .deck[data-mode="present"] > section > h2 {
   margin: calc(var(--u) * 0.8) 0 0;
-  font-size: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 2.7);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -1205,7 +1197,7 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"] > section > p[data-part="lead"] {
   margin: 0;
-  font-size: calc(var(--u) * 1.65);
+  font-size: calc(var(--u) * 1.5);
   line-height: 1.4;
 }
 
@@ -1213,7 +1205,7 @@ export const primitives: PrimitiveSet = {
   flex: none;
   margin: 0;
   color: var(--fg-muted);
-  font-size: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 1.25);
   line-height: 1.35;
 }
 
@@ -1223,7 +1215,7 @@ export const primitives: PrimitiveSet = {
   padding-top: calc(var(--u) * 0.9);
   border-top: 1px solid var(--rule);
   color: var(--fg-muted);
-  font-size: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 1.25);
   line-height: 1.35;
 }
 
@@ -1252,10 +1244,10 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"] > section > [data-part="items"],
 .deck[data-mode="present"] > section > [data-part="steps"],
 .deck[data-mode="present"] > section > [data-part="points"] {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
-  align-content: center;
-  gap: calc(var(--u) * 1.2);
+  align-content: start;
+  gap: calc(var(--u) * 0.9);
 }
 
 .deck[data-mode="present"] > section > [data-part="links"] {
@@ -1268,7 +1260,7 @@ export const primitives: PrimitiveSet = {
   align-content: flex-start;
   align-items: center;
   gap: calc(var(--u) * 0.5) calc(var(--u) * 0.9);
-  padding: calc(var(--u) * 1.8);
+  padding: calc(var(--u) * 1.4);
   border: 1px solid var(--rule);
   border-radius: calc(var(--u) * 0.6);
   background: color-mix(in srgb, var(--fg) 5%, var(--bg));
@@ -1476,7 +1468,8 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"][data-fit] [data-visual="credentials"] {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr;
+  align-content: start;
   column-gap: calc(var(--u) * 4);
 }
 
@@ -1493,7 +1486,8 @@ export const primitives: PrimitiveSet = {
   grid-column: 2;
   grid-row: 1 / 5;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
+  align-content: start;
+  margin-top: calc(var(--u) * 2.4);
   padding: 0;
   list-style: none;
 }
@@ -1511,6 +1505,7 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"][data-fit] [data-visual="credentials"] > [data-part="links"] {
   grid-column: 1;
+  align-self: start;
 }
 
 .deck[data-mode="present"][data-fit] [data-visual="proof"] > [data-part="items"] {
@@ -1611,12 +1606,11 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"][data-fit] [data-visual="workflow"] > [data-part="steps"] {
   flex: none;
-  margin-top: auto;
+  margin-top: calc(var(--u) * 0.6);
 }
 
 .deck[data-mode="present"][data-fit] [data-visual="workflow"] > [data-part="items"] {
   flex: none;
-  margin-bottom: auto;
   margin-top: calc(var(--u) * 0.6);
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: calc(var(--u) * 1.1);
@@ -1671,7 +1665,7 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"][data-fit] [data-visual="showcase"] > [data-part="items"] {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-auto-rows: auto;
 }
 
 .deck[data-mode="present"][data-fit] [data-visual="showcase"] > [data-part="items"] > li {
