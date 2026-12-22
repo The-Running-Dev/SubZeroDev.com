@@ -106,25 +106,7 @@ describe("S32 / X14 — each section says which drawing it is and where it stand
     });
   });
 
-  it("TEMPORARY: names the approved deck's drawings by section id until Data carries the field", () => {
-    const named: Record<string, string> = {
-      "introduction": "hero", "opportunity": "paths", "founder": "credentials", "commercial-track-record": "proof",
-      "consultancy": "groups", "product-studio": "families", "shared-technology": "layers", "godcomplex": "workflow",
-      "interactive-experiences": "channels", "ai-assisted-creation": "workflow", "games": "showcase",
-      "desktop-and-developer-tools": "grid", "emerging-opportunities": "concepts", "commercial-pathways": "lanes",
-      "invitation": "invitation",
-    };
-    const ids = Object.keys(named);
-    const deck = fixtureDeck() as unknown as { sections: { id: string }[] };
-    expect(deck.sections.length).toBeLessThanOrEqual(ids.length);
-    deck.sections.forEach((section, i) => { section.id = ids[i]!; });
-    const tags = sectionTags(render(deck as unknown as PitchDeck));
-    deck.sections.forEach((section, i) => {
-      expect(tags[i], section.id).toContain(`data-visual="${named[section.id]}"`);
-    });
-  });
-
-  it("writes the section's own visual when it names one, before the map", () => {
+  it("writes the section's own visual when it names one, over the layout default", () => {
     const deck = fixtureDeck() as unknown as { sections: { id: string; visual?: string }[] };
     deck.sections[1]!.visual = "grid";
     const second = fixtureDeck().sections[1]!.id;
