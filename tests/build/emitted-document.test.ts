@@ -105,7 +105,8 @@ describe("the emitted apex document carries every committed testimonial quote an
 // missing sentence, not a silent pass.
 const manifestoSentences = [
   "SubZeroDev was always meant to be a business.",
-  "We just never decided what kind.",
+  "It took building a few things to find out what kind.",
+  "Today we run a software engineering consultancy alongside our own product studio.",
   "There was no master plan.",
   "No product roadmap.",
   "We built things because they were useful, interesting, or both.",
@@ -114,11 +115,13 @@ const manifestoSentences = [
   "Infrastructure became a platform.",
   "Some things became products.",
   "Others escaped and became entirely different things.",
+  "Shared templates helped standardize delivery across about 430 projects in the division.",
+  "A question about Jones in the Fast Lane became GodComplex.",
+  "AgentKit puts the rules for working with coding agents in the repository itself, alongside the code.",
+  "We help teams design new systems, modernize existing ones, and improve how they ship.",
   "We don't force ideas to fit the business.",
   "We let the business follow the ideas.",
-  "We do the next interesting thing well.",
-  "Then we see what happened.",
-  "The absence of a plan is the plan.",
+  "We do the next interesting thing well. Then we see what happened.",
 ] as const;
 
 describe("S6.11 — assertContentPresent holds for the emitted apex", () => {

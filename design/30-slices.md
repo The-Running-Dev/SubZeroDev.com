@@ -1192,11 +1192,15 @@ still holds. Tests — the build-shard test for this slice.
 
 Depends on: S26, S27.
 
+On 2026-12-22, the apex footer was updated to mirror the masthead's horizontal layout and rule.
+The quote starts at the left, its links sit at the right when they fit, and the rule sits above
+the row. The Effortless Action closing uses the full width of its section.
+
 Acceptance:
   - S28.1 In a browser, prose, section headings and the footer quote compute to `Verdana, Geneva, sans-serif`, the Journal's face; no webfont is referenced (`P1`).
   - S28.2 A project entry's description computes to 18px on a 29.7px line, weight 400, in the muted text colour `rgb(154, 152, 159)` in dark — the Journal's prose, measured on its home page 2026-12-21.
   - S28.3 A section `h2` computes to weight 800 and a letter-spacing of `-0.025em`, as the Journal's page heading does; its size, face and line height are still the package's (`S26.3`).
-  - S28.4 The footer's text is centred and its box is wider than 80% of the viewport, at 1640px and at 390px.
+  - S28.4 At 1640px and 390px, the footer box is wider than 80% of the viewport. The footer rule matches the masthead rule's width and colour, and the manifesto's closing spans its section.
   - S28.5 The text-size button is within 1.5px of the Journal's 44.7 by 45.6px at both widths.
   - S28.6 The test is demonstrated red, at both widths, by reverting `--font-sans` to the Inter stack (S28.1) and by removing the `h2` letter-spacing (S28.3); S28.2, S28.4 and S28.5 are not individually demonstrated.
 
