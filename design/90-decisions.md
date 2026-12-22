@@ -75,6 +75,19 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-22 — A temporary id-to-drawing table in the composition until Data carries `visual`
+Context: The owner wants the final drawings live and told this thread to leave the Data pin for now. The
+design says a section's drawing is named in Data and not by an id here, and `visual` is not yet published
+there, so the merged page drew every section from its steps or layout.
+Chosen: `renderPitchDeck` names the drawing for each id of the approved deck in one table, used only when a
+section carries no `visual` of its own. Data's value always wins, an id the table does not know falls back to
+steps or layout, and a test pins the table. It comes out in the pull request that moves the pin to a Data
+deck with `visual`.
+Rejected: **Pushing the Data change first** (the owner held the digest); **leaving the fallback drawings
+live** (the owner asked to see the final ones); **inferring each drawing from the section's shape** (the
+shapes do not tell a proof slide from a grid or a lane from a group).
+Reversibility: cheap
+
 ### 2026-12-21 — The stage shows what a slide means, keeps the keyboard on itself and draws only what the deck states
 Context: The owner's review of the first S32 build found three faults a geometry check could not: slides fit
 because paragraphs, item text and links were hidden; a few drawings said things the deck does not (a "VS"

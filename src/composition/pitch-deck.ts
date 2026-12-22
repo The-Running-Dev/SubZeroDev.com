@@ -60,6 +60,27 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
       ? ""
       : `<ul data-part="links">${list.map((link) => `<li>${linkHtml(link)}</li>`).join("")}</ul>`;
 
+  // TEMPORARY (decision log, 2026-12-22): until Data publishes `visual`, the drawings for the deck as
+  // approved are named here by section id. A section's own `visual` always wins, and so does nothing here
+  // for an id the map does not know. Remove this table when Data carries the field.
+  const temporaryVisual: Readonly<Record<string, string>> = {
+    "introduction": "hero",
+    "opportunity": "paths",
+    "founder": "credentials",
+    "commercial-track-record": "proof",
+    "consultancy": "groups",
+    "product-studio": "families",
+    "shared-technology": "layers",
+    "godcomplex": "workflow",
+    "interactive-experiences": "channels",
+    "ai-assisted-creation": "workflow",
+    "games": "showcase",
+    "desktop-and-developer-tools": "grid",
+    "emerging-opportunities": "concepts",
+    "commercial-pathways": "lanes",
+    "invitation": "invitation",
+  };
+
   // The drawing a section without a `visual` gets: a flow when it has steps, else one per layout, so a
   // deck that names none still reads as a deck. A live document may name a visual the baseline did not.
   const defaultVisual: Record<string, string> = {
@@ -96,7 +117,7 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
             )
             .join("")}</ul>`;
     return [
-      `<section id="${escape(section.id)}" data-layout="${escape(section.layout)}" data-visual="${escape(section.visual ?? (section.steps !== undefined ? "workflow" : (defaultVisual[section.layout] ?? "grid")))}" data-n="${String(index + 1).padStart(2, "0")}">`,
+      `<section id="${escape(section.id)}" data-layout="${escape(section.layout)}" data-visual="${escape(section.visual ?? temporaryVisual[section.id] ?? (section.steps !== undefined ? "workflow" : (defaultVisual[section.layout] ?? "grid")))}" data-n="${String(index + 1).padStart(2, "0")}">`,
       `<h${level} class="${escape(classes.heading)}">${escape(section.heading)}</h${level}>`,
       paragraphs(section.lead, "lead"),
       bullets(section.points),

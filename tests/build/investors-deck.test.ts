@@ -604,3 +604,20 @@ describe("S32.7 — every slide's text has enough contrast on the stage, in both
     });
   }
 });
+
+describe("S32.12 — each slide is drawn as the composition it was meant for", () => {
+  it("every section carries the drawing the approved deck names for it", async () => {
+    const expected: Record<string, string> = {
+      "introduction": "hero", "opportunity": "paths", "founder": "credentials", "commercial-track-record": "proof",
+      "consultancy": "groups", "product-studio": "families", "shared-technology": "layers", "godcomplex": "workflow",
+      "interactive-experiences": "channels", "ai-assisted-creation": "workflow", "games": "showcase",
+      "desktop-and-developer-tools": "grid", "emerging-opportunities": "concepts", "commercial-pathways": "lanes",
+      "invitation": "invitation",
+    };
+    await withPage({}, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      const drawn = await page.evaluate(() => [...document.querySelectorAll(".deck > section")].map((s) => [s.id, s.getAttribute("data-visual")]));
+      expect(Object.fromEntries(drawn)).toEqual(expected);
+    });
+  });
+});
