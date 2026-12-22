@@ -394,6 +394,10 @@ export const primitives: PrimitiveSet = {
     // above and the closing below keep their own lines. A product's name breaks after its dot (the
     // renderer adds the opportunity) and inside a word only when nothing else is left. A dashed card
     // is told by the item's status, not its place in the list.
+    // Where the stage is not the widescreen one, a slide scrolls inside its box. A column that centres its
+    // content, or a list allowed to shrink below its content, pushes the first lines above the scroll
+    // origin, where nothing brings them back. So there the content starts at the top, and the first and
+    // last boxes carry auto margins, which centre a short slide and become nothing on a tall one.
     rules: `.deck {
   display: flex;
   flex-direction: column;
@@ -795,6 +799,40 @@ export const primitives: PrimitiveSet = {
   --u: 0.6rem;
 }
 
+.deck[data-mode="present"]:not([data-fit]) > section[data-current] {
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section[data-current] > :first-child {
+  margin-top: auto;
+}
+
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section[data-current] > :last-child {
+  margin-bottom: auto;
+}
+
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section > [data-part="items"],
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section > [data-part="steps"],
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section > [data-part="points"] {
+  flex: none;
+  min-height: auto;
+  align-content: start;
+}
+
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) [data-part="items"] > li > p {
+  margin: 0;
+  font-size: calc(var(--u) * 1.4);
+  line-height: 1.4;
+}
+
+.deck[data-mode="present"]:not([data-fit]):not([data-detail]) [data-part="items"] > li > ul {
+  margin: 0;
+  padding-left: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 1.4);
+  line-height: 1.4;
+}
+
 .deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section > h1,
 .deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section > h2 {
   font-size: calc(var(--u) * 3);
@@ -908,8 +946,8 @@ export const primitives: PrimitiveSet = {
   line-height: 1.35;
 }
 
-.deck[data-mode="present"]:not([data-detail]) > section [data-part="items"] p,
-.deck[data-mode="present"]:not([data-detail]) > section [data-part="items"] ul {
+.deck[data-mode="present"][data-fit]:not([data-detail]) > section [data-part="items"] p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) > section [data-part="items"] ul {
   display: none;
 }
 

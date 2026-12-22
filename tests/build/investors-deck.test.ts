@@ -274,6 +274,28 @@ describe("S32.2 — a phone, a window zoomed to 200% and larger text reflow, and
               return { bottom: r.bottom, barTop: bar.top };
             });
             expect(reachable.bottom, `${where}: its end is under the controls`).toBeLessThanOrEqual(reachable.barTop + 1);
+            // The beginning is reachable too: a column that centres more content than fits pushes its first
+            // lines above the scroll origin, where no scrolling brings them back, and scrollHeight cannot see it.
+            const start = await page.evaluate(() => {
+              const s = [...document.querySelectorAll(".deck > section")].find((e: HTMLElement) => e.getClientRects().length > 0);
+              s.scrollTop = 0;
+              const top = s.getBoundingClientRect().top;
+              const above: string[] = [];
+              for (const element of s.querySelectorAll("*")) {
+                const style = getComputedStyle(element);
+                if (style.display === "none" || style.position === "absolute") continue;
+                const r = element.getBoundingClientRect();
+                if (r.width === 0 && r.height === 0) continue;
+                if (r.top < top - 1) above.push(element.tagName + ":" + (element.textContent ?? "").slice(0, 30) + " " + Math.round(top - r.top) + "px");
+              }
+              // The descriptions and nested lists of the section's items are kept, not hidden.
+              const hidden = [...s.querySelectorAll('[data-part="items"] > li > p, [data-part="items"] > li > ul:not([data-part="links"])')].filter(
+                (e: HTMLElement) => getComputedStyle(e).display === "none",
+              ).length;
+              return { above, hidden };
+            });
+            expect(start.above, `${where}: content sits above the start of the scroll area`).toEqual([]);
+            expect(start.hidden, `${where}: item descriptions or lists are hidden`).toBe(0);
           },
           c.name.split(" ")[0]!.replace(/\W/g, "") + "-" + (c.options.theme ?? "dark") + (c.options.text === "large" ? "-large" : ""),
         ),
