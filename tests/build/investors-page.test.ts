@@ -27,6 +27,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { assertDeckContent } from "../../src/verification";
 import { fetchedBaseline } from "../helpers/fetched-baseline";
+import { serveBaseline } from "./deck-route";
 import { observeDeck } from "./deck-observer";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
@@ -58,6 +59,7 @@ async function withPage<T>(
     ...(options.reducedMotion === undefined ? {} : { reducedMotion: options.reducedMotion }),
   });
   try {
+    await serveBaseline(context);
     const page = await context.newPage();
     return await body(page, context);
   } finally {
@@ -77,8 +79,8 @@ describe("S30.3 — scripting never executed, the page carries every authored fi
     });
   });
 
-  it("makes no request but the navigation", async () => {
-    await withPage({}, async (page) => {
+  it("makes no request but the navigation when scripting never runs", async () => {
+    await withPage({ javaScriptEnabled: false }, async (page) => {
       const requests: string[] = [];
       page.on("request", (request) => requests.push(request.url()));
       await page.goto(url("/investors/"), { waitUntil: "networkidle" });

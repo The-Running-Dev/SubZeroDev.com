@@ -7,25 +7,206 @@
 import { pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
 import type { MastheadInput } from "subzerodev-platform-ui-masthead";
 
-import { primarySlogan, sinceYear } from "../content";
+import {
+  pitchDeckMaxBytes,
+  pitchDeckUrl,
+  primarySlogan,
+  readPitchDeck,
+  sinceYear,
+  validatePitchDeck,
+} from "../content";
 import type { Inventory, PitchDeckBaseline } from "../content";
 import { primitives, stylesheetFor } from "../presentation";
 import type { BodyHtml, StylesheetText } from "../presentation";
 import { apexMastheadInput } from "./apex";
 import { investorsMastheadExtraCss } from "./reading-controls";
 import { renderPitchDeck } from "./pitch-deck";
+import type { DeckClasses } from "./pitch-deck";
 import { readingPreferencesScript } from "./reading-preferences-script";
 import type { ComposedRoute } from "./types";
 
-// X15 — the one script: restores the stored theme and size before paint, and wires the same two
-// controls once the document has been parsed. It knows nothing of the deck.
-const investorsScript = `(function () {
+// The live read (S31, X15, X16). The one request the page makes: a GET for the deck `Data` serves, read
+// as a stream, counted as it arrives and ended at eight seconds. It carries the validator and the
+// renderer as the source text of the functions the build calls, so the two cannot disagree.
+const liveReadScript = `
+    // ---- The live read ---------------------------------------------------
+    //
+    // One request, never a second. Anything short of a whole, valid, in-limit document leaves the
+    // sections as the build wrote them and says so on the closing line.
+    function wireLive() {
+      var deck = doc.querySelector(".deck");
+      if (!deck) return;
+
+      function markSaved() {
+        deck.setAttribute("data-state", "saved-copy");
+        var meta = deck.querySelector(":scope > p");
+        if (meta && meta.textContent.indexOf("saved copy") === -1) meta.textContent += " · saved copy";
+      }
+
+      function hex(buffer) {
+        var bytes = new Uint8Array(buffer);
+        var out = "";
+        for (var i = 0; i < bytes.length; i++) out += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+        return out;
+      }
+
+      function join(chunks, total) {
+        var all = new Uint8Array(total);
+        var at = 0;
+        for (var i = 0; i < chunks.length; i++) {
+          all.set(chunks[i], at);
+          at += chunks[i].byteLength;
+        }
+        return all;
+      }
+
+      function isControl(node) {
+        var part = node.getAttribute && node.getAttribute("data-part");
+        return part === "controls" || part === "status";
+      }
+
+      // Where the keyboard focus was, as a section's id and the link's place in it.
+      function noteFocus() {
+        var node = doc.activeElement;
+        if (!node || node === doc.body || !deck.contains(node)) return null;
+        while (node && node.parentElement !== deck) node = node.parentElement;
+        if (!node || node.tagName !== "SECTION") return null;
+        var active = doc.activeElement;
+        var links = Array.prototype.slice.call(node.querySelectorAll("a"));
+        return { id: node.id, link: links.indexOf(active) };
+      }
+
+      function restoreFocus(noted) {
+        if (!noted) return;
+        var section = doc.getElementById(noted.id);
+        if (section && section.parentElement === deck && noted.link !== -1) {
+          var links = section.querySelectorAll("a");
+          if (links[noted.link]) {
+            links[noted.link].focus({ preventScroll: true });
+            return;
+          }
+        }
+        var inView = deck.querySelector(":scope > section[data-current]") || deck.querySelector(":scope > section");
+        var heading = inView && inView.querySelector("h1, h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({ preventScroll: true });
+        }
+      }
+
+      // Replaces the section list, the sections and the closing line, in one step, and leaves the
+      // stage's own controls where they are. The stage is told so afterwards.
+      function replaceRegion(html) {
+        var template = doc.createElement("template");
+        template.innerHTML = html;
+        var fresh = template.content.firstElementChild;
+        if (!fresh) throw new Error("no region");
+        var noted = noteFocus();
+        var bar = null;
+        var children = Array.prototype.slice.call(deck.children);
+        for (var i = 0; i < children.length; i++) {
+          if (isControl(children[i])) {
+            if (!bar) bar = children[i];
+          } else {
+            deck.removeChild(children[i]);
+          }
+        }
+        var pieces = Array.prototype.slice.call(fresh.children);
+        var before = null;
+        if (bar && deck.firstChild === bar) before = bar.nextSibling;
+        else if (bar) before = bar;
+        for (var j = 0; j < pieces.length; j++) deck.insertBefore(pieces[j], before);
+        deck.setAttribute("data-state", fresh.getAttribute("data-state") || "live");
+        deck.dispatchEvent(new CustomEvent("deck:replaced"));
+        restoreFocus(noted);
+      }
+
+      function readBody(response, controller) {
+        var reader = response.body && response.body.getReader ? response.body.getReader() : null;
+        if (!reader) return Promise.reject(new Error("no body"));
+        var chunks = [];
+        var total = 0;
+        function step() {
+          return reader.read().then(function (part) {
+            if (part.done) return join(chunks, total);
+            total += part.value.byteLength;
+            if (total > pitchDeckMaxBytes) {
+              controller.abort();
+              try { reader.cancel().catch(function () {}); } catch (ignored) {}
+              throw new Error("too long");
+            }
+            chunks.push(part.value);
+            return step();
+          });
+        }
+        return step();
+      }
+
+      if (!window.fetch || !window.AbortController || !window.crypto || !window.crypto.subtle || !window.CustomEvent) {
+        markSaved();
+        return;
+      }
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 8000);
+      var bytes = null;
+      fetch(liveDeckUrl, {
+        method: "GET",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
+        cache: "no-cache",
+        signal: controller.signal,
+      })
+        .then(function (response) {
+          if (response.status !== 200) throw new Error("status");
+          return readBody(response, controller);
+        })
+        .then(function (read) {
+          clearTimeout(timer);
+          bytes = read;
+          return crypto.subtle.digest("SHA-256", bytes);
+        })
+        .then(function (digest) {
+          var sha = hex(digest);
+          if (sha === baselineSha) return;
+          var result = readPitchDeck(bytes);
+          if (!result.ok) throw new Error("invalid");
+          replaceRegion(renderPitchDeck(result.value, { sha256: sha, state: "live" }, liveClasses));
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          try { markSaved(); } catch (ignored) {}
+        });
+    }
+`;
+
+// X15 — the one script: restores the stored theme and size before paint, wires the same two controls
+// once the document has been parsed, opens the stage, and (from S31) makes the one live request.
+// The validator and the renderer in it are the source of the functions the build calls.
+function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): string {
+  const carried = [validatePitchDeck, readPitchDeck, renderPitchDeck].map((fn) => fn.toString());
+  for (const source of carried) {
+    if (/<\/script|<!--/i.test(source)) {
+      throw new Error("A function the investors page carries contains a sequence that would end its script element.");
+    }
+  }
+  // JSON, with the angle brackets written as escapes so no value can end the element.
+  const literal = (value: unknown): string => JSON.stringify(value).replaceAll("<", "\\u003c");
+  return `(function () {
   "use strict";
   try {
     var doc = document;
     var root = doc.documentElement;
 
 ${readingPreferencesScript}
+
+    // The functions below are the build's own, as source text; \`tsx\` names them with a helper.
+    var __name = function (f) { return f; };
+    var pitchDeckMaxBytes = ${String(pitchDeckMaxBytes)};
+    var liveDeckUrl = ${literal(pitchDeckUrl)};
+    var baselineSha = ${literal(baseline.sha256)};
+    var liveClasses = ${literal(classes)};
+    ${carried.join("\n    ")}
 
     // ---- The stage -------------------------------------------------------
     //
@@ -325,20 +506,23 @@ ${readingPreferencesScript}
       // The page opens as slides; the address names the slide, or the introduction when it names none.
       enter(indexFromHash(), false);
     }
-
+${liveReadScript}
     if (doc.readyState === "loading") {
       doc.addEventListener("DOMContentLoaded", function () {
         wireControls();
         wireStage();
+        wireLive();
       });
     } else {
       wireControls();
       wireStage();
+      wireLive();
     }
   } catch (err) {
     /* additive only: a failure leaves the server-rendered page as it was. */
   }
 })();`;
+}
 
 // The apex's values with the brand pointing up to the apex and no local navigation row (X14). It is
 // built from the apex's own input so the two mastheads cannot drift, and `X12`'s limits bind it too.
@@ -366,19 +550,16 @@ export function composeInvestors(
     );
   }
 
-  const region = renderPitchDeck(
-    baseline.deck,
-    { sha256: baseline.sha256, state: "baseline" },
-    {
-      deck: primitives.deck.className,
-      meta: primitives.meta.className,
-      link: primitives.link.className,
-      heading: pageHeadingClass,
-    },
-  );
+  const classes: DeckClasses = {
+    deck: primitives.deck.className,
+    meta: primitives.meta.className,
+    link: primitives.link.className,
+    heading: pageHeadingClass,
+  };
+  const region = renderPitchDeck(baseline.deck, { sha256: baseline.sha256, state: "baseline" }, classes);
 
   const bodyHtml = [
-    `<script>${investorsScript}</script>`,
+    `<script>${investorsScript(baseline, classes)}</script>`,
     `<div class="${primitives.page.className}">`,
     `<div class="${primitives.stack.className}">`,
     masthead.value.html,

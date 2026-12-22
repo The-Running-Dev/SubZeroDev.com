@@ -70,3 +70,43 @@ export function assertRedirectOnly(
   }
   return { ok: true, value: null };
 }
+
+// `V17`: `/investors/` triggers exactly one request beyond the navigation, a `GET` to `deckUrl`.
+// Any other record, and any second request to `deckUrl`, is `UnexpectedRequest`; none to `deckUrl`
+// is `DeckNotRequested`. Every fault is reported. The caller's capture decides what the deck's own
+// answer was; whether it succeeded is not this function's concern.
+export function assertDeckRequestOnly(
+  records: readonly RequestRecord[],
+  deckUrl: AbsoluteUrl,
+): Result<null, VerificationError> {
+  const errors: VerificationError[] = [];
+  let requested = 0;
+
+  for (const record of records) {
+    if (record.initiatedByTester) continue;
+    if (record.url === deckUrl && requested === 0) {
+      requested += 1;
+      continue;
+    }
+    errors.push({
+      code: "UnexpectedRequest",
+      detail: `the investors page triggered a request beyond the one to "${deckUrl}": "${record.url}".`,
+      observed: record.url,
+      expected: null,
+    });
+  }
+
+  if (requested === 0) {
+    errors.push({
+      code: "DeckNotRequested",
+      detail: `the investors page did not request "${deckUrl}".`,
+      observed: null,
+      expected: deckUrl,
+    });
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors: errors as [VerificationError, ...VerificationError[]] };
+  }
+  return { ok: true, value: null };
+}

@@ -27,7 +27,8 @@ export type VerificationErrorCode =
   | "ManifestoAbsent"
   | "ProjectNameAbsent"
   | "StaleDeploymentCandidate"
-  | "DeckContentMismatch";
+  | "DeckContentMismatch"
+  | "DeckNotRequested";
 
 export type VerificationError = {
   readonly code: VerificationErrorCode;

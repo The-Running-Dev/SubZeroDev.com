@@ -16,9 +16,13 @@ const CLASS_ATTR_PATTERN = /(?:^|\s)class="([^"]*)"/g;
 const CLASS_SELECTOR_PATTERN = /\.([a-zA-Z][a-zA-Z0-9-]*)/g;
 const RULE_PRELUDE_PATTERN = /([^{}]*)\{/g;
 
+// A script element's text is code, not markup: the investors page carries the renderer as source text
+// (S31), whose template literals contain `class="${...}"`, and those are not classes the page uses.
+const SCRIPT_ELEMENT_PATTERN = /<script[^>]*>[\s\S]*?<\/script>/gi;
+
 function bodyClasses(body: string): Set<string> {
   const found = new Set<string>();
-  for (const match of body.matchAll(CLASS_ATTR_PATTERN)) {
+  for (const match of body.replace(SCRIPT_ELEMENT_PATTERN, "").matchAll(CLASS_ATTR_PATTERN)) {
     for (const token of match[1]!.split(/\s+/)) {
       if (token !== "") found.add(token);
     }

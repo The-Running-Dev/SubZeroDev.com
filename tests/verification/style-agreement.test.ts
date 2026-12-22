@@ -20,6 +20,12 @@ describe("S4.11 — assertStyleAgreement", () => {
     expect(result).toEqual({ ok: true, value: null });
   });
 
+  it("ignores the text of a script element, which is code and not markup (S31)", () => {
+    const body = bodyHtml('<script>var html = `<div class="${name}"></div>`;</script><p class="used"></p>');
+    expect(assertStyleAgreement(body, stylesheetText(".used { color: red; }"))).toEqual({ ok: true, value: null });
+    expect(assertStyleAgreement(bodyHtml('<script></script><p class="orphan"></p>'), stylesheetText(":root{}")).ok).toBe(false);
+  });
+
   it("a class with no rule returns ClassWithoutRule naming that class", () => {
     const body = bodyHtml('<div class="orphan"></div>');
     const sheet = stylesheetText(":root { --bg: #000000; }");
