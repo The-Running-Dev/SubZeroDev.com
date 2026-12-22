@@ -34,6 +34,9 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
 
+  // A name such as `SubZeroDev.Adventures` may break after its dot, so a narrow card does not split a word.
+  const breakable = (value: string): string => escape(value).replace(/\.(?=[A-Za-z])/g, ".<wbr>");
+
   // The value with its hyphens as spaces and its first letter capital.
   const statusWord = (status: string): string => {
     const spaced = status.replaceAll("-", " ");
@@ -77,7 +80,7 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
       section.steps === undefined || section.steps.length === 0
         ? ""
         : `<ol data-part="steps">${section.steps
-            .map((step) => `<li><span>${escape(step.label)}</span>${statusHtml(step.status)}</li>`)
+            .map((step) => `<li><span>${breakable(step.label)}</span>${statusHtml(step.status)}</li>`)
             .join("")}</ol>`;
     const items =
       section.items === undefined || section.items.length === 0
@@ -86,7 +89,7 @@ export function renderPitchDeck(deck: PitchDeck, shown: DeckShown, classes: Deck
             .map((item) =>
               [
                 `<li>`,
-                `<h${itemLevel}>${escape(item.title)}</h${itemLevel}>`,
+                `<h${itemLevel}>${breakable(item.title)}</h${itemLevel}>`,
                 statusHtml(item.status),
                 item.text === undefined ? "" : `<p>${escape(item.text)}</p>`,
                 bullets(item.points),

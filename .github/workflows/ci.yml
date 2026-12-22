@@ -40,6 +40,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The investor deck is sized for Verdana; DejaVu Sans, about as wide, stands in for it here.
+      - run: sudo apt-get install -y fonts-dejavu-core
       # The deck's baseline is fetched from the pinned Data commit before the build and is never
       # committed. The build itself makes no network request and trusts only the pin (A8, V7).
       - run: npm run fetch-pitch-deck

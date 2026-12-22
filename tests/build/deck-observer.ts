@@ -26,14 +26,15 @@ export async function observeDeck(page: Page): Promise<ObservedDeck> {
       href: a.getAttribute("href") ?? "",
     }));
 
-    // The visible text of a field is the text of the smallest element that holds it; a link
+    // The visible text of a field is the text of the smallest element that holds it (a `<wbr>` break
+    // opportunity does not make an element a container); a link
     // contributes its label and then its address, and a status the word the reader sees.
     const collect = (node: Element, out: string[]): void => {
       if (node.tagName === "A") {
         out.push((node.textContent ?? "").trim(), node.getAttribute("href") ?? "");
         return;
       }
-      if (node.hasAttribute("data-status") || node.children.length === 0) {
+      if (node.hasAttribute("data-status") || [...node.children].every((c) => c.tagName === "WBR")) {
         const text = (node.textContent ?? "").trim();
         if (text !== "") out.push(text);
         return;
