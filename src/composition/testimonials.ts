@@ -10,7 +10,6 @@
 
 import { escapeHtml } from "./escape-html";
 import { primitives } from "../presentation";
-import { testimonialTotal } from "../content";
 import type { Testimonial, Testimonials } from "../content";
 
 const heading = "You Can Absolutely 1,000% Believe Something Written on a Page of Internet.";
@@ -33,9 +32,9 @@ function renderAttribution(testimonial: Testimonial): string {
   return `<figcaption>${lines.join("")}</figcaption>`;
 }
 
-function renderCard(testimonial: Testimonial): string {
+function renderCard(testimonial: Testimonial, lead = false): string {
   return [
-    `<figure class="${primitives.card.className}">`,
+    `<figure class="${primitives.card.className}"${lead ? " data-testimonials-lead" : ""}>`,
     `<blockquote><p>${escapeHtml(testimonial.quote)}</p></blockquote>`,
     renderAttribution(testimonial),
     `</figure>`,
@@ -47,11 +46,23 @@ function renderCard(testimonial: Testimonial): string {
 // section on the page uses, so the nav's fragment link and this section's id
 // stay one fact rather than two.
 export function renderTestimonials(testimonials: Testimonials): string {
+  const [lead, ...remaining] = testimonials;
+  const opening = remaining.slice(0, 6);
+  const rest = remaining.slice(opening.length);
+
   return [
-    `<p class="${primitives.meta.className}">${testimonialTotal(testimonials)} testimonials.</p>`,
-    `<div class="${primitives.grid.className}">`,
-    testimonials.map(renderCard).join(""),
-    `</div>`,
+    renderCard(lead, true),
+    opening.length
+      ? `<div data-testimonials-grid>${opening.map((entry) => renderCard(entry)).join("")}</div>`
+      : "",
+    rest.length
+      ? [
+          `<details data-testimonials-rest>`,
+          `<summary>Read ${rest.length} more ${rest.length === 1 ? "testimonial" : "testimonials"}</summary>`,
+          `<div data-testimonials-grid>${rest.map((entry) => renderCard(entry)).join("")}</div>`,
+          `</details>`,
+        ].join("")
+      : "",
   ].join("");
 }
 
