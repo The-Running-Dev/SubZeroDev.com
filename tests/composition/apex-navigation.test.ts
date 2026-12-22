@@ -58,6 +58,7 @@ describe("S23.3 — the apex carries exactly one masthead, from renderMasthead o
       "#echo-system",
       "#contamination",
       "#testimonials",
+      "./investors/",
     ]);
     expect(input.labels).toEqual({ ecosystem: ecosystemLabel });
     // The preset's dark theme, with no inline inset (X12, 2026-12-21): every other token is the preset's.

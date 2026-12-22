@@ -231,7 +231,7 @@ govern.** It supplies four values:
 | brand | `SubZeroDev`, a constant, linking to `./` | Brand names are site-specific by ruling: the Journal and the Portfolio site carry their own. The link is relative because the apex is the root of the published tree on both targets, and the Pages preview may not be served at a host root |
 | meta line | *Professional uncertainty since* the derived `sinceYear` | `X1` forbids typing the year. It is derived from this site's inventory, which no other repository holds |
 | slogan | `primarySlogan` | It is one of the two named copy constants above, chosen here |
-| local navigation | the apex's four section tabs | The tabs select this document's own sections, and nothing outside this document knows them |
+| local navigation | the apex's four section tabs, then an `Investors` link to `./investors/` | The tabs select this document's own sections, and nothing outside this document knows them |
 
 Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
 preset's dark theme as the default, because this site is dark-first, and gives the light one through two constants of its own (below).

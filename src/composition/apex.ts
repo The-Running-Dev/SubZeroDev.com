@@ -257,7 +257,10 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
     brand: { text: "SubZeroDev", href: "./" },
     meta: `Professional uncertainty since ${sinceYear(inventory)}.`,
     slogan: primarySlogan,
-    localNav: sections.map((s) => ({ href: `#${s.anchor}`, label: s.navLabel ?? s.heading })),
+    localNav: [
+      ...sections.map((s) => ({ href: `#${s.anchor}`, label: s.navLabel ?? s.heading })),
+      { href: "./investors/", label: "Investors" },
+    ],
     ecosystem: ecosystem.map((entry) =>
       originOf(entry.href) === here ? { ...entry, current: true } : entry,
     ),
