@@ -709,10 +709,9 @@ export const primitives: PrimitiveSet = {
     // unit the type is set in, is --w scaled by the reader's text size. Below 11.7px the text would pass
     // under 14px, so from there a slide scrolls instead of shrinking. Every field is on the slide, so the
     // widescreen stage is set tight and each row of cards is as tall as its own content.
-    // Where the stage is not the widescreen one, a slide scrolls inside its box. A column that centres its
-    // content, or a list allowed to shrink below its content, pushes the first lines above the scroll
-    // origin, where nothing brings them back. So there the content starts at the top, and the first and
-    // last boxes carry auto margins, which centre a short slide and become nothing on a tall one.
+    // All presented slides start at the same top inset, including the opening and closing slides.
+    // Centring only some slides wastes the space above their headings and shifts the reading position.
+    // Keep spare height below the content; a taller slide can scroll from its first line.
     rules: `.deck {
   display: flex;
   flex-direction: column;
@@ -1127,11 +1126,6 @@ export const primitives: PrimitiveSet = {
   --u: 0.6rem;
 }
 
-.deck[data-mode="present"]:not([data-fit]) > section[data-current] {
-  justify-content: flex-start;
-  min-height: 0;
-}
-
 .deck[data-mode="present"]:not([data-fit]) > section > [data-part="items"],
 .deck[data-mode="present"]:not([data-fit]) > section > [data-part="steps"],
 .deck[data-mode="present"]:not([data-fit]) > section > [data-part="points"] {
@@ -1203,6 +1197,7 @@ export const primitives: PrimitiveSet = {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: calc(var(--u) * 1.2);
   padding: calc(var(--u) * 2.6) 0 calc(var(--u) * 1);
   font-size: calc(var(--u) * 1.4);
@@ -1459,11 +1454,6 @@ export const primitives: PrimitiveSet = {
   margin-left: calc(var(--u) * -0.55);
   border-radius: 999px;
   background: var(--link);
-}
-
-.deck[data-mode="present"][data-fit] [data-visual="hero"],
-.deck[data-mode="present"][data-fit] [data-visual="invitation"] {
-  justify-content: safe center;
 }
 
 .deck[data-mode="present"][data-fit] [data-visual="hero"] > [data-part="items"] > li > p,
@@ -1935,11 +1925,6 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"][data-fit] [data-visual="showcase"] > [data-part="items"] > li:has(> [data-status="in-development"]) {
   border-style: dashed;
   background: transparent;
-}
-
-.deck[data-mode="present"] > section[data-current][data-layout="title"],
-.deck[data-mode="present"] > section[data-current][data-layout="close"] {
-  justify-content: safe center;
 }
 
 .deck[data-mode="present"] > section[data-current] > * {

@@ -254,6 +254,42 @@ describe("S32.1 — the widescreen stage holds every slide without scrolling", (
   }
 });
 
+// Regress the actual heading position, not just overflow: centring the title and close layouts
+// could pass every fit check while leaving hundreds of pixels of empty space above their headings.
+describe("presented slide headings share the same top inset", () => {
+  for (const fullScreen of [false, true]) {
+    it(`opening, opportunity and invitation start at the top (${fullScreen ? "full screen" : "under the masthead"})`, async () => {
+      await withPage({ width: 1640, height: 1120 }, async (page) => {
+        await page.goto(url("/investors/"), { waitUntil: "load" });
+        if (fullScreen) {
+          await page.getByRole("button", { name: "Full screen" }).click();
+          await page.getByRole("button", { name: "Exit full screen" }).waitFor({ timeout: 5000 });
+        }
+        for (const id of ["introduction", "opportunity", "invitation"]) {
+          const index = sections.findIndex((section) => section.id === id);
+          expect(index, id).toBeGreaterThanOrEqual(0);
+          await page.getByRole("button", { name: `Slide ${index + 1} of ${sections.length}: ${sections[index]!.label}` }).click();
+          const offset = await page.evaluate(() => {
+            const slide = document.querySelector(".deck > section[data-current]");
+            const heading = slide.querySelector(":scope > h1, :scope > h2");
+            const style = getComputedStyle(slide);
+            const headingStyle = getComputedStyle(heading);
+            return {
+              id: slide.id,
+              fit: document.querySelector(".deck").hasAttribute("data-fit"),
+              extra: heading.getBoundingClientRect().top - slide.getBoundingClientRect().top
+                - parseFloat(style.borderTopWidth) - parseFloat(style.paddingTop) - parseFloat(headingStyle.marginTop),
+            };
+          });
+          expect(offset.id).toBe(id);
+          expect(offset.fit).toBe(true);
+          expect(Math.abs(offset.extra), `${id} heading is displaced from the top inset by ${offset.extra}px`).toBeLessThanOrEqual(1);
+        }
+      });
+    });
+  }
+});
+
 // The last thing in the slide can be scrolled into view above the controls, and the first is not above
 // the start of whatever scrolls: the section under a tall window, the page itself in a small one.
 async function ends(page: Page): Promise<{ bottom: number; barTop: number; above: string[] }> {
