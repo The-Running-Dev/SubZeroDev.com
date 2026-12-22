@@ -155,8 +155,12 @@ describe("S23.6 — hostile brand and slogan arrive escaped through the package 
 describe("every in-page anchor resolves to a section that exists in the same document", () => {
   const anchors = [...bodyHtml.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]!);
 
-  it("emits four in-page anchors, each with a matching id and no hidden attribute", () => {
-    expect(anchors).toEqual(["effortless-action", "echo-system", "contamination", "testimonials"]);
+  it("emits the four main anchors and the crossover links, all with real targets", () => {
+    expect(anchors).toEqual([
+      "effortless-action", "echo-system", "contamination", "testimonials",
+      "contamination-journal", "contamination-game-engine", "contamination-desktop",
+      "contamination-publishing", "contamination-desktop", "contamination-game-engine",
+    ]);
     for (const a of anchors) {
       expect(bodyHtml).toContain(`id="${a}"`);
       expect(bodyHtml).not.toMatch(new RegExp(`id="${a}"[^>]*\\shidden`));

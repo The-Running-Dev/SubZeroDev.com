@@ -39,6 +39,48 @@ const manifestoSentences = [
   "Today we run a software engineering consultancy alongside our own product studio.",
 ] as const;
 
+describe("Contamination stories", () => {
+  it("keeps one desktop story open and follows Hollow Moon between stories", async () => {
+    const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    try {
+      await page.goto(server.url + "/#contamination");
+      const storyNav = page.getByRole("navigation", { name: "Crossover stories" });
+      await storyNav.getByRole("link", { name: "An Engine Takes Shape", exact: true }).click();
+      expect(await page.locator("#contamination-game-engine").isVisible()).toBe(true);
+
+      await page.getByRole("link", { name: "Follow Hollow Moon into the desktop tools" }).click();
+      expect(await page.locator("#contamination-desktop").isVisible()).toBe(true);
+      expect(await page.locator("#contamination-game-engine").isVisible()).toBe(false);
+      expect(await storyNav.getByRole("link", { name: "Desktop Tools", exact: true }).getAttribute("aria-current")).toBe("true");
+
+      await page.goBack();
+      expect(await page.locator("#contamination-game-engine").isVisible()).toBe(true);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("opens a deep link and preserves the native accordion on a narrow screen without JavaScript", async () => {
+    const page = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    try {
+      await page.goto(server.url + "/#contamination");
+      expect(await page.locator("#contamination-journal").isVisible()).toBe(true);
+      await page.locator("#contamination details summary").filter({ hasText: "One game idea" }).click();
+      expect(await page.locator("#contamination-game-engine").isVisible()).toBe(true);
+      expect(await page.locator("#contamination-journal").isVisible()).toBe(false);
+      await page.getByRole("link", { name: "Follow Hollow Moon into the desktop tools" }).click();
+      expect(await page.locator("#contamination-desktop").isVisible()).toBe(true);
+      expect(await page.locator("#effortless-action").isVisible()).toBe(false);
+      expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBe(390);
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe("S12.5 — loading / with the enhancement script executing still triggers exactly one request", () => {
   it("the apex", async () => {
     const page = await browser.newPage();

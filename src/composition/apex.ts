@@ -1,6 +1,6 @@
 // Composition — the apex route (contract's `composeApex`).
 //
-// Deterministic and total on `Inventory`: every count, grouping and chain is
+// Deterministic and total on `Inventory`: every count and grouping is
 // a Content derivation rather than a typed literal (X1), so removing a
 // project from the inventory changes the total, its stage's count and the
 // ecosystem grouping the next call produces. The manifesto and footer quote
@@ -20,7 +20,6 @@ import {
 
 import {
   apexFooterQuote,
-  contaminationForest,
   countByStage,
   ecosystemTree,
   primarySlogan,
@@ -31,7 +30,6 @@ import {
 } from "../content";
 import type {
   AbsoluteUrl,
-  ContaminationNode,
   Inventory,
   Project,
   ProjectId,
@@ -39,6 +37,7 @@ import type {
 } from "../content";
 import { primitives, stylesheetFor } from "../presentation";
 import type { BodyHtml, StylesheetText } from "../presentation";
+import { renderContaminationStories } from "./contamination";
 import { enhancementScript } from "./enhancement";
 import { escapeHtml } from "./escape-html";
 import { organizationJsonLd } from "./json-ld";
@@ -200,36 +199,8 @@ function renderEcosystem(inventory: Inventory, hrefById: ReadonlyMap<ProjectId, 
   ].join("");
 }
 
-function renderContaminationNode(
-  node: ContaminationNode,
-  hrefById: ReadonlyMap<ProjectId, AbsoluteUrl>,
-): string {
-  const edge =
-    node.project.escapedFrom !== undefined
-      ? `${escapeHtml(node.project.escapedFrom)} → `
-      : "";
-  const children =
-    node.escapes.length > 0
-      ? `<div class="${primitives.stack.className}">${node.escapes.map((e) => renderContaminationNode(e, hrefById)).join("")}</div>`
-      : "";
-
-  return [
-    `<div class="${primitives.entry.className}">`,
-    `<p class="${primitives.meta.className}">${edge}${escapeHtml(node.project.id)}</p>`,
-    `<h3>${renderProjectName(node.project, hrefById)}</h3>`,
-    children,
-    `</div>`,
-  ].join("");
-}
-
-function renderContamination(inventory: Inventory, hrefById: ReadonlyMap<ProjectId, AbsoluteUrl>): string {
-  const forest = contaminationForest(inventory);
-
-  return [
-    openSection(contaminationSection),
-    ...forest.map((n) => renderContaminationNode(n, hrefById)),
-    `</div>`,
-  ].join("");
+function renderContamination(): string {
+  return [openSection(contaminationSection), renderContaminationStories(), `</div>`].join("");
 }
 
 function renderTestimonialsSection(testimonials: Testimonials): string {
@@ -329,7 +300,7 @@ export function composeApex(
     // with a column of void next to the ecosystem.
     renderManifesto(),
     renderEcosystem(inventory, hrefById),
-    renderContamination(inventory, hrefById),
+    renderContamination(),
     renderTestimonialsSection(testimonials),
     `<hr class="${primitives.rule.className}" />`,
     `<footer>`,

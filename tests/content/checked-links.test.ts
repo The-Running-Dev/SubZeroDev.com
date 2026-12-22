@@ -8,7 +8,9 @@ import { describe, expect, it } from "vitest";
 import { absoluteHttpsUrl } from "../../src/content/links";
 import {
   checkedLinks,
+  contaminationStories,
   linkCheckExemptions,
+  projectAtlas,
   redirectDocuments,
   resolvedHomes,
   sourceUrl,
@@ -44,7 +46,7 @@ function committedInventory(): Inventory {
 }
 
 describe("S22.4, S30.11 — checkedLinks(inventory, deck) (invariant C17) takes two parameters", () => {
-  it("yields sourceUrl, one entry per resolved home, per redirect document and per preset ecosystem entry, and nothing else", () => {
+  it("yields site, inventory, masthead, deck and crossover addresses", () => {
     const inventory = inventoryOf(
       { id: pid("owner"), home: { kind: "own", url: url("https://blog.subzerodev.com") } },
       { id: pid("homeless"), home: { kind: "none" } },
@@ -53,8 +55,10 @@ describe("S22.4, S30.11 — checkedLinks(inventory, deck) (invariant C17) takes 
     const links = checkedLinks(inventory, fixtureDeck());
 
     const deckAddresses = deckAbsoluteAddresses(fixtureDeck());
+    const crossoverSources = [projectAtlas, ...contaminationStories.flatMap((story) => story.sources)];
     expect(checkedLinks.length).toBe(2);
-    expect(links).toHaveLength(5 + ecosystem.length + deckAddresses.length);
+    expect(links).toHaveLength(5 + ecosystem.length + deckAddresses.length + crossoverSources.length);
+    for (const citation of crossoverSources) expect(links).toContainEqual(citation);
     expect(links.map((l) => l.label).sort()).toEqual(
       [
         "/cv/",
@@ -63,6 +67,7 @@ describe("S22.4, S30.11 — checkedLinks(inventory, deck) (invariant C17) takes 
         "sourceUrl",
         "pitchDeckUrl",
         ...deckAddresses.map(() => "pitch deck"),
+        ...crossoverSources.map((citation) => citation.label),
         ...ecosystem.map((e) => e.label),
       ].sort(),
     );

@@ -319,18 +319,20 @@ export const primitives: PrimitiveSet = {
 #effortless-action.view:target,
 #echo-system.view:target,
 #contamination.view:target,
+#contamination.view:has([data-contamination-panel]:target),
 #testimonials.view:target {
   display: flex;
 }
 
-.page:not(:has(.view:target)) #effortless-action.view {
+.page:not(:has(.view:target)):not(:has([data-contamination-panel]:target)) #effortless-action.view {
   display: flex;
 }
 
-.page:not(:has(.view:target)) nav [href="#effortless-action"],
+.page:not(:has(.view:target)):not(:has([data-contamination-panel]:target)) nav [href="#effortless-action"],
 .page:has(#effortless-action.view:target) nav [href="#effortless-action"],
 .page:has(#echo-system.view:target) nav [href="#echo-system"],
 .page:has(#contamination.view:target) nav [href="#contamination"],
+.page:has(#contamination.view [data-contamination-panel]:target) nav [href="#contamination"],
 .page:has(#testimonials.view:target) nav [href="#testimonials"] {
   color: var(--fg);
   font-weight: 700;
@@ -403,6 +405,180 @@ export const primitives: PrimitiveSet = {
 @media (min-width: 1080px) {
   .view [data-ecosystem-grid] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.view [data-contamination-intro] {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 78ch;
+}
+
+.view [data-contamination-intro] strong {
+  font-size: var(--step-1);
+}
+
+.view [data-contamination-stories] {
+  margin-block: 0.55rem 0.15rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.view [data-contamination-stories] > details {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.45rem;
+}
+
+.view [data-contamination-stories] summary {
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.view [data-contamination-stories] summary::marker {
+  color: var(--link);
+}
+
+.view [data-contamination-choices] {
+  display: none;
+}
+
+.view [data-contamination-panel] {
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--rule);
+  scroll-margin-block: 1rem;
+}
+
+.view [data-contamination-panel] > h3 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  max-width: 36ch;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  text-wrap: balance;
+}
+
+.view [data-contamination-columns],
+.view [data-contamination-copy] {
+  display: grid;
+  gap: clamp(0.65rem, 1.25vw, 1rem);
+  align-content: start;
+  min-width: 0;
+}
+
+.view [data-contamination-map] {
+  display: grid;
+  align-content: start;
+  gap: 0.42rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.view [data-contamination-map] li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.15rem;
+  padding: 0.6rem 0.8rem;
+  border-inline-start: 2px solid var(--link);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+  font-size: var(--step--1);
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+
+.view [data-contamination-verb] {
+  color: var(--fg-muted);
+}
+
+.view [data-contamination-verb] > span {
+  color: var(--link);
+}
+
+.view [data-contamination-sources] {
+  display: flex;
+  gap: 0.3rem 1.15rem;
+  flex-wrap: wrap;
+  font-size: var(--step--1);
+}
+
+.view [data-contamination-atlas] {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  padding: 0.5rem 0;
+}
+
+.view [data-contamination-atlas] > p {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+@media (min-width: 760px) {
+  .view [data-contamination-enhanced] > details:not([open]),
+  .view [data-contamination-enhanced] > details > summary {
+    display: none;
+  }
+
+  .view [data-contamination-enhanced] [data-contamination-choices]:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .view [data-contamination-enhanced] [data-contamination-panel] {
+    border-top: 0;
+  }
+
+  .view [data-contamination-enhanced] [data-contamination-panel] > h3 {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin-bottom: 0.9rem;
+  }
+
+  .view [data-contamination-choices] > a {
+    border: 1px solid var(--rule);
+    border-radius: 0.4rem;
+    padding: 0.65rem 0.8rem;
+    text-decoration: none;
+    text-align: center;
+    align-content: center;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--fg);
+  }
+
+  .view [data-contamination-choices] > a:hover {
+    border-color: var(--link);
+  }
+
+  .view [data-contamination-choices] > a[aria-current] {
+    border-color: var(--link);
+    background: color-mix(in srgb, var(--link) 12%, var(--bg));
+    color: var(--link);
+  }
+
+  .view [data-contamination-map] li {
+    grid-template-columns: 1fr 0.85fr 1.15fr;
+    align-items: center;
+    column-gap: 0.7rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  .view [data-contamination-columns] {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
   }
 }`,
   },

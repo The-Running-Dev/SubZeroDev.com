@@ -14,6 +14,7 @@
 
 import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 
+import { contaminationStories, projectAtlas } from "./contamination";
 import { deckAbsoluteAddresses } from "./pitch-deck-baseline";
 import type { PitchDeck } from "./pitch-deck";
 import { pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
@@ -57,6 +58,8 @@ export function checkedLinks(
     ...fromRedirects,
     ...fromEcosystem,
     ...fromDeck,
+    projectAtlas,
+    ...contaminationStories.flatMap((story) => story.sources),
   ];
 
   // sourceUrl is unconditional and no exemption may name it (C19), so the
