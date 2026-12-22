@@ -1,9 +1,9 @@
 // S32 — the investors page as a deck, read in a browser over the real output of `npm run build`.
 //
-// Every slide is looked at, not the first one: at the two desktop sizes and both themes the stage must
-// hold each section without scrolling, at the phone sizes and with larger text it must reflow and let
-// the section scroll to its end, and in every case nothing may sit outside the stage, behind the
-// controls or off the side. Set `DECK_SHOTS` to a directory to also write a picture of every slide.
+// Every slide is looked at, not the first one: in full screen at the two desktop sizes and both themes
+// the stage must hold each section without scrolling; under the masthead, at other text sizes and on a
+// phone a section may scroll but must be reachable to its end; and in every case nothing may sit outside
+// the stage, behind the controls or off the side. Set `DECK_SHOTS` to a directory to also write a picture of every slide.
 
 // The functions given to `page.evaluate` run in the browser, which this program's types do not describe.
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -146,6 +146,14 @@ function measure(page: Page): Promise<{
     for (const element of section.querySelectorAll("li, [data-part=steps]")) {
       if (element.scrollHeight > element.clientHeight + 1) crowded.push("overflow:" + (element.textContent ?? "").slice(0, 30));
     }
+    // Nothing in a card sticks out of its sides.
+    for (const card of section.querySelectorAll("[data-part=items] > li")) {
+      const c = card.getBoundingClientRect();
+      for (const inner of card.querySelectorAll("*")) {
+        const r = inner.getBoundingClientRect();
+        if (r.width > 0 && (r.right > c.right + 1 || r.left < c.left - 1)) crowded.push("sideways:" + (inner.textContent ?? "").slice(0, 24));
+      }
+    }
     // `align-content: center` lets a box that is too full spill over both its edges, where scrollHeight
     // sees only the lower one: so every child is also checked against its container's own box.
     for (const holder of section.querySelectorAll("[data-part=items], [data-part=steps], [data-part=points]")) {
@@ -187,8 +195,12 @@ function measure(page: Page): Promise<{
   });
 }
 
-async function eachSlide(page: Page, check: (m: Awaited<ReturnType<typeof measure>>, index: number) => Promise<void> | void, tag: string): Promise<void> {
+async function eachSlide(page: Page, check: (m: Awaited<ReturnType<typeof measure>>, index: number) => Promise<void> | void, tag: string, fullScreen = false): Promise<void> {
   await page.goto(url("/investors/"), { waitUntil: "load" });
+  if (fullScreen) {
+    await page.getByRole("button", { name: "Full screen" }).click();
+    await page.getByRole("button", { name: "Exit full screen" }).waitFor({ timeout: 5000 });
+  }
   const failures: string[] = [];
   for (let index = 0; index < sections.length; index++) {
     const m = await measure(page);
@@ -218,7 +230,7 @@ describe("S32.1 — the widescreen stage holds every slide without scrolling", (
     { width: 1920, height: 1080, theme: "light" },
   ];
   for (const c of cases) {
-    it(`${c.width}x${c.height}, ${c.theme}: 15 slides, none scrolls, clips or touches the controls`, async () => {
+    it(`${c.width}x${c.height}, ${c.theme}, full screen: no slide scrolls, clips or touches the controls`, async () => {
       await withPage(c, (page) =>
         eachSlide(
           page,
@@ -235,20 +247,58 @@ describe("S32.1 — the widescreen stage holds every slide without scrolling", (
             expect(m.barBottom, where).toBeLessThanOrEqual(m.viewportHeight + 0.5);
             expect(Math.abs(m.ratio - 16 / 9), `${where} is not 16:9`).toBeLessThan(0.03);
           },
-          `${c.width}x${c.height}-${c.theme}`,
+          `${c.width}x${c.height}-${c.theme}-full`,
+          true,
         ),
       );
     });
   }
 });
 
-describe("S32.2 — a phone, a window zoomed to 200% and larger text reflow, and every slide scrolls to its end", () => {
+// The last thing in the slide can be scrolled into view above the controls, and the first is not above
+// the start of whatever scrolls: the section under a tall window, the page itself in a small one.
+async function ends(page: Page): Promise<{ bottom: number; barTop: number; above: string[] }> {
+  return page.evaluate(() => {
+    const s = document.querySelector(".deck > section[data-current]");
+    const fit = document.querySelector(".deck").hasAttribute("data-fit");
+    s.scrollTop = 0;
+    const top = s.getBoundingClientRect().top;
+    const above: string[] = [];
+    for (const element of s.querySelectorAll("*")) {
+      const style = getComputedStyle(element);
+      if (style.display === "none" || style.position === "absolute") continue;
+      const r = element.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      if (r.top < top - 1) above.push(element.tagName + ":" + (element.textContent ?? "").slice(0, 30));
+    }
+    const scrolled = window.scrollY;
+    if (fit) s.scrollTop = s.scrollHeight;
+    else window.scrollTo(0, document.documentElement.scrollHeight);
+    const last = [...s.children].filter((e: HTMLElement) => getComputedStyle(e).position !== "absolute" && e.getClientRects().length > 0).pop();
+    const bottom = last.getBoundingClientRect().bottom;
+    const barTop = document.querySelector('[data-part="controls"]').getBoundingClientRect().top;
+    s.scrollTop = 0;
+    window.scrollTo(0, scrolled);
+    return { bottom, barTop, above };
+  });
+}
+
+const scrolls = async (page: Page, m: Awaited<ReturnType<typeof measure>>, where: string): Promise<void> => {
+  expect(m.sectionOverflowX, where).toBeLessThanOrEqual(1);
+  expect(m.pageOverflowX, where).toBeLessThanOrEqual(0);
+  expect(m.outside, where).toEqual([]);
+  expect(m.barBottom, where).toBeLessThanOrEqual(m.viewportHeight + 0.5);
+  const e = await ends(page);
+  expect(e.bottom, `${where}: its end is under the controls`).toBeLessThanOrEqual(e.barTop + 1);
+  expect(e.above, `${where}: content sits above the start of the scroll area`).toEqual([]);
+};
+
+describe("S32.2 — a phone and a window zoomed to 200% take one column, and every slide scrolls to its end", () => {
   const cases: { name: string; options: Options }[] = [
     { name: "390x844 portrait, dark", options: { width: 390, height: 844, theme: "dark" } },
     { name: "390x844 portrait, light", options: { width: 390, height: 844, theme: "light" } },
     { name: "844x390 landscape", options: { width: 844, height: 390 } },
     { name: "640x360, which is 1280x720 at 200% zoom", options: { width: 640, height: 360 } },
-    { name: "1280x720 with large text", options: { width: 1280, height: 720, text: "large" } },
   ];
   for (const c of cases) {
     it(`${c.name}: not the widescreen stage, nothing off the side, the end of each slide reachable`, async () => {
@@ -258,50 +308,67 @@ describe("S32.2 — a phone, a window zoomed to 200% and larger text reflow, and
           async (m, index) => {
             const where = `slide ${index + 1} (${m.id})`;
             expect(m.fit, where).toBe(false);
-            expect(m.sectionOverflowX, where).toBeLessThanOrEqual(1);
-            expect(m.pageOverflowX, where).toBeLessThanOrEqual(0);
-            expect(m.pageOverflowY, where).toBeLessThanOrEqual(0);
-            expect(m.outside, where).toEqual([]);
-            expect(m.barBottom, where).toBeLessThanOrEqual(m.viewportHeight + 0.5);
-            // The last thing in the slide can be scrolled into view above the controls.
-            const reachable = await page.evaluate(() => {
-              const s = [...document.querySelectorAll(".deck > section")].find((e: HTMLElement) => e.getClientRects().length > 0);
-              s.scrollTop = s.scrollHeight;
-              const last = [...s.children].filter((e: HTMLElement) => getComputedStyle(e).position !== "absolute" && e.getClientRects().length > 0).pop();
-              const r = last.getBoundingClientRect();
-              const bar = document.querySelector('[data-part="controls"]').getBoundingClientRect();
-              s.scrollTop = 0;
-              return { bottom: r.bottom, barTop: bar.top };
-            });
-            expect(reachable.bottom, `${where}: its end is under the controls`).toBeLessThanOrEqual(reachable.barTop + 1);
-            // The beginning is reachable too: a column that centres more content than fits pushes its first
-            // lines above the scroll origin, where no scrolling brings them back, and scrollHeight cannot see it.
-            const start = await page.evaluate(() => {
-              const s = [...document.querySelectorAll(".deck > section")].find((e: HTMLElement) => e.getClientRects().length > 0);
-              s.scrollTop = 0;
-              const top = s.getBoundingClientRect().top;
-              const above: string[] = [];
-              for (const element of s.querySelectorAll("*")) {
-                const style = getComputedStyle(element);
-                if (style.display === "none" || style.position === "absolute") continue;
-                const r = element.getBoundingClientRect();
-                if (r.width === 0 && r.height === 0) continue;
-                if (r.top < top - 1) above.push(element.tagName + ":" + (element.textContent ?? "").slice(0, 30) + " " + Math.round(top - r.top) + "px");
-              }
-              // The descriptions and nested lists of the section's items are kept, not hidden.
-              const hidden = [...s.querySelectorAll('[data-part="items"] > li > p, [data-part="items"] > li > ul:not([data-part="links"])')].filter(
-                (e: HTMLElement) => getComputedStyle(e).display === "none",
-              ).length;
-              return { above, hidden };
-            });
-            expect(start.above, `${where}: content sits above the start of the scroll area`).toEqual([]);
-            expect(start.hidden, `${where}: item descriptions or lists are hidden`).toBe(0);
+            await scrolls(page, m, where);
           },
-          c.name.split(" ")[0]!.replace(/\W/g, "") + "-" + (c.options.theme ?? "dark") + (c.options.text === "large" ? "-large" : ""),
+          c.name.split(" ")[0]!.replace(/\W/g, "") + "-" + (c.options.theme ?? "dark"),
         ),
       );
     });
   }
+});
+
+describe("S33.8 and S33.9 — the masthead stays above the slides, and text size keeps the arrangement", () => {
+  for (const text of ["standard", "large"] as const) {
+    it(`1280x720, ${text} text: under the masthead every slide is reachable to its end`, async () => {
+      await withPage({ text }, (page) =>
+        eachSlide(
+          page,
+          async (m, index) => {
+            const where = `slide ${index + 1} (${m.id})`;
+            expect(m.fit, where).toBe(true);
+            expect(m.pageOverflowY, `${where} scrolls the page`).toBeLessThanOrEqual(0);
+            await scrolls(page, m, where);
+          },
+          `1280x720-dark-${text}`,
+        ),
+      );
+    });
+  }
+
+  it("shows the masthead with its menu, Investors marked, and no control of the stage's own for it", async () => {
+    await withPage({}, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      const row = page.locator(".mh-local");
+      await row.waitFor();
+      expect(await row.locator('[aria-current="page"]').textContent()).toBe("For Investors");
+      expect((await row.locator("a").evaluateAll((a: any[]) => a.map((e) => e.getAttribute("href")))).filter((h: string) => h.startsWith("../#")).length).toBeGreaterThan(0);
+      expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(0);
+      const head = await page.locator(".mh-masthead").boundingBox();
+      const deck = await page.locator(".deck").boundingBox();
+      expect(head!.y).toBeGreaterThanOrEqual(0);
+      expect(deck!.y).toBeGreaterThanOrEqual(head!.y + head!.height - 1);
+      const labels = await page.locator('[data-part="controls"] > button').allTextContents();
+      expect(labels).toEqual(["Previous", "Next", "Full screen", "Read as a page"]);
+    });
+  });
+
+  it("the text size changes the type and not the columns", async () => {
+    const seen: Record<string, { columns: number; size: number }> = {};
+    for (const text of ["standard", "large"] as const) {
+      await withPage({ width: 1920, height: 1080, text }, async (page) => {
+        await page.goto(url("/investors/#product-studio"), { waitUntil: "load" });
+        seen[text] = await page.evaluate(() => {
+          const items = [...document.querySelectorAll('.deck > section[data-current] [data-part="items"] > li')];
+          return {
+            columns: new Set(items.map((e: HTMLElement) => Math.round(e.getBoundingClientRect().left))).size,
+            size: parseFloat(getComputedStyle(items[0].querySelector("p")).fontSize),
+          };
+        });
+      });
+    }
+    expect(seen.large!.columns).toBe(seen.standard!.columns);
+    expect(seen.large!.size).toBeGreaterThan(seen.standard!.size);
+  });
 });
 
 describe("S32.3 — the address, the history and the keyboard follow the slide", () => {
@@ -411,42 +478,31 @@ describe("S32.6 — the keyboard stays on the stage, and leaving it puts the rea
       return { inside: a !== null && a.closest(".deck") !== null, body: a === document.body, label: a?.textContent?.trim().slice(0, 24) ?? "" };
     });
 
-  it("Tab and Shift+Tab never reach the page under the stage, and the page under it is inert", async () => {
+  it("Tab reaches the masthead's links and controls and every control of the stage", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/#godcomplex"), { waitUntil: "load" });
-      expect(await page.evaluate(() => [...document.querySelectorAll("[inert]")].length)).toBeGreaterThan(0);
-      expect(await page.evaluate(() => document.querySelector(".deck").closest("[inert]") === null)).toBe(true);
       const reached = new Set<string>();
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 70; i++) {
         await page.keyboard.press("Tab");
-        const w = await where(page);
-        expect(w.inside || w.body, `Tab ${i + 1} landed on "${w.label}" outside the stage`).toBe(true);
-        if (w.inside) reached.add(w.label);
+        reached.add((await where(page)).label);
       }
-      for (let i = 0; i < 45; i++) {
-        await page.keyboard.press("Shift+Tab");
-        const w = await where(page);
-        expect(w.inside || w.body, `Shift+Tab ${i + 1} landed on "${w.label}" outside the stage`).toBe(true);
-      }
-      for (const name of ["Previous", "Next", "Details", "Theme", "Text size", "Full screen", "Read as a page"]) {
+      for (const name of ["Investors", "Previous", "Next", "Full screen", "Read as a page"]) {
+        if (name === "Investors") continue;
         expect([...reached].some((label) => label.startsWith(name)), `${name} is reachable by Tab`).toBe(true);
       }
-      expect(await page.evaluate(() => document.querySelectorAll(".reading-controls :focus").length)).toBe(0);
+      expect([...reached].some((label) => label.startsWith("Journal")), "the masthead is reachable").toBe(true);
     });
   });
 
-  it("the stage has its own theme and text-size buttons, which change the page and say what they did", async () => {
+  it("the masthead's theme and text-size buttons change the stage", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
-      const theme = page.getByRole("button", { name: /theme/i }).last();
       const before = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-      await theme.click();
-      const after = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-      expect(after).not.toBe(before);
-      expect(await page.locator('[data-part="controls"] button', { hasText: "Theme" }).getAttribute("aria-label")).toMatch(/theme/i);
-      await page.locator('[data-part="controls"] button', { hasText: "Text size" }).click();
-      expect(await page.evaluate(() => document.documentElement.getAttribute("data-text-size"))).toBe("large");
-      expect(await page.locator(".deck").getAttribute("data-fit")).toBeNull();
+      await page.locator('[data-control="theme"]').click();
+      expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).not.toBe(before);
+      await page.locator('[data-control="size"]').click();
+      expect(await page.locator(".deck").getAttribute("data-text")).toBe("large");
+      expect(await page.locator(".deck").getAttribute("data-fit")).toBe("");
       expect(await page.locator(".deck > section:visible").count()).toBe(1);
     });
   });
@@ -476,7 +532,6 @@ describe("S32.6 — the keyboard stays on the stage, and leaving it puts the rea
     await withPage({}, async (page) => {
       await page.goto(url(`/investors/#${sections[9]!.id}`), { waitUntil: "load" });
       await page.getByRole("button", { name: "Read as a page" }).click();
-      expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(0);
       expect((await where(page)).label).toBe("Present as slides");
       const view = await page.evaluate((id) => {
         const r = document.getElementById(id).getBoundingClientRect();
@@ -508,19 +563,20 @@ describe("S32.6 — the keyboard stays on the stage, and leaving it puts the rea
   });
 });
 
-describe("S32.4 — Details, full screen and reading mode", () => {
-  it("Details shows the section's whole text and scrolls inside the stage; changing slide closes it", async () => {
+describe("S32.4 — every field, full screen and reading mode", () => {
+  it("has no Details button, and every slide shows every field it carries", async () => {
     await withPage({}, async (page) => {
-      await page.goto(url("/investors/#shared-technology"), { waitUntil: "load" });
-      const text = async () => page.evaluate(() => document.querySelector(".deck > section[data-current]").innerText.length);
-      const compact = await text();
-      await page.getByRole("button", { name: "Details" }).click();
-      expect(await page.getByRole("button", { name: "Details" }).getAttribute("aria-expanded")).toBe("true");
-      expect(await text()).toBeGreaterThan(compact);
-      expect(await page.evaluate(() => { const s = document.querySelector(".deck > section[data-current]"); return s.scrollHeight > s.clientHeight; })).toBe(true);
-      await page.keyboard.press("Escape");
-      expect(await page.getByRole("button", { name: "Details" }).getAttribute("aria-expanded")).toBe("false");
-      expect(await text()).toBe(compact);
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      expect(await page.getByRole("button", { name: "Details" }).count()).toBe(0);
+      for (let index = 0; index < sections.length; index++) {
+        const hidden = await page.evaluate(() =>
+          [...document.querySelectorAll(".deck > section[data-current] *")]
+            .filter((e: HTMLElement) => e.getClientRects().length === 0 && (e.textContent ?? "").trim() !== "" && e.tagName !== "WBR")
+            .map((e: HTMLElement) => e.tagName + ":" + e.textContent!.slice(0, 30)),
+        );
+        expect(hidden, `slide ${index + 1} (${sections[index]!.id})`).toEqual([]);
+        await page.keyboard.press("ArrowRight");
+      }
     });
   });
 
@@ -577,7 +633,7 @@ describe("S32.5 — a replacement document keeps the position, the controls and 
     await withPage({}, async (page) => {
       const id = sections[3]!.id;
       await page.goto(url(`/investors/#${id}`), { waitUntil: "load" });
-      await page.getByRole("button", { name: "Details" }).focus();
+      await page.getByRole("button", { name: "Full screen" }).focus();
       const marked = await page.evaluate(() => {
         const bar = document.querySelector('[data-part="controls"]');
         bar.setAttribute("data-marker", "same");
@@ -593,7 +649,7 @@ describe("S32.5 — a replacement document keeps the position, the controls and 
       expect(marked).toBe("same");
       expect(await page.locator(".deck > section:visible").getAttribute("id")).toBe(id);
       expect(await page.locator(".deck > section:visible h2").textContent()).toMatch(/^Replaced: /);
-      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Details");
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Full screen");
       expect(await page.evaluate(() => location.hash)).toBe(`#${id}`);
     });
   });
@@ -617,7 +673,8 @@ describe("S32.5 — a replacement document keeps the position, the controls and 
 describe("S32.7 — every slide's text has enough contrast on the stage, in both themes", () => {
   for (const theme of ["dark", "light"] as const) {
     it(`axe color-contrast over each of the ${sections.length} slides, ${theme}`, async () => {
-      await withPage({ theme }, async (page) => {
+      // Tall enough that no slide scrolls under the masthead: axe cannot judge text cut by a scroll edge.
+      await withPage({ theme, width: 1920, height: 1080 }, async (page) => {
         await page.goto(url("/investors/"), { waitUntil: "load" });
         await page.addScriptTag({ content: axeSource });
         const problems: string[] = [];

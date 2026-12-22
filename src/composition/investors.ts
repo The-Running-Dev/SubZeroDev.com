@@ -2,7 +2,7 @@
 //
 // The body is, in order: one inline script, the masthead, and one deck region that is exactly
 // `renderPitchDeck`'s output for the baseline. The page has no copy of its own beyond the words
-// `renderPitchDeck` lists. It carries no JSON-LD and no local navigation row.
+// `renderPitchDeck` lists. It carries no JSON-LD.
 
 import { pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
 import type { MastheadInput } from "subzerodev-platform-ui-masthead";
@@ -220,6 +220,7 @@ ${readingPreferencesScript}
     function wireStage() {
       var deck = doc.querySelector(".deck");
       if (!deck) return;
+      var page = deck.parentElement && deck.parentElement.parentElement;
       var presenting = false;
       var currentId = "";
       var lastIndex = 0;
@@ -276,15 +277,6 @@ ${readingPreferencesScript}
       var following = button("Next", function () {
         if (indexOfId(currentId) < sections().length - 1) show(indexOfId(currentId) + 1, { url: true });
       });
-      var details = button("Details", function () {
-        var open = !deck.hasAttribute("data-detail");
-        if (open) deck.setAttribute("data-detail", "");
-        else deck.removeAttribute("data-detail");
-        details.setAttribute("aria-expanded", open ? "true" : "false");
-        var list = sections();
-        if (list[indexOfId(currentId)]) list[indexOfId(currentId)].scrollTop = 0;
-      });
-      details.setAttribute("aria-expanded", "false");
       var full = button("Full screen", function () {
         try {
           if (doc.fullscreenElement) {
@@ -300,28 +292,6 @@ ${readingPreferencesScript}
           say("Full screen is not available in this browser.");
         }
       });
-      // The masthead's theme and text-size controls sit under the stage while it is shown, so the stage
-      // carries its own two buttons that press them, and takes its wording from them.
-      var proxies = [];
-      function proxy(kind, word) {
-        var original = doc.querySelector('[data-control="' + kind + '"]');
-        if (!original) return null;
-        var b = button(word, function () { original.click(); });
-        function mirror() {
-          b.setAttribute("aria-label", original.getAttribute("aria-label") || word);
-          b.title = original.getAttribute("title") || word;
-          if (original.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", original.getAttribute("aria-pressed"));
-          b.hidden = original.hasAttribute("hidden");
-        }
-        mirror();
-        if (window.MutationObserver) {
-          new MutationObserver(mirror).observe(original, { attributes: true });
-        }
-        proxies.push(b);
-        return b;
-      }
-      var themeProxy = proxy("theme", "Theme");
-      var sizeProxy = proxy("size", "Text size");
       var start = button("Present as slides", function () { enter(indexFromHash(), true); });
       var exit = button("Read as a page", function () { leave(); });
 
@@ -363,13 +333,8 @@ ${readingPreferencesScript}
           if (i === index) list[i].setAttribute("data-current", "");
           else list[i].removeAttribute("data-current");
         }
-        var changed = currentId !== list[index].id;
         currentId = list[index].id;
         lastIndex = index;
-        if (changed) {
-          deck.removeAttribute("data-detail");
-          details.setAttribute("aria-expanded", "false");
-        }
         position.textContent = index + 1 + " of " + list.length;
         previous.setAttribute("aria-disabled", index === 0 ? "true" : "false");
         following.setAttribute("aria-disabled", index === list.length - 1 ? "true" : "false");
@@ -379,6 +344,11 @@ ${readingPreferencesScript}
           else dots[d].removeAttribute("aria-current");
         }
         list[index].scrollTop = 0;
+        // Where the whole page scrolls, a new slide starts at its own top, not part way down.
+        if (!deck.hasAttribute("data-fit")) {
+          if (doc.fullscreenElement) deck.scrollTop = 0;
+          else if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView();
+        }
         if (how && how.url) writeUrl(index, list);
         if (how && how.focus) {
           var heading = list[index].querySelector("h1, h2");
@@ -389,39 +359,16 @@ ${readingPreferencesScript}
         }
       }
 
-      // While the stage covers the page, nothing under it can take the focus. Everything beside the deck
-      // and beside its ancestors is made inert, and only what this script made inert is restored.
-      var inerted = [];
-      function setUnder(on) {
-        if (on) {
-          for (var node = deck; node && node !== doc.body && node.parentElement; node = node.parentElement) {
-            var siblings = node.parentElement.children;
-            for (var k = 0; k < siblings.length; k++) {
-              var other = siblings[k];
-              if (other !== node && !other.hasAttribute("inert") && other.tagName !== "SCRIPT") {
-                other.setAttribute("inert", "");
-                inerted.push(other);
-              }
-            }
-          }
-        } else {
-          while (inerted.length) inerted.pop().removeAttribute("inert");
-        }
-      }
-
       function enter(index, focus) {
         presenting = true;
-        setUnder(true);
-        root.style.overflow = "hidden";
         deck.setAttribute("data-mode", "present");
+        // The stage runs to the bottom of the window, so the page keeps no space under it.
+        if (page) page.style.paddingBottom = "0";
         bar.textContent = "";
         bar.appendChild(previous);
         bar.appendChild(progress);
         bar.appendChild(position);
         bar.appendChild(following);
-        bar.appendChild(details);
-        if (themeProxy) bar.appendChild(themeProxy);
-        if (sizeProxy) bar.appendChild(sizeProxy);
         bar.appendChild(full);
         bar.appendChild(exit);
         deck.appendChild(bar);
@@ -435,11 +382,9 @@ ${readingPreferencesScript}
       function leave() {
         var id = currentId;
         presenting = false;
-        setUnder(false);
-        root.style.overflow = "";
         deck.removeAttribute("data-mode");
-        deck.removeAttribute("data-detail");
-        deck.removeAttribute("data-fit");
+        if (page) page.style.paddingBottom = "";
+        fit();
         var list = sections();
         for (var i = 0; i < list.length; i++) list[i].removeAttribute("data-current");
         bar.textContent = "";
@@ -454,17 +399,38 @@ ${readingPreferencesScript}
         if (target) target.scrollIntoView();
       }
 
-      // The widescreen stage needs room, and standard text: with larger text, a small window or a
-      // portrait screen the section reflows to the window and scrolls inside it instead.
+      // The stage sits under the masthead, which stays usable. Given room, it takes exactly the rest of
+      // the window and a slide that does not fit scrolls inside it; in a small or upright window the page
+      // itself scrolls. Text size changes the size of the type (data-text), never the arrangement.
       function fit() {
         var wide = window.innerWidth >= 720 && window.innerHeight >= 480 && window.innerWidth / window.innerHeight >= 1.3;
-        var standard = root.getAttribute("data-text-size") !== "large";
-        if (presenting && wide && standard) deck.setAttribute("data-fit", "");
-        else deck.removeAttribute("data-fit");
+        var size = root.getAttribute("data-text-size");
+        if (presenting && size && size !== "standard") deck.setAttribute("data-text", size);
+        else deck.removeAttribute("data-text");
+        if (presenting && wide) {
+          deck.setAttribute("data-fit", "");
+          root.style.overflow = "hidden";
+          window.scrollTo(0, 0);
+          var top = doc.fullscreenElement ? 0 : Math.round(deck.getBoundingClientRect().top + window.scrollY);
+          deck.style.height = Math.max(0, window.innerHeight - top) + "px";
+        } else {
+          deck.removeAttribute("data-fit");
+          root.style.overflow = "";
+          deck.style.height = "";
+        }
+        // In a small window the controls are fixed to its bottom, so the slide ends that far above it.
+        deck.style.paddingBottom = presenting && !wide ? bar.offsetHeight + "px" : "";
       }
       window.addEventListener("resize", fit);
+      doc.addEventListener("fullscreenchange", fit);
       if (window.MutationObserver) {
         new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ["data-text-size"] });
+      }
+      // The masthead's height changes with its fonts and the text size, and the stage follows it.
+      if (window.ResizeObserver && deck.previousElementSibling) {
+        var sized = new ResizeObserver(fit);
+        sized.observe(deck.previousElementSibling);
+        sized.observe(bar);
       }
 
       window.addEventListener("hashchange", function () {
@@ -476,8 +442,7 @@ ${readingPreferencesScript}
         if (!presenting || event.defaultPrevented) return;
         if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.key === "Escape") {
-          if (deck.hasAttribute("data-detail")) details.click();
-          else leave();
+          leave();
           return;
         }
         var tag = event.target && event.target.tagName;
@@ -527,14 +492,18 @@ ${liveReadScript}
 })();`;
 }
 
-// The apex's values with the brand pointing up to the apex and no local navigation row (X14). It is
-// built from the apex's own input so the two mastheads cannot drift, and `X12`'s limits bind it too.
+// The apex's values with every address pointing from one level down: the brand and the menu row's
+// section tabs lead up to the apex, and `Investors` is this page (X14). It is built from the apex's own
+// input so the two mastheads cannot drift, and `X12`'s limits bind it too.
 export function investorsMastheadInput(inventory: Inventory, origin: string): MastheadInput {
-  const { localNav: _omitted, ...apex } = apexMastheadInput(inventory, origin);
+  const apex = apexMastheadInput(inventory, origin);
   return {
     ...apex,
     brand: { text: "SubZeroDev", href: "../" },
     extraCss: investorsMastheadExtraCss,
+    localNav: (apex.localNav ?? []).map((link) =>
+      link.href.startsWith("#") ? { ...link, href: `../${link.href}` } : { ...link, href: "./", current: true },
+    ),
     meta: `Professional uncertainty since ${sinceYear(inventory)}.`,
     slogan: primarySlogan,
   };
