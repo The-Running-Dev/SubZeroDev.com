@@ -37,18 +37,38 @@ const probe = `(() => {
     const r = e.getBoundingClientRect();
     return { family: s.fontFamily, size: parseFloat(s.fontSize), weight: s.fontWeight, lineHeight: parseFloat(s.lineHeight), letterSpacing: parseFloat(s.letterSpacing) || 0, color: s.color, textAlign: s.textAlign, width: r.width, height: r.height };
   };
+  const rule = (selector) => {
+    const e = document.querySelector(selector);
+    return { top: e.getBoundingClientRect().top, color: getComputedStyle(e).borderTopColor, width: e.getBoundingClientRect().width };
+  };
   return {
     h2: style(".view h2"),
     prose: style(".entry > p:not(.meta)"),
     footer: style("footer"),
     footerQuote: style("footer p"),
+    mastheadRule: rule(".mh-masthead .mh-rule"),
+    footerRule: rule(".rule:has(+ footer)"),
+    closing: style("#effortless-action > div:last-child > p"),
+    manifesto: style("#effortless-action"),
     sizeButton: style('[data-control="size"]'),
     themeButton: style('[data-control="theme"]'),
   };
 })()`;
 
 type Style = { family: string; size: number; weight: string; lineHeight: number; letterSpacing: number; color: string; textAlign: string; width: number; height: number };
-type Probed = { h2: Style; prose: Style; footer: Style; footerQuote: Style; sizeButton: Style; themeButton: Style };
+type Rule = { top: number; color: string; width: number };
+type Probed = {
+  h2: Style;
+  prose: Style;
+  footer: Style;
+  footerQuote: Style;
+  mastheadRule: Rule;
+  footerRule: Rule;
+  closing: Style;
+  manifesto: Style;
+  sizeButton: Style;
+  themeButton: Style;
+};
 
 async function measure(width: number): Promise<Probed> {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -77,9 +97,13 @@ describe("S28 — the apex's type is the Journal's", () => {
       // S28.3 The Journal's page heading: weight 800, letter-spacing -0.025em.
       expect(m.h2.weight).toBe("800");
       expect(m.h2.letterSpacing / m.h2.size).toBeCloseTo(-0.025, 3);
-      // S28.4 The footer is a centred block with no column cap.
-      expect(m.footer.textAlign).toBe("center");
+      // S28.4 The footer and closing use the page width. The two rules match.
+      expect(m.footer.textAlign).toBe("start");
       expect(m.footer.width).toBeGreaterThan(width * 0.8);
+      expect(m.footerRule.color).toBe(m.mastheadRule.color);
+      expect(m.footerRule.width).toBeCloseTo(m.mastheadRule.width);
+      expect(m.footerRule.top).toBeGreaterThan(m.mastheadRule.top);
+      expect(m.closing.width).toBeCloseTo(m.manifesto.width);
       // S28.5 The reading buttons are the Journal's size: 44.6 x 45.8, within 1.5px.
       expect(Math.abs(m.sizeButton.width - 44.7)).toBeLessThanOrEqual(1.5);
       expect(Math.abs(m.sizeButton.height - 45.6)).toBeLessThanOrEqual(1.5);

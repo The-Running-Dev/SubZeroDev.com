@@ -94,13 +94,11 @@ export const primitives: PrimitiveSet = {
 }
 
 .page footer {
-  padding: 1rem 0;
-  text-align: center;
+  padding: 0.7rem 0;
 }
 
 .page footer > div {
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
 }
 
 .page footer p {
@@ -108,9 +106,20 @@ export const primitives: PrimitiveSet = {
   line-height: 1.65;
 }
 
-.page footer p + p {
-  font-size: var(--step--1);
-  line-height: 1.4;
+.page footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mh-space-gap);
+  font-size: var(--mh-size-small);
+}
+
+.page footer .link + .link {
+  margin-left: 0;
+}
+
+.page footer .link[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: none;
 }
 
 `,

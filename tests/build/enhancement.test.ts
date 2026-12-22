@@ -36,7 +36,7 @@ afterAll(async () => {
 // surface carries no manifesto export.
 const manifestoSentences = [
   "SubZeroDev was always meant to be a business.",
-  "There was no master plan.",
+  "Today we run a software engineering consultancy alongside our own product studio.",
 ] as const;
 
 describe("S12.5 — loading / with the enhancement script executing still triggers exactly one request", () => {

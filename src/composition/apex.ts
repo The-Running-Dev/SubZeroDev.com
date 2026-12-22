@@ -101,11 +101,10 @@ const sections: readonly Section[] = [
   testimonialsSection,
 ];
 
-// Owner-supplied copy, not a transcription from Idea.md — see 90-decisions.md,
-// 2026-08-07, "the manifesto supersedes the Idea.md draft".
 const manifestoParagraphs: readonly string[] = [
   "SubZeroDev was always meant to be a business.",
-  "We just never decided what kind.",
+  "It took building a few things to find out what kind.",
+  "Today we run a software engineering consultancy alongside our own product studio.",
   "There was no master plan.",
   "No product roadmap.",
   "We built things because they were useful, interesting, or both.",
@@ -114,11 +113,13 @@ const manifestoParagraphs: readonly string[] = [
   "Infrastructure became a platform.",
   "Some things became products.",
   "Others escaped and became entirely different things.",
+  "Before SubZeroDev, I helped move Derivco's delivery pipelines into version-controlled YAML. Shared templates helped standardize delivery across about 430 projects in the division.",
+  "A question about Jones in the Fast Lane became GodComplex. Studio gives authors a place to write campaigns, GodComplex runs their rules, and Adventures lets you play them in a browser.",
+  "AgentKit puts the rules for working with coding agents in the repository itself, alongside the code. The work starts with a written design and ends with review and test evidence.",
+  "That carries into the consultancy. We help teams design new systems, modernize existing ones, and improve how they ship. We stay close to the implementation so we can see whether the design holds up.",
   "We don't force ideas to fit the business.",
   "We let the business follow the ideas.",
-  "We do the next interesting thing well.",
-  "Then we see what happened.",
-  "The absence of a plan is the plan.",
+  "We do the next interesting thing well. Then we see what happened.",
 ];
 
 // Opens a top-level section: the anchor the nav targets and the heading, both
@@ -134,7 +135,7 @@ function openSection(section: Section): string {
 function renderManifesto(): string {
   return [
     openSection(manifestoSection),
-    ...manifestoParagraphs.map((sentence) => `<p>${sentence}</p>`),
+    ...manifestoParagraphs.map((paragraph) => `<p>${paragraph}</p>`),
     `<p><em>Effortless Action.</em></p>`,
     `</div>`,
   ].join("");
@@ -324,10 +325,10 @@ export function composeApex(
     renderContamination(inventory, hrefById),
     renderTestimonialsSection(testimonials),
     `<hr class="${primitives.rule.className}" />`,
-    `<footer class="${primitives.stack.className}">`,
+    `<footer>`,
     `<div class="${primitives.bar.className}">`,
     `<p>${apexFooterQuote}</p>`,
-    `<p class="${primitives.meta.className}">${renderFooterOutbound(mastheadInput)}</p>`,
+    `<nav aria-label="Footer links">${renderFooterOutbound(mastheadInput)}</nav>`,
     `</div>`,
     `</footer>`,
     `</div>`,

@@ -149,7 +149,7 @@ ${readingPreferencesScript}
       section.insertBefore(block, closing[0]);
 
       closing[0].style.cssText =
-        "margin:0;max-width:24ch;font-size:clamp(1.3rem,1.9vw,1.75rem);" +
+        "margin:0;font-size:clamp(1.3rem,1.9vw,1.75rem);" +
         "line-height:1.15;letter-spacing:-0.025em;font-weight:700;";
       closing[1].style.cssText = META + "color:var(--link);";
       block.appendChild(closing[0]);
