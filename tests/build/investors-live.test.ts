@@ -220,6 +220,32 @@ describe("S31.5 — a live change keeps the reader's place", () => {
     void withLink;
   });
 
+  it("keeps the control bar where it was in the stage's children after a replacement (S31.5, bar stays last in present mode)", async () => {
+    const body = changed((deck) => { deck.sections[1].heading = "Changed elsewhere"; });
+    await withPage(async (page, context) => {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((r) => { release = r; });
+      await context.route(pitchDeckUrl, async (route) => { await gate; await fulfillJson(body)(route); });
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      const place = (): Promise<{ bar: number; sections: number; mode: string | null }> =>
+        page.evaluate(() => {
+          const deck = document.querySelector(".deck");
+          const kids = [...deck.children];
+          return {
+            bar: kids.indexOf(deck.querySelector('[data-part="controls"]')),
+            sections: kids.filter((k: Element) => k.tagName === "SECTION").length,
+            mode: deck.getAttribute("data-mode"),
+          };
+        });
+      const before = await place();
+      release();
+      await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "live");
+      const after = await place();
+      expect(after.mode).toBe(before.mode);
+      expect(after.bar).toBe(before.bar);
+    });
+  });
+
   it("keeps the position inside the list, and moves focus to that slide's heading, when the section is gone", async () => {
     const id = baseline.deck.sections[3]!.id;
     const body = changed((deck) => { deck.sections.splice(3, 1); });

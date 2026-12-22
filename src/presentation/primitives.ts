@@ -388,6 +388,12 @@ export const primitives: PrimitiveSet = {
     //
     // A status is told apart by its word; the border style repeats it and carries no meaning of its
     // own. Nothing animates. Long words and addresses wrap rather than scroll the page.
+    //
+    // The last rules (S32) were checked against a face as wide as Verdana, which the stage is sized for:
+    // the drawings whose cards carry a paragraph or a row of chips are set a little tighter, so the lead
+    // above and the closing below keep their own lines. A product's name breaks after its dot (the
+    // renderer adds the opportunity) and inside a word only when nothing else is left. A dashed card
+    // is told by the item's status, not its place in the list.
     rules: `.deck {
   display: flex;
   flex-direction: column;
@@ -1460,6 +1466,97 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"]:not([data-fit]):not([data-detail]) > section > [data-part="links"] {
   flex: none;
   align-content: start;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="families"],
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"],
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"],
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] {
+  gap: calc(var(--u) * 0.9);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="families"] > [data-part="items"] > li,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] > [data-part="items"] > li {
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.4);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="families"] > [data-part="items"] > li > p,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] > [data-part="items"] > li > p {
+  font-size: calc(var(--u) * 1.25);
+  line-height: 1.3;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] [data-part="items"] > li > h2,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="layers"] [data-part="items"] > li > h3 {
+  font-size: calc(var(--u) * 1.8);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="steps"] > li {
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.1);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li > h2,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li > h3 {
+  font-size: calc(var(--u) * 1.6);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] [data-part="items"] > li > p {
+  font-size: calc(var(--u) * 1.2);
+  line-height: 1.25;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="workflow"] > [data-part="items"] > li {
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 1.1);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] > [data-part="items"] {
+  gap: calc(var(--u) * 1.4);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] > li > h2,
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] > li > h3 {
+  font-size: calc(var(--u) * 1.6);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] > [data-part="items"] > li > p {
+  font-size: calc(var(--u) * 1.2);
+  line-height: 1.3;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] ul {
+  font-size: calc(var(--u) * 1.2);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] ul > li {
+  padding-top: calc(var(--u) * 0.1);
+  padding-bottom: calc(var(--u) * 0.1);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="lanes"] [data-part="items"] ul > li::before {
+  top: calc(var(--u) * 0.85);
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="channels"] > [data-part="items"] > li {
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6);
+}
+
+.deck [data-part="items"] > li > h2,
+.deck [data-part="items"] > li > h3,
+.deck [data-part="steps"] > li > span {
+  overflow-wrap: break-word;
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li:nth-child(5) {
+  border-style: solid;
+  background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+}
+
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li:has(> [data-status="concept"]),
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li:has(> [data-status="proposed"]),
+.deck[data-mode="present"][data-fit]:not([data-detail]) [data-visual="showcase"] > [data-part="items"] > li:has(> [data-status="in-development"]) {
+  border-style: dashed;
+  background: transparent;
 }`,
   },
 };
