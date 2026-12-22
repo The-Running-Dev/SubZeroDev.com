@@ -148,6 +148,11 @@ supplies, never authored by the implementing agent. Any liveness claim: `stage` 
 position and the inventory says nothing about whether a host answers. Every derivation function.
 Rendering. Checking that any URL responds — that is S3.
 
+On 2026-12-22, the Data project catalogue superseded the launch inventory for the Echo System.
+This changes S2.2–S2.5 and S2.7. The curated inventory uses catalogue names and distinct public
+destinations. It includes the recorded project origins that still have both endpoints in the
+inventory. Fixtures continue to exercise longer ancestry chains.
+
 ---
 
 ### S3 — Outbound link verification

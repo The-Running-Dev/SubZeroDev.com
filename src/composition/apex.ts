@@ -175,10 +175,10 @@ function renderEcosystem(inventory: Inventory, hrefById: ReadonlyMap<ProjectId, 
 
   const groupHtml = groups.filter((group) => group.projects.length > 0).map((group) => {
     const count = byStage.get(group.stage) ?? 0;
-    const body = `<div class="${primitives.stack.className}">${group.projects.map((p) => renderProjectEntry(p, hrefById)).join("")}</div>`;
+    const body = `<div data-ecosystem-grid>${group.projects.map((p) => renderProjectEntry(p, hrefById)).join("")}</div>`;
 
     return [
-      `<div class="${primitives.stack.className}">`,
+      `<div class="${primitives.stack.className}" data-ecosystem-stage="${escapeHtml(group.stage)}">`,
       `<h3>${escapeHtml(group.stage)} (${count})</h3>`,
       body,
       `</div>`,
@@ -187,7 +187,14 @@ function renderEcosystem(inventory: Inventory, hrefById: ReadonlyMap<ProjectId, 
 
   return [
     openSection(ecosystemSection),
-    `<p class="${primitives.meta.className}">${projectTotal(inventory)} projects.</p>`,
+    `<p>Play a game, try a desktop preview, or explore the tools and infrastructure behind the work.</p>`,
+    `<div data-ecosystem-toolbar>`,
+    `<p class="${primitives.meta.className}" data-ecosystem-count>${projectTotal(inventory)} projects.</p>`,
+    `<nav data-ecosystem-pages aria-label="Project pages" hidden>`,
+    `<button data-ecosystem-step="previous" type="button">Previous</button>`,
+    `<button data-ecosystem-step="next" type="button">Next</button>`,
+    `</nav>`,
+    `</div>`,
     ...groupHtml,
     `</div>`,
   ].join("");

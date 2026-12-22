@@ -33,12 +33,9 @@
 //   - the manifesto's lines are numbered and alternated left/right, and its
 //     closing statement is pulled into a ruled block, as the prototype lays
 //     them out;
-//   - a search box and one filter chip per lifecycle stage hide and reveal
-//     `.entry` elements already under `#echo-system`, never adding or removing
-//     a project. Chips are multi-select, as the prototype's `stages` array is,
-//     and the ecosystem's own count line reads "N of M projects." while a
-//     filter narrows it — the same `shownCount` the prototype renders, read
-//     back off the DOM rather than recomputed from Content;
+//   - search, stage chips and page controls show a compact subset of the
+//     projects already under `#echo-system`. Search and the multi-select
+//     chips match against the whole inventory before pagination;
 //   - a whole ecosystem entry is the control that opens its detail overlay
 //     (the prototype binds its `onClick` to the entry, not to a button), and
 //     so is a contamination node's name. Both are given `role="button"` and a
@@ -342,32 +339,29 @@ ${readingPreferencesScript}
     if (ecosystem) initEcosystemFilter(ecosystem);
 
     function initEcosystemFilter(root) {
-      var groups = directChildren(root, "DIV").filter(function (child) {
-        return child.querySelector("h3") !== null;
-      });
-      if (groups.length === 0) return;
+      var groups = root.querySelectorAll("[data-ecosystem-stage]");
+      var toolbar = root.querySelector("[data-ecosystem-toolbar]");
+      var pager = root.querySelector("[data-ecosystem-pages]");
+      var countLine = root.querySelector("[data-ecosystem-count]");
+      if (groups.length === 0 || !toolbar || !pager || !countLine) return;
+      var previous = pager.querySelector('[data-ecosystem-step="previous"]');
+      var next = pager.querySelector('[data-ecosystem-step="next"]');
+      if (!previous || !next) return;
 
       var entries = [];
       var stages = [];
       groups.forEach(function (group) {
-        var heading = group.querySelector("h3");
-        var stageName = heading.textContent.replace(/\\s*\\([0-9]+\\)\\s*$/, "").trim();
+        var stageName = group.getAttribute("data-ecosystem-stage");
         stages.push(stageName);
-        var groupEntries = group.querySelectorAll(".entry");
-        for (var j = 0; j < groupEntries.length; j++) {
-          entries.push({ el: groupEntries[j], stage: stageName });
-        }
+        group.querySelectorAll(".entry").forEach(function (entry) {
+          entries.push({ el: entry, group: group, stage: stageName, text: entry.textContent.toLowerCase() });
+        });
       });
       if (entries.length === 0) return;
 
-      // The prototype folds its shownCount into this section's own count
-      // line. Read before anything is inserted, so it names the server's
-      // paragraph rather than one of ours.
-      var labels = directChildren(root, "P");
-      var countLine = labels.length > 0 ? labels[labels.length - 1] : null;
-      var countTemplate = countLine ? countLine.textContent : "";
-      var totalMatch = /([0-9]+)/.exec(countTemplate);
-      var total = totalMatch ? Number(totalMatch[1]) : entries.length;
+      var pageSize = 6;
+      var pageIndex = 0;
+      countLine.setAttribute("role", "status");
 
       var controls = doc.createElement("div");
       controls.style.cssText =
@@ -401,10 +395,7 @@ ${readingPreferencesScript}
             : "border:1px solid var(--rule);background:transparent;color:var(--fg-muted);");
       }
 
-      var seen = {};
       stages.forEach(function (stage) {
-        if (seen[stage]) return;
-        seen[stage] = true;
         var chip = doc.createElement("button");
         chip.type = "button";
         chip.textContent = stage;
@@ -419,53 +410,65 @@ ${readingPreferencesScript}
             item.chip.setAttribute("aria-pressed", pressed ? "true" : "false");
             styleChip(item.chip, pressed);
           });
-          applyFilter();
+          resetPage();
         });
         chips.push({ stage: stage, chip: chip });
         chipsWrap.appendChild(chip);
       });
 
-      root.insertBefore(controls, groups[0]);
+      root.insertBefore(controls, toolbar);
 
       var emptyMessage = doc.createElement("p");
-      emptyMessage.textContent = "Nothing matches. The absence of a result is the result.";
+      emptyMessage.textContent = "No projects match. Try a different search or stage.";
       emptyMessage.hidden = true;
       emptyMessage.style.cssText = "margin:1rem 0 0;color:var(--fg-muted);";
       root.insertBefore(emptyMessage, groups[0]);
 
-      function applyFilter() {
+      function renderPage() {
         var query = searchInput.value.trim().toLowerCase();
-        var visibleCount = 0;
+        var matches = entries.filter(function (item) {
+          return item.text.indexOf(query) !== -1 &&
+            (activeStages.length === 0 || activeStages.indexOf(item.stage) !== -1);
+        });
+        var start = pageIndex * pageSize;
+        var end = Math.min(start + pageSize, matches.length);
+        var visible = new Set(matches.slice(start, end));
+        var visibleGroups = new Set();
+        visible.forEach(function (item) {
+          visibleGroups.add(item.group);
+        });
         entries.forEach(function (item) {
-          var text = item.el.textContent.toLowerCase();
-          var matchesQuery = query === "" || text.indexOf(query) !== -1;
-          var matchesStage =
-            activeStages.length === 0 || activeStages.indexOf(item.stage) !== -1;
-          var visible = matchesQuery && matchesStage;
-          item.el.hidden = !visible;
-          if (visible) visibleCount++;
+          item.el.hidden = !visible.has(item);
         });
         groups.forEach(function (group) {
-          var groupEntries = group.querySelectorAll(".entry");
-          var anyVisible = false;
-          for (var k = 0; k < groupEntries.length; k++) {
-            if (!groupEntries[k].hidden) {
-              anyVisible = true;
-              break;
-            }
-          }
-          group.hidden = !anyVisible;
+          group.hidden = !visibleGroups.has(group);
         });
-        emptyMessage.hidden = visibleCount !== 0;
-        if (countLine) {
-          countLine.textContent =
-            visibleCount === total
-              ? countTemplate
-              : visibleCount + " of " + total + " projects.";
-        }
+        emptyMessage.hidden = matches.length > 0;
+        pager.hidden = matches.length <= pageSize;
+        previous.setAttribute("aria-disabled", String(pageIndex === 0));
+        next.setAttribute("aria-disabled", String(end >= matches.length));
+        var range = pager.hidden ? "" : (start + 1) + "\\u2013" + end + " of ";
+        countLine.textContent = range + matches.length + (matches.length === 1 ? " project" : " projects");
       }
 
-      searchInput.addEventListener("input", applyFilter);
+      function resetPage() {
+        pageIndex = 0;
+        renderPage();
+      }
+
+      previous.addEventListener("click", function () {
+        if (previous.getAttribute("aria-disabled") === "true") return;
+        pageIndex--;
+        renderPage();
+      });
+      next.addEventListener("click", function () {
+        if (next.getAttribute("aria-disabled") === "true") return;
+        pageIndex++;
+        renderPage();
+      });
+      searchInput.addEventListener("input", resetPage);
+      root.setAttribute("data-ecosystem-enhanced", "");
+      renderPage();
     }
     } catch (err) {
       /* additive only — a failure here must leave the server-rendered page

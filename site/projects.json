@@ -2,247 +2,394 @@
   "version": 1,
   "projects": [
     {
-      "id": "documentation",
-      "name": "Documentation",
+      "id": "game-engine",
+      "name": "SubZeroDev.GameEngine (GodComplex: Consequences)",
       "year": 2026,
-      "stage": "Prototype",
-      "line": "Documentation infrastructure for projects that would otherwise eventually contain a README written under duress.",
-      "question": "I wonder if documentation could maintain itself.",
+      "stage": "Reusable",
+      "line": "The released TypeScript engine behind GodComplex. It runs interactive worlds with reusable rules, versioned saves, and deterministic replay.",
       "home": {
         "kind": "own",
-        "url": "https://docs-template.subzerodev.com"
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.GameEngine"
+      },
+      "genre": "Documentary"
+    },
+    {
+      "id": "studio",
+      "name": "SubZeroDev.Studio",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Desktop preview for writing, editing, and balancing GodComplex campaigns.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Studio"
+      }
+    },
+    {
+      "id": "adventures",
+      "name": "SubZeroDev.Adventures",
+      "year": 2026,
+      "stage": "Escaped",
+      "line": "Play GodComplex campaigns in a browser, with offline play and saves.",
+      "home": {
+        "kind": "own",
+        "url": "https://adventures.subzerodev.com/"
+      }
+    },
+    {
+      "id": "adventures-content",
+      "name": "SubZeroDev.Adventures.Content",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "The published campaign files Adventures fetches. In development, with content releases independent of the player.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Adventures.Content"
+      }
+    },
+    {
+      "id": "hollowmoon",
+      "name": "SubZeroDev.HollowMoon",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Gothic action-adventure with a persistent campaign and a downloadable Windows preview.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.HollowMoon.Releases/releases/latest"
+      }
+    },
+    {
+      "id": "project-air",
+      "name": "Project Air",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Playable browser basketball with dunk contests, three-point shootouts, and slow-motion replays. Still in development.",
+      "home": {
+        "kind": "own",
+        "url": "https://projectair.subzerodev.com"
+      }
+    },
+    {
+      "id": "ogre-life",
+      "name": "Ogre in the Slow Lane",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Playable browser life sim about making rent, getting qualified, and being outperformed by a goose with a five-year plan. Still in development.",
+      "home": {
+        "kind": "own",
+        "url": "https://ogrelife.subzerodev.com"
+      }
+    },
+    {
+      "id": "suntrap",
+      "name": "SubZeroDev.SunTrap",
+      "year": 2026,
+      "stage": "Architecture",
+      "line": "Design-stage resort-management satire. Guests, plumbing, and weather are already conspiring against management on paper.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.SunTrap"
+      },
+      "escapedFrom": "game-engine"
+    },
+    {
+      "id": "filemanager",
+      "name": "SubZeroDev.FileManager",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Windows-first file manager with desktop and browser clients backed by one .NET host. Preview installers are available.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/AbsoluteZeroDev/SubZeroDev.FileManager.Releases"
+      }
+    },
+    {
+      "id": "cleaner",
+      "name": "SubZeroDev.Cleaner",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Windows cleanup preview with plugin-based coverage and a review step before files are removed.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/AbsoluteZeroDev/SubZeroDev.Cleaner.Releases"
+      }
+    },
+    {
+      "id": "media",
+      "name": "SubZeroDev.Media",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Preview of a cross-platform photo and media browser with bundled codecs and a background agent.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Media.Releases"
+      }
+    },
+    {
+      "id": "hotcorners",
+      "name": "SubZeroDev.HotCorners",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Windows tray utility that runs configured actions when the pointer dwells in a screen corner. Preview installers are available.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.HotCorners.Releases"
+      }
+    },
+    {
+      "id": "window-manager",
+      "name": "SubZeroDev.WindowManager",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Extensible Windows 11 desktop environment with plugins, layouts, and themes. Physical-machine acceptance is still open.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.WindowManager"
+      }
+    },
+    {
+      "id": "winget",
+      "name": "SubZeroDev.WinGet",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Preview C# library for the WinGet COM API. It manages packages without parsing winget.exe output.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.WinGet"
+      }
+    },
+    {
+      "id": "agentkit",
+      "name": "SubZeroDev.AgentKit",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "A released workflow kit for coding agents, from written design and repository rules to independent review and verification.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.AgentKit"
+      }
+    },
+    {
+      "id": "memorykit",
+      "name": "SubZeroDev.MemoryKit",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Preview of durable, inspectable memory for apps and agents, with storage in SQLite or Markdown and a record of where entries came from.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.MemoryKit"
+      }
+    },
+    {
+      "id": "git-service",
+      "name": "SubZeroDev.GitService",
+      "year": 2026,
+      "stage": "Prototype",
+      "line": "Preview service for controlled Git access through an API, MCP, and an operator console.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.GitService"
+      }
+    },
+    {
+      "id": "plugins-github",
+      "name": "SubZeroDev.Plugins.GitHub",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Preview GitHub integration that produces versioned project data through the shared plugin contract.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Plugins.GitHub"
+      }
+    },
+    {
+      "id": "workspace",
+      "name": "SubZeroDev.Workspace",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Preview PowerShell tooling and guides for setting up Codex and Claude Code workstations and optional local inference infrastructure.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Workspace"
+      }
+    },
+    {
+      "id": "psgenerator",
+      "name": "SubZeroDev.PSGenerator",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Generates PowerShell modules from container commands. The first published package is pending.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.PSGenerator"
+      }
+    },
+    {
+      "id": "build-agent",
+      "name": "Docker-BuildAgent",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "Released container image with a common build pipeline for JavaScript, .NET, and PowerShell projects.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/Docker-BuildAgent"
+      }
+    },
+    {
+      "id": "docker-watchdog",
+      "name": "SubZeroDev.DockerWatchDog",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Released service that keeps Docker Compose projects current, checks their health, and restarts unhealthy containers.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.DockerWatchDog"
+      }
+    },
+    {
+      "id": "github-governance",
+      "name": "SubZeroDev.GitHub",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "Released infrastructure for managing shared GitHub organization and repository settings with OpenTofu.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.GitHub"
+      }
+    },
+    {
+      "id": "runners",
+      "name": "SubZeroDev.Runners",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "Preview tooling for setting up and operating self-hosted GitHub Actions runners.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Runners"
+      }
+    },
+    {
+      "id": "automation",
+      "name": "SubZeroDev.Automation",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "Preview shared scripts for Windows installers, desktop releases, and disposable VM acceptance.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Automation"
+      }
+    },
+    {
+      "id": "platform",
+      "name": "SubZeroDev.Platform",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "Preview application framework for hosting, configuration, identity, storage, notifications, and observability.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Platform"
+      },
+      "genre": "Status Page"
+    },
+    {
+      "id": "licensing",
+      "name": "SubZeroDev.Licensing",
+      "year": 2026,
+      "stage": "Infrastructure",
+      "line": "Preview licensing service for issuing and managing software entitlements.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/AbsoluteZeroDev/SubZeroDev.Licensing.Server"
+      }
+    },
+    {
+      "id": "platform-updater",
+      "name": "SubZeroDev.Platform.Updater",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Preview Windows update component built on Velopack and public GitHub Releases.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/AbsoluteZeroDev/SubZeroDev.Platform.Updater"
+      }
+    },
+    {
+      "id": "documentation",
+      "name": "Docs-Template",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Released Docusaurus and TypeScript template shared by documentation and portfolio sites.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/Docs-Template"
       },
       "genre": "Evidence"
     },
     {
       "id": "data-json-provider",
-      "name": "JSON Data Provider",
+      "name": "SubZeroDev.Data.Json",
       "year": 2026,
       "stage": "Reusable",
-      "line": "Loads structured data from HTTP or files. Started inside Docs Template and escaped into its own package when apparently reading JSON needed infrastructure.",
-      "question": "Why does every project eventually need to load the same JSON in a slightly different way?",
+      "line": "Preview TypeScript library for reading named JSON data from bundled imports, files, or HTTP.",
       "home": {
-        "kind": "none"
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Data.Json"
       },
       "escapedFrom": "documentation"
     },
     {
-      "id": "publishing",
-      "name": "Publishing",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "Started as somewhere to publish a blog post. Acquired workflows, automation and infrastructure before anyone intervened.",
-      "question": "I need somewhere to publish my blog.",
-      "home": {
-        "kind": "own",
-        "url": "https://blog.subzerodev.com"
-      },
-      "genre": "Journal"
-    },
-    {
-      "id": "blog-mcp",
-      "name": "Blog MCP",
+      "id": "portfolio-data",
+      "name": "Data",
       "year": 2026,
       "stage": "Infrastructure",
-      "line": "A control plane for publishing because apparently writing a blog post eventually requires a server protocol.",
-      "question": "Why shouldn't an agent be able to publish this?",
+      "line": "Builds and publishes validated CV, portfolio, project, and pitch deck data from YAML.",
       "home": {
         "kind": "own",
-        "url": "https://blogging.subzerodev.com"
-      },
-      "escapedFrom": "publishing"
+        "url": "https://github.com/The-Running-Dev/Data"
+      }
     },
     {
-      "id": "lucifer-chronicles",
-      "name": "Lucifer Chronicles",
+      "id": "publishing",
+      "name": "SubZeroDev.Journal",
       "year": 2026,
       "stage": "Escaped",
-      "line": "Field reports from reality, narrated by Lucifer because ordinary documentation proved inadequate.",
-      "question": "What if the absurd parts of life were documented completely seriously?",
+      "line": "Technical articles, architecture retrospectives, project notes, and narratives. The publishing workflow includes an MCP tool for repeatable authoring steps.",
       "home": {
-        "kind": "within",
-        "parent": "publishing",
-        "path": "/lucifer-chronicles"
+        "kind": "own",
+        "url": "https://blog.subzerodev.com/"
       },
-      "genre": "Field Reports",
-      "escapedFrom": "publishing"
-    },
-    {
-      "id": "game-engine",
-      "name": "Game Engine",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "Started with one question about an old game. Somehow became a deterministic engine for building mechanics once and games repeatedly.",
-      "question": "I wonder how Jones in the Fast Lane actually works.",
-      "home": {
-        "kind": "own",
-        "url": "https://game-engine.subzerodev.com"
-      },
-      "genre": "Documentary",
-      "escapedFrom": "lucifer-chronicles"
-    },
-    {
-      "id": "suntrap",
-      "name": "Sun Trap",
-      "year": 2026,
-      "stage": "Prototype",
-      "line": "A resort-management satire where guests, plumbing, weather and basic geometry have formed an alliance against management.",
-      "question": "What happens when a resort simulation is allowed to behave like an actual resort?",
-      "home": {
-        "kind": "own",
-        "url": "https://suntrap.subzerodev.com"
-      },
-      "escapedFrom": "game-engine"
-    },
-    {
-      "id": "build-agent",
-      "name": "Build Agent",
-      "year": 2026,
-      "stage": "Infrastructure",
-      "line": "Build and release automation extracted from repeatedly teaching repositories how to perform the same ceremony.",
-      "question": "Why does every repository need to relearn how to build itself?",
-      "home": {
-        "kind": "own",
-        "url": "https://build-agent.subzerodev.com"
-      }
-    },
-    {
-      "id": "psgenerator",
-      "name": "PSGenerator",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "Turns container commands into PowerShell modules because remembering docker run arguments is not a personality trait.",
-      "question": "Why am I typing this command again?",
-      "home": {
-        "kind": "own",
-        "url": "https://psgenerator.subzerodev.com"
-      }
-    },
-    {
-      "id": "plugins-github",
-      "name": "GitHub Plugin",
-      "year": 2026,
-      "stage": "Infrastructure",
-      "line": "The first implementation of the plugin contract, subsequently sentenced to becoming the template for all the others.",
-      "question": "What if GitHub were just another capability behind a contract?",
-      "home": {
-        "kind": "own",
-        "url": "https://plugins-github.subzerodev.com"
-      }
-    },
-    {
-      "id": "platform",
-      "name": "Platform",
-      "year": 2026,
-      "stage": "Infrastructure",
-      "line": "Hosting, configuration, identity, notifications and observability extracted when several unrelated projects independently demanded the same machinery.",
-      "question": "Why am I building this again?",
-      "home": {
-        "kind": "own",
-        "url": "https://platform.subzerodev.com"
-      },
-      "genre": "Status Page"
-    },
-    {
-      "id": "workspace",
-      "name": "Workspace",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "The environment every new machine receives before it's trusted with repositories, tools or opinions.",
-      "question": "Why does setting up a development machine still involve archaeology?",
-      "home": {
-        "kind": "own",
-        "url": "https://workspace.subzerodev.com"
-      }
-    },
-    {
-      "id": "agentkit",
-      "name": "AgentKit",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "Repository-installed agent infrastructure that eventually became capable of finding bugs in itself and filing the paperwork.",
-      "question": "What if the repository could tell the agent how to work here?",
-      "home": {
-        "kind": "none"
-      }
-    },
-    {
-      "id": "git-service",
-      "name": "Git Service",
-      "year": 2026,
-      "stage": "Prototype",
-      "line": "Turns Git repositories into an API, workflow surface and MCP capability because apparently Git needed another abstraction layer.",
-      "question": "What if agents didn't need direct filesystem access to work with repositories?",
-      "home": {
-        "kind": "none"
-      }
-    },
-    {
-      "id": "review-agent",
-      "name": "Review Agent",
-      "year": 2026,
-      "stage": "Curiosity",
-      "line": "An attempt to replace an increasingly expensive stream of automated code reviews with an increasingly elaborate stream of our own.",
-      "question": "Why am I paying this much for something an agent can probably do?",
-      "home": {
-        "kind": "none"
-      }
-    },
-    {
-      "id": "container-manager",
-      "name": "Container Manager",
-      "year": 2026,
-      "stage": "Prototype",
-      "line": "Container management tooling for the point where remembering which machine is running what stops being a viable operating model.",
-      "question": "What's actually running where?",
-      "home": {
-        "kind": "none"
-      }
-    },
-    {
-      "id": "docker-watchdog",
-      "name": "Docker Watchdog",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "Watches containers because apparently keeping software alive also became software.",
-      "question": "Who watches the containers?",
-      "home": {
-        "kind": "none"
-      }
-    },
-    {
-      "id": "winget",
-      "name": "WinGet",
-      "year": 2026,
-      "stage": "Reusable",
-      "line": "A C# wrapper around the WinGet COM API because parsing winget.exe output was never going to become less ridiculous.",
-      "question": "There is a COM API. Why are we parsing console output?",
-      "home": {
-        "kind": "own",
-        "url": "https://winget.subzerodev.com"
-      }
+      "genre": "Journal"
     },
     {
       "id": "portfolio",
       "name": "Portfolio",
       "year": 2026,
-      "stage": "Curiosity",
-      "line": "Evidence that a conventional portfolio was considered before considerably less conventional things happened.",
-      "question": "I suppose I should have a portfolio?",
+      "stage": "Escaped",
+      "line": "The published CV and project archive, with content fetched as validated JSON from Data.",
       "home": {
         "kind": "own",
-        "url": "https://portfolio.subzerodev.com"
+        "url": "https://portfolio.subzerodev.com/"
       }
     },
     {
-      "id": "ogres-kitchen",
-      "name": "Ogre's Kitchen",
+      "id": "platform-ui-masthead",
+      "name": "SubZeroDev.Platform.UI.Masthead",
       "year": 2026,
-      "stage": "Curiosity",
-      "line": "No repository. No subdomain. No implementation. The name has nevertheless survived every opportunity to kill it.",
-      "question": "I wonder what happens if an ogre opens a restaurant.",
+      "stage": "Reusable",
+      "line": "Shared site header already used on SubZeroDev.com. The package is still in development.",
       "home": {
-        "kind": "none"
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Platform.UI.Masthead"
+      }
+    },
+    {
+      "id": "landing-page",
+      "name": "SubZeroDev.Platform.UI.LandingPage",
+      "year": 2026,
+      "stage": "Reusable",
+      "line": "Preview toolkit for building static project homepages and changelogs.",
+      "home": {
+        "kind": "own",
+        "url": "https://github.com/The-Running-Dev/SubZeroDev.Platform.UI.LandingPage"
       }
     }
   ]
