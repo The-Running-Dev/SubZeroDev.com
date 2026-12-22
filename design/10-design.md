@@ -141,7 +141,7 @@ figure is typed anywhere**, per the brief:
 - project total, and the count per `Stage`
 - the ecosystem tree grouped in `Stage` enum order, with `id` as the deterministic order within a
   stage
-- the contamination chain, from `escapedFrom` edges
+- the legacy contamination chain, from `escapedFrom` edges, remains an inventory derivation
 - the "since" year in *Professional uncertainty since 2026* — derived from the earliest project's
   recorded year, not typed, so it cannot contradict the inventory
 
@@ -154,6 +154,10 @@ Two exceptions, because both are selections from a set `Idea.md` enumerates and 
 be visible rather than buried in markup: the **primary slogan** (`Well… Why not?`) and the **apex
 footer quote** (`Trust us… It'll be fine. Or not.`). Each is a single named constant, not a
 collection. There is no rotation — see *Alternatives considered*.
+
+Contamination presents authored crossover stories. Each describes what moved between projects and
+links to its sources. The story records and the Project Atlas link live in Content so Composition
+and the outbound link check read the same addresses. The Echo System carries the project inventory.
 
 ### Testimonial
 

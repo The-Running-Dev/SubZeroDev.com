@@ -21,9 +21,7 @@
 // The script runs at the top of the body: it sets the stored theme and text size at once and does
 // the rest when the document has been parsed (S27).
 //
-// Four further behaviours, each additive over markup already in the DOM, and each a
-// transcription of the imported prototype (`SubZeroDev Landing.dc.html`)
-// rather than an invention of this module. The prototype's nav shows exactly
+// The remaining behaviours enhance the markup already in the DOM. The prototype's nav shows exactly
 // one section at a time by toggling a `view` state; this site does the same,
 // but in CSS — Presentation's `view` primitive hides `.view` and shows
 // `#<anchor>.view:target` (`X9`). So the nav's four links stay plain
@@ -36,11 +34,8 @@
 //   - search, stage chips and page controls show a compact subset of the
 //     projects already under `#echo-system`. Search and the multi-select
 //     chips match against the whole inventory before pagination;
-//   - a whole ecosystem entry is the control that opens its detail overlay
-//     (the prototype binds its `onClick` to the entry, not to a button), and
-//     so is a contamination node's name. Both are given `role="button"` and a
-//     tab stop so the overlay stays keyboard-reachable (`P4`, S12.8), which
-//     the prototype's bare `<div onClick>` would not be;
+//   - ecosystem entries open their detail overlay. Each entry is given
+//     `role="button"` and a tab stop so the overlay stays keyboard-reachable;
 //   - the overlay itself is the prototype's: index line and a `×` close
 //     control on one row, then the name, the line, the question behind a rule,
 //     and a "Visit home" link — every string of it read from the entry's own
@@ -82,7 +77,7 @@ ${readingPreferencesScript}
     // change, not a jump to a place further down. Resetting on hashchange
     // covers the tab buttons and the back/forward that pairs with them.
     window.addEventListener("hashchange", function () {
-      window.scrollTo(0, 0);
+      if (window.location.hash.indexOf("#contamination-") !== 0) window.scrollTo(0, 0);
     });
 
     function directChildren(node, tag) {
@@ -325,13 +320,61 @@ ${readingPreferencesScript}
       makeOpener(ecosystemEntries[e], ecosystemEntries[e]);
     }
 
-    // Contamination binds the node's name, as the prototype does — an entry
-    // there nests its own escapes, so the whole entry is not one project.
-    var contaminationEntries = doc.querySelectorAll("#contamination .entry");
-    for (var c = 0; c < contaminationEntries.length; c++) {
-      var nameHeading = contaminationEntries[c].querySelector("h4");
-      if (nameHeading) makeOpener(nameHeading, contaminationEntries[c]);
-    }
+    // Both the desktop navigation and narrow-screen accordion use the same panels.
+    (function initContamination() {
+      var stories = doc.querySelector("[data-contamination-stories]");
+      if (!stories) return;
+      var choices = stories.querySelector("[data-contamination-choices]");
+      var panels = stories.querySelectorAll("[data-contamination-panel]");
+      if (!choices || !panels.length) return;
+      var wide = window.matchMedia("(min-width: 760px)");
+      var links = choices.querySelectorAll("a");
+
+      function openStory(hash) {
+        var panel = Array.from(panels).find(function (item) { return "#" + item.id === hash; });
+        if (!panel) return null;
+        panel.parentElement.open = true;
+        links.forEach(function (link) {
+          if (link.hash === hash) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+        return panel;
+      }
+
+      function syncStory() {
+        var hash = window.location.hash;
+        if (hash === "#contamination") openStory("#" + panels[0].id);
+        else openStory(hash);
+      }
+
+      stories.addEventListener("click", function (event) {
+        var link = event.target.closest("[data-contamination-choices] a, [data-contamination-related]");
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (link.hash !== window.location.hash) window.history.pushState(null, "", link.hash);
+        var panel = openStory(link.hash);
+        if (!panel || !link.hasAttribute("data-contamination-related")) return;
+        var focusTarget = wide.matches
+          ? panel.querySelector("h3")
+          : panel.parentElement.querySelector("summary");
+        if (focusTarget) focusTarget.focus();
+      });
+
+      panels.forEach(function (panel) {
+        panel.parentElement.addEventListener("toggle", function () {
+          if (panel.parentElement.open) openStory("#" + panel.id);
+        });
+      });
+      wide.addEventListener("change", function () {
+        if (wide.matches && !stories.querySelector("details[open]")) {
+          openStory("#" + panels[0].id);
+        }
+      });
+      window.addEventListener("hashchange", syncStory);
+      openStory(window.location.hash) || openStory("#" + panels[0].id);
+      choices.hidden = false;
+      stories.setAttribute("data-contamination-enhanced", "");
+    })();
 
     // ---- the ecosystem's search box and stage chips ----------------------
 

@@ -44,14 +44,14 @@ describe("S4.3/S11.3 — primitives has exactly the fourteen PrimitiveName keys 
 // class. `contains` admits neither-form selectors: `.page:has(...) nav [href]`
 // mentions `.view` inside a `:has()` while matching a nav link that has no
 // `.view` on it, and that is exactly what shipped unflagged from 2026-08-10 to
-// 2026-08-20. The five such selectors are `view`'s named exception
-// (design/20-contract.md § Types, `view`; 90-decisions.md, 2026-08-20); a sixth,
-// or a first in any other primitive, fails here.
+// 2026-08-20. The six navigation selectors are `view`'s named exception
+// (design/20-contract.md § Types, `view`).
 const NAV_COLOURING_EXCEPTION: readonly string[] = [
-  '.page:not(:has(.view:target)) nav [href="#effortless-action"]',
+  '.page:not(:has(.view:target)):not(:has([data-contamination-panel]:target)) nav [href="#effortless-action"]',
   '.page:has(#effortless-action.view:target) nav [href="#effortless-action"]',
   '.page:has(#echo-system.view:target) nav [href="#echo-system"]',
   '.page:has(#contamination.view:target) nav [href="#contamination"]',
+  '.page:has(#contamination.view [data-contamination-panel]:target) nav [href="#contamination"]',
   '.page:has(#testimonials.view:target) nav [href="#testimonials"]',
 ];
 
