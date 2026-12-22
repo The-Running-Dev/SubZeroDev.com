@@ -811,9 +811,9 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"] {
   position: relative;
   gap: 0;
-  margin: 0 -1.618rem;
+  margin: 0;
   padding: 0;
-  background: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  background: var(--bg);
 }
 
 .deck[data-mode="present"] > nav,
@@ -831,8 +831,8 @@ export const primitives: PrimitiveSet = {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  border: 0;
   border-radius: 0;
-  border-width: 0 0 0 6px;
   scroll-margin-top: 0;
   background: var(--bg);
 }
@@ -842,9 +842,13 @@ export const primitives: PrimitiveSet = {
   flex-wrap: nowrap;
   justify-content: space-between;
   gap: 0.4rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0;
   border-top: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  background: var(--bg);
+}
+
+.deck[data-mode="present"]:fullscreen {
+  padding: 0 1.618rem;
 }
 
 .deck[data-mode="present"] [data-part="controls"] button {
@@ -875,14 +879,11 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"][data-fit] > section[data-current] {
-  --w: max(min(11.7px, 1.25cqw), min(1cqw, calc((100cqh - 3.25rem) * 16 / 900)));
+  --w: max(min(11.7px, 1.25cqw), min(1cqw, max(0.77cqw, calc((100cqh - 3.25rem) * 16 / 900))));
   --u: calc(var(--w) * var(--ts, 1));
-  flex: 0 1 calc(var(--w) * 56.25);
-  align-self: center;
-  margin: auto;
-  width: min(100%, calc(var(--w) * 100));
+  flex: 1 1 0;
+  width: 100%;
   min-height: 0;
-  border-width: 0 0 0 calc(var(--w) * 0.5);
 }
 
 .deck[data-mode="present"][data-text="large"] {
@@ -959,6 +960,8 @@ export const primitives: PrimitiveSet = {
   right: 0;
   bottom: 0;
   left: 0;
+  padding-right: 1.618rem;
+  padding-left: 1.618rem;
   z-index: 1;
   flex-wrap: wrap;
   justify-content: center;
@@ -980,7 +983,7 @@ export const primitives: PrimitiveSet = {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 1.2);
-  padding: calc(var(--u) * 3.2) calc(var(--u) * 3.6) calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 3.2) 0 calc(var(--u) * 2.4);
   font-size: calc(var(--u) * 1.4);
   line-height: 1.4;
 }
@@ -988,7 +991,7 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"] > section::before {
   position: absolute;
   top: calc(var(--u) * 1.6);
-  left: calc(var(--u) * 3.6);
+  left: 0;
   font-size: calc(var(--u) * 1);
 }
 
@@ -997,7 +1000,7 @@ export const primitives: PrimitiveSet = {
   content: "SubZeroDev" / "";
   position: absolute;
   top: calc(var(--u) * 1.6);
-  right: calc(var(--u) * 3.6);
+  right: 0;
   color: var(--fg-muted);
   font-size: calc(var(--u) * 1);
   font-weight: 700;
@@ -1018,11 +1021,6 @@ export const primitives: PrimitiveSet = {
   letter-spacing: -0.02em;
 }
 
-.deck[data-mode="present"][data-fit] > section > h1,
-.deck[data-mode="present"][data-fit] > section > h2 {
-  max-width: calc(var(--u) * 90);
-}
-
 .deck[data-mode="present"] > section[data-layout="title"] > h1,
 .deck[data-mode="present"] > section[data-layout="close"] > h2 {
   font-size: calc(var(--u) * 5.4);
@@ -1030,7 +1028,6 @@ export const primitives: PrimitiveSet = {
 }
 
 .deck[data-mode="present"] > section > p[data-part="lead"] {
-  max-width: calc(var(--u) * 84);
   margin: 0;
   font-size: calc(var(--u) * 1.65);
   line-height: 1.4;
@@ -1038,7 +1035,6 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"] > section > p[data-part="closing"]:not(:last-of-type) {
   flex: none;
-  max-width: calc(var(--u) * 80);
   margin: 0;
   color: var(--fg-muted);
   font-size: calc(var(--u) * 1.4);
@@ -1047,7 +1043,6 @@ export const primitives: PrimitiveSet = {
 
 .deck[data-mode="present"] > section > p[data-part="closing"]:last-of-type {
   flex: none;
-  max-width: calc(var(--u) * 80);
   margin: 0;
   padding-top: calc(var(--u) * 0.9);
   border-top: 1px solid var(--rule);
@@ -1059,7 +1054,6 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"] > section[data-visual="workflow"] > p[data-part="lead"] ~ p[data-part="lead"] {
   display: block;
   flex: none;
-  max-width: calc(var(--u) * 80);
   margin: 0;
   color: var(--fg-muted);
   font-size: calc(var(--u) * 1.4);
@@ -1102,6 +1096,10 @@ export const primitives: PrimitiveSet = {
   border: 1px solid var(--rule);
   border-radius: calc(var(--u) * 0.6);
   background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+}
+
+.deck[data-mode="present"] [data-part="items"] > li > ul {
+  box-sizing: border-box;
 }
 
 .deck[data-mode="present"] [data-part="items"] > li > p,

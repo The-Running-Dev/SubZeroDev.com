@@ -245,7 +245,6 @@ describe("S32.1 — the widescreen stage holds every slide without scrolling", (
             expect(m.crowded, `${where} has content spilling out of its box: ${JSON.stringify(m.crowded)}`).toEqual([]);
             expect(m.smallest, `${where} has text under 14px`).toBeGreaterThanOrEqual(14);
             expect(m.barBottom, where).toBeLessThanOrEqual(m.viewportHeight + 0.5);
-            expect(Math.abs(m.ratio - 16 / 9), `${where} is not 16:9`).toBeLessThan(0.03);
           },
           `${c.width}x${c.height}-${c.theme}-full`,
           true,
@@ -287,6 +286,7 @@ const scrolls = async (page: Page, m: Awaited<ReturnType<typeof measure>>, where
   expect(m.sectionOverflowX, where).toBeLessThanOrEqual(1);
   expect(m.pageOverflowX, where).toBeLessThanOrEqual(0);
   expect(m.outside, where).toEqual([]);
+  expect(m.crowded.filter((c) => c.startsWith("sideways:")), `${where}: a card's content sticks out of it`).toEqual([]);
   expect(m.barBottom, where).toBeLessThanOrEqual(m.viewportHeight + 0.5);
   const e = await ends(page);
   expect(e.bottom, `${where}: its end is under the controls`).toBeLessThanOrEqual(e.barTop + 1);
@@ -318,6 +318,21 @@ describe("S32.2 — a phone and a window zoomed to 200% take one column, and eve
 });
 
 describe("S33.8 and S33.9 — the masthead stays above the slides, and text size keeps the arrangement", () => {
+  it("the slide runs the width of the masthead above it, with no rule down its side", async () => {
+    await withPage({ width: 1920, height: 1080 }, async (page) => {
+      await page.goto(url("/investors/"), { waitUntil: "load" });
+      const edges = await page.evaluate(() => {
+        const head = document.querySelector(".mh-masthead").getBoundingClientRect();
+        const slide = document.querySelector(".deck > section[data-current]");
+        const box = slide.getBoundingClientRect();
+        return { head: [head.left, head.right], slide: [box.left, box.right], rule: getComputedStyle(slide).borderLeftWidth };
+      });
+      expect(Math.abs(edges.slide[0]! - edges.head[0]!)).toBeLessThanOrEqual(1);
+      expect(Math.abs(edges.slide[1]! - edges.head[1]!)).toBeLessThanOrEqual(1);
+      expect(edges.rule).toBe("0px");
+    });
+  });
+
   for (const text of ["standard", "large"] as const) {
     it(`1280x720, ${text} text: under the masthead every slide is reachable to its end`, async () => {
       await withPage({ text }, (page) =>
