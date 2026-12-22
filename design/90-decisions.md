@@ -82,7 +82,8 @@ exists only because slides hide fields.
 Chosen (owner's decision, 2026-12-22): the full masthead with the apex's menu row above the slides and the
 slide controls at the bottom; text size scales the type and never the arrangement, with the slide
 scrolling if needed; Details removed, every field on the slide; full screen shows slides and controls
-only. Carried out in `S33`; `X14`, `X17` and `V20` amended, and the package's `R8`-`R10` with them.
+only. Put on the current page at once, also the owner's choice, and kept by `S33`; `X14`, `X17` and
+`V20` amended, and the package's `R8`-`R10` with them.
 Rejected: a compact header on the deck (recommended for the extra slide height; the owner chose the full
 one); keeping the stage over the whole window (hides the site); a single column at large text (the
 arrangement changes under the reader).

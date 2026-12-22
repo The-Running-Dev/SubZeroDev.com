@@ -449,8 +449,9 @@ A `Route` carries:
   needed for this, and no additional request is triggered.
 
 **The masthead is the shared package's, and the apex and `/investors/` carry it.** On `/investors/` it
-has no local navigation row until `S33`, which gives it the apex's row; the deck's own section list can
-change when the live document loads and belongs beside the sections it names. The miss route carries none;
+carries the apex's local navigation row, addressed from one level down with `Investors` current; the
+deck's own section list can change when the live document loads and belongs beside the sections it
+names. The miss route carries none;
 it is the one document with no way back except its own single link, and the redirect documents carry
 none because nothing is read on them. The ecosystem row marks this site as the current one, on the
 flag Composition sets (*Masthead* above). The

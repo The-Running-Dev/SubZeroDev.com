@@ -1427,7 +1427,9 @@ instead of this site's own drawings. Every authored field is on its slide at the
 goes, because there is nothing left for it to show. The site's masthead, with its menu, text size and
 theme, stays above the slides, and the slide controls stay at the bottom. Text size makes the type larger
 or smaller and leaves the arrangement alone. Navigation, the address, history, focus, full screen, the
-live read and the saved copy behave as before. Nothing else on the site changes.
+live read and the saved copy behave as before. Nothing else on the site changes. The header, the menu,
+the text-size behaviour and the removal of Details were put on the existing drawings on 2026-12-22,
+ahead of this slice; the slice keeps them.
 
 Touches: Composition — `renderPitchDeck` becomes a call to the package's `compose` and `renderSlides`
 (still carried as source text, `C20`, `V18`); the stage half of `X15`'s script becomes the package's
