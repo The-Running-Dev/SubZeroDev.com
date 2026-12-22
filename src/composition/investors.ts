@@ -113,7 +113,10 @@ const liveReadScript = `
         }
         var pieces = Array.prototype.slice.call(fresh.children);
         var before = null;
-        if (bar && deck.firstChild === bar) before = bar.nextSibling;
+        // Presenting, the controls are the stage's last children (enter() appends them), so the new
+        // pieces go in front of them; reading, the bar leads and the pieces follow it.
+        if (bar && deck.getAttribute("data-mode") === "present") before = bar;
+        else if (bar && deck.firstChild === bar) before = bar.nextSibling;
         else if (bar) before = bar;
         for (var j = 0; j < pieces.length; j++) deck.insertBefore(pieces[j], before);
         deck.setAttribute("data-state", fresh.getAttribute("data-state") || "live");
