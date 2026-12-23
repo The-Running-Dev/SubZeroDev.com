@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { routes } from "../../src/app/routes";
 import { missRootEntry } from "../../src/artifact";
 import type { AbsoluteUrl, CommitId } from "../../src/content";
 import {
@@ -56,7 +57,7 @@ describe("S10.8 — the deployed Pages apex serves the exact commit byte for byt
 // documents too, each compared against its own emitted document. No further poll is
 // needed: S10.8's poll above already confirmed this exact commit is live.
 describe.each([
-  ["the investors page", "investors/", "investors/index.html"],
+  ...routes.slice(1).map(({ label, path }) => [label, path.slice(1), `${path.slice(1)}index.html`] as const),
   ["the CV redirect document", "cv/", "cv/index.html"],
   ["the portfolio redirect document", "portfolio/", "portfolio/index.html"],
 ] as const)("S21.11 — the deployed Pages %s serves the exact commit byte for byte", (_name, routePath, emittedPath) => {

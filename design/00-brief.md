@@ -56,12 +56,12 @@ Traffic is assumed negligible and is not designed for.
 
 The binding list. Out of scope for every agent, permanently, until this file changes.
 
-- **No form of any kind.** No contact form, no subscribe box, no newsletter, nothing that submits
-  anywhere. A `mailto:` or an outbound link is the whole of the contact story.
+- **The Contact form is a preview.** It accepts local input and demonstrates the interaction in the
+  browser. It sends and stores no messages. There is no subscribe box or newsletter.
 - **No analytics, no cookie banner, no consent surface, no third-party script.**
-- **No load-triggered network request after the initial document request.** No linked stylesheet,
-  script, font, icon or image, and no fetch. User-initiated navigation through an outbound link is
-  excluded.
+- **The React app loads one same-origin JavaScript bundle.** The app's routes are prerendered and
+  use inline styles and icons. Additional load-triggered requests are limited to the cases below.
+  User-initiated navigation through an outbound link is excluded.
 
   **One exception, scoped to two documents** (amended 2026-12-19): the redirect documents at `/cv/` and
   `/portfolio/` each trigger exactly one load-triggered request, a navigation to that document's own

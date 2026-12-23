@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { routes } from "../../src/app/routes";
 import { missRootEntry } from "../../src/artifact";
 import type { CommitId } from "../../src/content";
 import {
@@ -37,8 +38,7 @@ const baseUrl = process.env.SMOKE_URL ?? process.env.SERVED_BASE_URL ?? "http://
 // S21.11 — V11 covers the apex and the two redirect documents, each compared
 // against its own emitted document.
 describe.each([
-  ["the apex", "/", "index.html"],
-  ["the investors page", "/investors/", "investors/index.html"],
+  ...routes.map(({ label, path }) => [label, path, `${path.slice(1)}index.html`] as const),
   ["the CV redirect document", "/cv/", "cv/index.html"],
   ["the portfolio redirect document", "/portfolio/", "portfolio/index.html"],
 ] as const)("S9.3/S9.4/S21.11 — the running image serves %s byte for byte, tagged with its commit", (_name, path, emittedPath) => {
@@ -62,6 +62,16 @@ describe.each([
       value: null,
     });
   });
+});
+
+it("serves the shared React bundle with its emitted bytes and a JavaScript content type", async () => {
+  const home = readFileSync(resolve(distDir, "index.html"), "utf8");
+  const asset = home.match(/src="\.\/(assets\/app-[\w-]+\.js)"/)?.[1];
+  expect(asset).toBeDefined();
+  const response = await fetch(`${baseUrl}/${asset}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toMatch(/javascript/);
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array(readFileSync(resolve(distDir, asset!))));
 });
 
 // S30.10 — a path below /investors/ that nothing was built for is still the emitted miss document with

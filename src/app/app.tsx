@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
+import type { ComponentPropsWithoutRef } from "react";
+import { Outlet, Route, Routes, useLinkClickHandler, useLocation, useNavigate } from "react-router";
+import { Masthead } from "subzerodev-platform-ui-masthead/react";
+import type { LinkComponent } from "subzerodev-platform-ui-masthead/react";
+import { ContactForm } from "./contact-form";
+import { ReadingControls } from "./reading-controls";
+import { legacyRoute, routes } from "./routes";
+import type { PageId } from "./routes";
+import type { Enhancements, RouteEnhancement, SiteData } from "./site-data";
+
+function normalized(path: string) {
+  return path.replace(/\/+$/, "") || "/";
+}
+
+function Link({ to, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href" | "onClick"> & { to: string }) {
+  const { pathname } = useLocation();
+  const onClick = useLinkClickHandler<HTMLAnchorElement>(to, props.target ? { target: props.target } : undefined);
+  // The paths are one level deep. Relative anchors let the same HTML work at the apex or on Pages.
+  const from = pathname === "/" || !pathname.endsWith("/") ? "." : "..";
+  return <a {...props} href={`${from}${to}`} onClick={onClick} />;
+}
+
+function Shell({ site }: { site: SiteData }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const firstPath = useRef(location.pathname);
+  const active = routes.find(({ path }) => normalized(path) === normalized(location.pathname));
+
+  const mastheadLink: LinkComponent = useCallback(({ href, ...props }) => {
+    if (href.startsWith("/") || href === `${site.origin}/`) {
+      return <Link to={href.startsWith("/") ? href : "/"} {...props} />;
+    }
+    return <a href={href} {...props} />;
+  }, [site.origin]);
+
+  useEffect(() => {
+    const home = location.pathname === "/" && legacyRoute(location.hash);
+    if (home) void navigate({ ...home, search: location.search }, { replace: true });
+  }, [location.pathname, location.hash, location.search, navigate]);
+
+  useLayoutEffect(() => {
+    if (firstPath.current === location.pathname) return;
+    firstPath.current = location.pathname;
+    window.scrollTo(0, 0);
+    const heading = document.querySelector<HTMLElement>("main h1");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!active) return;
+    const { title, description } = site.pages[active.id];
+    const canonical = `${site.origin}${active.path}`;
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
+    for (const [property, value] of Object.entries({ title, description, url: canonical })) {
+      document.querySelector(`meta[property="og:${property}"]`)?.setAttribute("content", value);
+    }
+  }, [active, site]);
+
+  return (
+    <div className="page">
+      <div className="stack">
+        <Masthead {...site.masthead} brand={{ ...site.masthead.brand, href: "/" }}
+          localNav={routes.map(({ path, label }) => ({ href: path, label, ...(active?.path === path ? { current: true } : {}) }))}
+          linkAs={mastheadLink} aside={<ReadingControls />} />
+        <Outlet />
+        {active && active.id !== "investors" && active.id !== "contact" && <Footer site={site} />}
+      </div>
+    </div>
+  );
+}
+
+function Footer({ site }: { site: SiteData }) {
+  return <>
+    <hr className="rule" />
+    <footer>
+      <div className="bar">
+        <p>{site.footerQuote}</p>
+        <nav aria-label="Footer links">
+          {site.masthead.ecosystem?.map(({ href, label }) => href === `${site.origin}/`
+            ? <Link key={href} className="link link-current" aria-current="page" to="/">{label}</Link>
+            : <a key={href} className="link" href={href}>{label}</a>)}
+          <a className="link" href={site.projectsUrl}>Projects</a>
+          <Link className="link" to="/contact/">Get in Touch</Link>
+        </nav>
+      </div>
+    </footer>
+  </>;
+}
+
+function PageBody({ id, html, enhance }: { id: PageId; html: string; enhance: RouteEnhancement | undefined }) {
+  const container = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The controller owns the children until the route unmounts. Fragment updates keep them intact.
+  const markup = useMemo(() => ({ __html: html }), [html]);
+  const navigateHash = useEffectEvent((hash: string) => {
+    void navigate({ pathname: location.pathname, search: location.search, hash }, { preventScrollReset: true });
+  });
+
+  useLayoutEffect(() => {
+    const root = container.current;
+    if (!root || !enhance) return;
+    const controller = new AbortController();
+    enhance(root, { signal: controller.signal, navigateHash: (hash) => navigateHash(hash) });
+    return () => controller.abort();
+  }, [enhance]);
+
+  useLayoutEffect(() => {
+    container.current?.dispatchEvent(new Event("routefragment"));
+  }, [location.hash]);
+
+  if (id === "contact") return <main className="app-content" ref={container}><ContactForm /></main>;
+  return <main className="app-content" ref={container} dangerouslySetInnerHTML={markup} />;
+}
+
+export function App({ site, enhancements }: { site: SiteData; enhancements?: Enhancements }) {
+  return (
+    <Routes>
+      <Route element={<Shell site={site} />}>
+        {routes.map(({ id, path }) => (
+          <Route key={id} path={path} element={<PageBody key={id} id={id} html={site.pages[id].html}
+            enhance={id === "investors" ? enhancements?.investors : id === "contact" ? undefined : enhancements?.apex} />} />
+        ))}
+        <Route path="*" element={<main className="app-content"><h1>This page does not exist.</h1><Link to="/">Back to SubZeroDev</Link></main>} />
+      </Route>
+    </Routes>
+  );
+}

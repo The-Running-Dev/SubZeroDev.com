@@ -433,7 +433,8 @@ describe("S33.8 and S33.9 — the masthead stays above the slides, and text size
       const row = page.locator(".mh-local");
       await row.waitFor();
       expect(await row.locator('[aria-current="page"]').textContent()).toBe("For Investors");
-      expect((await row.locator("a").evaluateAll((a: any[]) => a.map((e) => e.getAttribute("href")))).filter((h: string) => h.startsWith("../#")).length).toBeGreaterThan(0);
+      expect(await row.getByRole("link", { name: "The Echo System" }).getAttribute("href")).toBe("../ecosystem/");
+      expect(await row.getByRole("link", { name: "Contact" }).getAttribute("href")).toBe("../contact/");
       expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(0);
       const head = await page.locator(".mh-masthead").boundingBox();
       const deck = await page.locator(".deck").boundingBox();

@@ -46,19 +46,19 @@
 // `S12.9`'s second clause requires a reveal to only ever add visibility.
 import { readingPreferencesScript } from "./reading-preferences-script";
 
-export function enhancementScript(): string {
-  return `(function () {
+export function enhancementScript(routed = false): string {
+  return `(function (scope, lifecycle) {
   "use strict";
   try {
     var doc = document;
     var root = doc.documentElement;
 
-${readingPreferencesScript}
+${routed ? "" : readingPreferencesScript}
 
     function enhance() {
     try {
-    wireControls();
-    var page = doc.querySelector(".page");
+    ${routed ? "" : "wireControls();"}
+    var page = scope || doc.querySelector(".page");
     if (!page) return;
 
     // The prototype's own token spellings, reached through the custom
@@ -76,7 +76,7 @@ ${readingPreferencesScript}
     // the newly targeted section under the masthead — a tab is a view
     // change, not a jump to a place further down. Resetting on hashchange
     // covers the tab buttons and the back/forward that pairs with them.
-    window.addEventListener("hashchange", function () {
+    if (!scope) window.addEventListener("hashchange", function () {
       if (window.location.hash.indexOf("#contamination-") !== 0) window.scrollTo(0, 0);
     });
 
@@ -185,6 +185,7 @@ ${readingPreferencesScript}
       node.remove();
       if (lastTrigger) lastTrigger.focus();
     }
+    if (lifecycle) lifecycle.signal.addEventListener("abort", closeOverlay, { once: true });
 
     // Every string below is lifted from the entry's own rendered markup —
     // nothing here is interpolated from Content.
@@ -351,7 +352,10 @@ ${readingPreferencesScript}
         var link = event.target.closest("[data-contamination-choices] a, [data-contamination-related]");
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        if (link.hash !== window.location.hash) window.history.pushState(null, "", link.hash);
+        if (link.hash !== window.location.hash) {
+          if (lifecycle) lifecycle.navigateHash(link.hash);
+          else window.history.pushState(null, "", link.hash);
+        }
         var panel = openStory(link.hash);
         if (!panel || !link.hasAttribute("data-contamination-related")) return;
         var focusTarget = wide.matches
@@ -369,8 +373,9 @@ ${readingPreferencesScript}
         if (wide.matches && !stories.querySelector("details[open]")) {
           openStory("#" + panels[0].id);
         }
-      });
-      window.addEventListener("hashchange", syncStory);
+      }, lifecycle ? { signal: lifecycle.signal } : undefined);
+      if (scope) scope.addEventListener("routefragment", syncStory);
+      window.addEventListener("hashchange", syncStory, lifecycle ? { signal: lifecycle.signal } : undefined);
       openStory(window.location.hash) || openStory("#" + panels[0].id);
       choices.hidden = false;
       stories.setAttribute("data-contamination-enhanced", "");
@@ -519,10 +524,10 @@ ${readingPreferencesScript}
     }
     }
 
-    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", enhance);
+    if (!scope && doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", enhance);
     else enhance();
   } catch (err) {
     /* additive only, as above */
   }
-})();`;
+})${routed ? "" : "();"}`;
 }

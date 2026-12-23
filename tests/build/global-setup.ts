@@ -1,29 +1,33 @@
-// The build job's second duty (S7.13): runs finalizeArtifact against the
-// package's real output, before any of this config's test files execute — so
-// the offline assertions below (S6's self-contained/content checks, S7's
-// marking/root-miss checks) read a genuinely finalized tree rather than one
-// this suite fabricates for itself. Vitest's globalSetup runs once, ahead of
-// test collection, in the same `npx vitest run --config vitest.build.config.ts`
-// invocation `npm run build` already precedes in the build job — so the
-// package build, finalizeArtifact and the offline assertions stay sequential
-// in one job over one working directory.
-
-import { resolve } from "node:path";
-
+import { execFileSync } from "node:child_process";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import type { TestProject } from "vitest/node";
 import { finalizeArtifact } from "../../src/artifact";
 
-export default async function setup(): Promise<void> {
-  const commit = process.env.GITHUB_SHA ?? "";
-  const result = await finalizeArtifact({
-    outputDir: resolve("site/dist"),
-    serverConfigDir: resolve("site/server"),
-    commit,
-  });
+declare module "vitest" {
+  interface ProvidedContext { legacyDistDir: string }
+}
 
-  if (!result.ok) {
-    for (const error of result.errors) {
-      console.error(`${error.code} (entry: ${error.entry ?? "-"}): ${error.detail}`);
-    }
-    throw new Error("finalizeArtifact failed — see errors above.");
+export default async function setup(project: TestProject) {
+  // npm run build has already finalized the tree that image and Pages jobs will publish.
+  execFileSync(process.execPath, ["tools/check-app.mjs"], { stdio: "inherit" });
+  // Keep the old DOM, offline, and live-reader fixture contracts covered in their own tree.
+  const generated = await realpath(resolve("site/generated"));
+  const fixture = await mkdtemp(join(generated, "legacy-verification-"));
+  const outputDir = join(fixture, "dist");
+  const clean = async () => {
+    if (dirname(await realpath(fixture)) === generated) await rm(fixture, { recursive: true, force: true, maxRetries: 5 });
+  };
+  try {
+    execFileSync(process.execPath, [
+      "node_modules/subzerodev-platform-ui-landing-page/dist/cli.js", "build", "--out-dir", outputDir,
+    ], { stdio: "inherit", env: { ...process.env, SUBZERODEV_CONTACT_PREVIEW: "0" } });
+    const result = await finalizeArtifact({ outputDir, serverConfigDir: join(fixture, "server"), commit: process.env.GITHUB_SHA ?? "" });
+    if (!result.ok) throw new Error(JSON.stringify(result.errors));
+    project.provide("legacyDistDir", outputDir);
+    return clean;
+  } catch (error) {
+    await clean();
+    throw error;
   }
 }

@@ -21,7 +21,7 @@ import { gzipSync } from "node:zlib";
 
 import { chromium } from "playwright";
 import type { Browser, BrowserContext, Page, Route } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 
 import { pitchDeckMaxBytes, pitchDeckUrl } from "../../src/content";
 import type { PitchDeck } from "../../src/content";
@@ -33,7 +33,7 @@ import { observeDeck } from "./deck-observer";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const distDir = resolve(import.meta.dirname, "../../site/dist");
+const distDir = inject("legacyDistDir");
 const baseline = fetchedBaseline();
 const sha = (bytes: string | Buffer): string => createHash("sha256").update(bytes).digest("hex");
 

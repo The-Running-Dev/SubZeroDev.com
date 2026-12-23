@@ -12,6 +12,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { apexMastheadInput, composeApex } from "../../src/composition";
+import { footerRuleCss } from "../../src/composition/reading-controls";
 import { checkedLinks, primarySlogan, sinceYear, sourceUrl } from "../../src/content";
 import type { Inventory, Project, Testimonials } from "../../src/content";
 import { primitives, stylesheetFor } from "../../src/presentation";
@@ -131,8 +132,8 @@ describe("S23.5 — class prefix, style agreement and stylesheet shape", () => {
     expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
   });
 
-  it("the stylesheet is stylesheetFor(body) followed by the package's css verbatim (P6), with no </style", () => {
-    expect(stylesheet).toBe(`${stylesheetFor(bodyHtml as BodyHtml)}\n\n${masthead.css}`);
+  it("keeps the masthead's package CSS and the footer rule below the primitive styles", () => {
+    expect(stylesheet).toBe(`${stylesheetFor(bodyHtml as BodyHtml)}\n\n${masthead.css}\n\n${footerRuleCss}`);
     expect(stylesheet.toLowerCase()).not.toContain("</style");
   });
 

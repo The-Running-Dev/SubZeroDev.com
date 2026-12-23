@@ -23,14 +23,13 @@ export const readingControlsHtml = [
 
 const light = lightTheme.tokens;
 
-// The investors page shares the masthead's line height, local row, rule, and controls. Only the apex
-// has a footer and the rule that matches it.
+// Every content page shares the masthead's line height, local row, rule, and controls.
 const mastheadHeadCss = `.mh-masthead{line-height:1.65}`;
 const mastheadLocalRowCss = `.mh-masthead .mh-local{gap:max(.5rem,min(1.5vw,.75rem));align-items:center;min-height:2rem}
 .mh-masthead .mh-local .mh-link{font-family:var(--mh-font-mono);font-size:var(--mh-size-small);line-height:1.4;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:.2em}`;
 const dividerColor = "color-mix(in srgb,var(--mh-color-text) 75%,var(--mh-color-background))";
 const mastheadRuleCss = `.mh-masthead .mh-rule{border-top-color:${dividerColor}}`;
-const footerRuleCss = `.page > .stack > .rule:has(+ footer){border-top-color:${dividerColor}}`;
+export const footerRuleCss = `.page > .stack > .rule:has(+ footer){border-top-color:${dividerColor}}`;
 const mastheadControlsCss = `.mh-aside-slot{display:flex}
 .reading-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;font-size:.8rem}
 .reading-controls button{display:inline-flex;align-items:center;justify-content:center;min-width:2.3rem;min-height:2.3rem;padding:.35rem .6rem;font:inherit;color:var(--fg);background:color-mix(in srgb,var(--fg) 3%,var(--bg));border:1px solid var(--rule);border-radius:.3rem;cursor:pointer}
@@ -48,12 +47,4 @@ const mastheadControlsCss = `.mh-aside-slot{display:flex}
 :root[data-theme="light"]{--mh-color-background:${light.colorBackground};--mh-color-text:${light.colorText};--mh-color-text-muted:${light.colorTextMuted};--mh-color-rule:${light.colorRule};--mh-color-link:${light.colorLink};--mh-color-focus:${light.colorFocus}}`;
 
 
-export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${footerRuleCss}\n${mastheadControlsCss}`;
-// Presenting leaves the brand, the site links, the reading controls and the section links above the stage and
-// drops the two taglines, so the stage keeps the height.
-const mastheadPresentCss = `body:has(.deck[data-mode="present"]) .mh-masthead{padding-block:.6rem .4rem}
-body:has(.deck[data-mode="present"]) .mh-masthead .mh-meta,body:has(.deck[data-mode="present"]) .mh-masthead .mh-slogan{display:none}
-body:has(.deck[data-mode="present"]) .mh-masthead .mh-aside{flex-direction:row;align-items:center}
-body:has(.deck[data-mode="present"]) .mh-masthead .mh-local{margin-top:.3rem}
-body:has(.deck[data-mode="present"]) .mh-masthead .mh-rule{margin-top:.4rem}`;
-export const investorsMastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${mastheadControlsCss}\n${mastheadPresentCss}`;
+export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${mastheadControlsCss}`;

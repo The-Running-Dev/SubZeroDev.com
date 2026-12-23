@@ -22,7 +22,7 @@
 import { defineLandingPage, defineLandingPageData } from "subzerodev-platform-ui-landing-page";
 import type { LandingPageConfig } from "subzerodev-platform-ui-landing-page";
 
-import { composeApex, composeInvestors, composeMiss } from "../src/composition";
+import { composeApex, composeContact, composeInvestors, composeMiss } from "../src/composition";
 import {
   parseCommitId,
   parsePitchDeckPin,
@@ -46,6 +46,8 @@ export type RoutePath = "/" | "/investors/" | "/404/";
 export const apexPath = "/" as const satisfies RoutePath;
 export const investorsPath = "/investors/" as const satisfies RoutePath;
 export const missPath = "/404/" as const satisfies RoutePath;
+const contactPreviewPath = "/contact/" as const;
+const contactPreview = process.env.SUBZERODEV_CONTACT_PREVIEW === "1";
 
 function buildContext(): BuildContext {
   const rawCommit = process.env.GITHUB_SHA ?? "";
@@ -82,9 +84,10 @@ function compose({
   testimonials: Testimonials;
   pitchDeck: PitchDeckBaseline;
 }): LandingPageConfig {
-  const apex = composeApex(projects, testimonials, origin);
-  const investors = composeInvestors(pitchDeck, projects, origin);
+  const apex = composeApex(projects, testimonials, origin, contactPreview);
+  const investors = composeInvestors(pitchDeck, projects, origin, contactPreview);
   const miss = composeMiss();
+  const contact = contactPreview ? composeContact(projects, origin) : undefined;
   return defineLandingPage({
   routes: [
     {
@@ -127,6 +130,20 @@ function compose({
         icons: [{ rel: "icon", href: iconDataUri }],
       },
     },
+    ...(contact
+      ? [{
+          path: contactPreviewPath,
+          body: contact.bodyHtml,
+          stylesheet: contact.stylesheet,
+          metadata: {
+            title: "Get in Touch | SubZeroDev",
+            description: "Get in touch about consulting, a job opportunity, or a personal message.",
+            canonicalUrl: `${origin}${contactPreviewPath}`,
+            themeColor,
+            icons: [{ rel: "icon" as const, href: iconDataUri }],
+          },
+        }]
+      : []),
     {
       path: missPath,
       body: miss.bodyHtml,

@@ -41,7 +41,7 @@ import { renderContaminationStories } from "./contamination";
 import { enhancementScript } from "./enhancement";
 import { escapeHtml } from "./escape-html";
 import { organizationJsonLd } from "./json-ld";
-import { mastheadExtraCss, readingControlsHtml } from "./reading-controls";
+import { footerRuleCss, mastheadExtraCss, readingControlsHtml } from "./reading-controls";
 import { renderTestimonials, testimonialsHeading } from "./testimonials";
 import type { ComposedRoute } from "./types";
 
@@ -207,6 +207,16 @@ function renderTestimonialsSection(testimonials: Testimonials): string {
   return [openSection(testimonialsSection), renderTestimonials(testimonials), `</div>`].join("");
 }
 
+export function renderApexSections(inventory: Inventory, testimonials: Testimonials) {
+  const hrefById = new Map(resolvedHomes(inventory).map((home) => [home.projectId, home.url] as const));
+  return {
+    "effortless-action": renderManifesto(),
+    "echo-system": renderEcosystem(inventory, hrefById),
+    contamination: renderContamination(),
+    testimonials: renderTestimonialsSection(testimonials),
+  };
+}
+
 // The preset's dark theme with no inline inset (X12, owner's ruling of 2026-12-21): the page already
 // pads its own column, so the masthead's own inline padding would double it. Every other token is
 // the preset's. A theme built from a consumer-supplied value is outside the package's guarantees,
@@ -230,7 +240,7 @@ function originOf(href: string): string {
 // The masthead input (X12): this site's four values plus the preset's list, label and dark theme.
 // `extraCss` and `slots` carry the Journal's row styling and reading controls (S27). Exported so X13's test validates exactly the value the page is
 // rendered from. The package receives only the derived meta line, never an `Inventory` (X1).
-export function apexMastheadInput(inventory: Inventory, origin: string): MastheadInput {
+export function apexMastheadInput(inventory: Inventory, origin: string, contactPreview = false): MastheadInput {
   const here = origin.replace(/\/+$/, "");
   return {
     brand: { text: "SubZeroDev", href: "./" },
@@ -239,6 +249,7 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
     localNav: [
       ...sections.map((s) => ({ href: `#${s.anchor}`, label: s.navLabel ?? s.heading })),
       { href: "./investors/", label: "For Investors" },
+      ...(contactPreview ? [{ href: "./contact/", label: "Contact" }] : []),
     ],
     ecosystem: ecosystem.map((entry) =>
       originOf(entry.href) === here ? { ...entry, current: true } : entry,
@@ -250,9 +261,27 @@ export function apexMastheadInput(inventory: Inventory, origin: string): Masthea
   };
 }
 
+export function subpageMastheadInput(
+  inventory: Inventory,
+  origin: string,
+  currentHref: "./investors/" | "./contact/",
+  contactPreview: boolean,
+): MastheadInput {
+  const apex = apexMastheadInput(inventory, origin, contactPreview);
+  return {
+    ...apex,
+    brand: { ...apex.brand, href: "../" },
+    localNav: (apex.localNav ?? []).map((link) =>
+      link.href === currentHref
+        ? { ...link, href: "./", current: true }
+        : { ...link, href: `../${link.href.replace(/^\.\//, "")}` },
+    ),
+  };
+}
+
 // The footer's outbound row is this site's markup over the same flagged list the masthead is
 // rendered from, then a Projects link to `sourceUrl`; it carries no class of the package's.
-function renderFooterOutbound(input: MastheadInput): string {
+function renderFooterOutbound(input: MastheadInput, contactPreview: boolean): string {
   const link = (href: string, label: string, current: boolean): string => {
     const classAttr = current
       ? `${primitives.link.className} ${primitives["link-current"].className}`
@@ -261,16 +290,20 @@ function renderFooterOutbound(input: MastheadInput): string {
     return `<a class="${classAttr}" href="${escapeHtml(href)}"${currentAttr}>${escapeHtml(label)}</a>`;
   };
   const entries = (input.ecosystem ?? []).map((e) => link(e.href, e.label, e.current === true));
-  return [...entries, link(sourceUrl, "Projects", false)].join("");
+  return [
+    ...entries,
+    link(sourceUrl, "Projects", false),
+    ...(contactPreview ? [link("./contact/", "Get in Touch", false)] : []),
+  ].join("");
 }
 
 export function composeApex(
   inventory: Inventory,
   testimonials: Testimonials,
   origin: string,
+  contactPreview = false,
 ): ComposedRoute {
-  const hrefById = new Map(resolvedHomes(inventory).map((h) => [h.projectId, h.url] as const));
-  const mastheadInput = apexMastheadInput(inventory, origin);
+  const mastheadInput = apexMastheadInput(inventory, origin, contactPreview);
   const masthead = renderMasthead(mastheadInput);
   if (!masthead.ok) {
     // A backstop, not a path: X13 runs this same call in the test stage, before any build.
@@ -298,15 +331,12 @@ export function composeApex(
     // removal (#77) and the tab switch's restoration (#79), when every section
     // was visible at once and the row put 02 beside 01 and 03 — out of order,
     // with a column of void next to the ecosystem.
-    renderManifesto(),
-    renderEcosystem(inventory, hrefById),
-    renderContamination(),
-    renderTestimonialsSection(testimonials),
+    ...Object.values(renderApexSections(inventory, testimonials)),
     `<hr class="${primitives.rule.className}" />`,
     `<footer>`,
     `<div class="${primitives.bar.className}">`,
     `<p>${apexFooterQuote}</p>`,
-    `<nav aria-label="Footer links">${renderFooterOutbound(mastheadInput)}</nav>`,
+    `<nav aria-label="Footer links">${renderFooterOutbound(mastheadInput, contactPreview)}</nav>`,
     `</div>`,
     `</footer>`,
     `</div>`,
@@ -316,6 +346,6 @@ export function composeApex(
 
   return {
     bodyHtml,
-    stylesheet: `${stylesheetFor(bodyHtml)}\n\n${masthead.value.css}` as StylesheetText,
+    stylesheet: `${stylesheetFor(bodyHtml)}\n\n${masthead.value.css}\n\n${footerRuleCss}` as StylesheetText,
   };
 }

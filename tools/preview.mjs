@@ -1,5 +1,5 @@
-// Builds `site/dist` and serves it locally, without Docker, rebuilding on
-// every source change. Reuses the S8 browser-capture harness's static server
+// Builds the React preview and serves it locally, rebuilding on source changes.
+// Reuses the S8 browser-capture harness's static server
 // (tests/build/static-server.ts) rather than a second implementation — same
 // try_files/404 semantics serverConfig() gives nginx (design/90-decisions.md,
 // 2026-08-06). The server itself never needs restarting: it reads site/dist
@@ -16,15 +16,13 @@ import { fileURLToPath } from "node:url";
 import { startStaticServer } from "../tests/build/static-server.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const distDir = fileURLToPath(new URL("../site/dist", import.meta.url));
+const distDir = fileURLToPath(new URL("../site/generated/app-preview/site/dist", import.meta.url));
 
 if (!process.env.GITHUB_SHA) {
   process.env.GITHUB_SHA = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 }
 
-const cli = fileURLToPath(
-  new URL("../node_modules/subzerodev-platform-ui-landing-page/dist/cli.js", import.meta.url),
-);
+const cli = fileURLToPath(new URL("./build-app.mjs", import.meta.url));
 
 function build() {
   const startedAt = Date.now();
@@ -34,7 +32,7 @@ function build() {
       cwd: root,
       stdio: "inherit",
     });
-    execFileSync(process.execPath, [cli, "build"], { cwd: root, stdio: "inherit" });
+    execFileSync(process.execPath, [cli, "--preview"], { cwd: root, stdio: "inherit" });
     console.log(`Built in ${Date.now() - startedAt}ms.`);
   } catch {
     console.error("Build failed — see above. Serving the last successful build.");
@@ -43,7 +41,7 @@ function build() {
 
 build();
 const server = await startStaticServer(distDir);
-console.log(`Preview at ${server.url} (site/dist)`);
+console.log(`React preview at ${server.url}`);
 console.log("Watching src/ and the landing data inputs — rebuilds on change. Ctrl+C to stop.");
 
 let pending = null;
