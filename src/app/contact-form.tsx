@@ -10,7 +10,6 @@ type FieldErrors = Partial<Record<keyof typeof contactLimits, string>>;
 const successMessage = "Thanks for getting in touch. Your message was submitted.";
 
 const errors: Record<string, string> = {
-  invalid_fields: "Check the form fields and try again.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
   challenge_failed: "The spam check needs to be completed again.",
 };
@@ -73,7 +72,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
     setFieldErrors(issues);
     const first = Object.keys(contactLimits).find((field) => Object.hasOwn(issues, field));
     if (first) requestAnimationFrame(() => form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus());
-    setStatus("Check the highlighted fields.");
+    setStatus("");
   }
 
   function fieldAttributes(name: keyof FieldErrors) {
@@ -81,7 +80,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
   }
 
   function fieldError(name: keyof FieldErrors) {
-    return fieldErrors[name] && <span id={`contact-${name}-error`} data-contact-error>{fieldErrors[name]}</span>;
+    return <span id={`contact-${name}-error`} data-contact-error={name}>{fieldErrors[name]}</span>;
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -99,7 +98,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
     if (mode === "cloudflare" && !token) { setStatus("Complete the spam check and click Send again."); return; }
     sending.current = true;
     setPending(true);
-    setStatus("Sending…");
+    setStatus("Sending.");
     setPreviewEmail(undefined);
     try {
       const reply = await fetch("/api/contact", {
@@ -145,7 +144,6 @@ export function ContactForm({ config }: { config: ContactConfig }) {
         if (issues[field]) next[field] = issues[field];
         else delete next[field];
         setFieldErrors(next);
-        if (!Object.keys(next).length && status === "Check the highlighted fields.") setStatus("");
       }}>
         <fieldset {...fieldAttributes("topic")}>
           <legend>What are you reaching out about?</legend>

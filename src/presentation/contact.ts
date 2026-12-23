@@ -43,7 +43,15 @@ export const contactStyles = `
   display: block;
   color: var(--contact-error);
   font-size: var(--step--1);
+  line-height: 1.35;
+  min-block-size: 1lh;
   margin-top: 0.15rem;
+}
+
+@media (max-width: 480px) {
+  [data-contact-error="url"] {
+    min-block-size: 2lh;
+  }
 }
 
 [data-contact-form] fieldset {

@@ -72,13 +72,22 @@ try {
         assert.ok(await page.getByRole("radio", { name: "Consulting" }).isChecked());
         const name = page.getByLabel("Name", { exact: true });
         const email = page.getByLabel("Email", { exact: true });
+        const url = page.getByLabel("Link (optional)", { exact: true });
         const send = page.getByRole("button", { name: "Send", exact: true });
-        assert.ok(await page.locator("[data-contact-form]").evaluate((form) => form.noValidate));
+        const form = page.locator("[data-contact-form]");
+        const fieldPositions = () => form.evaluate((node) =>
+          [node, ...node.querySelectorAll("input, textarea, button")].map((element) => [element.offsetTop, element.offsetHeight]));
+        assert.ok(await form.evaluate((node) => node.noValidate));
         await email.fill("invalid");
+        await url.fill("invalid");
+        const positions = await fieldPositions();
         await send.click();
         await page.getByText("Enter your name.", { exact: true }).waitFor();
         await page.getByText("Enter a valid email address.", { exact: true }).waitFor();
         await page.getByText("Enter your message.", { exact: true }).waitFor();
+        await page.getByText("Enter a link starting with https:// or http://.", { exact: true }).waitFor();
+        assert.equal(await form.locator("#contact-status").textContent(), "");
+        assert.deepEqual(await fieldPositions(), positions, "Inline errors should not move the form controls");
         assert.equal(await name.getAttribute("aria-invalid"), "true");
         assert.equal(await email.getAttribute("aria-describedby"), "contact-email-error");
         assert.equal(await email.evaluate((input) => getComputedStyle(input).borderTopColor), "rgb(164, 38, 44)");
@@ -87,7 +96,9 @@ try {
         await email.fill("preview@example.test");
         await page.getByText("Enter a valid email address.", { exact: true }).waitFor({ state: "detached" });
         assert.equal(await email.getAttribute("aria-invalid"), null);
+        await url.fill("");
         await page.getByLabel("Message", { exact: true }).fill("Testing the local preview.");
+        assert.deepEqual(await fieldPositions(), positions, "Clearing errors should not move the form controls");
         await send.click();
         await page.getByText("Preview submission received. No email was sent.").waitFor();
       }
