@@ -7,7 +7,7 @@ import { loadTurnstile } from "./turnstile";
 
 type PreviewEmail = { from: string; to: string; replyTo: string; subject: string; text: string };
 type FieldErrors = Partial<Record<keyof typeof contactLimits, string>>;
-const successMessage = "Thanks for getting in touch. Your message was sent";
+const successMessage = "Thanks for getting in touch. Your message was sent.";
 
 const errors: Record<string, string> = {
   rate_limited: "Too many attempts. Wait a minute and try again.",

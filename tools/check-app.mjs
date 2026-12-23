@@ -189,7 +189,7 @@ try {
     assert.equal(await disabledControls(), await controls.count());
     const success = await delivery.promise;
     await success.fulfill({ status: 202, json: { code: "accepted" } });
-    await contact.getByText("Thanks for getting in touch. Your message was sent", { exact: true }).waitFor();
+    await contact.getByText("Thanks for getting in touch. Your message was sent.", { exact: true }).waitFor();
     assert.equal(await disabledControls(), 0);
     assert.equal(submitted?.topic, "personal");
     assert.equal(submitted?.token, "widget-retry-token");
