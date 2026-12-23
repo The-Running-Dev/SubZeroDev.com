@@ -135,37 +135,66 @@ try {
 
   if (!process.argv.includes("--preview")) {
     const contact = await browser.newPage();
+    contact.setDefaultTimeout(7500);
     const origin = "https://subzerodev.com";
     let submitted;
+    let delivery = Promise.withResolvers();
     await contact.route("**/*", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
       if (url.origin === "https://challenges.cloudflare.com") {
         return route.fulfill({ contentType: "text/javascript", body: `
+          let completeChallenge;
           window.turnstile = {
-            render: (_node, options) => { options.callback("widget-test-token"); return "widget"; },
-            reset: () => {}, remove: () => {}
+            render: (_node, options) => {
+              completeChallenge = options.callback;
+              completeChallenge("widget-test-token");
+              return "widget";
+            },
+            reset: () => completeChallenge("widget-retry-token"),
+            remove: () => {}
           };` });
       }
       if (url.origin !== origin) return route.abort();
       if (url.pathname === "/api/contact") {
         if (request.method() === "GET") return route.fulfill({ json: { code: "ready", siteKey: "test-key" } });
         submitted = request.postDataJSON();
-        return route.fulfill({ status: 202, json: { code: "accepted" } });
+        delivery.resolve(route);
+        return;
       }
       return route.fulfill({ response: await route.fetch({ url: server.url + url.pathname }) });
     });
     await contact.goto(`${origin}/contact/`);
+    const controls = contact.locator("[data-contact-form] :is(input, textarea, button)");
+    const disabledControls = () => controls.evaluateAll((elements) => elements.filter((element) => element.matches(":disabled")).length);
+    const send = contact.getByRole("button", { name: "Send", exact: true });
+    const message = contact.getByLabel("Message", { exact: true });
     await contact.getByRole("radio", { name: "Personal" }).check();
     await contact.getByLabel("Name", { exact: true }).fill("Contact Test");
     await contact.getByLabel("Email", { exact: true }).fill("contact@example.test");
-    await contact.getByLabel("Message", { exact: true }).fill("Testing production form behavior.");
-    await contact.getByRole("button", { name: "Send", exact: true }).click();
-    await contact.getByText("Thanks for getting in touch. Your message was submitted.", { exact: true }).waitFor();
-    assert.equal(submitted?.topic, "personal");
+    await message.fill("Testing production form behavior.");
+    await send.click();
+    await contact.getByText(/^Sending/).waitFor();
+    assert.equal(await disabledControls(), await controls.count());
+    const failure = await delivery.promise;
     assert.equal(submitted?.token, "widget-test-token");
+    delivery = Promise.withResolvers();
+    await failure.fulfill({ status: 503, json: { code: "unavailable" } });
+    await contact.getByText("The message could not be confirmed. Your details are still here.", { exact: true }).waitFor();
+    assert.equal(await disabledControls(), 0);
+    assert.equal(await message.inputValue(), "Testing production form behavior.");
+
+    await send.click();
+    await contact.getByText(/^Sending/).waitFor();
+    assert.equal(await disabledControls(), await controls.count());
+    const success = await delivery.promise;
+    await success.fulfill({ status: 202, json: { code: "accepted" } });
+    await contact.getByText("Thanks for getting in touch. Your message was sent", { exact: true }).waitFor();
+    assert.equal(await disabledControls(), 0);
+    assert.equal(submitted?.topic, "personal");
+    assert.equal(submitted?.token, "widget-retry-token");
     assert.ok(await contact.getByRole("radio", { name: "Consulting" }).isChecked());
-    assert.equal(await contact.getByLabel("Message", { exact: true }).inputValue(), "");
+    assert.equal(await message.inputValue(), "");
     await contact.close();
     console.log("Production Contact form: endpoint discovery, submission, confirmation, and reset verified with a stubbed service.");
   }

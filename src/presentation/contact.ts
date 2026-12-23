@@ -159,6 +159,12 @@ export const contactStyles = `
   cursor: pointer;
 }
 
+[data-contact-form] :is(input, textarea, button):disabled,
+[data-contact-options] label:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 #contact-status {
   color: var(--link);
   font-size: var(--step--1);
