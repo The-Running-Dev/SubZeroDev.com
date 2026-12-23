@@ -5,7 +5,14 @@ const config = {
   token: "test-token", account: "0123456789abcdef0123456789abcdef",
   sendFrom: "contact@notify.subzerodev.com", to: "inbox@example.com",
 };
-const email = { from: config.sendFrom, to: config.to, replyTo: "visitor@example.com", subject: "SubZeroDev contact — Job opportunity", text: "Preview message" };
+const email = {
+  from: { email: config.sendFrom, name: "SubZeroDev Contact" },
+  to: config.to,
+  replyTo: "visitor@example.com",
+  subject: "[Job Opportunity] Visitor",
+  text: "Preview message",
+  html: "<div>Preview message</div>",
+};
 
 describe("Cloudflare delivery in the local preview", () => {
   it("sends the test to the configured inbox and maps Reply-To", async () => {
@@ -17,8 +24,12 @@ describe("Cloudflare delivery in the local preview", () => {
     expect(url).toBe(`https://api.cloudflare.com/client/v4/accounts/${config.account}/email/sending/send`);
     expect(options?.headers).toMatchObject({ Authorization: "Bearer test-token" });
     expect(JSON.parse(String(options?.body))).toEqual({
-      from: config.sendFrom, to: [config.to], reply_to: email.replyTo,
-      subject: `[Contact test] ${email.subject}`, text: email.text,
+      from: { address: config.sendFrom, name: "SubZeroDev Contact" },
+      to: [config.to],
+      reply_to: email.replyTo,
+      subject: `[Contact test] ${email.subject}`,
+      text: email.text,
+      html: email.html,
     });
   });
 

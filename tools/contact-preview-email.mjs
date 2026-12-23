@@ -16,16 +16,17 @@ export async function connectPreviewEmail({ token, account, sendFrom, to }, requ
 
   return {
     async send(email) {
-      if (email.from !== sendFrom || email.to !== to) throw new Error("Unexpected preview email address.");
+      if (email.from.email !== sendFrom || email.to !== to) throw new Error("Unexpected preview email address.");
       const reply = await request(`${api}/accounts/${account}/email/sending/send`, {
         method: "POST",
         headers,
         body: JSON.stringify({
-          from: sendFrom,
+          from: { address: sendFrom, name: email.from.name },
           to: [to],
           reply_to: email.replyTo,
           subject: `[Contact test] ${email.subject}`,
           text: email.text,
+          html: email.html,
         }),
         signal: AbortSignal.timeout(8000),
       });

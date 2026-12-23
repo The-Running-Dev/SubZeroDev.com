@@ -1,4 +1,5 @@
-import { contactLimits, contactTopics, emailAddress, validateContactFields } from "./contact-fields.mjs";
+import { contactEmail } from "./contact-email.mjs";
+import { contactLimits, emailAddress, validateContactFields } from "./contact-fields.mjs";
 const maxBodyBytes = 32 * 1024;
 
 function response(status, code, properties = {}) {
@@ -77,13 +78,7 @@ export function createContactWorker(verify = fetch) {
           return response(403, "challenge_failed");
         }
 
-        await env.EMAIL.send({
-          from: env.CONTACT_FROM,
-          to: env.CONTACT_TO,
-          replyTo: input.email,
-          subject: `SubZeroDev contact — ${contactTopics[input.topic]}`,
-          text: [`Name: ${input.name}`, `Email: ${input.email}`, ...(input.url ? [`Link: ${input.url}`] : []), "", input.message].join("\n"),
-        });
+        await env.EMAIL.send(contactEmail(input, env.CONTACT_FROM, env.CONTACT_TO));
         return response(202, "accepted");
       } catch {
         return response(503, "unavailable");

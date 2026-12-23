@@ -5,7 +5,7 @@ import { contactLimits, contactTopics, validateContactFields } from "../../worke
 import type { ContactConfig } from "./site-data";
 import { loadTurnstile } from "./turnstile";
 
-type PreviewEmail = { from: string; to: string; replyTo: string; subject: string; text: string };
+type PreviewEmail = { from: { email: string; name: string }; to: string; replyTo: string; subject: string; text: string };
 type FieldErrors = Partial<Record<keyof typeof contactLimits, string>>;
 const successMessage = "Thanks for getting in touch. Your message was sent.";
 
@@ -190,7 +190,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
       {previewEmail && <details open data-contact-preview-email>
         <summary>Preview inbox</summary>
         <p>To {previewEmail.to}</p>
-        <p>From {previewEmail.from}</p>
+        <p>From {previewEmail.from.name} &lt;{previewEmail.from.email}&gt;</p>
         <p>Reply to {previewEmail.replyTo}</p>
         <p>Subject {previewEmail.subject}</p>
         <pre>{previewEmail.text}</pre>

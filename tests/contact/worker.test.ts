@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createContactWorker } from "../../worker/contact.mjs";
 
 const origin = "https://subzerodev.com";
-const valid = { topic: "consulting", name: "Visitor", email: "visitor@example.com", message: "Hello", url: "https://example.com/", token: "challenge" };
+const valid = { topic: "consulting", name: "Visitor", email: "visitor@example.com", message: "Hello", url: "https://example.com/?project=a&stage=b", token: "challenge" };
 
 function fixture(challenge = { success: true, hostname: "subzerodev.com", action: "contact" }) {
   const verify = vi.fn(async () => Response.json(challenge));
@@ -52,14 +52,32 @@ describe("contact Worker", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it.each([["consulting", "Consulting"], ["job", "Job opportunity"], ["personal", "Personal"]])("delivers %s to the fixed inbox", async (topic, label) => {
+  it.each([["consulting", "Consulting"], ["job", "Job Opportunity"], ["personal", "Personal"]])("delivers %s to the fixed inbox", async (topic, label) => {
     const { call, send } = fixture();
     expect((await call({ ...valid, topic })).status).toBe(202);
     expect(send).toHaveBeenCalledExactlyOnceWith({
-      to: "inbox@example.com", from: "contact@notify.subzerodev.com", replyTo: valid.email,
-      subject: `SubZeroDev contact — ${label}`,
-      text: `Name: Visitor\nEmail: ${valid.email}\nLink: ${valid.url}\n\nHello`,
+      to: "inbox@example.com",
+      from: { email: "contact@notify.subzerodev.com", name: "SubZeroDev Contact" },
+      replyTo: valid.email,
+      subject: `[${label}] Visitor`,
+      text: `Hello\n\n-\nVisitor � ${valid.email}\nLink: ${valid.url}\nSent via SubZeroDev.com`,
+      html: expect.stringContaining('href="https://example.com/?project=a&amp;stage=b"'),
     });
+  });
+
+  it("preserves message line breaks, escapes visitor text, and omits the empty link row", async () => {
+    const { call, send } = fixture();
+    const message = 'Hello <team> & welcome.\r\n"Second line"';
+    const reply = await call({ ...valid, name: "Avery\r\nMorgan & Co.", message, url: "" });
+    expect(reply.status).toBe(202);
+    expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      subject: "[Consulting] Avery Morgan & Co.",
+      text: 'Hello <team> & welcome.\n"Second line"\n\n-\nAvery Morgan & Co. � visitor@example.com\nSent via SubZeroDev.com',
+      html: expect.stringContaining("Hello &lt;team&gt; &amp; welcome.<br>&quot;Second line&quot;"),
+    }));
+    expect(send).not.toHaveBeenCalledWith(expect.objectContaining({
+      html: expect.stringContaining("<strong>Link</strong>"),
+    }));
   });
 
   it.each([
