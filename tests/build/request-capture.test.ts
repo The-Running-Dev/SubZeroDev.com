@@ -9,7 +9,7 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 
 import { redirectDocuments } from "../../src/content";
 import { assertNoAdditionalRequests, assertRedirectOnly } from "../../src/verification";
@@ -19,7 +19,7 @@ import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const distDir = resolve(here, "../../site/dist");
+const distDir = inject("legacyDistDir");
 
 let server: StaticServer;
 

@@ -6,7 +6,7 @@
 // `var root` are declared. It defines `wireControls`, and it sets the stored theme and size on the root
 // element at once, while the body is still empty, so the first paint already has them. Storage may be
 // refused; the page is then dark and standard. Contains no backslash and no closing script sequence.
-export const readingPreferencesScript = `    // ---- the reader's theme and text size -------------------------------
+export const readingPreferenceSetup = `    // ---- the reader's theme and text size -------------------------------
     //
     // Set on the root element now, while the body is still empty, so the
     // first paint already has them. Storage may be refused; the page is then
@@ -29,8 +29,9 @@ export const readingPreferencesScript = `    // ---- the reader's theme and text
     var theme = stored("szd-theme", THEMES);
     var size = stored("szd-text-size", SIZES);
     root.setAttribute("data-theme", theme);
-    root.setAttribute("data-text-size", size);
+    root.setAttribute("data-text-size", size);`;
 
+export const readingPreferencesScript = `${readingPreferenceSetup}
     function wireControls() {
       var themeButton = doc.querySelector('[data-control="theme"]');
       var sizeButton = doc.querySelector('[data-control="size"]');

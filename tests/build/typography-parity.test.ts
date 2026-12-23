@@ -8,12 +8,12 @@ import { fileURLToPath } from "node:url";
 
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const distDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../site/dist");
+const distDir = inject("legacyDistDir");
 
 let server: StaticServer;
 let browser: Browser;

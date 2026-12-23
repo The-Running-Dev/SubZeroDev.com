@@ -1,0 +1,47 @@
+import { execFileSync } from "node:child_process";
+import { cp, lstat, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+if (!process.env.GITHUB_SHA) {
+  process.env.GITHUB_SHA = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+}
+process.env.NODE_ENV = "production";
+
+const preview = process.argv.includes("--preview");
+const site = await realpath(fileURLToPath(new URL("../site", import.meta.url)));
+await mkdir(join(site, "generated"), { recursive: true });
+const generated = await realpath(join(site, "generated"));
+const staging = await mkdtemp(join(generated, ".app-build-"));
+const vite = await createServer({
+  configFile: false,
+  mode: "production",
+  appType: "custom",
+  server: { middlewareMode: true, hmr: false, watch: null },
+});
+try {
+  const { buildApp } = await vite.ssrLoadModule("/src/app/build.tsx");
+  await buildApp(staging, process.env.GITHUB_SHA);
+  if (preview) {
+    const output = join(generated, "app-preview");
+    await cp(staging, output, { recursive: true });
+    console.log(`React preview and Docker build context: ${output}`);
+  } else {
+    const dist = join(site, "dist");
+    const existing = await lstat(dist).catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    if (existing) {
+      if (!existing.isDirectory() || await realpath(dist) !== dist) throw new Error(`Unexpected build output at ${dist}`);
+      await rm(dist, { recursive: true, maxRetries: 5 });
+    }
+    await cp(join(staging, "site"), site, { recursive: true });
+    console.log(`Production React artifact: ${dist}`);
+  }
+} finally {
+  await vite.close();
+  if (dirname(await realpath(staging)) === generated) {
+    await rm(staging, { recursive: true, force: true, maxRetries: 5 });
+  }
+}

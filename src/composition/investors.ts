@@ -10,16 +10,13 @@ import type { MastheadInput } from "subzerodev-platform-ui-masthead";
 import {
   pitchDeckMaxBytes,
   pitchDeckUrl,
-  primarySlogan,
   readPitchDeck,
-  sinceYear,
   validatePitchDeck,
 } from "../content";
 import type { Inventory, PitchDeckBaseline } from "../content";
 import { primitives, stylesheetFor } from "../presentation";
 import type { BodyHtml, StylesheetText } from "../presentation";
-import { apexMastheadInput } from "./apex";
-import { investorsMastheadExtraCss } from "./reading-controls";
+import { subpageMastheadInput } from "./apex";
 import { renderPitchDeck } from "./pitch-deck";
 import type { DeckClasses } from "./pitch-deck";
 import { readingPreferencesScript } from "./reading-preferences-script";
@@ -34,7 +31,7 @@ const liveReadScript = `
     // One request, never a second. Anything short of a whole, valid, in-limit document leaves the
     // sections as the build wrote them and says so on the closing line.
     function wireLive() {
-      var deck = doc.querySelector(".deck");
+      var deck = (scope || doc).querySelector(".deck");
       if (!deck) return;
 
       function markSaved() {
@@ -151,6 +148,10 @@ const liveReadScript = `
       }
       var controller = new AbortController();
       var timer = setTimeout(function () { controller.abort(); }, 8000);
+      if (lifecycle) lifecycle.signal.addEventListener("abort", function () {
+        clearTimeout(timer);
+        controller.abort();
+      }, { once: true });
       var bytes = null;
       fetch(liveDeckUrl, {
         method: "GET",
@@ -170,6 +171,7 @@ const liveReadScript = `
           return crypto.subtle.digest("SHA-256", bytes);
         })
         .then(function (digest) {
+          if (lifecycle && lifecycle.signal.aborted) return;
           var sha = hex(digest);
           if (sha === baselineSha) return;
           var result = readPitchDeck(bytes);
@@ -178,6 +180,7 @@ const liveReadScript = `
         })
         .catch(function () {
           clearTimeout(timer);
+          if (lifecycle && lifecycle.signal.aborted) return;
           try { markSaved(); } catch (ignored) {}
         });
     }
@@ -186,8 +189,8 @@ const liveReadScript = `
 // X15 — the one script: restores the stored theme and size before paint, wires the same two controls
 // once the document has been parsed, opens the stage, and (from S31) makes the one live request.
 // The validator and the renderer in it are the source of the functions the build calls.
-function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): string {
-  const carried = [validatePitchDeck, readPitchDeck, renderPitchDeck].map((fn) => fn.toString());
+function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses, routed: boolean): string {
+  const carried = routed ? [] : [validatePitchDeck, readPitchDeck, renderPitchDeck].map((fn) => fn.toString());
   for (const source of carried) {
     if (/<\/script|<!--/i.test(source)) {
       throw new Error("A function the investors page carries contains a sequence that would end its script element.");
@@ -195,13 +198,14 @@ function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): str
   }
   // JSON, with the angle brackets written as escapes so no value can end the element.
   const literal = (value: unknown): string => JSON.stringify(value).replaceAll("<", "\\u003c");
-  return `(function () {
+  return `(function (scope, lifecycle) {
   "use strict";
   try {
     var doc = document;
     var root = doc.documentElement;
+    var listenerOptions = lifecycle ? { signal: lifecycle.signal } : undefined;
 
-${readingPreferencesScript}
+${routed ? "" : readingPreferencesScript}
 
     // The functions below are the build's own, as source text; \`tsx\` names them with a helper.
     var __name = function (f) { return f; };
@@ -218,9 +222,9 @@ ${readingPreferencesScript}
     // sit beside the sections, never inside one, so a later swap of the sections for a
     // live document leaves the position, the controls and the focus where they were.
     function wireStage() {
-      var deck = doc.querySelector(".deck");
+      var deck = (scope || doc).querySelector(".deck");
       if (!deck) return;
-      var page = deck.parentElement && deck.parentElement.parentElement;
+      var page = deck.closest(".page");
       var presenting = false;
       var currentId = "";
       var lastIndex = 0;
@@ -298,7 +302,7 @@ ${readingPreferencesScript}
       function paintFullscreen() {
         full.textContent = doc.fullscreenElement ? "Exit full screen" : "Full screen";
       }
-      doc.addEventListener("fullscreenchange", paintFullscreen);
+      doc.addEventListener("fullscreenchange", paintFullscreen, listenerOptions);
 
       function buildProgress() {
         progress.textContent = "";
@@ -321,7 +325,8 @@ ${readingPreferencesScript}
         var wanted = index === 0 ? "" : "#" + list[index].id;
         if ((window.location.hash || "") === wanted) return;
         try {
-          history.pushState(null, "", window.location.pathname + window.location.search + wanted);
+          if (lifecycle) lifecycle.navigateHash(wanted);
+          else history.pushState(null, "", window.location.pathname + window.location.search + wanted);
         } catch (refused) {}
       }
 
@@ -421,22 +426,34 @@ ${readingPreferencesScript}
         // In a small window the controls are fixed to its bottom, so the slide ends that far above it.
         deck.style.paddingBottom = presenting && !wide ? bar.offsetHeight + "px" : "";
       }
-      window.addEventListener("resize", fit);
-      doc.addEventListener("fullscreenchange", fit);
+      window.addEventListener("resize", fit, listenerOptions);
+      doc.addEventListener("fullscreenchange", fit, listenerOptions);
       if (window.MutationObserver) {
-        new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ["data-text-size"] });
+        var preferences = new MutationObserver(fit);
+        preferences.observe(root, { attributes: true, attributeFilter: ["data-text-size"] });
+        if (lifecycle) lifecycle.signal.addEventListener("abort", function () { preferences.disconnect(); }, { once: true });
       }
       // The masthead's height changes with its fonts and the text size, and the stage follows it.
-      if (window.ResizeObserver && deck.previousElementSibling) {
+      var masthead = doc.querySelector(".mh-masthead");
+      if (window.ResizeObserver && masthead) {
         var sized = new ResizeObserver(fit);
-        sized.observe(deck.previousElementSibling);
+        sized.observe(masthead);
         sized.observe(bar);
+        if (lifecycle) lifecycle.signal.addEventListener("abort", function () { sized.disconnect(); }, { once: true });
       }
 
-      window.addEventListener("hashchange", function () {
+      if (lifecycle) lifecycle.signal.addEventListener("abort", function () {
+        root.style.overflow = "";
+        if (page) page.style.paddingBottom = "";
+      }, { once: true });
+
+      function syncSlide() {
         if (!presenting) return;
-        show(indexFromHash(), { focus: true });
-      });
+        var index = indexFromHash();
+        if (index !== indexOfId(currentId)) show(index, { focus: true });
+      }
+      window.addEventListener("hashchange", syncSlide, listenerOptions);
+      if (scope) scope.addEventListener("routefragment", syncSlide, listenerOptions);
 
       doc.addEventListener("keydown", function (event) {
         if (!presenting || event.defaultPrevented) return;
@@ -456,7 +473,7 @@ ${readingPreferencesScript}
         else if (key === "End") show(sections().length - 1, { url: true });
         else return;
         event.preventDefault();
-      });
+      }, listenerOptions);
 
       // A live document replaces the sections, not the controls. The position follows the section's
       // id where it still exists, and stays at the same place in the list where it does not.
@@ -475,46 +492,41 @@ ${readingPreferencesScript}
       enter(indexFromHash(), false);
     }
 ${liveReadScript}
-    if (doc.readyState === "loading") {
+    if (!scope && doc.readyState === "loading") {
       doc.addEventListener("DOMContentLoaded", function () {
         wireControls();
         wireStage();
         wireLive();
       });
     } else {
-      wireControls();
+      ${routed ? "" : "wireControls();"}
       wireStage();
       wireLive();
     }
   } catch (err) {
     /* additive only: a failure leaves the server-rendered page as it was. */
   }
-})();`;
+})${routed ? "" : "();"}`;
 }
 
 // The apex's values with every address pointing from one level down: the brand and the menu row's
 // section tabs lead up to the apex, and `For Investors` is this page (X14). It is built from the apex's own
 // input so the two mastheads cannot drift, and `X12`'s limits bind it too.
-export function investorsMastheadInput(inventory: Inventory, origin: string): MastheadInput {
-  const apex = apexMastheadInput(inventory, origin);
-  return {
-    ...apex,
-    brand: { text: "SubZeroDev", href: "../" },
-    extraCss: investorsMastheadExtraCss,
-    localNav: (apex.localNav ?? []).map((link) =>
-      link.href.startsWith("#") ? { ...link, href: `../${link.href}` } : { ...link, href: "./", current: true },
-    ),
-    meta: `Professional uncertainty since ${sinceYear(inventory)}.`,
-    slogan: primarySlogan,
-  };
+export function investorsMastheadInput(
+  inventory: Inventory,
+  origin: string,
+  contactPreview = false,
+): MastheadInput {
+  return subpageMastheadInput(inventory, origin, "./investors/", contactPreview);
 }
 
 export function composeInvestors(
   baseline: PitchDeckBaseline,
   inventory: Inventory,
   origin: string,
+  contactPreview = false,
 ): ComposedRoute {
-  const masthead = renderMasthead(investorsMastheadInput(inventory, origin));
+  const masthead = renderMasthead(investorsMastheadInput(inventory, origin, contactPreview));
   if (!masthead.ok) {
     // A backstop, not a path: the masthead input is validated in the test stage, before any build.
     throw new Error(
@@ -522,16 +534,10 @@ export function composeInvestors(
     );
   }
 
-  const classes: DeckClasses = {
-    deck: primitives.deck.className,
-    meta: primitives.meta.className,
-    link: primitives.link.className,
-    heading: pageHeadingClass,
-  };
-  const region = renderPitchDeck(baseline.deck, { sha256: baseline.sha256, state: "baseline" }, classes);
+  const { region, script } = investorsContent(baseline);
 
   const bodyHtml = [
-    `<script>${investorsScript(baseline, classes)}</script>`,
+    `<script>${script}</script>`,
     `<div class="${primitives.page.className}">`,
     `<div class="${primitives.stack.className}">`,
     masthead.value.html,
@@ -543,5 +549,18 @@ export function composeInvestors(
   return {
     bodyHtml,
     stylesheet: `${stylesheetFor(bodyHtml)}\n\n${masthead.value.css}` as StylesheetText,
+  };
+}
+
+export function investorsContent(baseline: PitchDeckBaseline, routed = false) {
+  const classes: DeckClasses = {
+    deck: primitives.deck.className,
+    meta: primitives.meta.className,
+    link: primitives.link.className,
+    heading: pageHeadingClass,
+  };
+  return {
+    region: renderPitchDeck(baseline.deck, { sha256: baseline.sha256, state: "baseline" }, classes),
+    script: investorsScript(baseline, classes, routed),
   };
 }

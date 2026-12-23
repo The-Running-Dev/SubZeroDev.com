@@ -5,6 +5,7 @@ import { renderMasthead } from "subzerodev-platform-ui-masthead";
 import { describe, expect, it } from "vitest";
 
 import { composeInvestors, investorsMastheadInput, renderPitchDeck } from "../../src/composition";
+import { apexMastheadInput } from "../../src/composition/apex";
 import { escapeHtml } from "../../src/composition/escape-html";
 import type { PitchDeck, PitchDeckBaseline } from "../../src/content";
 import { primitives } from "../../src/presentation";
@@ -159,7 +160,7 @@ describe("S30 / X14, X15, X12 — composeInvestors", () => {
     });
     expect(body.startsWith("<script>")).toBe(true);
     const script = body.indexOf("</script>");
-    const masthead = body.indexOf("mh-masthead");
+    const masthead = body.indexOf('<header class="mh-masthead">');
     const at = body.indexOf(region);
     expect(script).toBeGreaterThan(0);
     expect(masthead).toBeGreaterThan(script);
@@ -186,7 +187,7 @@ describe("S30 / X14, X15, X12 — composeInvestors", () => {
     expect(script).not.toMatch(/XMLHttpRequest|sendBeacon|WebSocket|import\(|EventSource/);
   });
 
-  it("has one h1 and the apex's reading controls, and no local navigation row", () => {
+  it("has one h1 plus the apex's reading controls and local navigation row", () => {
     expect(body.match(/<h1[ >]/g)).toHaveLength(1);
     expect(body).toContain('data-control="theme"');
     expect(body).toContain("mh-local");
@@ -199,6 +200,16 @@ describe("S30 / X14, X15, X12 — composeInvestors", () => {
     expect(input.localNav?.at(-1)).toEqual({ href: "./", label: "For Investors", current: true });
     expect(input.localNav?.slice(0, -1).every((link) => link.href.startsWith("../#"))).toBe(true);
     expect(renderMasthead(input).ok).toBe(true);
+  });
+
+  it("uses the apex masthead styles and includes Contact only when the contact preview is enabled", () => {
+    const apex = apexMastheadInput(inventory, TEST_ORIGIN, true);
+    const input = investorsMastheadInput(inventory, TEST_ORIGIN, true);
+    expect(input.extraCss).toBe(apex.extraCss);
+    expect(input.localNav?.map((link) => link.label)).toEqual(apex.localNav?.map((link) => link.label));
+    expect(input.localNav?.filter((link) => link.current).map((link) => link.label)).toEqual(["For Investors"]);
+    expect(composeInvestors(baseline, inventory, TEST_ORIGIN, true).bodyHtml).toMatch(/href="\.\.\/contact\/"[^>]*>Contact<\/a>/);
+    expect(body).not.toContain('href="../contact/"');
   });
 
   it("every class in the page has a rule, and every selector a user (X4)", () => {

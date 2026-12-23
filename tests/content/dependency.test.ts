@@ -43,11 +43,13 @@ describe("the build-time data dependencies are pinned exactly", () => {
     );
   });
 
-  // S23.2 — the React wrapper's export path brought no React into this build (U12, obligation 7).
-  it("package-lock.json carries no react or react-dom entry", () => {
+  it("pins the React preview runtime at the versions recorded in the lockfile", () => {
     const lock = JSON.parse(readFileSync(resolve(repoRoot, "package-lock.json"), "utf8")) as {
-      packages?: Record<string, unknown>;
+      packages?: Record<string, { version?: string }>;
     };
-    expect(Object.keys(lock.packages ?? {}).filter((k) => /node_modules\/react(-dom)?$/.test(k))).toEqual([]);
+    for (const name of ["react", "react-dom", "react-router"]) {
+      expect(pkg.dependencies?.[name]).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(lock.packages?.[`node_modules/${name}`]?.version).toBe(pkg.dependencies?.[name]);
+    }
   });
 });

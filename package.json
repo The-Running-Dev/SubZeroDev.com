@@ -11,7 +11,9 @@
     "check-design-counts": "node tools/check-design-counts.mjs",
     "fetch-pitch-deck": "node tools/fetch-pitch-deck.mjs",
     "check-live-deck": "node tools/check-live-deck.mjs",
-    "build": "node tools/check-pitch-deck-baseline.mjs && subzerodev-platform-ui-landing-page build",
+    "build": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs",
+    "build:app": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview",
+    "test:app": "node tools/check-app.mjs",
     "finalize-artifact": "vitest run --config vitest.build.config.ts",
     "preview": "node tools/preview.mjs",
     "image-gate": "vitest run --config vitest.image-gate.config.ts",
@@ -20,13 +22,24 @@
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
     "axe-core": "4.14.1",
     "playwright": "^1.62.1",
     "subzerodev-data-json": "0.2.0",
     "subzerodev-platform-ui-landing-page": "0.4.1",
     "subzerodev-platform-ui-masthead": "0.0.4",
     "typescript": "^5.7.3",
+    "vite": "8.2.0",
     "vitest": "^4.1.10",
     "zod": "4.4.3"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router": "8.4.0"
+  },
+  "overrides": {
+    "subzerodev-data-json": { "react": "$react" }
   }
 }

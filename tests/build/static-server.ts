@@ -62,9 +62,14 @@ export type StaticServer = {
   close(): Promise<void>;
 };
 
-export async function startStaticServer(rootDir: string): Promise<StaticServer> {
+export async function startStaticServer(rootDir: string, prefix = ""): Promise<StaticServer> {
   const server: Server = createServer((req, res) => {
-    handleRequest(rootDir, req.url ?? "/", res).catch(() => {
+    const url = req.url ?? "/";
+    if (prefix && !url.startsWith(`${prefix}/`)) {
+      res.writeHead(404).end();
+      return;
+    }
+    handleRequest(rootDir, url.slice(prefix.length), res).catch(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end();
     });
@@ -77,7 +82,7 @@ export async function startStaticServer(rootDir: string): Promise<StaticServer> 
   }
 
   return {
-    url: `http://127.0.0.1:${address.port}`,
+    url: `http://127.0.0.1:${address.port}${prefix}`,
     close: () =>
       new Promise<void>((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));

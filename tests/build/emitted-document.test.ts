@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, inject } from "vitest";
 
 import { missRootEntry, redirectDocumentFor } from "../../src/artifact";
 import { redirectDocuments, validateInventory, validateTestimonials } from "../../src/content";
@@ -18,7 +18,7 @@ import { context } from "../content/fixtures";
 import { projects, testimonials } from "../helpers/site-data";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const distDir = resolve(here, "../../site/dist");
+const distDir = inject("legacyDistDir");
 
 const apexHtml = readFileSync(resolve(distDir, "index.html"), "utf8");
 // cv/index.html and portfolio/index.html are the redirect documents

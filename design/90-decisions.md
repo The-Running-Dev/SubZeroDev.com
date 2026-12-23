@@ -75,6 +75,21 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-23 - The site uses React routes
+
+The owner asked for URL-based navigation without a new document when switching sections. The site
+builds one React app with React Router and the masthead package's React adapter. Vite
+bundles the client, and each route gets its own prerendered HTML and metadata for direct links.
+The build reuses the project, testimonial and pitch-deck validators. Contact is a labeled preview
+and simulates submission in the browser. The release workflow packages the React artifact while
+the older static-format tests run against a separate fixture tree.
+The data package declares an optional React 18 peer. The site uses its build-time validators and
+never imports its React entry point, so the npm override keeps the app on its pinned React 19.
+
+Fragment-only tabs cannot cover navigation to Investors and Contact. A client-only entry document
+would leave direct routes dependent on JavaScript and require a server fallback for every URL.
+Prerendering preserves usable direct links and lets Nginx return a real 404 for an unknown path.
+
 ### 2026-12-22 — The deck keeps the site's full header, one arrangement at every text size, and no Details
 Context: on the live deck the masthead and menu are hidden behind the stage, Large text switches to a
 different single-column arrangement with a smaller heading, Small barely changes anything, and Details
