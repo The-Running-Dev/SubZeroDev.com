@@ -4,15 +4,28 @@ The site posts to `/api/contact` on its own origin. The SubZeroDev.com productio
 
 ## Production setup
 
-Create a Managed Turnstile widget in Cloudflare for `subzerodev.com` and `www.subzerodev.com`. In the SubZeroDev.com repository's **Settings → Environments → production**, configure:
+Create a Managed Turnstile widget in Cloudflare for `subzerodev.com` and `www.subzerodev.com`. Add these values to the **SubZeroDev** Bitwarden Secrets Manager project under the exact names from [the manifest](../.github/secrets.json):
 
-| Kind | Name | Value |
-|---|---|---|
-| Variable | `CONTACT_CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
-| Variable | `CONTACT_TURNSTILE_SITE_KEY` | Public site key for the widget |
-| Secret | `CONTACT_CLOUDFLARE_API_TOKEN` | Worker deploy token with Workers Scripts Edit on the account and Workers Routes Edit and Zone Read on `subzerodev.com` |
-| Secret | `CONTACT_TURNSTILE_SECRET_KEY` | Secret key for the widget |
-| Secret | `CONTACT_INBOX` | Verified destination address |
+| Bitwarden key | Value |
+|---|---|
+| `CONTACT_CLOUDFLARE_API_TOKEN` | Worker deploy token with Workers Scripts Edit on the account and Workers Routes Edit and Zone Read on `subzerodev.com` |
+| `CONTACT_TURNSTILE_SECRET_KEY` | Secret key for the widget |
+| `CONTACT_INBOX` | Cloudflare-verified recipient used by the local email-delivery test |
+
+Use PowerShell 7.6 or later with `bws` on PATH and `gh` signed in as a repository admin. From the SubZeroDev.com checkout, copy the example:
+
+```powershell
+Copy-Item deploy/contact.variables.example.json deploy/contact.variables.local.json
+```
+
+Fill in the Cloudflare account ID and **public** Turnstile site key in `deploy/contact.variables.local.json`, then run:
+
+```powershell
+./deploy/Set-ContactSettings.ps1 -WhatIf
+./deploy/Set-ContactSettings.ps1
+```
+
+The script calls SubZeroDev.Automation's `Sync-RepositorySecrets.ps1` for the secrets and `gh variable set` for the two JSON values. Both go to the GitHub `production` environment. It expects SubZeroDev.Automation in a sibling checkout. Pass `-AutomationPath` if yours is elsewhere. The Bitwarden token is read by Automation or entered at its masked prompt.
 
 Cloudflare Email Sending uses the existing sender and verified inbox. All three categories go to that inbox, with the selected category in the subject.
 
