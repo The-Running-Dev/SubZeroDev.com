@@ -183,7 +183,6 @@ export function ContactForm({ config }: { config: ContactConfig }) {
         <div data-contact-actions>
           <button type="submit" disabled={!ready || pending}>Send</button>
           {mode === "demo" && ready && <p>Preview only. Submitting here won't send email.</p>}
-          {mode === "local" && <p>Local test. The result appears below.</p>}
         </div>
         <p id="contact-status" role="status">{status}</p>
       </form>
