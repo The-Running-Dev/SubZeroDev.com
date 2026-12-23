@@ -90,7 +90,7 @@ Fragment-only tabs cannot cover navigation to Investors and Contact. A client-on
 would leave direct routes dependent on JavaScript and require a server fallback for every URL.
 Prerendering preserves usable direct links and lets Nginx return a real 404 for an unknown path.
 
-### 2026-12-22 - The deck keeps the site's full header, one arrangement at every text size, and no Details
+### 2026-12-22 — The deck keeps the site's full header, one arrangement at every text size, and no Details
 Context: on the live deck the masthead and menu are hidden behind the stage, Large text switches to a
 different single-column arrangement with a smaller heading, Small barely changes anything, and Details
 exists only because slides hide fields.
@@ -1538,7 +1538,1515 @@ with the copy they guard.
 Rejected — **treating it as a copy edit needing no slice.** It is six strings, and the temptation is
 real. Declined because that is precisely what the 2026-08-06 deferral did: something too small to
 track went untracked and survived fourteen days and a publication. A slice is the only carrier this
-repository has while issues a…32321 tokens truncated…ive hex literals in one file, and the contract never moved
+repository has while issues are disabled. Rejected — **folding it into `S6`'s criteria**, which would
+edit a landed slice's body and reopen a shipped slice.
+
+Reversibility: cheap, and it stays blocked on the owner either way — the six strings are brand
+material a slice transcribes and never invents.
+
+---
+
+### 2026-08-20 — The citation ruling lands in `20-contract.md`; `Testimonial.url` stays unbranded
+
+Context: the entry below sequenced the ruling's second half to `/contract` over `20-contract.md`
+§ *Types*, § *Error semantics* and `X8`, and closed **"Still owed"**. This is that run. The ruling
+itself was not re-decided; it was transcribed against the tree rather than against the ruling's
+summary of it, which is what surfaced the one thing here that the ruling did not settle.
+
+Chosen, and dictated by the ruling: `Testimonial` gains `readonly url?: string`;
+`ContentErrorCode` gains `TestimonialUrlInvalid` and its table row; the testimonial codes become six
+and the field-level ones five; the stale **"no `source` field"** sentence goes, while the `avatar`
+rejection stays on its own reasoning; `X8` gains the `Source`-line clause.
+
+**Chosen, and not dictated by the ruling: `url` is declared `string`, not `AbsoluteUrl`.** The tree has
+declared it unbranded since 5f1bd16 and validates it with the same predicate `Home.own.url` uses, so
+the contract had a genuine choice about which to write down. Written as `string`, because that is what
+the tree declares and a contract that says otherwise is false about the surface it exists to
+constrain — and the tree's arrangement is coherent rather than an oversight: `Testimonial` carries no
+branded field at all, a brand here gates a value into a derivation, and no derivation reads a
+testimonial. `TestimonialUrlInvalid` earns the property at the same point every other testimonial
+guarantee is earned. Rejected: **writing `AbsoluteUrl` and treating the tree as the stale half.** It
+buys symmetry with `Home.own.url` and a guarantee carried in the type rather than in a validator, which
+is this document's usual preference. Declined because nothing downstream demands it and it would make
+`Testimonial` the one half-branded record shape in the repository, which is harder to reason about
+than either end — and because it is a public-interface change, so it would have escalated rather than
+being written here.
+
+**Also recorded: two statements elsewhere in `20-contract.md` were falsified by the field itself and
+corrected in the same commit.** § *Public signatures*' "no author, quote, role or organization appears
+in Composition's source" omitted `url`, and `X5`'s "a `ResolvedHome.url` carried in an `href` is the
+case the apex composition has" was no longer the only attribute-position case. Both are transcription
+errors under `AGENTS.md` § *Hard rules*, corrected where found; neither is a decision. The rule the
+first states is unchanged.
+
+**Not applied, and not this command's:** `src/composition/testimonials.ts` cites `(C16)` for the
+content-agnostic rule. `C16` is an `S11` acceptance-criterion id, not a contract invariant — the
+contract's `C` series stops at `C15` — so the comment reads as a contract citation that does not
+resolve. It is a code comment, `/contract` writes no code, and `S11` is already staged in `## Open`
+as `/slices`' to re-cut. Recorded here so it is not rediscovered as a contract defect.
+
+Reversibility: cheap. The field, the code and the `X8` clause revert with the tree; the branding
+choice is a one-line change if a derivation ever reads a testimonial, which is the condition that
+would make it worth having.
+
+---
+
+### 2026-08-20 — The citation ruling lands in the brief and the design; open question 5 closes with it
+
+Context: the entry below ruled that `design/` is the stale half on `Testimonial.url` and closed with
+**"Not applied here"**, sequencing the work as `00-brief.md` and `10-design.md` first — `/design`,
+`opus`/`high`, fresh session — then `/contract` over § *Types*, § *Error semantics* and `X8`. This is
+that `/design` run. Nothing below was re-decided; the ruling was transcribed. One thing was closed
+that the ruling did not name, and it is the reason this entry exists rather than a commit message.
+
+Chosen, in `00-brief.md`: § *Definition of done* drops "fabricated" from the collection and states
+instead that the quotes are fabricated **save where one is genuinely citable and carries its
+citation**; § *Source material* item 4 keeps every existing sentence and gains a closing paragraph
+stating the narrowing as **"the exception is that no fabricated quote is labelled, not that every
+quote is fabricated"**. Item 3 is untouched and stays true — none of `Idea.md`'s three drafts was
+chosen. In `10-design.md`: § *Testimonial* gains the `url` row, the combined avatar/source paragraph
+splits so the `avatar` rejection survives intact on its own reasoning, and the citation rejection is
+retained as the record of what it was an argument about — fabricated attributions — rather than
+deleted. The tell is written up as an accepted cost under its own heading, in the form this document
+already uses for `stage`-versus-liveness.
+
+**Chosen, and not dictated by the ruling: open question 5 is marked answered.** *"Does Effortless
+Action go on the page, and in which draft?"* had stood open since 2026-08-05 while both halves were
+already settled — the page half by `00-brief.md` § *Definition of done*, which names Effortless Action
+as one of the apex document's four sections, and the draft half by this log's own 2026-08-07 entry,
+*"The manifesto supersedes the Idea.md draft"*, where the owner ruled the manifesto prose is
+owner-supplied final copy superseding the transcript outright. `.claude/commands/design.md`'s re-run
+rule is explicit that a question the brief now answers must not reappear, so leaving it open was a
+defect in this document rather than a live uncertainty. It keeps its number and says so, per the
+stable-numbering rule the section opens with.
+
+Rejected: **regenerating `10-design.md`'s prose in full**, which is the literal reading of the re-run
+instruction. Declined because the same instruction binds the output to this log — a logged decision is
+re-expressed, not re-made — so a faithful regeneration reproduces the current document everywhere the
+brief and this log have not moved, and re-typing 1158 lines of reconciled prose to reach that same
+artifact risks silently dropping a load-bearing clause for no gain. `AGENTS.md` § *What not to do*
+forbids improving prose while editing something else, which is what a cosmetic rewrite would be.
+Rejected: **leaving question 5 open and letting `/contract` or the next `/reconcile` find it** — it
+would be found as drift a third time, and the run that can see it settled is the one that should close
+it.
+
+Reversibility: cheap in `10-design.md`, expensive in `00-brief.md`, unchanged from the entry below —
+item 4's carve-out is load-bearing for the section, and the narrowing is the kind of clause that is
+re-argued rather than reverted. Question 5's closure is cheap and citation-safe: the number is
+retained.
+
+**Still owed:** `/contract` over `20-contract.md` § *Types*, § *Error semantics* and `X8` — the
+`url` field, `TestimonialUrlInvalid`, the testimonial codes becoming six, and the `Source`-line clause.
+That half is unchanged by this run and is not `/design`'s.
+
+---
+
+### 2026-08-24 — `20-contract.md`'s materialised scaffolds become pointers into the tree
+Context: A `/contract` re-run found the document carrying roughly 600 lines of TypeScript declarations — every type, signature and error union — while `src/` declared all of them and the contract held zero pointers into it. `AGENTS.md` § *Single ownership* and `.claude/commands/contract.md` § *Semantics, not shape* both require a scaffold to become a pointer in the slice that materialises it; that had never happened, across every slice.
+Chosen: Each materialised block replaced by a pointer to its declaring file plus the semantics prose it already carried. 45 pointers, each verified to resolve. Three declarations stay written out because nothing in this tree declares them: the package's `LandingPageBodyRoute` (canonical copy named in the text), and `ModuleName`/`ModuleImport`/`assertImportGraph`, which `V16` already records as unimplemented. The document shrank from 2510 to ~1400 lines and lost no argument.
+Rejected: Leaving the scaffolds and making only the targeted invariant additions — smallest diff, but it keeps two copies of every declaration, and the document's copy is the one that rots because it is never executed. Also rejected: converting one section as a sample first, which buys a style review at the cost of leaving the document in two shapes between passes.
+Reversibility: cheap
+
+### 2026-08-24 — The masthead carries *up to* five entries; `10-design.md`'s count is the stale half
+Context: `10-design.md` § *Route* stated a flat five outbound masthead entries. `src/composition/header.ts` filters a null target, so an inventory whose `publishing` record is renamed or loses its `own` home yields four — and Composition is total, so nothing reports it. That sits against § *Malformed or empty content*'s "never a silently empty section".
+Chosen: The tree is right and the count is descriptive drift. `10-design.md` now says *up to* five and states why Blog is the conditional one; `20-contract.md` § *Composition* gains the semantic — Blog is the one nav target derived from the inventory, its absence is a test's to catch rather than the build's, and it is the one rendered link no gate turns red. `X11` was added in the same pass for the adjacent rule the design determines and the contract never carried: exactly one entry is current, matched on the route's own path and never on a prefix.
+Rejected: Making it a build failure by having the inventory validator require the `publishing` record with an `own` home — it is the more rigorous option and it closes the silent-degradation hole, but it couples Content to a literal `ProjectId`, which nothing else in this contract asks for, and it is a contract amendment plus a slice rather than a reconciliation. Also rejected: recording the divergence in `## Open` and changing neither document, which leaves the design stating a count the tree does not guarantee.
+Reversibility: cheap
+
+### 2026-08-20 — A testimonial may carry a citation URL; `design/` is the stale half
+
+Context: `/contract` compared `20-contract.md` against the tree and found a contradiction neither
+document nor `## Open` had recorded. `10-design.md` § *Testimonial* declares four fields and rejects a
+citation link by name — *"`source` was considered as an outbound citation link, but every candidate
+rendering either duplicates `organization` as inert text or turns a fabricated attribution into a
+clickable claim, which the *testimonials* carve-out in `00-brief.md` § *Source material* does not
+extend to"* — and `20-contract.md` carries the same four fields, the same sentence, an eighteen-member
+`ContentErrorCode` and the phrase "the five testimonial codes". The tree has carried a fifth field
+since 5f1bd16 ([#75](https://github.com/The-Running-Dev/SubZeroDev.com/pull/75), 2026-08-10): an
+optional `url`, validated as an absolute `https:` URL, rendered as a `Source` link in the card's
+attribution, and used by exactly one entry — a real quote from a real issue in
+`SubZeroDev.GameEngine`. This is a **public interface**, so it escalated rather than being corrected in
+place (`AGENTS.md`, *Hard rules*).
+
+The design's rejection is entirely an argument about **fabricated** attributions, and the one entry
+using the field is not one. That is why this is a stale document rather than a defect in the tree: the
+reasoning was sound and simply never contemplated a quote that could be cited.
+
+Chosen, **on the owner's ruling**: `design/` moves and the code does not. `Testimonial` gains the
+optional `url`; `ContentErrorCode` gains `TestimonialUrlInvalid`; the testimonial codes become six;
+`X8` gains the `Source`-line clause alongside the existing metadata-line rule. The brief moves too, in
+two clauses that the real quote makes false — § *Definition of done*'s "a fixed collection of
+**fabricated** testimonials" and § *Source material* item 4's "**every** quote in it is fabricated".
+The bounded exception itself is unchanged: the page still labels nothing on it as fictional.
+
+Rejected: **remove `url` from the tree**, restoring the documents as written and leaving the brief
+untouched. It is the cheaper edit and it keeps one property the chosen option gives up — a `Source`
+link on one card among fifteen is a **tell**, inviting a reader to notice which quotes can be checked
+and which cannot, which is a cost to the joke the section exists for. Declined because the house rule
+that nothing may be funnier than it is true favours the citation where one exists, and because the
+quote is genuinely checkable evidence about a SubZeroDev repository, which is the site's own subject.
+Rejected: **keep the field and render nothing** — an inert declaration, which this design refuses
+elsewhere by name.
+
+Reversibility: cheap in code, expensive in the brief. Item 4's carve-out is load-bearing for the
+section, and narrowing "every quote is fabricated" to "every fabricated quote is unlabelled" is the
+kind of clause that is re-argued rather than reverted.
+
+**Not applied here.** `/contract` may not write a signature `10-design.md` determines the opposite of,
+so the sequence is `00-brief.md` and `10-design.md` first — `/design`, `opus`/`high`, fresh session —
+then `/contract` again over § *Types*, § *Error semantics* and `X8`. The single descriptive drift this
+pass did correct on the spot is in 7d83b99 and is unrelated.
+
+
+### 2026-08-20 — `design/` is reconciled to the two-route tree and to the JSON content documents
+
+Context: the two items staged in `## Open` on 2026-08-11, adjudicated together because they overlap in
+`§ Adapter`, which both rewrite. The fold's removal was already decided (2026-08-10); the JSON
+migration's contract consequences were deferred by
+[#83](https://github.com/The-Running-Dev/SubZeroDev.com/pull/83) rather than overlooked. Neither was
+re-litigated here — what was decided is how much the documents should say afterwards.
+
+Chosen, **the fold**: delete it from `10-design.md` and `20-contract.md` outright, and record it in
+`10-design.md` § *Alternatives considered* as an alternative that shipped and was withdrawn, pointing at
+the 2026-08-10 entry for the detail. Roughly fifteen clauses go — § *Route*'s "Three, not two", the
+fold sentences in § *Module boundaries*, § *Control flow* 1 and the whole of 3a, the "fold envelope
+drifts" failure mode, `FoldedRoutes`, `foldRoutes`, `composeTestimonials`, `testimonialsPath`,
+`stylesheetFor`'s `data-view`/`default-*` blocks, and the fold clauses in `A4`, `A6`, `X6`, `X8`, `X9`,
+`X10`, `V2`, `V11`, `V13`, `P6`, `Primitive.rules` and § *Error semantics*. `composeApex` gains its
+`testimonials` parameter and `X9` is re-aimed at the `view` primitive's `:target` switch, which is the
+fold's idea applied within one document rather than across two.
+
+Rejected — **marking each clause superseded in place.** It keeps the history visible in the document
+that carried it, and it is what a cautious pass would do. Declined because `agent.md` § *Drift* already
+carries the cost: a note recording a divergence survives its own resolution unless the edit and the
+note land together, and this would create fifteen of them at once, in a contract that would then
+describe two architectures. Rejected — **deleting with no alternatives note.** § *Single ownership*
+argues for it, since `90-decisions.md` holds the why in more detail. Declined because § *Alternatives
+considered* is where a future session looks before proposing a route per section again, and it will not
+think to search a dated log entry for a shape nobody mentioned to it.
+
+Chosen, **the JSON migration**: `C14` and `C16` merge into one invariant over the two **document
+validators** — only Adapter and the validator tests may reach `projectsDocumentValidator` or
+`testimonialsDocumentValidator` — which is what `tests/content/import-graph.test.ts` already asserts,
+including against the four non-naming reach forms. `UnauthorizedInventoryImport` becomes
+`UnauthorizedValidatorImport`. `§ Content` loses `projects` and `testimonials` and gains the two
+validators, with the structural/semantic split written out; a new `§ The content documents` states what
+`site/sources.public.yml` and the two JSON files cannot state about themselves — strict envelopes, a
+`version` that fails rather than degrades, `at: build`, `cache: manual` — and points at the tree for
+everything it can. `§ Adapter` is rewritten around `defineLandingPageData`: the default export is a
+`LandingPageDataConfig`, not a `LandingPageConfig`, and `A5` becomes a property of the build rather
+than a call Adapter makes. `A3`'s import list and `V16`'s citations follow.
+
+**What that invariant does and does not buy is written down, because they are not the same guarantee.**
+The old rule kept unvalidated records from reaching a derivation. That failure mode is now closed **by
+construction** — the records are JSON outside the module graph, and `Inventory` and `Testimonials` are
+constructible only by a validator — so the surviving rule protects something narrower: that there stays
+one validation entry point per document. Rejected — **dropping `C14` entirely** on the § *Single
+ownership* argument that an invariant restating a type-system guarantee is a second copy. Declined
+because `V16` and the test file both cite the id, and deleting it would leave the test's reason for
+existing written down nowhere in `design/`.
+
+Also settled: **the package pin's fifteen `0.3.0` references.** Every behavioural claim among them was
+**re-verified against the installed `0.4.1`** in this session rather than re-dated from memory —
+`config.styles` is still read nowhere, `hydrate` is read only as a type check during data validation,
+`LandingPageBodyRoute`'s shape is unchanged, `noScript` is still appended inside a body route's body,
+and `socialImageUrl`/`openGraph.imageUrl`/`twitter` are still omitted when absent. Bare pins move to
+`0.4.1`; dated answers in the `U*` blocks keep their original version and gain the supersession.
+Rejected — **find-and-replacing the numeral**, which would have re-asserted a verification nobody
+performed; rejected — **staging it for `/contract`**, since `## Open` is where the last two items sat
+for twelve days.
+
+Also settled: **`row` is retained with no call site**, and the contract now says so rather than
+describing it as a live layout. Its last user went with the section stack on 2026-08-10. It stays
+because `stylesheetFor` derives emission from the body, so an unused primitive reaches no document and
+costs nothing — which is what distinguishes it from the "permission with no user" `10-design.md`
+§ *Alternatives considered* refuses, where an unexercised permission widens what a document may
+contain. Rejected — **deleting it**, which is the stricter reading and stays cheap to do later; it is a
+code change, and this was a documentation pass whose only gates were `tsc --noEmit` and
+`check-design-counts`. The same paragraph's claim that `row` is the *only* primitive sizing a child it
+does not name is corrected: `grid`'s `break-inside` rule made that untrue on 2026-08-08.
+
+**Not resolved here, and deliberately:** `design/30-slices.md`'s S11 and S12 still specify the fold.
+`.claude/commands/reconcile.md` puts that document out of scope and forbids editing an unlanded slice's
+criteria in this pass — landing slice N and rewriting slice N+1's criteria is the churn loop this
+command owns the first link of. It goes to `/slices` (`opus`, `high`). `V16`'s `assertImportGraph` is
+still declared with no implementation; the contract now says so instead of implying otherwise.
+
+Reversibility: cheap for every edit here — this pass changed no code, and git carries the prior text.
+The two things it describes are not cheap to reverse and were not decided here: the fold's removal is
+recorded as expensive in the 2026-08-10 entry, and the JSON migration as moderate in the 2026-08-13
+one.
+
+---
+
+### 2026-08-20 — The apex is a tab switch after all; the brief's "all at once" clause is the stale half
+
+Context: `/reconcile` found the deployed apex hiding three of its four sections while
+`00-brief.md` § *Definition of done* required all four to render at once, "not hidden behind a tab",
+and while the 2026-08-10 entry below recorded that as an explicit owner instruction.
+[#79](https://github.com/The-Running-Dev/SubZeroDev.com/pull/79) reversed it thirteen hours after that
+entry was written, restoring the switch as a new `view` primitive with
+`tests/build/section-layout.test.ts` guarding it from a browser. That pull request's own body named the
+two contract statements it was leaving stale and said they needed sign-off; **the sign-off was never
+asked for and no entry was written**, so nothing went red and nothing was staged in `## Open`. The
+contradiction survived eight merges, a `/reconcile` staging pass on 2026-08-08 and PR #83's deferral
+note — both of which read this area — because the restored switch shares no vocabulary with the fold it
+replaced: every search for `foldRoutes`, `data-view` or `/testimonials/` returned clean while
+`:target`-based section hiding was live under a new name.
+
+Chosen: **the brief moves and the code does not.** #79 is the later decision and the better one on its
+own evidence — with every section visible, each nav link scrolled to its section instead of selecting
+it, no tab ever read as current, and the imported prototype (`SubZeroDev Landing.dc.html`) puts each
+section behind its own `sc-if` and shows exactly one. `00-brief.md` § *Definition of done* loses "not
+hidden behind a tab" and "all render on the same document at once", keeping the clause's real point,
+which is that testimonials is a **section of the apex rather than a route** — that half is unchanged by
+this entry and is what the 2026-08-10 merge actually bought. § *Source material* item 4 drops
+"always-visible" for the same reason. `20-contract.md`'s `PrimitiveName` opens from ten to twelve and
+declares `view` and `link-current` in the union rather than carrying one of them in prose alone; `view`
+gets the paragraph describing why a primitive naming one document's anchor ids is accepted here.
+
+Rejected — **reverting #79 and holding the brief.** The brief outranks the code and this was the
+default reading, put first when the fork was raised. Declined on the owner's ruling: the switch is the
+intended design, the four-sections-at-once instruction was given before its geometry had been seen
+rendered, and #78's single-column stack — which is independent and stays either way — is what exposed
+that. The cost of this direction is stated plainly: **the brief has now been amended twice in eleven
+days on the same clause**, which is the pattern *Working with me* asks to be told about rather than
+absorbed quietly.
+
+Rejected — **leaving both and staging the contradiction in `## Open` again.** It was already there in
+substance for ten days without being seen. A second deferral of a Definition-of-done contradiction that
+is live on both published targets is not a lighter-weight decision, it is the same decision taken by
+not taking it.
+
+Reversibility: cheap in code, expensive in intent. Deleting the `view` primitive, its class at
+`src/composition/apex.ts:128` and `tests/build/section-layout.test.ts` restores the all-visible page in
+one patch; what does not come back cheaply is a brief clause that has stopped being trusted as settled.
+
+---
+
+### 2026-08-13 — `PrimitiveName` gains `link-current`, for apex/blog outbound navigation parity
+
+Context: a reconciliation session rooted in `SubZeroDev.Blog` found the apex's outbound nav group
+(header and footer bars) missing a self-referencing "SubZeroDev.com" entry that the blog's own masthead
+already carries for its own site, with the active member visually distinguished. Bringing the apex in
+line means one more outbound `NavTarget` and a way to mark it current. `design/20-contract.md` states
+`PrimitiveName` is closed and that a further member is a contract amendment (§ *Presentation's token set
+and primitives*), not a class composed markup adds unilaterally — this entry is that amendment, written
+in the same implementing session rather than a preceding `/contract` pass, on the owner's explicit
+instruction to proceed and record it here.
+
+Chosen: a twelfth primitive, `link-current` (`.link-current { color: var(--fg); }`), applied alongside
+`link`'s own class — `class="link link-current"` — on the one outbound entry naming the current site,
+plus `aria-current="page"` on that same anchor. `outboundTargets` prepends a `NavTarget` labelled
+`SubZeroDev.com`, its URL the passed-in `origin` with a trailing slash appended and `current: true` set,
+built directly rather than through the existing `target()` helper, since `target()` exists to drop an
+*optional* inventory lookup and this entry is always present. The trailing slash mirrors the blog's own
+literal in
+`docs/docusaurus.config.ts`; every other use of `origin` in this codebase (the JSON-LD block) stays
+bare — this is the one deliberately slashed instance, because it names a navigable link rather than an
+identifier.
+
+Rejected — folding the current-state rule into `link` itself. The miss route's body carries `.link`
+with no current entry, and `assertStyleAgreement`'s `SelectorWithoutUser` check would then reject the
+unreachable half of a combined rule; two primitives keep each one's selectors matched to a body that
+actually uses them. Rejected — a data attribute or inline style instead of a class, since every other
+current-vs-inactive distinction in this codebase (the fold's `view` primitive) is expressed as a
+primitive class, and a one-off mechanism here would be a second pattern for the same kind of state.
+
+Reversibility: cheap. One primitive entry, one `NavTarget` field, and the test-suite extensions that
+pin both; nothing downstream depends on `link-current` existing.
+
+---
+
+### 2026-08-13 — Local versioned JSON documents use Data.Json and Zod
+
+Chosen: projects and testimonials are owned by two strict, versioned JSON documents loaded only at
+build time through `subzerodev-data-json@0.2.0`; `zod@4.4.3` decodes their envelopes and record
+shapes, while the existing Content validators keep semantic policy. The site pins the corrected
+`subzerodev-platform-ui-landing-page@0.4.1` exactly, since `0.4.0` was superseded before this
+migration began.
+
+Rejected — retaining TypeScript-owned arrays. It couples content edits to source modules and makes the
+adapter own raw records instead of validated sources. Rejected — a network or fallback source. Local
+files are the complete site input and preserve the build's no-network policy. Rejected — handwritten
+structural checks. Zod already supplies the strict decoder and aggregated document diagnostics.
+
+Reversibility: moderate. The JSON documents can be re-encoded into TypeScript, but that would restore
+the old ownership boundary and remove the reusable build-time source contract.
+
+---
+
+### 2026-08-10 — Testimonials merges into the apex as an always-visible section; the fold and the tab-hiding view switch are removed
+Context: the owner supplied a second Claude Design handoff bundle (`Landing page UI extraction-handoff.zip`,
+carrying the same `SubZeroDev Landing.dc.html`/`support.js` prototype the 2026-08-08 fold decision and the
+same day's enhancement-script decision below were both built from) with two explicit instructions: adapt
+the prototype's visual design and copy verbatim, but (1) all four of its `view`-switched sections —
+Effortless Action, The Echo System, Contamination, Testimonials — stay visible on one page at once rather
+than hiding all but one, and (2) testimonials no longer needs its own route or the brief's "one route that
+breaks character" carve-out — the content stays, folded into the apex as a normal section, and the framing
+that required it to be an isolated page is dropped. Confirmed with the owner before touching code (this
+session's transcript), since the standing `00-brief.md` Definition of Done named a `/testimonials/` route
+by contract, not as an implementation detail free to change without sign-off.
+
+This reverses two pieces of prior, deliberate work: S11 (the testimonials route) and half of S12/the
+2026-08-08 fold (the CSS `:target`/`:has()` view switch and the JS tab-activation layer built on top of it).
+Both were correct given the requirements they were built against; the requirement itself changed.
+
+Chosen: `composeApex(inventory, testimonials, origin)` gains a fourth section — Testimonials — rendered by
+`renderTestimonials` (`src/composition/testimonials.ts`, formerly `composeTestimonials`, no longer a
+route composer). The header nav's four links (`#effortless-action`, `#echo-system`, `#contamination`,
+`#testimonials`) are now plain same-document anchors with no click interception: nothing hides a section
+once the document has rendered it, with or without the enhancement script running. `foldRoutes`,
+`FoldedRoutes`, `composeTestimonials`, `testimonialsPath` and the `/testimonials/` route are deleted
+outright, along with `stylesheetFor`'s fold-specific `data-view`/`default-apex`/`default-testimonials` CSS
+rules. Adapter (`site/landing.config.ts`) now declares exactly two routes — apex and miss — and
+`RoutePath` narrows to `"/" | "/404/"`. The enhancement script keeps everything from S12 that was never
+about hiding sections: the heading-above-label reorder (now applied to all four sections, including
+Testimonials), the manifesto's numbered layout, the ecosystem search box and stage chips, and the
+keyboard-accessible detail overlay. `00-brief.md`'s Definition of Done and *Source material* item 4 are
+amended in the same commit to describe testimonials as a section rather than a route — the exception to
+the "nothing funnier than true" house rule is unchanged in substance, just no longer tied to a route.
+
+Rejected — leaving `/testimonials/` as a route reachable by URL but dropping it from the nav. Cheaper and
+fully reversible, but it does not honour "testimonials is gone" as a tab/page — the owner explicitly chose
+the merge over this when asked.
+
+Rejected — stripping the enhancement script back to plain server-rendered HTML while merging testimonials.
+The owner explicitly asked to keep the filter, the overlay and the manifesto layout; only the view-switch
+half of S12 was in scope for removal.
+
+Rejected — keeping `foldRoutes` and just widening its `defaultView` union to a permanent no-op. The fold's
+entire reason to exist was reconciling *two* routes into shared-view documents; with one route there is
+nothing left to fold, and keeping the module would be dead structure pretending to still do work.
+
+Reversibility: expensive. Reintroducing `/testimonials/` as a separate route, or the tab-hiding view
+switch, means re-deriving the CSS `:target`/`:has()` fold and the JS tab-activation layer this entry
+removes — both are recoverable from git history, but neither is a small patch on top of the merged shape.
+
+**Known debt, mostly closed on 2026-08-20.** This entry left `design/10-design.md` and
+`design/20-contract.md` describing the three-route fold architecture in detail, and
+`design/30-slices.md`'s S11/S12 acceptance criteria reading as if it ships — deliberately, because the
+surface area was large and session boundaries put doc-reconciliation after implementation on purpose
+(`AGENTS.md` § *Session boundaries*). The `/reconcile` pass ran on 2026-08-20 at `opus`/`high` and
+**removed the fold from both documents**; see that date's entry for what changed and what was rejected.
+**S11 and S12 are still outstanding** — `30-slices.md` is out of `/reconcile`'s scope by that command's
+own rule, and correcting an unlanded slice's criteria belongs to `/slices`.
+
+---
+
+### 2026-08-10 — One inline enhancement script is admitted; the brief's non-goals are untouched
+Context: the owner imported a Claude Design prototype — `SubZeroDev Landing.dc.html`, `support.js`,
+`github.md` — carrying an interactive layer the shipped site does not have: view tabs, a project
+search box, stage filter chips, a project detail modal and scroll reveal. Read rather than assumed:
+`support.js` bundles no runtime. It injects React 18.3.1, ReactDOM 18.3.1 and Babel standalone from
+`unpkg.com` at load, and draws every project, manifesto line and testimonial from arrays held inside
+a `<script type="text/x-dc">` block. Shipping it as imported breaches two **binding** `00-brief.md`
+non-goals outright — *"no third-party script"* and *"No load-triggered network request after the
+initial document request"* — and leaves the apex blank for a crawler, a JS-off visitor, or anyone
+whose network does not reach `unpkg.com`. That blank page is verbatim the condition `00-brief.md`
+§ *Problem* exists to fix: *"The apex is where that belongs and it is empty."*
+Chosen: **the contract moves and the brief does not.** A new `X10` admits **at most one** additional
+script element per content-route body: inline, no `src`, no `</script` sequence, initiating no request
+of any kind. It is constrained to be *strictly additive* — it may reveal, hide, filter, reorder or
+overlay content already in the DOM, and may never be the only source of any content. `X6` gives up its
+closing "no document contains a second script element" to `X10`; `X9` records that the fold emits it;
+`V13` admits exactly two script elements on a content route and none on the miss document, keeping the
+`src` ban whole; `ScriptElementPresent`'s raising conditions widen to match. **`V2` and `V3` are
+untouched, and they are what make this safe rather than merely bounded** — `V2` still asserts zero
+requests beyond the navigation document with a real browser, and `V3` still asserts every manifesto
+sentence and project name is in the built HTML *with scripting never executed*. An enhancement script
+that became load-bearing for content would turn `V3` red, so the constraint is enforced by a gate that
+already exists rather than by review. `P3` and `P4` bind the script as they bind the primitives: no
+motion under `prefers-reduced-motion: reduce`, and the modal must not trap focus or break visual order.
+The CSS-only `:target`/`:has()` fold from the 2026-08-08 entry **stays** and becomes the no-script
+baseline the script enhances, rather than being replaced by it.
+Rejected: **amending `00-brief.md`'s two non-goals and shipping the prototype runtime as imported** —
+the owner's first ruling, reversed by the owner on this entry's evidence. It costs the zero-request
+guarantee, the built-HTML content assertions, ~1 MB of third-party runtime per document, and a CDN
+this repository does not own sitting in front of whether the apex renders at all. **Precompiling React
+and inlining it with hydration** — the shape the owner approved, and abandoned on two facts found
+after: `LandingPageRoute.hydrate` is read by nothing at `0.3.0` (`U1`, verified against the published
+source), so the package cannot hydrate a route and the script must travel in the body regardless; and
+React plus a bundler is ~140 KB inline and two new dependencies, which *Hard rules* requires its own
+entry for, to deliver behaviour that is DOM manipulation over markup the server already rendered.
+**Porting the prototype's behaviour to vanilla over the existing server-rendered DOM** is what was
+built instead: ~4 KB inline, no new dependency, no runtime compilation. **Staying CSS-only and
+declining the import** — offered first and declined by the owner; retained as the cheap reversal.
+**Adding a Verification code for "content present only after script execution"** — declined as
+duplication: `V3` already asserts exactly that, against built HTML, and a second code would give the
+rule two homes.
+Reversibility: cheap. `X10` is one invariant, three amended clauses and one widened error row; the
+script is one Composition module and one fold call. Reverting drops back to the CSS-only fold with no
+change to `composeApex`, `composeTestimonials` or any Content module. Expensive only if the additive
+constraint is later relaxed — content that exists solely in script is what `V3` is holding shut, and
+reopening it reopens the empty-apex failure this entry declined.
+
+### 2026-08-10 — the fold's stylesheet rules are a bounded `P6` extension, not primitives
+Context: `/reconcile` found one contract contradiction after the testimonials fold was written back.
+`stylesheetFor` appends fixed `[data-view]`, `default-apex` and `default-testimonials` rules when their
+body markers occur, while `P6` still said a stylesheet contained the token block and referenced
+primitive rules "and nothing else". The same pass found stale prose counting Adapter's Content imports
+as four and testimonial error codes as three, a "script-free" description of a shell that carries inert
+JSON-LD, and source/test commentary still counting the closed primitive set at six or eight rather than
+ten.
+Chosen: **the contract and stale descriptions move; runtime behaviour does not.** The `stylesheetFor`
+signature paragraph is the canonical rule: token block, referenced primitive rules in declaration
+order, then only the fixed fold base and matching default-view blocks when their body markers occur.
+`P6` references that bounded extension. Fold rules remain Composition wiring rather than reusable
+Presentation primitives, so `PrimitiveName` stays closed at ten. The stale import and error-code prose,
+the inaccurate script wording, and primitive-count comments and tests are corrected to the implemented
+and already-contracted values.
+Rejected: **adding the fold rules as new primitives** — that would widen a closed public set and
+misclassify route-specific Composition wiring as reusable layout. **Removing the fold rules or reverting
+the fold** — that would reverse the owner-approved 2026-08-08 behaviour merely to preserve stale prose.
+**Leaving `P6` broad and relying on `X4` passing** — `X4` checks selector/body agreement, not the closed
+shape of stylesheet assembly, so it cannot make the contradictory contract true.
+Reversibility: cheap for the documents, comments and test fixtures; changing the rule ownership later
+is a public-contract amendment. No runtime behaviour changed.
+
+### 2026-08-10 — the testimonials fold is written back into Design and Contract
+Context: `/reconcile` compared the implementation from #70 and #71 with the design sources after the
+owner's 2026-08-08 fold decision. `10-design.md` still described `/testimonials/` as an independent page
+with one back-link, while `20-contract.md` exposed only the three raw composers and said no contracted
+function throws. The implementation instead exports `foldRoutes`, gives both route documents the same
+apex and testimonials views with shared fragment navigation, and throws when a raw composition loses a
+structural hook required by that fold.
+Chosen: **the documents were stale, and the owner approved changing them.** `10-design.md` now owns the
+fold's route behaviour, Composition and Adapter responsibilities, control flow and structural-drift
+failure mode. `20-contract.md` now declares `FoldedRoutes` and `foldRoutes`, assigns the folded pair to
+Adapter's two content routes, distinguishes raw from folded bodies in `X6`, records the fold invariant in
+`X9`, and names its bare structural exceptions. The resolved fold item was removed from `## Open`.
+Rejected: **changing the code back to two separately navigated pages** — that would reverse the signed
+2026-08-08 owner decision and discard the already-shipped fold merely to make stale prose true.
+**Treating `foldRoutes` as an Adapter-private detail** — it is already a public Composition export and its
+structural guards are observable build-failure semantics, so omitting it would leave the public contract
+knowingly incomplete. **Reporting the drift without choosing a side** — reconciliation requires the
+owner-approved resolution to be written into the owning documents.
+Reversibility: cheap in the documents, but reverting these edits alone would recreate known drift;
+reversing the behaviour remains the cheap code change recorded in the 2026-08-08 decision and was not
+chosen here.
+
+---
+
+### 2026-08-08 — the testimonials fold: one shared nav, switched by `:target`/`:has()`, not a second route load
+Context: the owner asked, directly, for `/testimonials/` to carry the apex's nav and for switching between
+it and the apex to replace the visible root content in place rather than navigate — explicitly overriding
+the conflict this session raised first: `10-design.md`'s *Route* section (narrowed 2026-08-08) states
+`/testimonials/` carries "a single back-link... not a persistent nav bar," and the whole design caps the
+site at exactly one script element anywhere (`X6`, `V13`) with zero requests beyond the navigation document
+(`V2`). A client-side router needs a script and/or a fetch; neither is available here.
+Chosen: **a CSS-only fold.** `src/composition/fold.ts` takes `composeApex`'s and `composeTestimonials`'s
+already-composed, untouched output and re-wraps both into one shared body per route: the apex's own
+`<nav>`, reused verbatim in both views, and two `[data-view]` blocks toggled with `:target`/`:has()` — no
+script, no fetch. `/` and `/testimonials/` now emit the *same two views*, differing only in which one is
+visible with no fragment present (`default-apex`/`default-testimonials`), so both remain independently
+loadable and crawlable with CSS absent. `composeApex`/`composeTestimonials` themselves are unchanged —
+every S5/S11 test still asserts their real, unfolded output — so the fold is strictly additive at the
+Adapter-wiring layer (`site/landing.config.ts` now calls `foldRoutes` instead of the two composers
+directly). Verified against the real emitted documents, not just fixtures: `assertSelfContained` and
+`assertStyleAgreement` both return `{ ok: true }` for the built `/` and `/testimonials/` documents
+(exactly one script element survives — the apex's JSON-LD block), and a real-browser check confirmed
+clicking the nav's Testimonials link from `/` updates `location.hash` to `#testimonials` and swaps the
+visible view with zero navigation and zero additional requests, and the reverse from `/testimonials/`.
+`tests/composition/fold.test.ts` covers this at the unit level. Not run: the image-gate and deploy-candidate
+gates (S9/S10) — they require a running Docker image / deployed environment this session didn't stand up.
+Rejected: **a script-driven router** (the literal reading of "fold... no page switching," done with
+`fetch`/`history.pushState` and a click handler) — flatly incompatible with `X6`/`V13`'s hard cap of one
+script element anywhere, enforced by `assertSelfContained` as a build-failing gate, not a convention.
+Weakening that gate to permit a second, non-JSON-LD script is a real contract change (`X6`, `V13`) this
+session did not make. **Leaving `/testimonials/` a plain separate page with a real-path nav link** — the
+minimal, zero-conflict option this session offered first — was rejected by the owner in favor of the fold.
+This entry narrows `10-design.md`'s *Route* § "narrowed again on 2026-08-08" passage a second time: that
+passage rejected *persistent nav-bar chrome requiring a second document load*; a same-document, CSS-only
+view toggle sharing one nav is not that, but `10-design.md` itself is not rewritten in this pass — flagged
+here for `/reconcile` to fold back in properly rather than silently updated by an implementation session.
+Reversibility: cheap — `foldRoutes` is one new module and one wiring change; reverting drops back to the
+two independent routes with zero change to `composeApex`/`composeTestimonials`.
+
+---
+
+### 2026-08-08 — `role` and `organization` get dedicated empty-field codes, not `EmptyField`
+Context: `20-contract.md` § *Testimonial* says `role` and `organization` are "never empty, on the same
+convention as `Project.question`", but `validateTestimonials` checked only `quote` and `author`. Verified
+by execution, not reading: a record carrying `role: ""` validated clean and `composeTestimonials` then
+emitted `<p class="meta"></p>` — the empty metadata element `X8` forbids. Contract and code disagreed.
+Chosen: **the code was wrong.** Unlike the invariant narrowed in the entry below, the contract here names
+a concrete convention that the sibling validator already implements at `validate.ts`, so there is no
+reading under which the looser behaviour was intended. Added `TestimonialRoleEmpty` and
+`TestimonialOrganizationEmpty` to `ContentErrorCode`, the two present-but-empty checks, two error-table
+rows, and `S11.1` negative cases — verified by reverting the checks and confirming both new cases fail.
+Rejected: **reusing the existing `EmptyField` code**, which needs no contract amendment and follows the
+`Project.question` precedent the contract literally names — but `validateTestimonials` had already
+established per-field codes with `TestimonialQuoteEmpty`/`TestimonialAuthorEmpty`, and internal
+consistency within that function beats consistency with a different validator. The amendment was the
+cheaper of the two inconsistencies to accept.
+Reversibility: cheap, though the two codes are now published in `ContentErrorCode` and removing them later
+would be a breaking contract change rather than an edit.
+
+---
+
+### 2026-08-08 — `composeTestimonials`'s content-agnostic invariant narrowed to testimonial content
+Context: a cloud review found the module emits `Back to SubZeroDev` at `src/composition/testimonials.ts`,
+contradicting the "carries no SubZeroDev-specific string" invariant stated identically in this
+contract, in `S11.7`, and in the module header. Code and contract disagreed, so one of them was wrong.
+Chosen: **the wording was wrong, not the code.** The module already carried site-specific copy one line
+above the offending link — its `heading` is unmistakably this site's voice and merely happens not to
+contain the token — and `composeApex`, the sibling the contract compares it against, is saturated with
+such copy. So Composition as a layer plainly may carry site words; what the design actually wants is
+agnosticism about *the quoted people*, which is what `C16` and `S11.7`'s fixture-only test already
+enforce. Narrowed all three statements to "carries no testimonial content of its own".
+Rejected: **parameterising the back-link** as `backLink: { href, label }` on `composeTestimonials`.
+It is the more faithful reading of the invariant as written, and it would genuinely let a second
+consumer reuse the route — but it changes a signature this contract publishes, which is a contract
+amendment rather than a review fix, and the invariant it defends is one the heading already breaches.
+Retained as known: the route is therefore not reusable verbatim by a consumer wanting different chrome.
+Rejected: **leaving the wording and letting `S11.7`'s test stay weaker than the criterion above it** —
+that is the drift `AGENTS.md` § *Verification* exists to prevent.
+Reversibility: cheap — three prose edits, and the parameterisation stays open if a second consumer appears.
+
+---
+
+### 2026-08-08 — Two new primitives, `grid` and `card`, close `PrimitiveName` at ten
+Context: the testimonials route (`S11`) needs a responsive multi-column layout and a bordered quote
+container, and neither is expressible with the existing eight primitives without breaking `S4.4`'s
+rule that every selector in a primitive's `rules` is rooted at that primitive's own `className`.
+Chosen: **`grid`**, a `columns`-based responsive flow with `break-inside: avoid` on its direct
+children — the same "reaches a child it does not name" shape `row` already has precedent for — and
+**`card`**, a bordered/padded container reusable outside a grid. Neither references `--font-mono`;
+`P7` still names `meta` as the one primitive that does.
+Rejected: **CSS Grid instead of `columns`** for the `grid` primitive — declined because a card's
+height is its own content, and CSS Grid forces every row to the tallest cell unless every card is
+independently placed, which is more machinery for the same visual result. **A `.grid > .card` selector
+instead of a standalone `card` primitive** — declined because a card is meaningful alone (a future
+single-testimonial consumer), and `S4.4`'s rule already requires every primitive's own selectors to be
+self-rooted, which a compound selector spanning two primitives cannot satisfy cleanly.
+Reversibility: cheap. Two primitive entries and their test-suite extension; nothing downstream depends
+on the internal layout mechanism, only on the class names.
+
+---
+
+### 2026-08-08 — A third route, `/testimonials/`, overturning `A4`'s "exactly two"
+Context: the owner requested a reusable testimonial component and a SubZeroDev testimonials page. The
+apex's "one document" argument in `10-design.md` § *One document, rather than routes per section* is
+about the *manifesto* staying undivided, not about the site staying at two routes — the rejected
+alternative it names (`/manifesto`, `/projects`, `/philosophy`) is specifically about slicing the
+manifesto. A testimonial collection is not a manifesto section: different heading, different layout,
+different content shape, and inlining it would contaminate the apex's genre ("no genre — the plain
+document").
+Chosen: a third `RoutePath` member, `/testimonials/`, with its own `composeTestimonials` entry point,
+own head metadata, and no navigation chrome added to the apex beyond the single link row already there
+— the testimonials page itself carries one back-link, the same footing the miss route's link already
+has, not a persistent nav bar.
+Rejected: **a fourth apex section**, per the *One document* argument above, and because escalating
+absurdity reads better as its own page than as a section competing with the manifesto's tone.
+**A separate subdomain or repository** — rejected outright: the brief's non-goals forbid a new
+cross-repo contract, and a single-purpose page does not need its own deployment target.
+Reversibility: expensive to fully reverse — `A4`, `RoutePath`, and every downstream signature that
+enumerates routes would need to shrink back to two — but cheap to leave dormant: the route can be
+removed without touching `Content`'s `Testimonial` type or `Composition`'s `composeTestimonials`,
+since both are already generic and carry no cost if unused.
+
+---
+
+### 2026-08-08 — Testimonials are exempted from "nothing may be funnier than it is true," scoped to one route
+Context: `00-brief.md` § *Source material* item 2 states the house rule behind the ecosystem list's
+true-status labelling, and `Idea.md` § *Writing Style* ("Never exaggerate. Reality already did.") and
+§ *Company Personality* ("never corporate") describe the same voice everywhere else on the site. A
+testimonials page built as instructed — eighteen fabricated, mostly adversarial quotes attributed to
+everyone from a disappointed customer to God, presented with complete corporate seriousness and no
+"fake"/"satire" label — contradicts all three as written.
+Chosen: a fourth item in `00-brief.md` § *Source material*, naming `/testimonials/` as a bounded
+exception to item 2 rather than a repeal of it. The house rule stays true of the ecosystem list and
+everything else on the apex; the testimonials route is the one place the site is built to say something
+it does not mean, on purpose, without saying so.
+Rejected: **leaving the brief unedited and logging only the conflict** — cheaper, but leaves a brief
+that the shipped page directly contradicts, which `agent.md` § *Drift* names as the exact class of
+defect a `/reconcile` pass exists to catch, manufactured here on purpose rather than found by accident.
+**Arguing the rule already permits it** — that no reader could mistake attribution to Yoda or Lucifer
+for a truth claim, so nothing is "funnier than true" in the relevant sense. Rejected because it is an
+argument, not a decision: it resolves nothing in the document itself, and the next `/reconcile` pass
+would reopen exactly this question with no entry to point to.
+Reversibility: cheap. One list item in `00-brief.md`, reversed by deleting it; nothing downstream reads
+the carve-out's wording, only its existence.
+
+---
+
+### 2026-08-08 — The two publication branches never converge: the release does not wait for the Pages read-back
+Context: a `/reconcile` pass found `.github/workflows/ci.yml`'s `attestation` job declaring
+`needs: [image-gate, link-check]` and nothing else, while five statements across three documents
+required the Pages read-back to complete first — `10-design.md` § *Control flow* ("the release still
+waits for the Pages read-back so `V11` has proved byte identity"), § *Concurrency and ordering* ("the
+branches converge before truth attestation"), `20-contract.md` `V7` ("both branches complete before
+truth attestation"), and `30-slices.md`'s publication-CI graph and S10.11. The workflow's own comment
+asserted a third thing, that the branches "converge only at `publish-release`", which is not what any
+document said and is not true of the workflow either, since `publish-release` needs only `attestation`.
+Nothing could go red: S10.11 is discharged by a human watching one run, the only acceptance criterion
+in the set with no assertion behind it. Measured rather than assumed — `tsc --noEmit` clean and 310
+tests across 31 files green, the same counts the 2026-08-07 pass recorded.
+Chosen, on the owner's ruling: **the documents are the defect and the workflow stands.** The
+convergence bought a schedule, not a proof. `V11`'s two halves each compare a served response against
+**the emitted apex document**, never against each other, so the in-CI image gate establishes the
+release's byte identity on its own and the Pages read-back adds nothing the release needs. Making the
+release wait would stall it behind a publisher this repository does not run, for a proof it already
+has. `10-design.md` § *Control flow* and § *Concurrency and ordering*, `V7`, the `30-slices.md` graph
+and S10.11 all now state that the branches never join, and the design records the cost.
+The cost, kept and stated rather than dropped: a release can be attested and pushed while the Pages
+read-back is still running or after it has failed, leaving an unproven preview beside a proven release.
+`V8` is what stops that becoming a false claim — each read-back licenses a claim about its own target
+and about nothing else.
+Rejected: **changing the workflow to match the documents** — add `publish-preview` to `attestation`'s
+`needs`, one line, restoring the property as written. Declined because the property is redundant
+against the image gate and its price is a release path that a Pages outage can stall indefinitely, held
+inside a concurrency group. **Tracking it and changing neither side** — cheapest now, and it leaves
+three documents describing a pipeline that does not exist, which is the drift class this pass exists to
+catch.
+Reversibility: cheap on both sides. The documents are five passages; the workflow would be one `needs`
+entry.
+
+---
+
+### 2026-08-08 — The token block declares the whole scale, and `--font-mono` is a register rather than a prohibition
+Context: the same `/reconcile` pass. Three annotations in `20-contract.md`'s token table and in `P2`
+described users that the primitive set does not have. `--font-mono` was reserved to "`year`, `stage`,
+`ProjectId` and `escapedFrom` edges — never prose", while its one declaring primitive, `meta`, also
+carries the header tagline, the derived counts, the empty-group sentence, the section indices and both
+link rows. `--space-1` was annotated "record separation" and `P2`(a)'s exemption of `--rule` from
+contrast rested on that, while `entry` separates records with its own `clamp()` padding and a
+`--rule` border. `P2`(a)'s 3:1 relaxation was scoped to "`--step-2` and above", a token no rule
+references. Six of the eighteen block properties — `--step-1`, `--step-2`, `--step-3`, `--space-3`,
+`--space-4`, `--measure` — are emitted into every document with no user at all, which `X4`'s
+`SelectorWithoutUser` half cannot see, since it is over class selectors and the block carries none.
+Chosen, on the owner's ruling: **the documents are the defect.** The `--font-mono` row now names the
+`meta` register it actually is and excludes the manifesto and a project's `line` rather than "prose"
+generally. `P2`(a) states its threshold as `1.563rem` — the WCAG large-text size, which is what
+`--step-2` was standing in for — and rests `--rule`'s exemption on record separation existing rather
+than on which value expresses it. A new paragraph states that the block declares the authored ratio
+whole and that a primitive draws on as much of it as it needs, so a step with no user is declaration
+rather than drift.
+Rejected: **changing the composition to match the annotations** — move the tagline, counts, indices
+and link rows off `meta` onto some other class. Declined because what class they should carry instead
+is authored visual identity, which is the owner's and not derivable, so the fix could not be applied
+in this pass anyway; and because the register `meta` expresses is coherent as it stands.
+**Deleting the six unused tokens** — makes every declaration load-bearing, and re-derives the ratio's
+endpoints the moment anything needs a step back. **Tracking it and changing neither side** — leaves an
+invariant whose stated premise is false, which is worse than an imprecise invariant.
+Reversibility: cheap. Three table annotations, one invariant clause and one added paragraph; no source
+file moves.
+
+---
+
+### 2026-08-08 — `row` is the only primitive that *sizes* an unnamed child, not the only one that reaches one
+Context: the same `/reconcile` pass. `20-contract.md` § *Presentation* stated that `row` "is also the
+only primitive whose rules reach elements it does not name", and the `bar` paragraph closed on the same
+claim. It was never true of the set: `page` carries typography and spacing rules for `header`,
+`h1`–`h4`, `p`, `section`, `article`, `footer` and `.stack`, and `entry` carries rules for a nested
+`.stack`. Every one of them satisfies the `Primitive.rules` anchoring constraint, so nothing is wrong
+with them.
+Chosen, on the owner's ruling: **the document is the defect**, narrowed to the verb the paragraph was
+actually arguing — `row` is the only primitive that **sizes** a child it does not name, through the
+child combinator on the universal selector. That is the property distinguishing it from `bar`, and the
+contrast the paragraph exists to draw survives intact. A stale count in the same sentence went with it:
+"the other six" predated `row` and `bar` closing the set at eight.
+Rejected: **changing the primitives to make the absolute claim true** — strip every descendant and
+child selector from `page` and `entry` and move that typography into the token block. Declined as a
+substantial rewrite of authored visual identity, and because the token block would then carry
+unanchored rules, which `Primitive.rules` forbids by design. **Tracking it and changing neither side** —
+leaves a factual claim the tree contradicts with nothing checking it.
+Reversibility: cheap. Two sentences.
+
+---
+
+### 2026-08-08 — `sourceUrl`'s module-load guard is the one bare exception this repository owns
+Context: the same `/reconcile` pass. `src/content/links.ts` validates `sourceUrl` at import — parsed
+through `URL`, required `https:` — and throws a bare `Error` on failure, while `20-contract.md`
+§ *Types* stated "No function in this contract throws" and § *Error semantics* opened "Bare exceptions
+exist in the system and none of them is ours", enumerating four, all the external package's. The guard
+is not incidental: the contract already records that `sourceUrl` produces no `ResolvedHome` and sits
+outside `V4`, making it the one outbound link on the page that no gate checks.
+Chosen, on the owner's ruling: **the document is the defect**, and the guard is written into the
+contract as a named single exception rather than left as an unexplained branch in one file. *Public
+signatures* § *Content* now carries it with its consequence stated plainly — a malformed `sourceUrl`
+fails the build through an uncaught exception during Adapter's module evaluation, **not** through
+`A5`'s report-every-error-then-exit path, so it is the one content fault that does not arrive
+alongside the others. § *Types* and § *Error semantics* point at that one copy rather than restating it.
+Rejected: **removing the throw** — restores the contract exactly as written, and leaves `sourceUrl`
+wholly unchecked, so a malformed or `http:` literal would reach the rendered page with nothing
+noticing. **Moving the check into a `Result`-returning parse reported through `A5`** — keeps the check,
+keeps the no-throw rule and puts the failure where `A5` already promises it. Genuinely better shaped,
+and declined here because it widens `A3`'s enumerated Adapter imports and adds a `ContentErrorCode`,
+making it a contract amendment rather than the wording fix this divergence is. It stays available.
+Reversibility: cheap for the document — one added paragraph and two pointers. The rejected third option
+remains open at the cost of an `A3` amendment.
+
+---
+
+### 2026-08-07 — `/reconcile`: five documented rules have no implementation, and in each the tree is the defect
+Context: a full `/reconcile` pass over the tree against `10-design.md` and `20-contract.md`. Five
+divergences, and four of them share one cause: the 2026-08-07 red-team adjudication amended the
+contract, the design and `30-slices.md` for `X6`, `R2`'s removal, `assertImportGraph`/`V16` and `X7`,
+but the slices those amendments belong to — S5, S6 and S7 — had already merged. No slice carried the
+work and no issue was opened, so the amendments went into S9, S10 and a merge to `main` unimplemented.
+The pass measured rather than assumed it: `tsc --noEmit` clean and **310 tests across 31 files green,
+the identical counts the amending entry itself recorded before those amendments**, which is proof no
+test was added and therefore that nothing could have failed. Two of the five are defects live on both
+published targets.
+Chosen, on the owner's ruling, each divergence put separately: **the documents stand in all five, and
+the tree is the defect in each.** No clause of `10-design.md` or `20-contract.md` moved. The five are
+staged in `## Open` above for `/track`, since none is a slice. One consequential edit followed from
+keeping `R2`: `MissEntryStillPresent` was documented in *Error semantics* but **missing from the
+`VerificationErrorCode` union** — a defect inside the contract, independent of the code and surviving
+either resolution — and it is added.
+Recorded rather than assumed: `V16`'s rules are not unchecked today. `tests/helpers/import-graph.ts`
+covers `C1`, `C14`, `X2`, `A3`, Presentation's `Branded`-only import, Artifact's three names and
+no-imports-into-Verification, each with a teeth test. What is missing is the contract surface, not the
+enforcement — which is why this was the one item where the code had a defensible claim, and why the
+ruling is recorded rather than treated as obvious.
+Rejected, one per divergence, each declined for the same underlying reason — **relitigating a
+2026-08-07 owner ruling with no new evidence**, which *Budget discipline* forbids: **striking `R2`'s
+removal** and accepting a soft 404 at the one path the unknown-path checks never request; **deleting
+`X6` and reverting `V13`** to the blanket ban, which that day's entry declined as the recommended
+option and which gives up the one machine-readable statement of what this organisation is; **deleting
+`assertImportGraph` and `V16`**, which would return Presentation's `Branded`-only rule, Artifact's
+three names and no-imports-into-Verification to having no invariant id — the exact gap `V16` closed;
+**striking `X7`**, which that day's entry rejected as "rendering every stage including empty ones";
+**striking `RoutePath`**, leaving `A4`'s two-value narrowing as prose with nothing enforcing it. Also
+rejected across the board: **tracking all five and changing neither side**, which is cheapest now and
+leaves a documented lie in the tree plus two live defects.
+Reversibility: cheap for the documents — one union member added and nothing else moved. The tree's
+side is five separate changes across Composition, Artifact and Verification, each independently
+reversible; `R2`'s and `X7`'s are the two that change what is published.
+
+---
+
+### 2026-08-07 — `V13` exempts the document's own canonical link, which `A1` requires on every route
+Context: the same `/reconcile` pass, and the one finding that was not a missing implementation.
+`assertSelfContained` skips `<link rel="canonical">` before its data-URI check, and the carve-out
+appears in no design clause, no contract row and no entry in this log. It is load-bearing rather than
+incidental: `A1` requires `metadata.canonicalUrl` on every route and the brief's *Definition of done*
+requires a canonical URL on the page, so without the exemption `S6.9` fails on both emitted documents
+— `V13` and `A1` would contradict each other on everything this design emits.
+Chosen: **the exemption is written into the contract** rather than left as an unexplained branch in
+one file. `ExternalAssetReference`'s row now names both things that are not asset references — an
+outbound link, and the document's own canonical link — and states why the second is forced rather than
+granted: it names the address of the document already loaded, so no browser fetches it. The rule keeps
+one home; nothing is copied into `V13`'s wording, which defines itself by reference to that row.
+Rejected: **appending this entry and leaving `V13`'s wording alone** — cheaper, and it leaves the
+contract's `ExternalAssetReference` row describing a check the code does not perform, which is the
+drift class this whole pass exists to catch. **Removing the carve-out as a defect** — it turns `S6.9`
+red on both documents and is only coherent alongside striking `canonicalUrl`, which the brief
+requires. **Treating a self-address as an asset reference and exempting it in `V13` instead** — puts
+the rule in two places and guarantees they diverge.
+Reversibility: cheap. One table row, and no source file moves.
+
+---
+
+### 2026-08-07 — Pages is ungated preview/development publishing; truth attestation governs release only
+Context: `/redteam` found a higher-precedence conflict. `00-brief.md` required every displayed project
+status to be attested for the exact commit on the day it was "deployed", without distinguishing the
+two publication targets. `10-design.md` deliberately published Pages before attestation and said the
+requirement held for the release site but not the preview. The brief outranks the design, so that
+distinction had to become the owner's policy or the workflow had to put a human gate in front of every
+Pages publish.
+Chosen, on the owner's explicit ruling: **GitHub Pages is preview/development publishing, not a
+release, and no release gate belongs in front of it.** It publishes every main-branch commit after the
+shared build without waiting for the image gate, outbound-link gate or truth attestation. Its
+post-publication marker, byte and unknown-path read-back remains: those checks prove what the preview
+serves and discharge byte identity, but they are not approval gates and do not license a release
+claim. The container path alone is the release. It still waits for the image gate, outbound-link check,
+commit-bound truth attestation, registry push, redeploy trigger and endpoint read-back.
+The brief is amended to make the release scope explicit. The design and contract's already-chosen
+release-only attestation are retained, their remaining ambiguous "deploy" wording is narrowed, and
+`30-slices.md`'s stale S10 single-job criteria are brought into line with its own publication-CI graph.
+That graph now forks immediately after the shared build: Pages can publish while release preparation
+runs, and the branches converge only before the release attestation.
+Rejected: **Putting truth attestation before Pages** — satisfies the brief's former unqualified wording
+and makes every preview commit spend a human approval, which defeats the preview/development target.
+**Keeping image-gate and link-check as prerequisites for Pages while removing only the human gate** —
+less change to the previous graph, and it still makes development publishing wait on release-only
+concerns. **Removing Pages read-back as well** — the strongest reading of "no gates", rejected because
+then neither a preview claim nor byte identity is verified; a check after publication does not block
+publication and is not the gate being removed.
+Reversibility: cheap in the documents while S10 is unimplemented; expensive after workflow delivery,
+because the job graph, concurrency checks and meaning of the two public URLs depend on the split.
+
+---
+
+### 2026-08-07 — The design and contract are extended past the registry push; the deployment artifact's network attachment and image reference are settled
+Context: `/redteam`, fresh `opus` session — the weak form of the vendor rule, and recorded as such,
+since a different vendor was not available. The pass returned nineteen findings; three were `BLOCKING`
+and all three were the same seam. **The brief's 2026-08-07 amendment put the redeploy step and the
+endpoint it is verified against in this repository, and neither `10-design.md` nor `20-contract.md`
+followed it there.** § *Control flow* 2 still read "What happens after the push is outside this
+design"; `V7`'s ordering ended at the Pages read-back; the contract's closing note to *Invariants*
+still said "nothing here observes a delivery environment, and no invariant claims to". Two further
+findings were that the artifact the brief now demands **cannot be written as specified**: a Compose
+service that publishes no port and joins no network is not a deployment, while the brief said the
+artifact "declares nothing about the network in front of it"; and the image reference had no
+non-degenerate answer, since a commit pin is self-referential and `latest` contradicts "there is
+exactly one answer to what is deployed".
+Chosen, on the owner's ruling, three decisions in one seam. **(1) The design and contract are the
+defect, not the brief.** `10-design.md` gains the redeploy trigger and endpoint read-back in
+§ *Control flow* 2, a *Failure modes* entry for a redeploy that does not happen or an endpoint serving
+the previous commit, an extended ordering invariant, and a third mutable location in § *Concurrency* —
+the deployed stack, since a stale run's trigger pulls whatever `latest` then names. `20-contract.md`
+gains `V15`, extends `V7`, and narrows `V8` so a read-back on one target licenses no claim about the
+other. **(2) The stack attaches to `proxy-net` by name**, restoring the `blog-mcp` shape, and
+`00-brief.md`'s artifact clause is amended to admit exactly that: this repository declares the one
+already-existing network its container attaches to, and nothing else about it — not what else is on
+it, not what terminates TLS, not the configuration of the thing that does. **Q7 stays foreclosed and
+the amended clause says so in the same breath**, because this is the third time this clause has been
+litigated and the second time a network answer has had to be separated from a TLS answer. **(3) The
+Compose file pulls `latest` with `pull_policy: always`**; deployed identity comes from the endpoint
+read-back, never from reading the file.
+Recorded rather than assumed: the redeploy **trigger** gets no contract surface — no signature, no
+error code — because the registry push is the same kind of step and has none either. The read-back
+reuses `pollForCommit` and `assertUnknownPathResponse` unchanged. An earlier draft of this ruling
+proposed new `RedeployFailed` codes and was corrected against that precedent before anything was
+written.
+Verified rather than asserted, because the contract is parsed by tests: `tsc --noEmit` clean and 310
+tests across 31 files green after the edits, the same counts as before them. Not run and not claimed —
+`check-links`, `image-gate`, `attestation-gate`, `deployment-candidate-gate`, `publish-gate`, and
+every gate the new `V15` names, none of which has an implementation yet.
+Rejected: **Narrowing the brief back to exclude the redeploy step and endpoint** — no design or
+contract change needed and the compose-networking problem dissolves with it; declined, because nothing
+in this repository would then ever verify that `subzerodev.com` serves the release. **Recording the
+gap as accepted and dated** — cheapest, and it leaves a brief obligation nothing discharges.
+**Publishing a host port instead of joining a network** — the recommended option, and the one that
+names no infrastructure this repository does not own; declined by the owner in favour of matching the
+existing `blog-mcp` precedent. **Numbering the compose networking as a fresh open question and
+blocking the slice** — leaves the in-scope artifact unwritable. **Pinning the Compose file to the
+commit tag, rewritten and committed per release** — exact identity readable from the file, at the cost
+of an extra commit per release, a permanent one-commit lag, and a CI job writing to the default
+branch. **Passing the commit tag to the stack as a variable** — exact identity with no repository
+commit, rejected because it depends on the stack platform's variable substitution, which is delivery
+configuration this repository does not own and cannot test in CI.
+Reversibility: cheap for the brief clause and the document edits — one non-goal paragraph, one
+contract invariant, four design sections. Expensive for what it authorizes and unchanged from the
+entry it builds on: a `proxy-net` attachment, a redeploy trigger holding a secret, and a critical
+section now held across a network round trip into an environment this repository does not run.
+
+---
+
+### 2026-08-07 — Three remaining red-team findings: the typed count, `schemas`, empty stage groups, and a size budget declined
+Context: the tail of the same `/redteam` pass. Three findings too small to sit in the entry above, and
+one of them was already half-tracked as [#37](https://github.com/The-Running-Dev/SubZeroDev.com/issues/37).
+Chosen. **(1) `10-design.md` stops typing a project count.** § *Data model* defined `Home.Own` as "an
+absolute URL to its own subdomain. Twelve projects." — a figure the inventory owns, restated in the
+document that forbids exactly that restatement on the page (`X1`). The bullet now says the count is the
+inventory's to state. **(2) `schemas.subzerodev.com` is ruled out of the inventory**, explicitly rather
+than by silence. The brief verifies it does not exist while the ecosystem's docs reference it; a
+referenced name has no repository, no authored stage and no originating question, and a `Home.None`
+record would put a row on the page asserting a project that is not one — which the house rule against
+being funnier than is true forbids outright. The dangling reference is a defect in the documents
+carrying it. **(3) An empty `Stage` group renders as an absence, not a heading** — `X7`. `C11` keeps
+every stage in the derivation so counts and ordering stay total; the composition renders only groups
+with members. The design's "never a silently empty section" rule was written about an empty *inventory*
+and had been read as covering both cases, which is why this was unwritten.
+Declined: **a byte-size assertion over the emitted apex.** Everything this design ships is inline by
+construction, so page weight is the one property that could degrade with nothing noticing — but it
+cannot degrade *quietly*: the icon is one small SVG letterform, the inventory is hand-authored, and
+every byte is added by someone typing it. The absence of a budget is now recorded in `10-design.md`
+§ *Data model* so it is not rediscovered as a finding, with the condition that would reopen it — either
+the icon set or the inventory ceasing to be author-scale.
+Not resolved here, and flagged: **#37 looks stale.** It reports `S2.2` and `S2.3` red against a
+thirteen-`own` inventory, and both pass now — AgentKit moved to `home.kind: none` in #40, restoring
+twelve. Whether to close it is the owner's, and this pass changed nothing about it.
+Rejected: **Giving `schemas` a `home: none` record** — it would state the thing the brief verified
+rather than staying silent, at the cost of a page row for what may simply be another repository's
+documentation error. **Folding the typed count and `schemas` into #37** — that issue awaits an owner
+ruling on a different question, the inventory-versus-brief count, and neither of these needed to wait
+on it. **Rendering every stage including empty ones** — arguably on-voice for a page about a method,
+and it produces the headings-with-nothing-beneath shape the design calls looking deliberate.
+**Leaving the empty-group case to the composition slice** — unstated cases are what this design
+elsewhere insists on naming.
+Reversibility: cheap, all four. One bullet, one paragraph, one invariant, one recorded absence.
+
+---
+
+### 2026-08-07 — Six red-team findings resolved: byte identity, import graph, attestation scope, the publish split, `/404/`, and one inert script element
+Context: the same `/redteam` pass as the entry above, adjudicated one finding at a time. Six were
+sustained beyond the deployment seam, and two of them turned out to be one change.
+Chosen, each on the owner's ruling. **(1) Byte identity covers Pages as well as the image.** `V11`
+asserted it image-side only; the Pages apex was checked by `V3` for content presence and never
+compared, so the brief's "asserted rather than assumed" held for one side of a pair. Both are now
+compared against the emitted apex document. The endpoint deliberately is **not** — a byte match across
+a proxy this repository does not own would fail on transport differences that are not divergence, so
+`V15` covers it with the marker and unknown-path pair instead. **(2) The import graph gets a
+Verification surface**, `assertImportGraph` and `V16`, with three new error codes. It takes the edges
+as **data**, in `assertDeploymentCandidateCurrent`'s shape, because reading imports off disk means
+choosing a scanner and that is a new dependency owing its own entry — the caller observes, the function
+compares, and no scanner is named here. Writing it also found that three of the seven import rules had
+**no invariant id at all**, living only as prose in *Public signatures*: Presentation's `Branded`-only
+import, Artifact's three names, and that nothing imports Verification. `V16` is their home. **(3) The
+truth attestation gates the release only.** It stood in front of both targets, which made the
+preview's every-commit cadence untrue and spent the one gate that cannot be re-run cheaply on commits
+changing no project statement. **(4) Publication is therefore two jobs, not one** — a CI environment
+approval gates a job, not a step, so an attestation between the Pages read-back and the registry push
+cannot sit inside a single job. The two share one concurrency group, which makes an interleaving
+across runs reachable, and **the branch-head re-check is what makes the split sound**: the head is now
+checked twice, because a check taken before a human gate of unbounded duration proves nothing after
+it. (3), (4) and the re-check are one change and are reversed together or not at all. **(5) Artifact
+removes `404/index.html` after copying it to `404.html`.** A directory index is served with a 200, so
+the miss composition sat at a fixed, discoverable, self-declared-canonical URL — a soft 404 by this
+design's own definition, at the one path the unknown-path checks never request, since they ask for a
+*unique unknown* path. `R2` and `R5` are reworded around the removal and `MissEntryStillPresent` and
+`RemoveFailed` are added. **(6) `V13` narrows from "no script element" to "no executable script
+element"**, admitting exactly one `application/ld+json` block on the apex (`X6`). The blanket rule
+forbade a non-executing element on the ground that it forbids execution; JSON-LD runs nothing and
+fetches nothing, so it satisfied the runtime non-goal entirely and was excluded by the shape of the
+check rather than by the rule behind it.
+Two consequences that were not obvious and are recorded because a later reader will ask. The block
+sits in the **body**: the package owns the head and its metadata set is closed, which is the same fact
+that made the build marker Artifact's, and `<script>` is conforming flow content in `<body>`. And it
+forced an exception to `X5` — HTML-escaping a value inside JSON corrupts it, `&amp;` in a URL being a
+different URL — so values there are JSON-string-escaped and `X6`'s `</script` guard is what makes that
+safe. `composeApex` gained an `origin` parameter for the block's `url`, passed rather than imported
+because `X2` confines Composition to Content and Presentation and the origin is Adapter's.
+Recorded and **not** fixed: the deployment read-back proves what is served, not that this run put it
+there. A re-run on an already-deployed commit satisfies the marker on its first poll, so a publication
+step that silently did nothing reports success. The fix would be a per-run value inside the artifact,
+and the two targets would then carry different bytes, which `V11` forbids. The narrower claim is the
+true one.
+Verified rather than asserted: `tsc --noEmit` clean and 310 tests across 31 files green after the
+edits. Not run and not claimed — every gate these invariants name, none of which has an
+implementation yet, including the two new call sites `V11` now requires and `assertImportGraph`
+itself.
+Rejected: **Comparing bytes at all three read-backs** — the most rigorous, declined because the
+endpoint sits behind a proxy whose transport this repository does not control. **Leaving the Pages side
+argued from shared construction** — the state found. **Numbering the import graph as a fresh
+`U11`** — the recommended option, consistent with how `U9` handled the identical shape; declined by
+the owner in favour of writing the surface now, which the data-shaped signature made possible without
+choosing a scanner. **Leaving the import rules review-enforced.** **Gating the attestation on whether
+the commit touched Content** — cheapest in human attention and it gates on the wrong thing, since the
+statuses are claims about other people's sites and go stale with no commit at all. **Keeping one
+`publish` job and putting the attestation back in front of both** — reverses (3) rather than the job
+constraint. **Pages deploying from an ungrouped job** — simplest graph, abandons the claim that the
+preview is protected from an older run. **Keeping `/404/` and asserting it answers 404 on both
+targets** — Pages may not permit a file it emits to answer 404, so it may not be achievable there.
+**Keeping `/404/` and accepting the soft 404.** **Leaving `V13` blanket and shipping no structured
+data** — the recommended option, on the ground that a narrower rule is one an author argues around;
+declined. **Narrowing `V13` and emitting nothing yet** — a permission with no user.
+Reversibility: cheap for (1), (5) and (6) — one invariant each, no source file moved. Expensive for
+(3) and (4) together: the job split, the shared group and the second head check are load-bearing on
+each other, and unpicking one without the others reintroduces either the reflex-approval problem or an
+unsound interleaving.
+
+---
+
+### 2026-08-07 — The `U5` and `U10` brief conflicts are closed in the contract, and the design's stale `<noscript>` paragraph with them
+Context: The entry below closed four brief-versus-design conflicts and named its own loose end:
+"`20-contract.md`'s `U5` and `U10` both still read 'pending an owner edit to the brief' and are stale
+as of this entry", deferred because `## Unresolved` is `/contract`'s section. A `/redteam` pass found
+the staleness had spread further than that note recorded — four statements, not two.
+`10-design.md` § *Route* still said the brief "still requires" `<noscript>` and that "the brief and
+this design disagree on a released requirement"; the `P3` invariant row still said the brief "states
+the broader form and outranks this document; the disagreement is known and unreconciled". Both were
+false the moment the brief was amended.
+Chosen: close all four in place. `U5` and `U10` keep their original headings verbatim — including the
+now-inaccurate "pending an owner edit to the brief" — and gain an **Answered** paragraph in the
+`U1`/`U3`/`U7` pattern, because three documents cite those anchors and a retitle would rot every one
+of them silently. `30-slices.md`'s forward reference to the stale text is corrected in the same pass.
+Rejected: **Retitling `U5` and `U10` to read as answered** — more honest at the heading level, and it
+breaks `#u5--noscript-is-withdrawn-pending-an-owner-edit-to-the-brief` in three places; the contract's
+own rule that numbers are stable exists for this reason and headings are what the anchors are built
+from. **Leaving it for a separate `/contract` run** — the deferral the entry below chose; declined
+because the same deferral had already let two stale statements become four.
+Reversibility: cheap. No invariant, signature or source file moved.
+
+---
+
+### 2026-08-07 — Four brief clauses the design contradicted are amended; `U5` and `U10` close
+Context: `/design`, in the same session as the hosting-non-goal amendment below and on the authority
+that entry records. With the brief's authorship notice overridden, the standing pile of brief-versus-
+design conflicts could be closed for the first time. Four clauses, in two classes. **Already
+adjudicated, unedited only because a model could not touch the file:** `<noscript>`, ruled the brief's
+defect on 2026-08-05 (`U5`), and the broad "animates nothing under `prefers-reduced-motion: reduce`"
+form, narrowed to motion in the contract on 2026-08-07 (`U10`). **Never ruled on at all, flagged only
+in `10-design.md`'s preamble since 2026-08-05:** § *Environment*'s "No server, no application runtime"
+against a container release, and § *Definition of done*'s single-target framing against two targets.
+The second class is the one that had gone longest without a decision, precisely because a preamble is
+not a list anyone checks — the reasoning `U10`'s own entry gives.
+Chosen, on the owner's ruling, all four: **the brief moves in every case; neither the design nor the
+contract does.** (1) The `<noscript>` requirement is struck and the bullet now states why the element
+has no role on a document that needs no scripting — the exact edit `U5` named as remaining. (2) The
+motion bullet is rewritten in `P3`'s narrowed wording, naming transform, translation, scale, rotation,
+position change and scroll behaviour, and permitting a transition of a non-positional property. (3)
+§ *Environment* carries the delivery-wrapper distinction `10-design.md` had been arguing unaided: the
+container serves a read-only tree, executes nothing per request, holds no state, adds nothing to the
+bytes, and a static file server inside it is not an application. (4) § *Definition of done* gains a
+bullet naming two publication targets with byte identity asserted between them, and states which
+verification governs which. `U5` and `U10` are answered by (1) and (2); `10-design.md`'s known-
+disagreement box is closed; `30-slices.md`'s `U5` *Blocked* entry is released.
+Verified rather than asserted, because four brief edits could plausibly have moved a gate: `tsc
+--noEmit` clean and 310 tests across 31 files green afterwards. Not run and not claimed —
+`check-links`, `image-gate`, `attestation-gate`, `deployment-candidate-gate`, `publish-gate`, all of
+which need the network or a built tree.
+Rejected: **Numbering the two unruled clauses `U11`/`U12` and leaving the brief alone** — the
+recommended-in-the-alternative option and the more conservative one, on `U10`'s reasoning that a
+conflict in a checked list beats one in a preamble; declined by the owner in favour of closing them
+outright, which makes the checklist position unnecessary rather than better-placed. **Editing only
+`U5`'s clause and leaving `U10`'s** — offered on the grounds that `P3`'s narrowing was the more
+contestable of the two rulings and ratifying it into the brief forecloses revisiting it; declined.
+**Leaving all four as recorded conflicts** — the state that had held for two days, and the one where
+`S6` knowingly ships against a *Definition of done* bullet it fails.
+Left undone deliberately, and it is the one loose end: `20-contract.md`'s `U5` and `U10` both still
+read "pending an owner edit to the brief" and are stale as of this entry. `## Unresolved` is that
+document's section and the numbering is `/contract`'s to apply — the precedent `U10`'s own entry set —
+so this command reports them rather than closing them.
+Reversibility: cheap — four clauses in one file, one design-doc box, one slices entry. Nothing was
+built against any of the four, and no test or source file moved.
+
+---
+
+### 2026-08-07 — The brief's hosting non-goal is amended to draw its boundary at the deployment artifact
+Context: `/design`. The Q7 walk-back entry below established that no agent and no decision-log entry
+may narrow a binding non-goal by writing past it, and applied that to the TLS half only — it stated
+"Q8 is unaffected and stands" without testing Q8 against the same clause. Tested here, Q8 fails it
+harder than Q7 did. Q7's answer was a *statement about* where TLS terminates; Q8's answer authorizes
+agents to **write** hosting configuration — a root `docker-compose.yml` Portainer imports as a stack,
+a redeploy-webhook step in `ci.yml`'s `publish` job, and a health endpoint to poll — against a
+non-goal whose second sentence reads *"No agent touches them and no acceptance criterion requires
+changing them."* Verified before raising it, and it is what made either resolution cheap: nothing had
+been built against Q8. No `docker-compose.yml` exists in the tree and `.github/workflows/` contains no
+webhook or Portainer reference, the same position Q7 was in when it was walked back.
+Chosen, on the owner's ruling and at the owner's explicit direction to make the edit: **the brief
+moves, not Q8.** `00-brief.md`'s non-goal is amended so the boundary falls at the artifact this
+repository publishes rather than around the whole of hosting. In scope and this repository's to own:
+the Compose file that runs the published image, the CI step that triggers its redeploy, and the
+endpoint that redeploy is verified against. Still out, and still binding on every agent: the domain,
+its DNS records, TLS termination, and any reverse proxy or host the deployment sits behind — the
+amended clause names TLS explicitly, so **Q7 is unaffected and stays foreclosed**. `10-design.md`'s
+Q8 is updated to record that its footing changed: it now rests on the brief rather than in tension
+with it. `30-slices.md` needs no edit — S9 and S10 already read Q8 as standing and neither builds a
+compose file.
+Recorded with it, because the brief says a model may not author it: the owner overrode that notice
+directly in session, and the decision is the owner's. The brief's own provenance notice already
+states *"The wording throughout is a model's; the decisions and the source material are mine"*, which
+is the condition this edit meets — a model's wording carrying the owner's decision.
+Rejected: **Walking Q8 back to undecided** — the recommended resolution, and the consistent one: it
+is what Q7 got, on the same reasoning, hours earlier, and it cost nothing because nothing was built;
+declined by the owner, who wants this repository to own its Portainer deployment and chose to change
+the rule openly rather than park the work. **Ruling that "hosting configuration" never covered a
+Compose file this repository ships** — no brief edit needed, and defensible on the words; rejected
+because it resolves a conflict by reinterpreting a clause rather than by changing it, which leaves
+the next reviewer free to reinterpret it back, and this is the second time this exact clause has been
+litigated. **Leaving Q8 standing with the conflict merely recorded** — the state found, and the one
+this command exists to end.
+Reversibility: cheap for the brief edit itself — one non-goal bullet and two design-doc paragraphs.
+Expensive for what it now authorizes, unchanged from the entry below: a root Compose file, a
+`publish`-job CI step, a redeploy-verification script and a health endpoint, none of which exist yet.
+
+---
+
+### 2026-08-07 — The Q7 answer below is walked back: TLS termination stays undecided
+Context: The entry immediately below ("The deployment Compose file and Portainer GitOps redeploy are
+in scope for this repository") answered `10-design.md`'s *Open questions* 7 and 8 together and merged
+as PR #42. An automated review of that PR flagged that the Q7 half — naming Nginx Proxy Manager as the
+TLS termination point, on a shared Docker network — answers exactly what `00-brief.md`'s non-goal
+excludes: *"Domain, DNS, TLS and hosting configuration are out of scope... permanently... until this
+file changes."* No agent, and no decision-log entry, may narrow a binding non-goal by simply writing
+past it.
+Chosen, on the owner's ruling: the earlier Q7 answer was the defect, not the brief. **Q7 reverts to
+undecided.** This entry does not edit the one below — the log is append-only and that entry already
+merged — it supersedes the Q7 half of it going forward. **Q8 is unaffected and stands**: the compose
+file lives in this repository and is the deployment itself, per the entry below. The redeploy-webhook
+mechanism recorded there also stands unchanged — it names a webhook and a health poll, not an ingress,
+a certificate or a proxy, so it never depended on Q7's answer.
+Corrected with it, two inaccuracies the same review caught in the entry below, left uncorrected there
+because the log does not edit merged entries: (1) `ghcr.io/the-running-dev/...` is a placeholder: the
+image `ci.yml`'s `publish` job actually pushes is `ghcr.io/the-running-dev/subzerodev-com`, confirmed
+against `.github/workflows/ci.yml`'s `Push the gated image to GHCR` step, and any future Compose file
+should pull that name, not the ellipsis. (2) `10-design.md`'s Q7 citation named `SubZeroDev.Blog`'s
+"`blog-bot`" service; checked directly against that repository, no `blog-bot` exists there — only
+`tools/blog-mcp`, which is what this entry and the one below both otherwise cite correctly.
+`10-design.md`'s *Open questions* 7 and 8 are updated in place to reflect this walk-back — that
+document is not append-only, and the citation must point somewhere current.
+Rejected: **Narrowing the brief's non-goal to admit the NPM/TLS answer instead** — the alternative
+resolution, and the more permissive one; declined by the owner, who judged the Q7 answer the thing
+that was wrong rather than the four-month-old non-goal it was asked to override on the strength of one
+decision-log sentence.
+Reversibility: cheap — this entry and two design-doc corrections; nothing built against the withdrawn
+Q7 answer, since S9 and S10 need neither question answered (`30-slices.md` § *Blocked*).
+
+---
+
+### 2026-08-07 — The deployment Compose file and Portainer GitOps redeploy are in scope for this repository
+Context: `10-design.md`'s *Open questions* 7 and 8 had stood unanswered since the S9/S10 design pass —
+whether this repository owns the compose stack that runs the published GHCR image, and where it
+terminates TLS — deliberately left open because the container was new to the brief and its DNS/TLS
+non-goal predates it. The owner asked how to deploy via Portainer Compose GitOps, pointing at
+`SubZeroDev.Blog`'s `blog-mcp` tool as the existing pattern to follow.
+Chosen, on the owner's ruling, both questions together: **Q8 — yes**, the compose file lives in this
+repository, and it is the deployment itself rather than documentation of one, mirroring
+`SubZeroDev.Blog`'s split — `docker-compose.yml` at the repository root pulls the published
+`ghcr.io/the-running-dev/...` image (`pull_policy: always`) for Portainer to import as a stack, while
+`site/` or an equivalent local-build form (not yet written) stays separate, the way
+`tools/blog-mcp/docker-compose.yml` does there. **Q7 — Nginx Proxy Manager**, on a shared Docker
+network (`proxy-net` in the blog-mcp precedent), the stack's service forwarding to NPM by container
+name and port; this repository does not configure NPM itself, only joins its network, the same
+boundary `blog-mcp`'s README draws.
+Recorded with it, as the concrete mechanism this ruling implies but does not yet implement: CI calls a
+Portainer stack **redeploy webhook** (a secret URL) after a successful GHCR push, then verifies the
+redeploy actually landed — polling a health endpoint for the expected commit SHA rather than trusting
+the webhook's 200 as proof — the same two-step `blog-mcp-image.yml` uses (`Redeploy blog-mcp stack` +
+`Verify deployed build and MCP catalog` steps). Nothing per this entry is implemented: no root
+`docker-compose.yml` exists yet, `ci.yml`'s `publish` job calls no webhook, and there is no
+`/healthz`-equivalent endpoint this static nginx image serves to poll against — that last gap is new
+work this entry surfaces rather than resolves.
+Rejected: **A separate homelab/infra repository owning the stack** — the closer analogue to how some
+of the owner's other Docker services are run, and it would have kept this repository's non-goal
+narrower; declined by the owner in favour of following the `blog-mcp` precedent directly. **Leaving
+both questions open and implementing ad hoc** — the process this repository's `AGENTS.md` forbids:
+non-goals are binding and a design fork gets asked, not assumed, before code follows it.
+Reversibility: cheap for the ruling itself — two sentences and a citation. Expensive for what it now
+authorizes once written: a new root Compose file, a `publish`-job CI step, a redeploy-verification
+script and endpoint, and `30-slices.md`'s S9/S10 out-of-scope clauses narrowing to match, none of which
+exist yet.
+
+---
+
+### 2026-08-07 — The default branch is renamed `master` → `main`
+Context: The owner asked to change `master` to `main` everywhere. The rename touches shared,
+hard-to-reverse state — GitHub's default branch, its branch protection, and `.github/workflows/ci.yml`'s
+publish/attestation gates, which read `refs/heads/master` literally (`design/30-slices.md` § S10.5) — so
+scope was confirmed with the owner before anything moved: a full rename (GitHub branch + every current
+reference), not a code-only relabelling that would leave the actual branch name inconsistent with the
+docs.
+Chosen: `gh api -X POST repos/.../branches/master/rename -f new_name=main`, GitHub's supported rename
+path — it moves the default-branch setting, branch protection, and any open pull requests' base ref in
+one step (no PRs were open against `master` at the time; #38 and #40 had already been merged). Local
+`master` and the now-stale `fix/agentkit-home-none` branch (already squash-merged, verified with
+`git diff` showing no remaining content) were deleted locally; `origin/HEAD` was repointed to `main`.
+`.github/workflows/ci.yml`'s four `refs/heads/master` / `commits/master` references and
+`design/30-slices.md`'s S10.5 clause and CI table (two "master push" cells) were updated to `main`.
+Two other hits for "master" survive untouched, correctly: `design/90-decisions.md`'s own historical
+entries (this document is append-only — a past entry's mention of the branch state at the time it was
+written is not rewritten) and `apex.ts` / `emitted-document.test.ts`'s "There was no master plan." —
+manifesto prose, not a branch reference, and owner-authored copy this session does not edit.
+Rejected: **Code/doc references only, branch left as `master`** — offered as the narrower option;
+declined by the owner as leaving the two permanently inconsistent.
+Reversibility: expensive to fully undo (renaming back is symmetric, but every collaborator's local
+clone and any external link or CI badge pointing at `master` would need to catch up a second time);
+cheap for the two doc/workflow edits alone.
+
+---
+
+### 2026-08-07 — `AgentKit`'s `home.kind` moves to `"none"` until the subdomain serves real content
+Context: PR #38's S3.7 live link check (`tests/verification/live/link-check.test.ts`) failed on
+`agentkit.subzerodev.com` — the previous entry below already recorded this as a deliberate deferral
+when the domain did not resolve at all (`getaddrinfo ENOTFOUND`, checked 2026-08-07). The owner then
+fixed DNS; re-checked the same day, `agentkit.subzerodev.com` resolves against public DNS (8.8.8.8) and
+answers over HTTPS, but with a bare `404` — `checkLinks` (`src/verification/check-links.ts:58-59`)
+requires status 200–399, so S3.7 stays red on `isOkStatus`, no longer on `LinkUnreachable`. Separately,
+the local dev machine's own resolver (Pi-hole) had not yet picked up the record at check time, which
+is unrelated to CI (GitHub's runners use their own DNS) and not the reason for this change.
+Chosen, on the owner's ruling: `home.kind: "own"` becomes `home.kind: "none"` for `AgentKit` in
+`src/content/projects.ts`, the same shape every other project without a live home already uses. This
+was the second rejected alternative in the entry below, now taken up because the DNS half of the
+original blocker is resolved and only the "nothing is served there yet" half remains.
+`tests/content/inventory.test.ts`'s S2.3 moves with it — `agentkit.subzerodev.com` drops out of
+`VERIFIED_SUBDOMAINS` and the own-home count returns to twelve, reversing the thirteen the entry below
+recorded the same day.
+Rejected: **Waiting for content to be deployed to `agentkit.subzerodev.com` before touching the
+inventory** — leaves PR #38 blocked on infrastructure work outside this repository with no committed
+fallback; declined by the owner in favour of unblocking now. **Overriding branch protection to merge
+PR #38 with S3.7 red** — bypasses the gate rather than satisfying it, and leaves a live inventory entry
+claiming a home that returns 404.
+Reversibility: cheap — one project record's `home` field; reverts to `kind: "own"` with the URL restored
+once the subdomain actually serves content.
+
+---
+
+### 2026-08-07 — `inventory.test.ts` follows the code's `AgentKit` over `Idea.md`/`30-slices.md`'s `Automation`, unreconciled
+Context: `8be5903` (PR #38's base commit, nominally "Header and footer navigation") also rewrote most of
+`src/content/projects.ts`, removing the `Automation` project (`home.kind: "own"`,
+`build-agent.subzerodev.com`) and adding `AgentKit` (`home.kind: "own"`, `agentkit.subzerodev.com`)
+without updating `Idea.md`'s *Product Ecosystem* list or `design/30-slices.md`'s S2.2/S2.3 criteria,
+both of which still name `Automation` and "twelve" verified subdomains. `tests/content/inventory.test.ts`
+was touched in the same commit but its S2.2 `NAMED` array and S2.3 `VERIFIED_SUBDOMAINS` list were not,
+leaving three assertions red and blocking CI on PR #38. Separately, `agentkit.subzerodev.com` does not
+currently resolve (`getaddrinfo ENOTFOUND`, checked directly 2026-08-07), which S2.3's own wording
+("every project with a live subdomain") already contradicts, independent of the naming question.
+Chosen, on the owner's ruling: update only `inventory.test.ts` to match the current code — `NAMED` now
+reads `AgentKit`, `VERIFIED_SUBDOMAINS` gains `agentkit.subzerodev.com` and the expected count moves to
+thirteen. `Idea.md`, `30-slices.md`, and the `agentkit.subzerodev.com` DNS state are left exactly as they
+are; this is a recorded, deliberate deferral, not an oversight.
+Rejected: **Reverting `Automation`** — restores agreement with `Idea.md`/`30-slices.md` with no doc
+edits, but was not what the owner chose. **Recording `AgentKit` as the deliberate rebrand** — would have
+required also editing `Idea.md`'s ecosystem list and `30-slices.md`'s S2.2/S2.3 wording, and setting
+`AgentKit`'s `home.kind` to `"none"` until its subdomain actually resolves; not chosen either.
+Open, not filed as an issue because it is a decision already made, not a todo: `Idea.md` and
+`30-slices.md` still say `Automation`/twelve while the inventory and its test now say `AgentKit`/thirteen,
+and `agentkit.subzerodev.com` is in the inventory as an `own` home that does not resolve.
+Reversibility: cheap — the test-file edit is one array element and one integer; whichever of the two
+rejected alternatives is picked up later touches the same handful of files.
+
+---
+
+### 2026-08-07 — The manifesto supersedes the Idea.md draft
+Context: the manifesto prose in `apex.ts` (`manifestoParagraphs`) reads differently from the "Effortless
+Action" draft at `Idea.md` lines 552-573, which `tests/build/emitted-document.test.ts`'s
+`manifestoSentences` fixture and the code's own comment still cited. Found by running the `build` CI
+job's assertions locally (`npm run build` + `vitest run --config vitest.build.config.ts`): the emitted
+document failed `assertContentPresent` with ten `ManifestoAbsent` errors, because the fixture had gone
+stale against the working tree with no record of when or why.
+Chosen, on the owner's ruling: the new manifesto ("SubZeroDev was always meant to be a business... The
+absence of a plan is the plan.") is the final copy and supersedes the `Idea.md` transcript outright —
+it is owner-supplied prose, not a transcription of one of the three drafts `Idea.md` lines 540-604
+records, so no line citation is made for it. The stale `Idea.md lines 556-579` comment in `apex.ts` is
+replaced with a pointer to this entry instead. `tests/build/emitted-document.test.ts`'s
+`manifestoSentences` fixture is updated to match.
+Recorded because the drift had no entry to begin with: whichever session changed the paragraphs did so
+without writing one, which is what let a build-breaking change sit uncommitted and undetected until
+`/verify` actually ran the `build` job's assertions rather than only `npm test`.
+Rejected: **Reverting to the `Idea.md` first draft** — matches the transcript, the prior commit and the
+stale fixture with no further edits needed; this was this session's own recollection of the owner's
+earlier choice and was raised as the recommended option, but the owner overrode it in favour of the new
+text when asked directly.
+Reversibility: cheap — one array literal, one test fixture, one comment.
+
+---
+
+### 2026-08-07 — `10-design.md`'s navigation-chrome clause narrows; a link row on the one document is in scope
+Context: the owner asked for a header and footer carrying links — in-page anchors on the left, outbound
+destinations on the right. `10-design.md` § *Alternatives considered* → *One document, rather than
+routes per section* closed with "It would also add navigation chrome that the visual identity rules
+out", which is a design statement that the requested feature is forbidden. `AGENTS.md` requires naming
+which side is the defect rather than reconciling, so the work stopped there before any edit.
+Chosen, on the owner's ruling: **the design clause is the defect and it narrows.** It now rejects the
+chrome a *multi-route* site requires — a persistent bar carrying route state, a current-page
+affordance, a path back — and says explicitly that a single row of links on the one document is in
+scope. The evidence for the clause being an over-claim, each checked against the tree rather than
+recalled: the visual identity ruling it appeals to (2026-08-06, "`U2` answered") enumerates its
+constraints and **names no rule about navigation**; `00-brief.md` states the opposite obligation, the
+apex "routes to them" and a visitor with "no route to the work" being the stated problem; and
+`10-design.md`'s own *Data model* already calls a project `id` "the anchor fragment", which anticipates
+the mechanism. The clause was a supporting sentence inside a rejected alternative about *routes*, and
+nothing downstream cites it.
+Recorded because it bounds what was ruled: the multi-route rejection itself is **untouched**. `A4` still
+declares exactly two routes and the apex is still one document. What changed is a claim about the
+visual identity that the visual identity never made.
+Rejected: **Keeping the clause and dropping the feature** — the reading that makes the document true as
+written, and defensible on the grounds that the ecosystem section already links every project, so the
+routing obligation is arguably met; declined by the owner. **Keeping the clause and shipping only the
+outbound half** — the in-page anchors are the part that reads as chrome, and the brief's routing
+language covers outbound links squarely; declined, and it would have left the clause asserting a
+visual-identity rule that still does not exist. **Editing nothing and implementing anyway** — the
+silent reconciliation `AGENTS.md` forbids, and it would leave the next `/redteam` session reading a
+design that contradicts the shipped page.
+Reversibility: cheap — one clause in one document, and no code depends on the wording.
+
+---
+
+### 2026-08-07 — `PrimitiveName` gains an eighth member, `bar`, for edge-justified layout
+Context: the header and footer above need a group of links at each end of the width. `row`, added
+earlier the same day, is `.row > * { flex: 1 1 0 }` — equal columns — so its second child begins at the
+midpoint and leaves roughly 300px dead at the right edge of the 1120px `page`. None of the seven
+expresses edge-justified placement, which is the same gap the `row` entry below records for
+side-by-side placement against the original six. The `row` amendment closed the set at seven and named
+an eighth a further contract amendment, so this is that amendment, one day later.
+Chosen, on the owner's ruling: `PrimitiveName` closes at **eight**. `bar` is a flex container laying
+its direct children left-to-right with `justify-content: space-between`, leaving them at their content
+width, wrapping to a single column at the same `720px` breakpoint `page` and `row` already use. It
+carries one spacing rule — a gap that is a floor in the unwrapped state — and no colour rule and no
+type rule.
+Recorded because it is the distinction that stops a ninth being argued for later: `bar` and `row` are
+not variants of one primitive. `row` divides a width and gives each child an equal share; `bar` leaves
+children at content width and puts the free space between them. Neither expresses the other — `row`
+cannot right-align a child without abandoning the equal share that is its purpose. Recorded with it:
+`bar` needs **no** rule reaching a child it does not name, since content sizing is the flex default,
+which leaves `row` the only primitive whose rules do.
+Rejected: **A single inline line of all six links** with the `·` separator idiom `renderProjectEntry`
+already uses — needs no amendment at all, keeps the set at seven, and is arguably the most
+typography-first answer available; declined by the owner because it is not the left/right split asked
+for. **Using `row` as-is and accepting 50/50 columns** — also no amendment; rejected because the right
+group would float at the midpoint with a third of the width dead beside it, which reads as a layout
+mistake rather than a restraint. **Adding `justify-content: space-between` to `row`** — no new
+primitive; rejected because it is inert while `.row > *` is `flex: 1 1 0`, and changing that child rule
+would break the manifesto/ecosystem layout `row` exists for. **Naming it `nav`** — it is a layout
+primitive and takes its name from structure, not from the one element that first used it, per
+`agent.md`'s "name things after structure, not flavour".
+Reversibility: expensive — `types.ts`, `primitives.ts`, `apex.ts`, `primitives.test.ts` and
+`stylesheet.test.ts` are all written against it, and it reopens a set closed the previous day.
+
+---
+
+### 2026-08-07 — `sourceUrl` enters Content as a constant, and is knowingly outside `V4`
+Context: the right-hand nav group carries Blog, Projects and Portfolio. Blog and Portfolio already
+exist as inventory records with resolvable homes, so both derive through `resolvedHomes` and no URL is
+written twice. **Projects had no representation anywhere** — no Content export addresses the account
+the repositories live in, and Composition may not invent data.
+Chosen, on the owner's ruling: one Content constant, `sourceUrl: AbsoluteUrl`, valued
+`https://github.com/The-Running-Dev?tab=repositories`. The org was confirmed against the remote rather
+than assumed — `origin` is `github.com/The-Running-Dev/SubZeroDev.com`, and there is no `SubZeroDev`
+organisation — and the URL was verified to answer `200` directly, with no redirect, on 2026-08-07.
+Recorded plainly because it is a real cost the contract now states: **this is the one outbound link on
+the page that no gate checks.** `checkLinks` runs over `resolvedHomes(inventory)` and `sourceUrl`
+produces no `ResolvedHome`. It sits outside `V4` rather than violating it — `00-brief.md` requires every
+outbound **project** link to resolve, and a code-forge account page is not one. `10-design.md`'s open
+question 4 ("which repositories are public?") does not block it: a profile page is public regardless of
+any individual repository's visibility.
+Recorded with it, as the fragility a future session will otherwise rediscover: Blog and Portfolio are
+found by the `ProjectId` strings `publishing` and `portfolio` written in `apex.ts`. Renaming either
+record makes its nav link vanish silently, because Composition is total and cannot fail. That is
+covered by an assertion in `tests/composition/` rather than by a type, and the test is what goes red.
+Rejected: **Widening `checkLinks` to accept a bare URL** so CI checks it uniformly — it closes the gap,
+and it was the middle option; declined by the owner because it is a Verification signature change and
+`LinkCheckResult.target` widens with it, which three of S3's acceptance criteria turn on. **A full
+`SiteLink` type with project-reference resolution** — the rigorous answer: a nav entry either names a
+`ProjectId` resolved through `resolvedHomes` or carries its own URL, so no URL is written twice and CI
+gets one list to check; declined as a slice rather than an amendment, needing a new type, a new
+derivation, new `ContentError` codes and a new `C` invariant to serve exactly one link. **Adding GitHub
+to the inventory as a `Project`** — never put to the owner: it would place a row in the ecosystem list
+for something that is not a project, and force a `stage`, a `line` and a `question` onto it.
+Reversibility: cheap — one constant, one export line and one contract paragraph.
+
+---
+
+### 2026-08-07 — `PrimitiveName` gains a seventh member, `row`, for side-by-side layout
+Context: the owner asked for the apex layout to put the manifesto and ecosystem sections side by side.
+All six existing primitives (`page`, `stack`, `entry`, `meta`, `rule`, `link`) are full-width vertical
+layouts; none expresses side-by-side placement, and the 2026-08-06 `U2` ruling closed `PrimitiveName`
+at six, naming an addition a contract amendment rather than a class someone adds to markup. The
+mechanical work was done first and the amendment was written as a **draft** at `sonnet`/medium, which
+routed it here; this entry supersedes that draft in place — it was never committed, so nothing in the
+log's history is rewritten.
+Chosen, on the owner's ruling at `/contract`: `PrimitiveName` closes at **seven**. `row` is a flex
+container laying its direct children left-to-right, each an equal share of the available width
+(`flex: 1 1 0; min-width: 0`), wrapping to a single column at the same `720px` breakpoint `.page`
+already uses. It carries exactly **one** spacing rule — the gap between columns — and no colour rule,
+no type rule and no spacing inside a column.
+Corrected with it: the draft claimed `row` "carries no colour, type or spacing rule of its own", while
+the implementation declares `gap: clamp(1.1rem, 2.4vw, var(--space-2))`. The **draft was the wrong
+side** — a flex row with no gap butts its columns together, and `page`, `stack` and `entry` each
+declare their own gap. `20-contract.md` now names the gap as the single exception.
+Recorded because it is new to the set: `row` is the only primitive whose rules reach elements it does
+not name, through `.row > *`. That is what makes the equal share a property of the row rather than of
+its contents — a child needs no cooperating class — and it is why `Primitive.rules` had to be restated
+(see the entry below).
+Rejected: **CSS Grid** (`repeat(auto-fit, minmax(…, 1fr))`) — genuinely wraps without a media query,
+which would be one fewer `@media` block; rejected because every other primitive is flex, the `720px`
+breakpoint is already `page`'s, and `auto-fit` stops giving equal columns between the wrap point and
+full width, which is the one property the row exists to provide. **A modifier class on `stack`** —
+smaller surface; rejected because `PrimitiveName` is the only class vocabulary Composition may
+reference, and a modifier would be a second, informal one beside it. **Naming it `columns`** — `row`
+names the flex-direction directly and matches how the ask was phrased. **Rejecting it outright and
+keeping the set at six** — the side-by-side layout would not ship.
+Reversibility: expensive now. `types.ts`, `primitives.ts`, `apex.ts`, `stylesheet.test.ts` and
+`primitives.test.ts` are all written against it, and `30-slices.md` § `S4.3`/`S4.7`/`S4.8` still say
+"the six" and are drift `/slices` owns.
+
+---
+
+### 2026-08-07 — `--link` moves to `#6FD3FF`, and the contract's `P2` figure was stale
+Context: `palette.ts` and `20-contract.md`'s token table both carried `--link: #6FD3FF`, uncommitted
+and with **no log entry**, hours after the 2026-08-07 ruling above reverted a palette swap and recorded
+`#5B7CFF` as retained. Changing it again the same day with nothing written down relitigates a
+signed-off decision, which is the failure `AGENTS.md` § *Budget discipline* names. Found by `/contract`
+re-deriving `P2` against the tree.
+Chosen, on the owner's ruling: `#6FD3FF` stands, and this entry is the record it never got. Contrast
+recomputed rather than remembered — `--link`/`--bg` improves from **5.18:1 to 11.17:1** against
+`P2`(a)'s 4.5:1 threshold, and `--link`/`--fg` moves from **3.22:1 to 1.50:1**, which strengthens
+`P2`(b)'s hue-independence argument rather than weakening it: the link is now even less separable from
+body text by luminance alone, so the `text-decoration: underline` the primitive declares is doing more
+work, not less.
+Corrected with it: `P2` stated `--link` against `--fg` as **3.22:1**, computed for `#5B7CFF` and false
+of the tree since the swap. It now reads 1.50:1 and names the 11.17:1 margin against `--bg`, so the
+row cannot be read as claiming (b) follows from (a).
+Recorded because a future reader will hit it: the 2026-08-07 palette entry above rejects WCAG AAA on
+the evidence that "`--fg-muted` (6.62:1) and `--link` (5.19:1) both still miss 7:1". Against `#6FD3FF`
+only `--fg-muted` misses; `--link` clears AAA at 11.17:1. That entry is not edited — the log is
+append-only — and the AAA rejection still stands on `--fg-muted` alone.
+Rejected: **Reverting to `#5B7CFF`** — restores the state the earlier ruling signed off and makes
+`P2`'s original figure true again with no new entry; declined by the owner, and it would have cost more
+than half the contrast margin against `--bg`. **Keeping `#6FD3FF` and writing no entry** — cheapest,
+and it leaves a token that changed twice in one day with one ruling recorded against it, so the next
+session re-derives the argument from scratch.
+Reversibility: cheap — one hex literal, one table cell, one invariant figure.
+
+---
+
+### 2026-08-07 — `X5` covers attribute position, and `Primitive.rules` is restated by its anchor
+Context: `/contract`. Two invariants were narrower than both the design and the committed code, one of
+them since before this session's work.
+Chosen: **`X5` widens.** It read "`name`, `line`, a present `question` … is HTML-escaped **in text
+position**". `apex.ts` interpolates `id`, `stage` and `escapedFrom` as well, and now writes a
+`ResolvedHome.url` into an `href` — an attribute, which the invariant did not reach at all. The
+**contract was the defect**: `escapeHtml` already escapes `"` and `'`, so the code was correct and
+unasserted. `X5` is now over every interpolated Content value, in attribute position as well as text,
+and states why the halves are not redundant — `"` and `'` are inert in text and are exactly what closes
+an attribute early. The field enumeration is dropped rather than extended, because it is what went
+stale.
+Chosen: **`Primitive.rules` is restated by its anchor.** It permitted "a pseudo-class, a pseudo-element
+or a descendant combinator", while `.page > .stack`, `.entry + .entry` and
+`.page section > p, .page article > p` have been committed since the editorial pass and `.row > *` adds
+a universal selector. The **contract was the defect, and predates this session.** The clause now
+requires only that every selector *begins with* the primitive's class selector, each selector in a list
+anchored independently, because the anchor alone establishes the property the clause exists for — no
+rule matching an element the class is absent from. Verified by inspection: all seven primitives satisfy
+it.
+Rejected: **Extending each enumeration** — `X5` gaining `id`, `stage`, `escapedFrom` and `url`;
+`Primitive.rules` gaining child, sibling and universal selectors. Rejected because both lists have now
+gone stale once by the ordinary act of writing correct code against them, and a list that must be
+revisited on every composition change is a drift generator. Stating the rule by its reason is the same
+move `R4` made when "adds no header of its own" proved unsatisfiable. **Leaving both and filing them
+for `/track`** — they are contract text, and `/contract` is the command that owns it.
+Reversibility: cheap — two table rows.
+
+---
+
+### 2026-08-07 — The `P3` brief conflict is numbered `U10`
+Context: the 2026-08-07 `P3` entry narrowed the invariant to motion and recorded that this puts the
+contract in conflict with `00-brief.md` § *Definition of done*, explicitly leaving "whether it earns
+its own `Unresolved` number" to the owner. `## Unresolved` is `20-contract.md`'s section, so the
+numbering is `/contract`'s to apply once ruled.
+Chosen, on the owner's ruling: add `U10`, in `U5`'s shape — the brief clause, the contract clause, the
+adjudication, and the remaining action named as an owner edit to `00-brief.md`. The reasoning for the
+number is that a live brief conflict recorded only in an append-only log is one nobody re-reads;
+`## Unresolved` is the list that gets checked. `U10` blocks nothing, and `U9` still owns the separate
+question of what would verify `P3`.
+Rejected: **`U10` plus a `U11` for the inventory-versus-brief conflict** — `00-brief.md` § *Environment*
+records "Verified 2026-08-05 … twelve project subdomains" while the inventory now carries thirteen own
+homes, with three failing assertions in `tests/content/inventory.test.ts` as the evidence; declined,
+and it is a content-versus-brief question rather than an interface gap, so it does not belong in this
+contract's `Unresolved`. It is reported and left for the owner. **No number at all** — the conflict is
+already in the log and in `P3`'s own row, so nothing would be lost but the checklist position.
+Reversibility: cheap — one `Unresolved` entry, and numbers are never reused.
+
+---
+
+### 2026-08-07 — The GameEngine colour palette is not adopted; the editorial-pass palette stands
+Context: `/reconcile`. An uncommitted change swapped all five palette tokens a second time — from the
+2026-08-06 editorial-pass values to `SubZeroDev.GameEngine`'s own landing tokens, read out of
+`site/src/site.css` (`--landing-bg` #090a0d, `--landing-text` #f4f5f7, `--landing-muted` #a2a9b4,
+`--landing-accent` #82d8ff), with `--rule` #242528 as the opaque flattening of that page's
+`rgba(255, 255, 255, 0.11)` decorative border against the new `--bg`. The transcription was verified
+correct against the sibling file and the flattening is exact (36.06 / 36.95 / 39.62 → #242528).
+Recomputed contrast improved on every pair: `--fg`/`--bg` 18.15:1, `--fg-muted`/`--bg` 8.36:1,
+`--link`/`--bg` 12.46:1, `--rule`/`--bg` 1.29:1 (exempt), `--link`/`--fg` 1.46:1. `20-contract.md`'s
+token table was **not** updated with it, and the suite stayed green at 275 tests — see the
+`palette.test.ts` entry below for why nothing caught that.
+Chosen, on the owner's ruling: the code reverts. `palette.ts` and `tests/presentation/palette.test.ts`
+return to the editorial-pass values — #111113 / #F3F1EC / #9A989F / #2B2B31 / #5B7CFF — which the
+contract's token table already records, so no design document moves. The font stack does **not** revert
+with it; that is the entry below, and the sibling-site alignment is therefore deliberately partial.
+Recorded with it, because it is the evidence anyone reopening this would need: against the rejected
+palette the whole set clears **WCAG AAA**, which would have falsified the 2026-08-06 `P2` entry's
+rejection of AAA ("`--fg-muted` (5.71:1) and `--link` (6.03:1) both miss"). Against the retained
+palette that rejection stands unchanged — 6.62:1 and 5.19:1 both still miss 7:1.
+Recorded with it, because it sent this pass looking in the wrong places: the 2026-08-06 entry's
+`Divergence:` note says `10-design.md`'s *visual identity* / *Copy* sections and `30-slices.md`'s
+`S4`/`S5` acceptance text "may still describe the U2 values verbatim (hex codes, the 4rem–8.5rem `h1`
+range)". Neither document contains a six-digit hex or that range. `S4.1` *references* the contract's
+table rather than copying it, so single ownership held and there was nothing there to reconcile. The
+note is left standing, this log being append-only. That entry also cites `site/src/landing.css` as the
+palette's source; the colour tokens live in `site/src/site.css`, and `landing.css` carries the scale
+and spacing it was in fact matched against.
+Rejected: Moving the contract to the new values — the recommended resolution, on the grounds that the
+change was owner-directed, the transcription verified and every contrast margin better; declined by
+the owner. Keeping the swap and leaving the contract stale — the state the working tree was in, and
+the one this command exists to end.
+Reversibility: cheap — five hex literals in one file, and the contract never moved
 
 ### 2026-08-07 — `--font-sans` leads with Inter, and the contract stops calling the stack a system stack
 Context: `/reconcile`. The same uncommitted change also moved `--font-sans` from
