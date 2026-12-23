@@ -13,4 +13,4 @@ State: R2 bucket `subzerodev-tofu-state`, key `apps/subzerodev-web.tfstate`, enc
 
 ## Deploys
 
-A push to `main` builds the image and the `deploy` job in `.github/workflows/ci.yml` starts the Infra deploy workflow with the digest. That workflow pins the digest in the stack and polls `https://www.subzerodev.com/__health.json` until `revision` equals the commit. `DEPLOY_ENABLED` (set by this root) switches the job on.
+A push to `main` builds the image. The `deploy` job in `.github/workflows/ci.yml` installs the Contact Worker and verifies the revision at both Contact endpoints before starting the Infra deploy workflow with the image digest. Infra pins the digest in the stack and polls `https://www.subzerodev.com/__health.json` until `revision` equals the commit. `DEPLOY_ENABLED` (set by this root) switches the job on. Configure the Contact credentials in the site's `production` environment using the [Worker setup](../worker/README.md).

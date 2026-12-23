@@ -10,6 +10,10 @@ if (!process.env.GITHUB_SHA) {
 process.env.NODE_ENV = "production";
 
 const preview = process.argv.includes("--preview");
+const localContact = preview && process.argv.includes("--contact-preview");
+const contact = localContact ? { mode: "local" } : preview
+  ? { mode: "demo" }
+  : { mode: "cloudflare", origins: ["https://subzerodev.com", "https://www.subzerodev.com"] };
 const site = await realpath(fileURLToPath(new URL("../site", import.meta.url)));
 await mkdir(join(site, "generated"), { recursive: true });
 const generated = await realpath(join(site, "generated"));
@@ -22,7 +26,7 @@ const vite = await createServer({
 });
 try {
   const { buildApp } = await vite.ssrLoadModule("/src/app/build.tsx");
-  await buildApp(staging, process.env.GITHUB_SHA);
+  await buildApp(staging, process.env.GITHUB_SHA, contact);
   if (preview) {
     const output = join(generated, "app-preview");
     await cp(staging, output, { recursive: true });

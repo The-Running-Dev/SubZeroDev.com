@@ -30,7 +30,7 @@ import { contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
 import { App } from "./app";
 import { routes } from "./routes";
-import type { SiteData, SitePage } from "./site-data";
+import type { ContactConfig, SiteData, SitePage } from "./site-data";
 
 async function loadJson(path: string): Promise<unknown> {
   return JSON.parse(await readFile(path, "utf8"));
@@ -58,7 +58,7 @@ function renderDocument(page: SitePage, canonical: string, css: string, body: st
     `<style>${css}</style></head><body>${body}${runtime}</body></html>`;
 }
 
-export async function buildApp(output: string, rawCommit: string) {
+export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }) {
   const commit = parseCommitId(rawCommit);
   if (!commit) throw new Error("GITHUB_SHA must be a forty-character lowercase commit id.");
   const pin = parsePitchDeckPin(await loadJson("site/pitch-deck.pin.json"));
@@ -83,6 +83,7 @@ export async function buildApp(output: string, rawCommit: string) {
     masthead: { brand: masthead.brand, meta: masthead.meta!, slogan: masthead.slogan!, ecosystem: masthead.ecosystem!, labels: masthead.labels! },
     footerQuote: apexFooterQuote,
     projectsUrl: sourceUrl,
+    contact,
     pages: {
       "effortless-action": { title: "SubZeroDev | Effortless Action", description: "An engineering consultancy and product studio.", html: sections["effortless-action"] },
       "echo-system": { title: "SubZeroDev | The Echo System", description: "Explore the games, desktop apps, developer tools, and infrastructure in the SubZeroDev ecosystem.", html: sections["echo-system"] },

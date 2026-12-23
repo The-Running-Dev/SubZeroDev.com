@@ -1,3 +1,5 @@
+import { contactErrorColors } from "./palette";
+
 export const contactStyles = `
 .page:has([data-contact-page]) {
   box-sizing: border-box;
@@ -21,6 +23,7 @@ export const contactStyles = `
 
 [data-contact-form] {
   --contact-gap: 0.55rem;
+  --contact-error: ${contactErrorColors.dark};
   box-sizing: border-box;
   display: grid;
   min-width: 0;
@@ -30,6 +33,25 @@ export const contactStyles = `
   border: 1px solid var(--rule);
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--fg) 3%, var(--bg));
+}
+
+:root[data-theme="light"] [data-contact-form] {
+  --contact-error: ${contactErrorColors.light};
+}
+
+[data-contact-error] {
+  display: block;
+  color: var(--contact-error);
+  font-size: var(--step--1);
+  line-height: 1.35;
+  min-block-size: 1lh;
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 480px) {
+  [data-contact-error="url"] {
+    min-block-size: 2lh;
+  }
 }
 
 [data-contact-form] fieldset {
@@ -97,6 +119,12 @@ export const contactStyles = `
   resize: vertical;
 }
 
+[data-contact-form] input[aria-invalid="true"],
+[data-contact-form] textarea[aria-invalid="true"],
+[data-contact-form] fieldset[aria-invalid="true"] [data-contact-options] label {
+  border-color: var(--contact-error);
+}
+
 [data-contact-form] input:focus-visible,
 [data-contact-form] textarea:focus-visible,
 [data-contact-form] button:focus-visible {
@@ -131,6 +159,12 @@ export const contactStyles = `
   cursor: pointer;
 }
 
+[data-contact-form] :is(input, textarea, button):disabled,
+[data-contact-options] label:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 #contact-status {
   color: var(--link);
   font-size: var(--step--1);
@@ -138,6 +172,18 @@ export const contactStyles = `
 
 #contact-status:empty {
   margin-top: calc(-1 * var(--contact-gap));
+}
+
+[data-contact-preview-email] {
+  max-width: 52rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+[data-contact-preview-email] pre {
+  white-space: pre-wrap;
 }
 
 @media (min-width: 860px) {

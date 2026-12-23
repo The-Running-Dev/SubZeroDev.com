@@ -7,11 +7,14 @@ export type SitePage = {
   readonly html: string;
 };
 
+export type ContactConfig = { mode: "demo" | "local" } | { mode: "cloudflare"; origins: string[] };
+
 export type SiteData = {
   readonly origin: string;
   readonly masthead: MastheadContent;
   readonly footerQuote: string;
   readonly projectsUrl: string;
+  readonly contact: ContactConfig;
   readonly pages: Readonly<Record<PageId, SitePage>>;
 };
 

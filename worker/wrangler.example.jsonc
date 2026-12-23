@@ -1,0 +1,27 @@
+{
+  "name": "subzerodev-contact",
+  "main": "contact.mjs",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "https://subzerodev.com/api/contact*", "zone_name": "subzerodev.com" },
+    { "pattern": "https://www.subzerodev.com/api/contact*", "zone_name": "subzerodev.com" }
+  ],
+  "vars": {
+    "CONTACT_ORIGINS": ["https://subzerodev.com", "https://www.subzerodev.com"],
+    "TURNSTILE_SITE_KEY": "replace-with-public-site-key",
+    "CONTACT_FROM": "contact@notify.subzerodev.com",
+    "CONTACT_TO": "replace-with-verified-inbox@example.invalid"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "replace-with-verified-inbox@example.invalid",
+      "allowed_sender_addresses": ["contact@notify.subzerodev.com"]
+    }
+  ],
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "18201", "simple": { "limit": 5, "period": 60 } }
+  ]
+}

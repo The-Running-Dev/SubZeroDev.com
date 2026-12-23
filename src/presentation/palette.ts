@@ -25,6 +25,8 @@ export const lightPalette: Palette = {
   link: hex("#006A96"),
 };
 
+export const contactErrorColors = { dark: hex("#FFABA5"), light: hex("#A4262C") };
+
 // Derived from `--bg` rather than chosen separately (U2's ruling): the
 // document's background colour and the browser chrome colour are the same
 // fact, not two.

@@ -7,7 +7,7 @@ import { ContactForm } from "./contact-form";
 import { ReadingControls } from "./reading-controls";
 import { legacyRoute, routes } from "./routes";
 import type { PageId } from "./routes";
-import type { Enhancements, RouteEnhancement, SiteData } from "./site-data";
+import type { ContactConfig, Enhancements, RouteEnhancement, SiteData } from "./site-data";
 
 function normalized(path: string) {
   return path.replace(/\/+$/, "") || "/";
@@ -91,7 +91,7 @@ function Footer({ site }: { site: SiteData }) {
   </>;
 }
 
-function PageBody({ id, html, enhance }: { id: PageId; html: string; enhance: RouteEnhancement | undefined }) {
+function PageBody({ id, html, enhance, contact }: { id: PageId; html: string; enhance: RouteEnhancement | undefined; contact: ContactConfig }) {
   const container = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -113,7 +113,7 @@ function PageBody({ id, html, enhance }: { id: PageId; html: string; enhance: Ro
     container.current?.dispatchEvent(new Event("routefragment"));
   }, [location.hash]);
 
-  if (id === "contact") return <main className="app-content" ref={container}><ContactForm /></main>;
+  if (id === "contact") return <main className="app-content" ref={container}><ContactForm config={contact} /></main>;
   return <main className="app-content" ref={container} dangerouslySetInnerHTML={markup} />;
 }
 
@@ -122,7 +122,7 @@ export function App({ site, enhancements }: { site: SiteData; enhancements?: Enh
     <Routes>
       <Route element={<Shell site={site} />}>
         {routes.map(({ id, path }) => (
-          <Route key={id} path={path} element={<PageBody key={id} id={id} html={site.pages[id].html}
+          <Route key={id} path={path} element={<PageBody key={id} id={id} html={site.pages[id].html} contact={site.contact}
             enhance={id === "investors" ? enhancements?.investors : id === "contact" ? undefined : enhancements?.apex} />} />
         ))}
         <Route path="*" element={<main className="app-content"><h1>This page does not exist.</h1><Link to="/">Back to SubZeroDev</Link></main>} />
