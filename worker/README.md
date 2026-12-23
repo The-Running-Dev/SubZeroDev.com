@@ -25,7 +25,9 @@ Fill in the Cloudflare account ID and **public** Turnstile site key in `deploy/c
 ./deploy/Set-ContactSettings.ps1
 ```
 
-The script calls SubZeroDev.Automation's `Sync-RepositorySecrets.ps1` for the secrets and `gh variable set` for the two JSON values. Both go to the GitHub `production` environment. It expects SubZeroDev.Automation in a sibling checkout. Pass `-AutomationPath` if yours is elsewhere. The Bitwarden token is read by Automation or entered at its masked prompt.
+The script calls SubZeroDev.Automation's `Sync-RepositorySecrets.ps1` for both the Bitwarden secrets and the local JSON variables. Both go to the GitHub `production` environment. Use a SubZeroDev.Automation checkout that includes PR #54. It defaults to a sibling checkout; pass `-AutomationPath` if yours is elsewhere.
+
+To import credentials already set as local environment variables, add `-ImportSecretsFromEnvironment`. To import from a private file, pass `-LocalSecretsPath <path>` with a flat JSON object keyed by the names above. Both options write to Bitwarden and verify the stored values before updating GitHub. They require a Bitwarden machine-account token with write access to the project. Automation uses `BWS_ACCESS_TOKEN` or prompts for it locally.
 
 Cloudflare Email Sending uses the existing sender and verified inbox. All three categories go to that inbox, with the selected category in the subject.
 

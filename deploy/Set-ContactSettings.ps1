@@ -2,7 +2,9 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [string]$ConfigPath = (Join-Path $PSScriptRoot 'contact.variables.local.json'),
-    [string]$AutomationPath = (Join-Path $PSScriptRoot '..' '..' 'SubZeroDev.Automation')
+    [string]$AutomationPath = (Join-Path $PSScriptRoot '..' '..' 'SubZeroDev.Automation'),
+    [switch]$ImportSecretsFromEnvironment,
+    [string]$LocalSecretsPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -17,6 +19,9 @@ if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
 if (-not (Test-Path -LiteralPath $syncScript -PathType Leaf)) {
     throw 'Pass -AutomationPath with the path to your SubZeroDev.Automation checkout.'
 }
+if (-not (Get-Command -Name $syncScript).Parameters.ContainsKey('LocalSecretsPath')) {
+    throw 'Update SubZeroDev.Automation to a revision that includes PR #54.'
+}
 
 $config = Get-Content -Raw -LiteralPath $ConfigPath | ConvertFrom-Json -AsHashtable
 if ($config -isnot [System.Collections.IDictionary]) {
@@ -30,17 +35,18 @@ foreach ($name in $config.Keys) {
     if ($name -cnotin $patterns.Keys) { throw "Unknown Contact variable in JSON: $name." }
 }
 foreach ($name in $patterns.Keys) {
-    if ($config[$name] -isnot [string] -or $config[$name].Trim() -notmatch $patterns[$name]) {
+    if ($config[$name] -isnot [string] -or $config[$name] -notmatch $patterns[$name]) {
         throw "Set $name to a valid value in $ConfigPath."
     }
 }
 
-& $syncScript -Repository $repository -ManifestPath $manifest -WhatIf:$WhatIfPreference
-
-foreach ($name in $patterns.Keys) {
-    if ($PSCmdlet.ShouldProcess("$repository ($environment environment)", "Set variable $name")) {
-        $config[$name].Trim() | gh variable set $name -R $repository -e $environment | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "Could not set $name on the $environment environment." }
-        Write-Host "Set $name on the $environment environment."
-    }
+$sync = @{
+    Repository = $repository
+    ManifestPath = $manifest
+    VariablesPath = $ConfigPath
+    VariablesEnvironment = $environment
+    ImportSecretsFromEnvironment = $ImportSecretsFromEnvironment
+    WhatIf = $WhatIfPreference
 }
+if ($LocalSecretsPath) { $sync.LocalSecretsPath = $LocalSecretsPath }
+& $syncScript @sync
