@@ -1,25 +1,31 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [Parameter(Mandatory)]
-    [ValidateNotNullOrEmpty()]
-    [string]$SiteKey,
-
-    [string]$Inbox
+    [string]$SiteKey = $env:CONTACT_TURNSTILE_SITE_KEY,
+    [string]$Inbox = $env:CONTACT_INBOX,
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string]$Revision,
+    [switch]$NonInteractive
 )
 
 $ErrorActionPreference = 'Stop'
 $generated = Join-Path $PSScriptRoot '../site/generated/contact-cloudflare'
-if (-not $Inbox) {
+if (-not $Inbox -and -not $NonInteractive) {
     $previous = Join-Path $generated 'wrangler.jsonc'
     if (Test-Path -LiteralPath $previous) {
         $Inbox = (Get-Content -Raw -LiteralPath $previous | ConvertFrom-Json).vars.CONTACT_TO
     }
 }
 if ($Inbox -notmatch '^[^\s@]+@[^\s@]+\.[^\s@]+$' -or $Inbox.EndsWith('.invalid')) {
-    throw 'Pass the verified inbox address with -Inbox.'
+    throw 'Set CONTACT_INBOX or pass the verified address with -Inbox.'
 }
 if ($SiteKey -notmatch '^[A-Za-z0-9_-]+$') {
-    throw 'Enter the public site key for the production Turnstile widget.'
+    throw 'Set CONTACT_TURNSTILE_SITE_KEY or pass -SiteKey for the production widget.'
+}
+if ($NonInteractive) {
+    foreach ($name in 'CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'CONTACT_TURNSTILE_SECRET_KEY') {
+        if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "$name is required for CI deployment." }
+    }
+    if (-not $Revision) { throw 'Pass the release commit as -Revision for CI deployment.' }
 }
 if (-not $PSCmdlet.ShouldProcess('subzerodev-contact on subzerodev.com and www', 'Deploy Cloudflare Worker')) {
     return
@@ -29,9 +35,11 @@ $config = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'wrangler.examp
 $config.main = Join-Path $PSScriptRoot 'contact.mjs'
 $config.vars.CONTACT_TO = $Inbox
 $config.vars.TURNSTILE_SITE_KEY = $SiteKey
+if ($Revision) { $config.vars | Add-Member -NotePropertyName CONTACT_REVISION -NotePropertyValue $Revision }
 $config.send_email[0].destination_address = $Inbox
 
-$secret = Read-Host 'Turnstile secret key' -MaskInput
+$secret = $env:CONTACT_TURNSTILE_SECRET_KEY
+if (-not $secret -and -not $NonInteractive) { $secret = Read-Host 'Turnstile secret key' -MaskInput }
 if ([string]::IsNullOrWhiteSpace($secret)) { throw 'Enter the production Turnstile secret key.' }
 $workingDirectory = [IO.Directory]::CreateTempSubdirectory('subzerodev-contact-').FullName
 $secretsFile = Join-Path $workingDirectory 'secrets.json'
@@ -41,7 +49,7 @@ try {
     $secret = $null
     $config | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $wranglerConfig -Encoding utf8
 
-    npx --yes wrangler@4 deploy --config $wranglerConfig --secrets-file $secretsFile
+    npx --yes wrangler@4.176.2 deploy --config $wranglerConfig --secrets-file $secretsFile
     if ($LASTEXITCODE -ne 0) { throw "Wrangler deploy failed (exit code $LASTEXITCODE)." }
 } finally {
     foreach ($path in @($secretsFile, $wranglerConfig)) {
@@ -51,9 +59,16 @@ try {
 }
 
 foreach ($origin in $config.vars.CONTACT_ORIGINS) {
-    $health = Invoke-RestMethod -Uri "$origin/api/contact" -TimeoutSec 15
-    if ($health.code -ne 'ready' -or $health.siteKey -cne $SiteKey) {
-        throw "The contact endpoint is not ready at $origin."
+    $ready = $false
+    for ($attempt = 1; $attempt -le 6; $attempt++) {
+        try {
+            $health = Invoke-RestMethod -Uri "$origin/api/contact" -TimeoutSec 10 -MaximumRedirection 0
+            $ready = $health.code -eq 'ready' -and $health.siteKey -ceq $SiteKey -and
+                (-not $Revision -or $health.revision -ceq $Revision)
+        } catch { $ready = $false }
+        if ($ready) { break }
+        if ($attempt -lt 6) { Start-Sleep -Seconds 5 }
     }
+    if (-not $ready) { throw "The contact endpoint did not report readiness for this release at $origin." }
     Write-Host "Contact endpoint ready at $origin/api/contact"
 }

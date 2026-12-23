@@ -1,10 +1,23 @@
 # Contact Worker
 
-The site posts to `/api/contact` on its own origin. Deploy the Worker before merging the site update. The Worker routes only the Contact API on the apex and `www`. GitHub Actions still publishes the site.
+The site posts to `/api/contact` on its own origin. The SubZeroDev.com production workflow deploys the Worker before dispatching the site image to SubZeroDev.Infra. It checks that both the apex and `www` report the release commit at `/api/contact`. A failure stops the site release and the Deploy job can be retried.
 
-1. In Cloudflare, create a Managed Turnstile widget for `subzerodev.com` and `www.subzerodev.com`. Copy the site key and secret key.
-2. Authenticate Wrangler in PowerShell with a Cloudflare login or a token for Workers deployment and routes. The Email Sending token used by the local preview has a different scope.
-3. Run `pwsh -File worker/deploy.ps1 -SiteKey <public-site-key> -Inbox <verified-inbox>`. If you already have the local Wrangler config in `site/generated/contact-cloudflare`, the script reads the inbox from it when you omit `-Inbox`. Enter the Turnstile secret at the masked prompt.
-4. Confirm the script reports readiness on both hostnames, then release the React site. Submit a test on the live Contact page and confirm receipt and Reply-To in the verified inbox.
+## Production setup
+
+Create a Managed Turnstile widget in Cloudflare for `subzerodev.com` and `www.subzerodev.com`. In the SubZeroDev.com repository's **Settings → Environments → production**, configure:
+
+| Kind | Name | Value |
+|---|---|---|
+| Variable | `CONTACT_CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+| Variable | `CONTACT_TURNSTILE_SITE_KEY` | Public site key for the widget |
+| Secret | `CONTACT_CLOUDFLARE_API_TOKEN` | Worker deploy token with Workers Scripts Edit on the account and Workers Routes Edit and Zone Read on `subzerodev.com` |
+| Secret | `CONTACT_TURNSTILE_SECRET_KEY` | Secret key for the widget |
+| Secret | `CONTACT_INBOX` | Verified destination address |
 
 Cloudflare Email Sending uses the existing sender and verified inbox. All three categories go to that inbox, with the selected category in the subject.
+
+After the production job succeeds, submit a test on the live Contact page and confirm receipt and Reply-To.
+
+## Manual recovery
+
+Authenticate Wrangler with a Worker deploy token or Cloudflare login. Run `pwsh -File worker/deploy.ps1 -SiteKey <public-site-key> -Inbox <verified-inbox> -Revision <live-commit>` from the revision you intend to deploy. The script prompts for the Turnstile secret if it is absent from the environment. If the private local Wrangler config already exists under `site/generated/contact-cloudflare`, you can omit `-Inbox`.

@@ -27,14 +27,15 @@ function fixture(challenge = { success: true, hostname: "subzerodev.com", action
 }
 
 describe("contact Worker", () => {
-  it("only exposes the public widget key on configured hosts", async () => {
+  it("exposes the public widget key and release revision on configured hosts", async () => {
     const { worker, env } = fixture();
+    const revision = "a".repeat(40);
     for (const host of env.CONTACT_ORIGINS) {
       const request = new Request(`${host}/api/contact`);
-      const reply = await worker.fetch(request, env);
+      const reply = await worker.fetch(request, { ...env, CONTACT_REVISION: revision });
       expect(reply.status).toBe(200);
       expect(reply.headers.get("Cache-Control")).toBe("no-store");
-      expect(await reply.json()).toEqual({ code: "ready", siteKey: "public-site-key" });
+      expect(await reply.json()).toEqual({ code: "ready", siteKey: "public-site-key", revision });
       expect((await worker.fetch(request, { ...env, TURNSTILE_SECRET_KEY: "" })).status).toBe(503);
     }
     expect((await worker.fetch(new Request("https://example.com/api/contact"), env)).status).toBe(404);
@@ -60,7 +61,7 @@ describe("contact Worker", () => {
       from: { email: "contact@notify.subzerodev.com", name: "SubZeroDev Contact" },
       replyTo: valid.email,
       subject: `[${label}] Visitor`,
-      text: `Hello\n\n-\nVisitor � ${valid.email}\nLink: ${valid.url}\nSent via SubZeroDev.com`,
+      text: `Hello\n\n—\nVisitor · ${valid.email}\nLink: ${valid.url}\nSent via SubZeroDev.com`,
       html: expect.stringContaining('href="https://example.com/?project=a&amp;stage=b"'),
     });
   });
@@ -72,7 +73,7 @@ describe("contact Worker", () => {
     expect(reply.status).toBe(202);
     expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       subject: "[Consulting] Avery Morgan & Co.",
-      text: 'Hello <team> & welcome.\n"Second line"\n\n-\nAvery Morgan & Co. � visitor@example.com\nSent via SubZeroDev.com',
+      text: 'Hello <team> & welcome.\n"Second line"\n\n—\nAvery Morgan & Co. · visitor@example.com\nSent via SubZeroDev.com',
       html: expect.stringContaining("Hello &lt;team&gt; &amp; welcome.<br>&quot;Second line&quot;"),
     }));
     expect(send).not.toHaveBeenCalledWith(expect.objectContaining({

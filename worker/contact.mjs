@@ -43,7 +43,10 @@ export function createContactWorker(verify = fetch) {
       if (target.pathname !== "/api/contact" || !env.CONTACT_ORIGINS?.includes(target.origin)) return response(404, "not_found");
       if (request.method === "GET") {
         return env.TURNSTILE_SITE_KEY && ready(env)
-          ? response(200, "ready", { siteKey: env.TURNSTILE_SITE_KEY })
+          ? response(200, "ready", {
+              siteKey: env.TURNSTILE_SITE_KEY,
+              ...(env.CONTACT_REVISION ? { revision: env.CONTACT_REVISION } : {}),
+            })
           : response(503, "unavailable");
       }
       if (request.method !== "POST") {
