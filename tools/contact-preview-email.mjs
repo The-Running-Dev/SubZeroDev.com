@@ -24,7 +24,7 @@ export async function connectPreviewEmail({ token, account, sendFrom, to }, requ
           from: { address: sendFrom, name: email.from.name },
           to: [to],
           reply_to: email.replyTo,
-          subject: `[Contact test] ${email.subject}`,
+          subject: email.subject,
           text: email.text,
           html: email.html,
         }),

@@ -27,7 +27,7 @@ describe("Cloudflare delivery in the local preview", () => {
       from: { address: config.sendFrom, name: "SubZeroDev Contact" },
       to: [config.to],
       reply_to: email.replyTo,
-      subject: `[Contact test] ${email.subject}`,
+      subject: email.subject,
       text: email.text,
       html: email.html,
     });
