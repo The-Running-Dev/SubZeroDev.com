@@ -41,9 +41,14 @@ $config.send_email[0].destination_address = $Inbox
 $secret = $env:CONTACT_TURNSTILE_SECRET_KEY
 if (-not $secret -and -not $NonInteractive) { $secret = Read-Host 'Turnstile secret key' -MaskInput }
 if ([string]::IsNullOrWhiteSpace($secret)) { throw 'Enter the production Turnstile secret key.' }
-$workingDirectory = [IO.Directory]::CreateTempSubdirectory('subzerodev-contact-').FullName
-$secretsFile = Join-Path $workingDirectory 'secrets.json'
-$wranglerConfig = Join-Path $workingDirectory 'wrangler.json'
+$tempRoot = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath([IO.Path]::GetTempPath()))
+$workingDirectory = [IO.Directory]::CreateTempSubdirectory('subzerodev-contact-')
+if ($workingDirectory.Parent.FullName -cne $tempRoot) {
+    throw 'The Wrangler working directory is outside the system temporary directory.'
+}
+$secretsFile = Join-Path $workingDirectory.FullName 'secrets.json'
+$wranglerConfig = Join-Path $workingDirectory.FullName 'wrangler.json'
+$deploymentError = $null
 try {
     [IO.File]::WriteAllText($secretsFile, (@{ TURNSTILE_SECRET_KEY = $secret.Trim() } | ConvertTo-Json -Compress))
     $secret = $null
@@ -51,11 +56,16 @@ try {
 
     npx --yes wrangler@4.176.2 deploy --config $wranglerConfig --secrets-file $secretsFile
     if ($LASTEXITCODE -ne 0) { throw "Wrangler deploy failed (exit code $LASTEXITCODE)." }
+} catch {
+    $deploymentError = $_
+    throw
 } finally {
-    foreach ($path in @($secretsFile, $wranglerConfig)) {
-        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
+    try {
+        [IO.Directory]::Delete($workingDirectory.FullName, $true)
+    } catch {
+        if (-not $deploymentError) { throw }
+        Write-Warning "Could not remove the temporary Wrangler directory: $($_.Exception.Message)"
     }
-    [IO.Directory]::Delete($workingDirectory)
 }
 
 foreach ($origin in $config.vars.CONTACT_ORIGINS) {
