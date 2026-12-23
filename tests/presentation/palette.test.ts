@@ -6,6 +6,7 @@ import { lightTheme } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 import { describe, expect, it } from "vitest";
 
 import { lightPalette, palette, themeColor } from "../../src/presentation";
+import { contactErrorColors } from "../../src/presentation/palette";
 import type { ColorToken } from "../../src/presentation";
 import { listTsFiles } from "../helpers/import-graph";
 
@@ -72,10 +73,12 @@ describe("S4.2 — themeColor is palette.bg, and no other six-digit hex literal 
     }
   });
 
-  it("palette.ts is exactly where the hex literals for both palettes live", () => {
+  it("palette.ts contains the theme and contact validation colors", () => {
     const source = readFileSync(resolve(presentationDir, "palette.ts"), "utf8");
     const matches = source.match(/#[0-9A-F]{6}\b/g) ?? [];
-    expect(matches.sort()).toEqual([...Object.values(EXPECTED), ...Object.values(lightPalette)].sort());
+    expect(matches.sort()).toEqual([
+      ...Object.values(EXPECTED), ...Object.values(lightPalette), ...Object.values(contactErrorColors),
+    ].sort());
   });
 });
 
@@ -107,4 +110,9 @@ describe("S27.4 — the light palette is the preset's lightTheme, and readable",
   it.each(["fg", "fg-muted", "link"] as const)("%s reaches 4.5:1 on the light background", (token) => {
     expect(contrast(lightPalette[token], lightPalette.bg)).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+it("contact validation text reaches 4.5:1 on both themes", () => {
+  expect(contrast(contactErrorColors.dark, palette.bg)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(contactErrorColors.light, lightPalette.bg)).toBeGreaterThanOrEqual(4.5);
 });

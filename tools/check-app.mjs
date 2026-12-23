@@ -69,11 +69,26 @@ try {
 
       if (id === "contact") {
         assert.equal(await page.locator("html").evaluate((root) => root.style.overflow), "");
-        await page.getByRole("radio", { name: "Consulting" }).check();
-        await page.getByLabel("Name", { exact: true }).fill("Preview Test");
-        await page.getByLabel("Email", { exact: true }).fill("preview@example.test");
+        assert.ok(await page.getByRole("radio", { name: "Consulting" }).isChecked());
+        const name = page.getByLabel("Name", { exact: true });
+        const email = page.getByLabel("Email", { exact: true });
+        const send = page.getByRole("button", { name: "Send", exact: true });
+        assert.ok(await page.locator("[data-contact-form]").evaluate((form) => form.noValidate));
+        await email.fill("invalid");
+        await send.click();
+        await page.getByText("Enter your name.", { exact: true }).waitFor();
+        await page.getByText("Enter a valid email address.", { exact: true }).waitFor();
+        await page.getByText("Enter your message.", { exact: true }).waitFor();
+        assert.equal(await name.getAttribute("aria-invalid"), "true");
+        assert.equal(await email.getAttribute("aria-describedby"), "contact-email-error");
+        assert.equal(await email.evaluate((input) => getComputedStyle(input).borderTopColor), "rgb(164, 38, 44)");
+        await page.waitForFunction(() => document.activeElement?.id === "contact-name");
+        await name.fill("Preview Test");
+        await email.fill("preview@example.test");
+        await page.getByText("Enter a valid email address.", { exact: true }).waitFor({ state: "detached" });
+        assert.equal(await email.getAttribute("aria-invalid"), null);
         await page.getByLabel("Message", { exact: true }).fill("Testing the local preview.");
-        await page.getByRole("button", { name: "Send", exact: true }).click();
+        await send.click();
         await page.getByText("Preview submission received. No email was sent.").waitFor();
       }
     }
@@ -106,6 +121,43 @@ try {
   }
   assert.equal((await staticPage.goto(`${server.url}/missing-preview-route/`))?.status(), 404);
   console.log("Six prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.");
+
+  if (!process.argv.includes("--preview")) {
+    const contact = await browser.newPage();
+    const origin = "https://subzerodev.com";
+    let submitted;
+    await contact.route("**/*", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin === "https://challenges.cloudflare.com") {
+        return route.fulfill({ contentType: "text/javascript", body: `
+          window.turnstile = {
+            render: (_node, options) => { options.callback("widget-test-token"); return "widget"; },
+            reset: () => {}, remove: () => {}
+          };` });
+      }
+      if (url.origin !== origin) return route.abort();
+      if (url.pathname === "/api/contact") {
+        if (request.method() === "GET") return route.fulfill({ json: { code: "ready", siteKey: "test-key" } });
+        submitted = request.postDataJSON();
+        return route.fulfill({ status: 202, json: { code: "accepted" } });
+      }
+      return route.fulfill({ response: await route.fetch({ url: server.url + url.pathname }) });
+    });
+    await contact.goto(`${origin}/contact/`);
+    await contact.getByRole("radio", { name: "Personal" }).check();
+    await contact.getByLabel("Name", { exact: true }).fill("Contact Test");
+    await contact.getByLabel("Email", { exact: true }).fill("contact@example.test");
+    await contact.getByLabel("Message", { exact: true }).fill("Testing production form behavior.");
+    await contact.getByRole("button", { name: "Send", exact: true }).click();
+    await contact.getByText("Thanks for getting in touch. Your message was submitted.", { exact: true }).waitFor();
+    assert.equal(submitted?.topic, "personal");
+    assert.equal(submitted?.token, "widget-test-token");
+    assert.ok(await contact.getByRole("radio", { name: "Consulting" }).isChecked());
+    assert.equal(await contact.getByLabel("Message", { exact: true }).inputValue(), "");
+    await contact.close();
+    console.log("Production Contact form: endpoint discovery, submission, confirmation, and reset verified with a stubbed service.");
+  }
 
   const baseline = JSON.parse(await readFile(new URL("../site/generated/pitch-deck.baseline.json", import.meta.url), "utf8"));
   const updatedDeck = JSON.parse(baseline.json);

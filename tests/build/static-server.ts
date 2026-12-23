@@ -29,7 +29,7 @@ async function readIfExists(path: string): Promise<Buffer | null> {
   }
 }
 
-async function handleRequest(rootDir: string, url: string, res: ServerResponse<IncomingMessage>): Promise<void> {
+export async function handleRequest(rootDir: string, url: string, res: ServerResponse<IncomingMessage>): Promise<void> {
   let requestPath: string;
   try {
     requestPath = decodeURIComponent(url.split("?")[0]!);
