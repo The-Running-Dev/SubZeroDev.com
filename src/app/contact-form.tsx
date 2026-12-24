@@ -91,7 +91,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
     if (sending.current) return;
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
-    const { errors: issues } = validateContactFields(fields);
+    const { clean: payload, errors: issues } = validateContactFields(fields);
     if (Object.keys(issues).length) { showFieldErrors(form, issues); return; }
     setFieldErrors({});
     if (mode === "demo") {
@@ -107,7 +107,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
       const reply = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...fields, token: mode === "local" ? "local-contact-preview" : token }),
+        body: JSON.stringify({ ...payload, token: mode === "local" ? "local-contact-preview" : token }),
         signal: AbortSignal.timeout(15000),
       });
       const result = await reply.json();
