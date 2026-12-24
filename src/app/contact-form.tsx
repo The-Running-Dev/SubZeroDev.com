@@ -19,6 +19,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
   const [mode, setMode] = useState<ContactConfig["mode"]>("demo");
   const [siteKey, setSiteKey] = useState("");
   const [token, setToken] = useState("");
+  const [needsChallenge, setNeedsChallenge] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -55,9 +56,12 @@ export function ContactForm({ config }: { config: ContactConfig }) {
       const id = widgetApi.render(widget.current, {
         sitekey: siteKey,
         action: "contact",
-        callback: setToken,
+        appearance: "interaction-only",
+        callback: (value) => { setToken(value); setNeedsChallenge(false); },
+        "before-interactive-callback": () => setNeedsChallenge(true),
+        "after-interactive-callback": () => setNeedsChallenge(false),
         "expired-callback": () => setToken(""),
-        "error-callback": () => { setToken(""); setStatus("The spam check could not load. Reload the page to try again."); },
+        "error-callback": () => { setToken(""); setNeedsChallenge(false); setStatus("The spam check could not load. Reload the page to try again."); },
       });
       reset.current = () => widgetApi.reset(id);
       remove = () => widgetApi.remove(id);
@@ -98,7 +102,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
       setStatus("Preview submission received. No email was sent.");
       return;
     }
-    if (mode === "cloudflare" && !token) { setStatus("Complete the spam check and click Send again."); return; }
+    if (mode === "cloudflare" && !token) return;
     sending.current = true;
     setPending(true);
     setStatus("Sending.");
@@ -179,9 +183,9 @@ export function ContactForm({ config }: { config: ContactConfig }) {
           <input id="contact-url" name="url" type="url" inputMode="url" maxLength={contactLimits.url} placeholder="https://" {...fieldAttributes("url")} />
           {fieldError("url")}
         </div>
-        {mode === "cloudflare" && <div ref={widget} />}
         <div data-contact-actions>
-          <button type="submit" disabled={!ready || pending}>Send</button>
+          {mode === "cloudflare" && <div ref={widget} data-contact-verification data-interactive={needsChallenge || undefined} />}
+          <button type="submit" disabled={!ready || pending || (mode === "cloudflare" && !token)}>Send</button>
           {mode === "demo" && ready && <p>Preview only. Submitting here won't send email.</p>}
         </div>
         <p id="contact-status" role="status">{status}</p>
