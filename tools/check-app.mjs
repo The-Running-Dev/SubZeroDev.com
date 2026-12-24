@@ -146,7 +146,12 @@ try {
         return route.fulfill({ contentType: "text/javascript", body: `
           let completeChallenge;
           window.turnstile = {
-            render: (_node, options) => {
+            render: (node, options) => {
+              const responseField = document.createElement("input");
+              responseField.type = "hidden";
+              responseField.name = "cf-turnstile-response";
+              responseField.value = "widget-test-token";
+              node.append(responseField);
               completeChallenge = options.callback;
               completeChallenge("widget-test-token");
               return "widget";
@@ -165,7 +170,7 @@ try {
       return route.fulfill({ response: await route.fetch({ url: server.url + url.pathname }) });
     });
     await contact.goto(`${origin}/contact/`);
-    const controls = contact.locator("[data-contact-form] :is(input, textarea, button)");
+    const controls = contact.locator("[data-contact-form] :is(input:not([type=hidden]), textarea, button)");
     const disabledControls = () => controls.evaluateAll((elements) => elements.filter((element) => element.matches(":disabled")).length);
     const send = contact.getByRole("button", { name: "Send", exact: true });
     const message = contact.getByLabel("Message", { exact: true });
@@ -177,6 +182,7 @@ try {
     await contact.getByText(/^Sending/).waitFor();
     assert.equal(await disabledControls(), await controls.count());
     const failure = await delivery.promise;
+    assert.deepEqual(Object.keys(submitted).sort(), ["email", "message", "name", "token", "topic", "url"]);
     assert.equal(submitted?.token, "widget-test-token");
     delivery = Promise.withResolvers();
     await failure.fulfill({ status: 503, json: { code: "unavailable" } });
