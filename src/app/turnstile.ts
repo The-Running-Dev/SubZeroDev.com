@@ -1,7 +1,10 @@
 type WidgetOptions = {
   sitekey: string;
   action: string;
+  appearance: "interaction-only";
   callback: (token: string) => void;
+  "before-interactive-callback": () => void;
+  "after-interactive-callback": () => void;
   "expired-callback": () => void;
   "error-callback": () => void;
 };

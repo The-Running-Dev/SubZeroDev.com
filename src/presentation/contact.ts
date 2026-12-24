@@ -141,9 +141,24 @@ export const contactStyles = `
 
 [data-contact-actions] {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.85rem;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+[data-contact-verification] {
+  inline-size: 300px;
+  max-inline-size: 100%;
+  line-height: 0;
+}
+
+[data-contact-verification][data-interactive] {
+  margin-block-end: 0.45rem;
+}
+
+@media (max-width: 360px) {
+  [data-contact-verification] {
+    zoom: 0.85;
+  }
 }
 
 [data-contact-actions] button {
