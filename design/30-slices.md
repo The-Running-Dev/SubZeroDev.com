@@ -1637,7 +1637,7 @@ Acceptance:
   - S40.1 `/in-the-wild/` is in the menu after The Echo System and meets `N1`–`N3` and `N7`.
   - S40.2 It meets `N9`, and a test fails when a project with its own site is left off.
   - S40.3 The old `/#…` section bookmarks still arrive at their pages (`N8`).
-  - S40.4 It filters, switches group and pages as The Echo System does (`N9`), and the app check drives it.
+  - S40.4 It filters and switches group as The Echo System does (`N9`), and the app check drives it.
   - S40.5 Its heading is followed by the line `site/live-projects.json` gives, and each group reads alphabetically.
   - S40.6 It also lists the other published sites `site/live-projects.json` names (`N9`).
 

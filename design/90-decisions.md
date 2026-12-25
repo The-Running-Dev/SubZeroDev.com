@@ -4687,3 +4687,9 @@ Context: chips added up in a fixed order with only page one showing, so pressing
 Chosen: one chip on at a time on both pages; pressing it again shows everything (owner, 2026-12-25). This replaces the prototype's multi-select, which the script had carried over.
 Rejected: keeping multi-select and jumping to the page where the pressed group starts, because what shows would still depend on what was pressed before.
 Reversibility: cheap
+
+### 2026-12-25 — An All chip, and no paging
+Context: the owner found Previous and Next confusing beside the group chips.
+Chosen: an All chip, first and pressed on arrival, showing every project under its headings; each other chip shows its whole group; no paging on In the Wild or The Echo System (owner, 2026-12-25). Replaces the six-to-a-page rule and pressing a chip again to clear it.
+Rejected: paging All, which keeps two ways to move through one list; a compact one-line-per-project All, held back until the long page proves a problem.
+Reversibility: cheap

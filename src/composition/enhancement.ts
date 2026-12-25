@@ -31,9 +31,8 @@
 //   - the manifesto's lines are numbered and alternated left/right, and its
 //     closing statement is pulled into a ruled block, as the prototype lays
 //     them out;
-//   - search, stage chips and page controls show a compact subset of the
-//     projects already under `#echo-system`. Search and the multi-select
-//     chips match against the whole inventory before pagination;
+//   - search and stage chips narrow the projects already under `#echo-system`,
+//     one chip at a time, starting on All and matching the whole inventory;
 //   - ecosystem entries open their detail overlay. Each entry is given
 //     `role="button"` and a tab stop so the overlay stays keyboard-reachable;
 //   - the overlay itself is the prototype's: index line and a `×` close
@@ -390,12 +389,8 @@ export function enhancementScript(): string {
       var listen = lifecycle ? { signal: lifecycle.signal } : undefined;
       var groups = root.querySelectorAll("[data-ecosystem-stage]");
       var toolbar = root.querySelector("[data-ecosystem-toolbar]");
-      var pager = root.querySelector("[data-ecosystem-pages]");
       var countLine = root.querySelector("[data-ecosystem-count]");
-      if (groups.length === 0 || !toolbar || !pager || !countLine) return;
-      var previous = pager.querySelector('[data-ecosystem-step="previous"]');
-      var next = pager.querySelector('[data-ecosystem-step="next"]');
-      if (!previous || !next) return;
+      if (groups.length === 0 || !toolbar || !countLine) return;
 
       var entries = [];
       var stages = [];
@@ -408,8 +403,6 @@ export function enhancementScript(): string {
       });
       if (entries.length === 0) return;
 
-      var pageSize = 6;
-      var pageIndex = 0;
       countLine.setAttribute("role", "status");
 
       var controls = doc.createElement("div");
@@ -430,8 +423,8 @@ export function enhancementScript(): string {
       chipsWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:0.4rem;";
       controls.appendChild(chipsWrap);
 
-      // One chip at a time, like tabs; the pressed one again shows everything.
-      // The prototype's multi-select was replaced by the owner on 2026-12-25.
+      // One chip at a time, like tabs, and "All" to start with (owner,
+      // 2026-12-25). Nothing is paged: a chip shows its whole group.
       var activeStage = null;
       var chips = [];
 
@@ -445,20 +438,20 @@ export function enhancementScript(): string {
             : "border:1px solid var(--rule);background:transparent;color:var(--fg-muted);");
       }
 
-      stages.forEach(function (stage) {
+      [null].concat(stages).forEach(function (stage) {
         var chip = doc.createElement("button");
         chip.type = "button";
-        chip.textContent = stage;
-        chip.setAttribute("aria-pressed", "false");
-        styleChip(chip, false);
+        chip.textContent = stage === null ? "All" : stage;
+        chip.setAttribute("aria-pressed", stage === null ? "true" : "false");
+        styleChip(chip, stage === null);
         chip.addEventListener("click", function () {
-          activeStage = activeStage === stage ? null : stage;
+          activeStage = stage;
           chips.forEach(function (item) {
             var pressed = item.stage === activeStage;
             item.chip.setAttribute("aria-pressed", pressed ? "true" : "false");
             styleChip(item.chip, pressed);
           });
-          resetPage();
+          render();
         }, listen);
         chips.push({ stage: stage, chip: chip });
         chipsWrap.appendChild(chip);
@@ -472,36 +465,13 @@ export function enhancementScript(): string {
       emptyMessage.style.cssText = "margin:1rem 0 0;color:var(--fg-muted);";
       root.insertBefore(emptyMessage, groups[0]);
 
-      // Where each page starts among the matches, and where the last one ends.
-      function wholeGroupPages(matches) {
-        var bounds = [0];
-        var first = 0;
-        for (var i = 1; i <= matches.length; i++) {
-          if (i < matches.length && matches[i].group === matches[first].group) continue;
-          var open = bounds[bounds.length - 1];
-          if (i - open > pageSize && first > open) bounds.push(first);
-          first = i;
-        }
-        bounds.push(matches.length);
-        return bounds;
-      }
-
-      function renderPage() {
+      function render() {
         var query = searchInput.value.trim().toLowerCase();
         var matches = entries.filter(function (item) {
           return item.text.indexOf(query) !== -1 &&
             (activeStage === null || item.stage === activeStage);
         });
-        var start = pageIndex * pageSize;
-        var end = Math.min(start + pageSize, matches.length);
-        // In the Wild never splits a group: each page holds whole groups up to
-        // the page size, and a larger group has a page to itself.
-        if (chipKind === "group") {
-          var bounds = wholeGroupPages(matches);
-          start = bounds[pageIndex] || 0;
-          end = bounds[pageIndex + 1] || matches.length;
-        }
-        var visible = new Set(matches.slice(start, end));
+        var visible = new Set(matches);
         var visibleGroups = new Set();
         visible.forEach(function (item) {
           visibleGroups.add(item.group);
@@ -513,31 +483,12 @@ export function enhancementScript(): string {
           group.hidden = !visibleGroups.has(group);
         });
         emptyMessage.hidden = matches.length > 0;
-        pager.hidden = start === 0 && end === matches.length;
-        previous.setAttribute("aria-disabled", String(pageIndex === 0));
-        next.setAttribute("aria-disabled", String(end >= matches.length));
-        var range = pager.hidden ? "" : (start + 1) + "\\u2013" + end + " of ";
-        countLine.textContent = range + matches.length + (matches.length === 1 ? " project" : " projects");
+        countLine.textContent = matches.length + (matches.length === 1 ? " project" : " projects");
       }
 
-      function resetPage() {
-        pageIndex = 0;
-        renderPage();
-      }
-
-      previous.addEventListener("click", function () {
-        if (previous.getAttribute("aria-disabled") === "true") return;
-        pageIndex--;
-        renderPage();
-      }, listen);
-      next.addEventListener("click", function () {
-        if (next.getAttribute("aria-disabled") === "true") return;
-        pageIndex++;
-        renderPage();
-      }, listen);
-      searchInput.addEventListener("input", resetPage, listen);
+      searchInput.addEventListener("input", render, listen);
       root.setAttribute("data-ecosystem-enhanced", "");
-      renderPage();
+      render();
     }
     } catch (err) {
       /* additive only — a failure here must leave the server-rendered page

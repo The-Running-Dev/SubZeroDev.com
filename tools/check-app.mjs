@@ -56,25 +56,17 @@ try {
         const cards = page.locator("[data-live-project]");
         const shown = page.locator("[data-live-project]:visible");
         const total = await cards.count();
-        const next = page.getByRole("button", { name: "Next", exact: true });
-        let seen = 0;
         assert.ok(await page.getByRole("heading", { level: 1, name: "In the Wild" }).evaluate((heading) => heading.classList.contains("mh-page-heading") && heading.getBoundingClientRect().height > 1));
         for (const names of await page.locator("#live-projects [data-ecosystem-stage]").evaluateAll((groups) => groups.map((group) => [...group.querySelectorAll("h3")].map((heading) => heading.textContent)))) {
           assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
         }
-        const headings = page.locator("#live-projects h2:visible");
-        assert.deepEqual(await headings.allTextContents(), ["Gaming (6)"]);
-        for (let turn = 0; turn < 4; turn++) {
-          if (turn > 0) await next.click();
-          for (const picture of await shown.locator("img").all()) {
-            await picture.scrollIntoViewIfNeeded();
-            await picture.evaluate((image) => image.decode());
-            seen++;
-          }
+        const all = page.getByRole("button", { name: "All", exact: true });
+        assert.equal(await all.getAttribute("aria-pressed"), "true");
+        assert.equal(await shown.count(), total);
+        for (const picture of await shown.locator("img").all()) {
+          await picture.scrollIntoViewIfNeeded();
+          await picture.evaluate((image) => image.decode());
         }
-        assert.equal(seen, total);
-        assert.deepEqual(await headings.allTextContents(), ["Writing and Work (2)"]);
-
         const tab = page.getByRole("button", { name: "Windows", exact: true });
         await page.getByRole("button", { name: "Gaming", exact: true }).click();
         await tab.click();
@@ -89,8 +81,8 @@ try {
         assert.equal(await shown.count(), 0);
         assert.ok(await page.getByText("No projects match. Try a different search or group.").isVisible());
         await search.fill("");
-        await tab.click();
-        assert.equal(await shown.count(), 6);
+        await all.click();
+        assert.equal(await shown.count(), total);
       }
 
       if (id === "investors") {
