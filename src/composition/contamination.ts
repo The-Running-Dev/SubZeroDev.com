@@ -25,7 +25,7 @@ export function renderContaminationStories(): string {
       `<details name="contamination-stories"${index === 0 ? " open" : ""}>`,
       `<summary>${escapeHtml(story.title)}</summary>`,
       `<article id="${anchor}" data-contamination-panel aria-labelledby="${anchor}-title">`,
-      `<h3 id="${anchor}-title" tabindex="-1">${escapeHtml(story.title)}</h3>`,
+      `<h2 id="${anchor}-title" tabindex="-1">${escapeHtml(story.title)}</h2>`,
       `<div data-contamination-columns>`,
       `<ul data-contamination-map role="list" aria-label="Project crossovers">${crossovers.join("")}</ul>`,
       `<div data-contamination-copy>`,

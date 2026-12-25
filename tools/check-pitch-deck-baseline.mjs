@@ -1,7 +1,6 @@
-// Runs before `npm run build` and says what to do when the baseline will not do. A convenience only: the
-// package's loader fails before any validator runs when the file is missing or is not JSON, with a message
-// that does not say how to repair it, and a build started without this still fails in Adapter (A8). Makes
-// no network request and reads only the pin and the baseline.
+// Runs before `npm run build` and says what to do when the baseline will not do. A convenience only: a
+// build started without this still refuses a missing or mismatched baseline (A8), with a message that
+// does not say how to repair it. Makes no network request and reads only the pin and the baseline.
 
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";

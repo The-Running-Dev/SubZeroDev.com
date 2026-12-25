@@ -1,54 +1,44 @@
 // S30.2 — the build uses a deck baseline only if it is the pinned one (A8), run as real builds: the
-// package CLI against Adapter, with the baseline source pointed at a variant of the fetched baseline.
-// Each failure emits no document. `npm run build` additionally runs `tools/check-pitch-deck-baseline.mjs`
-// first, which names `npm run fetch-pitch-deck`; Adapter's own refusal does too, and both are shown.
+// build command in a copy of the repository, with the copy's baseline replaced by a variant of the
+// fetched one. Each failure emits no document. `npm run build` additionally runs
+// `tools/check-pitch-deck-baseline.mjs` first, which names `npm run fetch-pitch-deck`; the build's own
+// refusal does too, and both are shown.
 //
 // Needs the fetched baseline, so it runs in the build job after `npm run fetch-pitch-deck`.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { isolatedBuild } from "../helpers/isolated-build";
+import type { IsolatedBuild } from "../helpers/isolated-build";
+
 const repoRoot = resolve(import.meta.dirname, "../..");
-const cliPath = resolve(repoRoot, "node_modules/subzerodev-platform-ui-landing-page/dist/cli.js");
 const fetchedPath = resolve(repoRoot, "site/generated/pitch-deck.baseline.json");
 const pin = JSON.parse(readFileSync(resolve(repoRoot, "site/pitch-deck.pin.json"), "utf8")) as { commit: string; sha256: string };
 const real = JSON.parse(readFileSync(fetchedPath, "utf8")) as { commit: string; sha256: string; json: string };
+const baselineInCopy = "site/generated/pitch-deck.baseline.json";
 
 let directory: string;
+let copy: IsolatedBuild;
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), "szd-deck-build-"));
+  copy = isolatedBuild();
 });
 afterEach(() => {
   rmSync(directory, { recursive: true, force: true });
+  copy.dispose();
 });
 
+/** Build the copy over `baselinePath`'s bytes, or over no baseline where there is no such file. */
 function build(baselinePath: string, extra: { preload?: string; env?: Record<string, string> } = {}) {
-  const sourceMap = join(directory, "sources.public.yml");
-  const outDir = join(directory, `dist-${readdirSync(directory).length}`);
-  const site = (file: string) => resolve(repoRoot, "site", file).replaceAll("\\", "/");
-  writeFileSync(
-    sourceMap,
-    [
-      "version: 1",
-      "sources:",
-      `  projects:\n    at: build\n    path: ${site("projects.json")}\n    cache: manual`,
-      `  testimonials:\n    at: build\n    path: ${site("testimonials.json")}\n    cache: manual`,
-      `  pitchDeck:\n    at: build\n    path: ${baselinePath.replaceAll("\\", "/")}\n    cache: manual`,
-      "",
-    ].join("\n"),
-  );
-  const result = spawnSync(
-    process.execPath,
-    [...(extra.preload === undefined ? [] : ["--require", extra.preload]), cliPath, "build", "--source-map", sourceMap, "--out-dir", outDir],
-    { cwd: repoRoot, encoding: "utf8", env: { ...process.env, GITHUB_SHA: "a".repeat(40), ...extra.env } },
-  );
-  const documents = existsSync(outDir) ? readdirSync(outDir, { recursive: true }).map((e) => String(e).replaceAll("\\", "/")).filter((e) => e.endsWith(".html")) : [];
-  return { result, outDir, documents };
+  if (existsSync(baselinePath)) copy.write(baselineInCopy, readFileSync(baselinePath, "utf8"));
+  else copy.remove(baselineInCopy);
+  return { result: copy.run(extra), outDir: join(copy.root, "site/dist") };
 }
 
 function variant(name: string, content: unknown): string {
@@ -59,7 +49,7 @@ function variant(name: string, content: unknown): string {
 
 const refusal = (r: ReturnType<typeof build>): string => {
   expect(r.result.status, r.result.stderr).not.toBe(0);
-  expect(r.documents).toEqual([]);
+  expect(r.result.documents).toEqual([]);
   return r.result.stderr;
 };
 
@@ -67,7 +57,7 @@ describe("S30.2 — a real build against variants of the baseline", () => {
   it("1. a matching pin and baseline succeed, and emit the investors page", () => {
     const r = build(fetchedPath);
     expect(r.result.status, r.result.stderr).toBe(0);
-    expect(r.documents).toContain("investors/index.html");
+    expect(r.result.documents).toContain("investors/index.html");
   });
 
   it("2. no baseline fails and emits nothing, and the pre-build check names the command", () => {
@@ -140,12 +130,14 @@ describe("S30.2 — a real build against variants of the baseline", () => {
     const options = { preload: resolve(repoRoot, "tests/build/deny-network.cjs"), env: { DENY_NETWORK_LOG: log } };
     const first = build(fetchedPath, options);
     expect(first.result.status, first.result.stderr).toBe(0);
+    const hashes = (outDir: string) =>
+      ["index.html", "investors/index.html"].map((doc) => createHash("sha256").update(readFileSync(join(outDir, doc))).digest("hex"));
+    // The second build replaces the first one's output, so its bytes are read before it runs.
+    const firstBytes = hashes(first.outDir);
     const second = build(fetchedPath, options);
     expect(second.result.status, second.result.stderr).toBe(0);
     expect(existsSync(log) ? readFileSync(log, "utf8") : "").toBe("");
-    const hash = (r: ReturnType<typeof build>, doc: string) => createHash("sha256").update(readFileSync(join(r.outDir, doc))).digest("hex");
-    expect(hash(second, "investors/index.html")).toBe(hash(first, "investors/index.html"));
-    expect(hash(second, "index.html")).toBe(hash(first, "index.html"));
+    expect(hashes(second.outDir)).toEqual(firstBytes);
   });
 
   it("the denial has teeth: a build that reaches for a remote host would have been recorded", () => {

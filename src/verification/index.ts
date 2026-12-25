@@ -21,7 +21,7 @@ export {
   assertRootMissDocument,
   assertMissEntryRemoved,
 } from "./document-marking";
-export { assertDeckRequestOnly, assertNoAdditionalRequests, assertRedirectOnly } from "./request-capture";
+export { assertDeckRequestOnly, assertNoAdditionalRequests, assertOnlyRequests, assertRedirectOnly } from "./request-capture";
 export { assertUnknownPathResponse, assertServedBytesMatchEmitted } from "./served-response";
 export { assertImageIdentity } from "./image-identity";
 export { pollForCommit } from "./poll-for-commit";

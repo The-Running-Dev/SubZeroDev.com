@@ -4652,3 +4652,9 @@ Context: Release 0.0.5 sets the preset's `colorRule` to the text colour at 75% o
 Chosen: Pin 0.0.5 and remove the `.mh-rule` override. The footer keeps its own rule. `palette.ts` keeps its `rule` colour, so S27.4 now holds for four colours, not five, and S25.1's `0.0.4` reads as `0.0.5`.
 Rejected: Keeping the override (a second copy of the preset's value). Setting `palette.rule` to the mix (it also draws the site's other rules, and `palette.ts` holds six-digit colours).
 Reversibility: cheap
+
+### 2026-12-25 — S38: what moving the checks to the published tree added
+Context: `S38` removes the landing-page package and the tree it built. Some of what the old tests used came with that package, and a page that may request more than itself had no capture assertion.
+Chosen: Add `assertOnlyRequests` to Verification (signature in `20-contract.md`). Declare `tsx` 4.23.9 as a devDependency: `tools/lib/pitch-deck.mjs`, `tools/check-live-deck.mjs` and a content test load TypeScript through it, and it was installed only because the removed package depended on it. Remove `investorsMastheadInput` with `composeInvestors`, its one caller. Build-refusal tests run the real build command in a copy of the repository.
+Rejected: Filtering the known requests out before `assertNoAdditionalRequests` in each test (a second copy of a request would pass unseen). Loading the TypeScript through Vite's loader instead of `tsx` (rewrites a loader the live-deck check depends on, inside a slice about tests). Test fixtures that point the build at other input files (needs a new build parameter).
+Reversibility: cheap

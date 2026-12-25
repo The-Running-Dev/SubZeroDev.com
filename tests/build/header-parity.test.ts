@@ -10,18 +10,14 @@
 // and the pull request that added this file carries the measurement. If the Journal's spacing
 // changes, these two numbers are what to re-measure.
 
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const distDir = inject("legacyDistDir");
 
 // The Journal home page, 2026-12-21, at 1640px and at 390px: masthead rule bottom to page heading
 // top, and page heading bottom to the next block's top. Identical at both widths.
@@ -56,7 +52,6 @@ type Probe = {
   readonly referenceHeading: { readonly fontSize: string; readonly fontFamily: string; readonly lineHeight: string; readonly marginTop: string };
   readonly metaMarginTop: string;
   readonly sloganMarginTop: string;
-  readonly h1: { readonly width: number; readonly height: number; readonly display: string; readonly visibility: string; readonly ariaHidden: string | null; readonly text: string };
 };
 
 // A string, as section-layout.test.ts passes it: the project's `lib` has no `dom`. The reference
@@ -71,17 +66,15 @@ const probe = `(() => {
   const masthead = document.querySelector(".mh-masthead");
   const rule = document.querySelector(".mh-rule");
   const brand = document.querySelector(".mh-brand");
-  const heading = [...document.querySelectorAll(".view h2")].find((h) => box(h).height > 0);
+  const heading = [...document.querySelectorAll(".view > h1")].find((h) => box(h).height > 0);
   let next = heading.nextElementSibling;
   while (next && box(next).height === 0) next = next.nextElementSibling;
-  const reference = document.createElement("h2");
+  const reference = document.createElement("h1");
   reference.className = "mh-page-heading";
   reference.textContent = "Reference";
   document.body.appendChild(reference);
   const referenceHeading = style(reference);
   reference.remove();
-  const h1 = document.querySelector("h1");
-  const h1Style = getComputedStyle(h1);
   return {
     viewportWidth: innerWidth,
     rootFontSize: parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -96,14 +89,6 @@ const probe = `(() => {
     referenceHeading,
     metaMarginTop: getComputedStyle(document.querySelector(".mh-meta")).marginTop,
     sloganMarginTop: getComputedStyle(document.querySelector(".mh-slogan")).marginTop,
-    h1: {
-      width: box(h1).width,
-      height: box(h1).height,
-      display: h1Style.display,
-      visibility: h1Style.visibility,
-      ariaHidden: h1.getAttribute("aria-hidden"),
-      text: h1.textContent,
-    },
   };
 })()`;
 
@@ -159,14 +144,5 @@ describe.each([
     expect(m.metaMarginTop).toBe(`${0.25 * m.rootFontSize}px`);
     expect(m.sloganMarginTop).toBe(`${0.25 * m.rootFontSize}px`);
     expect(m.heading.marginTop).toBe(m.referenceHeading.marginTop);
-  });
-
-  it("S26.1 the h1 is in the accessibility tree and out of the painted page", () => {
-    expect(m.h1.text).toBe("Well… Why not?");
-    expect(m.h1.width).toBeLessThanOrEqual(1);
-    expect(m.h1.height).toBeLessThanOrEqual(1);
-    expect(m.h1.display).not.toBe("none");
-    expect(m.h1.visibility).not.toBe("hidden");
-    expect(m.h1.ariaHidden).toBeNull();
   });
 });

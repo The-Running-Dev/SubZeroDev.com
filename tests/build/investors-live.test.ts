@@ -1,8 +1,8 @@
-// S31 — the live read, in a browser over the real output of `npm run build`.
+// S31 and S38.3 — the live read, in a browser over `/investors/` as published.
 //
 // Two ways of answering the page's one request. For the cases a browser tool can answer whole, the
 // request is routed to a reply made here. For size and time, which need pieces that arrive over time, a
-// local server sends them, and the page it serves is the built one with that one address replaced.
+// local server sends them, and serves the built page and script with that one address replaced.
 // Neither says anything about what `Data` serves (V19); `npm run check-live-deck` does.
 
 // The functions given to `page.evaluate` run in the browser, which this program's types do not describe.
@@ -21,19 +21,22 @@ import { gzipSync } from "node:zlib";
 
 import { chromium } from "playwright";
 import type { Browser, BrowserContext, Page, Route } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
+import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { renderPitchDeck } from "../../src/composition";
 import { pitchDeckMaxBytes, pitchDeckUrl } from "../../src/content";
 import type { PitchDeck } from "../../src/content";
+import { primitives } from "../../src/presentation";
 import { assertDeckContent, assertDeckRequestOnly } from "../../src/verification";
 import type { RequestRecord } from "../../src/verification";
 import { fetchedBaseline } from "../helpers/fetched-baseline";
 import { baselineJson, corsHeaders, fulfillJson } from "./deck-route";
 import { observeDeck } from "./deck-observer";
+import { appScript, distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const distDir = inject("legacyDistDir");
 const baseline = fetchedBaseline();
 const sha = (bytes: string | Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
@@ -48,6 +51,14 @@ afterAll(async () => {
   await browser.close();
   await server.close();
 });
+
+// The app runs the live read once it has taken the page over, and the stage's controls are the sign.
+async function open(page: Page, path = "/investors/"): Promise<void> {
+  await page.goto(url(path), { waitUntil: "load" });
+  await page.locator('.deck [data-part="controls"]').waitFor();
+}
+// The app's own script is on every page (`V21`); `V17` is about what the deck page asks for beyond it.
+const beyondTheApp = (requests: readonly RequestRecord[]): RequestRecord[] => requests.filter((r) => r.url !== url(`/${appScript()}`));
 
 const changed = (edit: (deck: any) => void): string => {
   const deck = JSON.parse(baselineJson());
@@ -78,13 +89,13 @@ describe("S31.1 — a live document equal to the baseline", () => {
   it("makes exactly one request and leaves the deck region's markup as it was", async () => {
     await withPage(async (page, context, requests) => {
       await context.route(pitchDeckUrl, fulfillJson(baselineJson()));
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       const before = await regionHtml(page);
       await settle(page);
       await page.waitForTimeout(300);
       expect(await regionHtml(page)).toBe(before);
       expect(await page.locator(".deck").getAttribute("data-state")).toBe("baseline");
-      expect(assertDeckRequestOnly(requests, pitchDeckUrl).ok).toBe(true);
+      expect(assertDeckRequestOnly(beyondTheApp(requests), pitchDeckUrl).ok).toBe(true);
       expect(requests.filter((r) => r.url === pitchDeckUrl)).toHaveLength(1);
     });
   });
@@ -98,7 +109,7 @@ describe("S31.2 / V18 — a different valid deck is shown", () => {
     });
     await withPage(async (page, context) => {
       await context.route(pitchDeckUrl, fulfillJson(body));
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "live");
       const result = assertDeckContent(await observeDeck(page), JSON.parse(body) as PitchDeck);
       expect(result.ok ? [] : result.errors).toEqual([]);
@@ -107,15 +118,34 @@ describe("S31.2 / V18 — a different valid deck is shown", () => {
     });
   });
 
-  it("produces the markup `renderPitchDeck` returns, compared as parsed DOM, for a deck using every layout and status", async () => {
+  it("produces the markup `renderPitchDeck` returns, compared as parsed DOM (V18)", async () => {
     const body = changed((deck) => {
       deck.sections[1].heading = `Five characters & < > " ' stay text`;
     });
+    const expected = renderPitchDeck(
+      JSON.parse(body) as PitchDeck,
+      { sha256: sha(body), state: "live" },
+      { deck: primitives.deck.className, meta: primitives.meta.className, link: primitives.link.className, heading: pageHeadingClass },
+    );
     await withPage(async (page, context) => {
       await context.route(pitchDeckUrl, fulfillJson(body));
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "live");
-      expect(await page.locator(".deck > section").nth(1).locator("h2").textContent()).toBe(`Five characters & < > " ' stay text`);
+      // Both sides as the parser writes them, without what the stage adds: its two own elements, the
+      // current slide's mark and the focus target's tab stop.
+      const [shown, built] = await page.evaluate((html: string) => {
+        const normal = (region: Element): string => {
+          const copy = region.cloneNode(true) as Element;
+          for (const added of copy.querySelectorAll(':scope > [data-part="controls"], :scope > [data-part="status"]')) added.remove();
+          for (const el of copy.querySelectorAll("[data-current]")) el.removeAttribute("data-current");
+          for (const el of copy.querySelectorAll("h1[tabindex], h2[tabindex]")) el.removeAttribute("tabindex");
+          return copy.innerHTML;
+        };
+        const template = document.createElement("template");
+        template.innerHTML = html;
+        return [normal(document.querySelector(".deck")), normal(template.content.firstElementChild)];
+      }, expected);
+      expect(shown).toBe(built);
     });
   });
 });
@@ -134,7 +164,7 @@ describe("S31.3 — every failure leaves the baseline and says so, with no secon
   it.each(cases)("%s", async (_name, handler) => {
     await withPage(async (page, context, requests) => {
       await context.route(pitchDeckUrl, handler);
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "saved-copy");
       expect(await closing(page)).toContain(`version ${baseline.sha256.slice(0, 12)} · saved copy`);
       const result = assertDeckContent(await observeDeck(page), baseline.deck);
@@ -160,7 +190,7 @@ describe("S31.3 — every failure leaves the baseline and says so, with no secon
   it("no reply within eight seconds", async () => {
     await withPage(async (page, context, requests) => {
       await context.route(pitchDeckUrl, () => new Promise<void>(() => undefined));
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "saved-copy", undefined, { timeout: 12_000 });
       expect(requests.filter((r) => r.url === pitchDeckUrl)).toHaveLength(1);
     });
@@ -173,14 +203,14 @@ describe("S31.4 — markup in a live deck stays text", () => {
     const body = changed((deck) => { deck.sections[1].lead = [hostile]; deck.sections[1].heading = hostile; });
     await withPage(async (page, context, requests) => {
       await context.route(pitchDeckUrl, fulfillJson(body));
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "live");
       await settle(page);
       expect(await page.evaluate(() => window.__ran)).toBeUndefined();
       expect(await page.locator(".deck > section").nth(1).locator("img").count()).toBe(0);
       expect(await page.locator(".deck > section").nth(1).locator("p").first().textContent()).toBe(hostile);
       expect(requests.map((r) => r.url).filter((u) => u.includes("x"))).not.toContain(url("/investors/x"));
-      expect(assertDeckRequestOnly(requests, pitchDeckUrl).ok).toBe(true);
+      expect(assertDeckRequestOnly(beyondTheApp(requests), pitchDeckUrl).ok).toBe(true);
     });
   });
 });
@@ -196,7 +226,7 @@ describe("S31.5 — a live change keeps the reader's place", () => {
       let release: () => void = () => undefined;
       const gate = new Promise<void>((r) => { release = r; });
       await context.route(pitchDeckUrl, async (route) => { await gate; await fulfillJson(body)(route); });
-      await page.goto(url(`/investors/#${id}`), { waitUntil: "load" });
+      await open(page, `/investors/#${id}`);
       const section = page.locator(`.deck > section#${id}`);
       await section.locator("a").first().focus();
       await page.evaluate(() => {
@@ -226,7 +256,7 @@ describe("S31.5 — a live change keeps the reader's place", () => {
       let release: () => void = () => undefined;
       const gate = new Promise<void>((r) => { release = r; });
       await context.route(pitchDeckUrl, async (route) => { await gate; await fulfillJson(body)(route); });
-      await page.goto(url("/investors/"), { waitUntil: "load" });
+      await open(page);
       const place = (): Promise<{ bar: number; sections: number; mode: string | null }> =>
         page.evaluate(() => {
           const deck = document.querySelector(".deck");
@@ -255,7 +285,7 @@ describe("S31.5 — a live change keeps the reader's place", () => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(String(e)));
       await context.route(pitchDeckUrl, async (route) => { await gate; await fulfillJson(body)(route); });
-      await page.goto(url(`/investors/#${id}`), { waitUntil: "load" });
+      await open(page, `/investors/#${id}`);
       await page.locator(`.deck > section#${id} h2`).evaluate((h: Element) => { h.setAttribute("tabindex", "-1"); h.focus(); });
       release();
       await page.waitForFunction(() => document.querySelector(".deck").getAttribute("data-state") === "live");
@@ -264,6 +294,41 @@ describe("S31.5 — a live change keeps the reader's place", () => {
       expect(current).toBe(1);
       expect(await page.evaluate(() => document.activeElement.tagName)).toMatch(/^H[12]$/);
       expect(await page.locator("[data-position]").textContent()).toBe(`4 of ${total}`);
+      expect(errors).toEqual([]);
+    });
+  });
+});
+
+describe("S38.3 — leaving the page ends the read, and coming back reads once more", () => {
+  it("ends the request before the reply arrives, changes nothing, and asks again on return", async () => {
+    const body = changed((deck) => { deck.sections[1].heading = "Read on the second visit"; });
+    await withPage(async (page, context, requests) => {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((r) => { release = r; });
+      let asked = 0;
+      await context.route(pitchDeckUrl, async (route) => {
+        asked += 1;
+        if (asked === 1) await gate;
+        await fulfillJson(body)(route).catch(() => undefined);
+      });
+      const ended: string[] = [];
+      const errors: string[] = [];
+      page.on("requestfailed", (r) => ended.push(r.url()));
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await open(page);
+      const site = page.getByRole("navigation", { name: "Site navigation" });
+      await site.getByRole("link", { name: "Testimonials", exact: true }).click();
+      await page.waitForURL(url("/testimonials/"));
+      await expect.poll(() => ended).toEqual([pitchDeckUrl]);
+      const left = await page.locator("main").innerHTML();
+      release();
+      await page.waitForTimeout(300);
+      expect(await page.locator("main").innerHTML()).toBe(left);
+      expect(await page.locator("html").evaluate((root: any) => root.style.overflow)).toBe("");
+
+      await site.getByRole("link", { name: "For Investors", exact: true }).click();
+      await page.waitForFunction(() => document.querySelector(".deck")?.getAttribute("data-state") === "live");
+      expect(requests.filter((r) => r.url === pitchDeckUrl)).toHaveLength(2);
       expect(errors).toEqual([]);
     });
   });
@@ -279,13 +344,19 @@ async function withLocal<T>(
 ): Promise<T> {
   const hits: IncomingMessage[] = [];
   const html = readFileSync(resolve(distDir, "investors/index.html"), "utf8");
-  expect(html.split(pitchDeckUrl).length - 1, "the built page names the address exactly once").toBe(1);
+  const script = readFileSync(resolve(distDir, appScript()), "utf8");
+  expect(script.split(pitchDeckUrl).length - 1, "the built script names the address exactly once").toBe(1);
   let origin = "";
   const local: Server = createServer((req, res) => {
     if (req.url === "/investors/") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(html);
+      return;
+    }
+    if (req.url === `/${appScript()}`) {
       const host = options.crossOrigin === true ? origin.replace("127.0.0.1", "localhost") : origin;
-      res.end(html.replace(pitchDeckUrl, `${host}/deck.json`));
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
+      res.end(script.replace(pitchDeckUrl, `${host}/deck.json`));
       return;
     }
     if (req.url === "/deck.json") {
