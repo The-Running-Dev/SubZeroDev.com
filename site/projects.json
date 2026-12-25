@@ -9,7 +9,7 @@
       "line": "The released TypeScript engine behind GodComplex. It runs interactive worlds with reusable rules, versioned saves, and deterministic replay.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.GameEngine"
+        "url": "https://game-engine.subzerodev.com/"
       },
       "genre": "Documentary"
     },
@@ -87,7 +87,7 @@
       "line": "Design-stage resort-management satire. Guests, plumbing, and weather are already conspiring against management on paper.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.SunTrap"
+        "url": "https://suntrap.subzerodev.com/"
       },
       "escapedFrom": "game-engine"
     },
@@ -132,7 +132,7 @@
       "line": "Windows tray utility that runs configured actions when the pointer dwells in a screen corner. Preview installers are available.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.HotCorners.Releases"
+        "url": "https://hotcorners.subzerodev.com/"
       }
     },
     {
@@ -154,7 +154,7 @@
       "line": "Preview C# library for the WinGet COM API. It manages packages without parsing winget.exe output.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.WinGet"
+        "url": "https://winget.subzerodev.com/"
       }
     },
     {
@@ -165,7 +165,7 @@
       "line": "A released workflow kit for coding agents, from written design and repository rules to independent review and verification.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.AgentKit"
+        "url": "https://agentkit.subzerodev.com/"
       }
     },
     {
@@ -198,7 +198,7 @@
       "line": "Preview GitHub integration that produces versioned project data through the shared plugin contract.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Plugins.GitHub"
+        "url": "https://plugins-github.subzerodev.com/"
       }
     },
     {
@@ -209,7 +209,7 @@
       "line": "Preview PowerShell tooling and guides for setting up Codex and Claude Code workstations and optional local inference infrastructure.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Workspace"
+        "url": "https://workspace.subzerodev.com/"
       }
     },
     {
@@ -220,7 +220,7 @@
       "line": "Generates PowerShell modules from container commands. The first published package is pending.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.PSGenerator"
+        "url": "https://psgenerator.subzerodev.com/"
       }
     },
     {
@@ -231,7 +231,7 @@
       "line": "Released container image with a common build pipeline for JavaScript, .NET, and PowerShell projects.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/Docker-BuildAgent"
+        "url": "https://build-agent.subzerodev.com/"
       }
     },
     {
@@ -286,7 +286,7 @@
       "line": "Preview application framework for hosting, configuration, identity, storage, notifications, and observability.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Platform"
+        "url": "https://platform.subzerodev.com/"
       },
       "genre": "Status Page"
     },
@@ -320,7 +320,7 @@
       "line": "Released Docusaurus and TypeScript template shared by documentation and portfolio sites.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/Docs-Template"
+        "url": "https://docs-template.subzerodev.com/"
       },
       "genre": "Evidence"
     },
