@@ -74,7 +74,7 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   issues, and this item comes out when it does.
 
 - **`S36` to `S39` have no tracker items yet.** Staged 2026-12-25. `S36` and `S37` record work that has
-  merged; `S37` is open on `S37.8` alone. `S38` and `S39` are not started. `/track` opens their issues, and
+  merged; `S37` closed on 2026-12-25. `S38` and `S39` are not started. `/track` opens their issues, and
   this item comes out when it does.
 
 ---

@@ -151,8 +151,8 @@ export const contactStyles = `
   line-height: 0;
 }
 
-[data-contact-verification][data-interactive] {
-  margin-block-end: 0.45rem;
+[data-contact-verification][data-challenge-shown] {
+  margin-block-end: var(--contact-gap);
 }
 
 @media (max-width: 360px) {
