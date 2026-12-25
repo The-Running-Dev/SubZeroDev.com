@@ -1,29 +1,14 @@
-// Browser-driven coverage for the apex's tab switch — reads the real output
-// of `npm run build` off disk and drives Chromium against it, the same
-// convention enhancement.test.ts and emitted-document.test.ts already use.
-//
-// This measures rendered state rather than markup, because markup cannot see
-// what this guards. All four sections are always in the document; which one
-// a reader can see is decided by CSS `:target` and by nothing an assertion
-// over class names or text could reach. The defect that produced this file
-// was exactly that shape — the sections rendered correctly and all at once,
-// and every existing gate stayed green while the page did the wrong thing.
-//
-// enhancement.test.ts covers the same switch with JavaScript disabled. This
-// file covers it as a reader meets it: clicking the tabs.
-
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+// The apex's four sections as a reader meets them: one on screen at a time, chosen from the tabs.
+// Each is its own page of the app, so this clicks the tabs over `site/dist` and reads what is rendered.
 
 import { chromium } from "playwright";
-import type { Browser } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
+import type { Browser, Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { routes } from "../../src/app/routes";
+import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const distDir = inject("legacyDistDir");
 
 let server: StaticServer;
 let browser: Browser;
@@ -38,75 +23,58 @@ afterAll(async () => {
   await server.close();
 });
 
-// Duplicated from src/composition/apex.ts, the same accepted exception
-// enhancement.test.ts already names — Composition's public surface carries no
-// export of the section anchors. First is the tab the document opens on.
-const anchors = ["effortless-action", "echo-system", "contamination", "testimonials"] as const;
+const sections = routes.slice(0, 4);
 
-// Passed to `page.evaluate` as a string, the form enhancement.test.ts already
-// uses — the project's `lib` is ES2022 with no `dom`, so a callback naming
-// `document` would not typecheck. The only interpolation is this file's own
-// anchor constants.
-const probe = `(() => {
-  const ids = ${JSON.stringify(anchors)};
-  return {
-    visible: ids.filter((id) => document.getElementById(id).offsetParent !== null),
-    scrollY: Math.round(window.scrollY),
-    navColors: ids.map((id) =>
-      getComputedStyle(document.querySelector('nav [href="#' + id + '"]')).color,
-    ),
-  };
-})()`;
+// A string: the project's `lib` has no `dom`.
+const probe = `(() => ({
+  visible: [...document.querySelectorAll(".view")].filter((v) => v.offsetParent !== null).map((v) => v.id),
+  scrollY: Math.round(window.scrollY),
+  navColors: ${JSON.stringify(sections.map((s) => s.label))}.map((label) =>
+    getComputedStyle([...document.querySelectorAll(".mh-local a")].find((a) => a.textContent === label)).color),
+}))()`;
 
-type Probe = {
-  readonly visible: readonly string[];
-  readonly scrollY: number;
-  readonly navColors: readonly string[];
-};
+type Probe = { readonly visible: string[]; readonly scrollY: number; readonly navColors: string[] };
 
-// --fg and --link, resolved. Named here rather than imported because this
-// reads what the browser computed, not what Presentation declared — a test
-// that took both sides from `palette` could not see the two diverge.
+// --fg and --link, resolved: what the browser computed, not what Presentation declared.
 const ACTIVE = "rgb(243, 241, 236)";
 const INACTIVE = "rgb(111, 211, 255)";
+const colors = (current: number): string[] => sections.map((_, i) => (i === current ? ACTIVE : INACTIVE));
+
+async function open(): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(`${server.url}/`, { waitUntil: "networkidle" });
+  return page;
+}
 
 describe("the apex is a tab switch: one section visible at a time", () => {
   it("opens on the first tab, with only that tab active", async () => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const page = await open();
     try {
-      await page.goto(server.url + "/", { waitUntil: "networkidle" });
       const state = (await page.evaluate(probe)) as Probe;
-
-      expect(state.visible).toStrictEqual(["effortless-action"]);
-      expect(state.navColors).toStrictEqual([ACTIVE, INACTIVE, INACTIVE, INACTIVE]);
+      expect(state.visible).toStrictEqual([sections[0]!.id]);
+      expect(state.navColors).toStrictEqual(colors(0));
     } finally {
       await page.close();
     }
   });
 
-  for (const [index, anchor] of anchors.entries()) {
-    it(`clicking ${anchor} shows only ${anchor}, marks only its tab active, and does not scroll`, async () => {
-      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  it.each(sections.map((s, i) => [s.label, i] as const))(
+    "clicking %s shows only its section, marks only its tab active, and does not scroll",
+    async (label, index) => {
+      const page = await open();
       try {
-        await page.goto(server.url + "/", { waitUntil: "networkidle" });
-        await page.click(`nav a[href="#${anchor}"]`);
-        // Off the link and past the 120ms `.link` transition: a cursor left
-        // resting on the tab reads as `--fg` through `:hover` and would make
-        // the active-tab assertion below pass for the wrong reason.
+        await page.getByRole("navigation", { name: "Site navigation" }).getByRole("link", { name: label, exact: true }).click();
+        await page.waitForURL(`${server.url}${sections[index]!.path}`);
+        // Off the link and past the `.link` transition: a resting cursor reads as active through `:hover`.
         await page.mouse.move(0, 0);
         await page.waitForTimeout(250);
         const state = (await page.evaluate(probe)) as Probe;
-
-        expect(state.visible).toStrictEqual([anchor]);
-        expect(state.navColors).toStrictEqual(
-          anchors.map((_, i) => (i === index ? ACTIVE : INACTIVE)),
-        );
-        // A tab is a view change, not a jump to a place further down the
-        // page: the masthead stays where it is.
+        expect(state.visible).toStrictEqual([sections[index]!.id]);
+        expect(state.navColors).toStrictEqual(colors(index));
         expect(state.scrollY).toBe(0);
       } finally {
         await page.close();
       }
-    });
-  }
+    },
+  );
 });

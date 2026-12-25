@@ -3,17 +3,14 @@
 // network. They were measured on 2026-12-21 against https://blog.subzerodev.com/ with computed
 // styles, and the pull request that added this file carries the measurement.
 
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const distDir = inject("legacyDistDir");
 
 let server: StaticServer;
 let browser: Browser;
@@ -42,7 +39,7 @@ const probe = `(() => {
     return { top: e.getBoundingClientRect().top, color: getComputedStyle(e).borderTopColor, width: e.getBoundingClientRect().width };
   };
   return {
-    h2: style(".view h2"),
+    heading: style(".view > h1"),
     prose: style(".entry > p:not(.meta)"),
     footer: style("footer"),
     footerQuote: style("footer p"),
@@ -58,7 +55,7 @@ const probe = `(() => {
 type Style = { family: string; size: number; weight: string; lineHeight: number; letterSpacing: number; color: string; textAlign: string; width: number; height: number };
 type Rule = { top: number; color: string; width: number };
 type Probed = {
-  h2: Style;
+  heading: Style;
   prose: Style;
   footer: Style;
   footerQuote: Style;
@@ -70,12 +67,17 @@ type Probed = {
   themeButton: Style;
 };
 
+// The front page carries the manifesto and the footer; the project descriptions are on /ecosystem/.
 async function measure(width: number): Promise<Probed> {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   try {
     const page = await context.newPage();
     await page.goto(`${server.url}/`, { waitUntil: "load" });
-    return (await page.evaluate(probe)) as Probed;
+    await page.locator('[data-control="theme"]').waitFor({ state: "visible" });
+    const home = (await page.evaluate(probe)) as Probed;
+    await page.goto(`${server.url}/ecosystem/`, { waitUntil: "load" });
+    const ecosystem = (await page.evaluate(probe)) as Probed;
+    return { ...home, prose: ecosystem.prose };
   } finally {
     await context.close();
   }
@@ -87,7 +89,7 @@ describe("S28 — the apex's type is the Journal's", () => {
       const m = await measure(width);
       // S28.1 Verdana, as the Journal's body is.
       expect(m.prose.family).toBe("Verdana, Geneva, sans-serif");
-      expect(m.h2.family).toBe("Verdana, Geneva, sans-serif");
+      expect(m.heading.family).toBe("Verdana, Geneva, sans-serif");
       expect(m.footerQuote.family).toBe("Verdana, Geneva, sans-serif");
       // S28.2 The Journal's prose: 18px on 29.7px, normal weight, muted colour.
       expect(m.prose.size).toBe(18);
@@ -95,8 +97,8 @@ describe("S28 — the apex's type is the Journal's", () => {
       expect(m.prose.weight).toBe("400");
       expect(m.prose.color).toBe("rgb(154, 152, 159)");
       // S28.3 The Journal's page heading: weight 800, letter-spacing -0.025em.
-      expect(m.h2.weight).toBe("800");
-      expect(m.h2.letterSpacing / m.h2.size).toBeCloseTo(-0.025, 3);
+      expect(m.heading.weight).toBe("800");
+      expect(m.heading.letterSpacing / m.heading.size).toBeCloseTo(-0.025, 3);
       // S28.4 The footer and closing use the page width. The two rules match.
       expect(m.footer.textAlign).toBe("start");
       expect(m.footer.width).toBeGreaterThan(width * 0.8);

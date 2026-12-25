@@ -1,14 +1,10 @@
-// Composition — the apex route (contract's `composeApex`).
+// Composition — the apex's four sections and its masthead input. App puts them on their pages.
 //
-// Deterministic and total on `Inventory`: every count and grouping is
-// a Content derivation rather than a typed literal (X1), so removing a
-// project from the inventory changes the total, its stage's count and the
-// ecosystem grouping the next call produces. The manifesto and footer quote
-// are the exception `10-design.md`'s *Copy* section names — authored prose
-// living here rather than modelled as data — and every interpolated Content
-// string is escaped before it reaches text position (X5). Every class
-// referenced below is read from `primitives`, exactly as `composeMiss` does,
-// so `stylesheetFor`'s output can never drift from what this body uses.
+// Deterministic and total on `Inventory`: every count and grouping is a Content derivation rather
+// than a typed literal (X1). The manifesto is authored prose living here rather than modelled as
+// data, and every interpolated Content string is escaped before it reaches text position (X5). Every
+// class referenced below is read from `primitives`, so `stylesheetFor`'s output cannot drift from
+// what these bodies use.
 
 import { defineTheme, pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
 import type { MastheadInput } from "subzerodev-platform-ui-masthead";
@@ -19,14 +15,12 @@ import {
 } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 
 import {
-  apexFooterQuote,
   countByStage,
   ecosystemTree,
   primarySlogan,
   projectTotal,
   resolvedHomes,
   sinceYear,
-  sourceUrl,
 } from "../content";
 import type {
   AbsoluteUrl,
@@ -35,27 +29,11 @@ import type {
   ProjectId,
   Testimonials,
 } from "../content";
-import { primitives, stylesheetFor } from "../presentation";
-import type { BodyHtml, StylesheetText } from "../presentation";
+import { primitives } from "../presentation";
 import { renderContaminationStories } from "./contamination";
-import { enhancementScript } from "./enhancement";
 import { escapeHtml } from "./escape-html";
-import { organizationJsonLd } from "./json-ld";
-import { footerRuleCss, mastheadExtraCss, readingControlsHtml } from "./reading-controls";
+import { mastheadExtraCss, readingControlsHtml } from "./reading-controls";
 import { renderTestimonials, testimonialsHeading } from "./testimonials";
-import type { ComposedRoute } from "./types";
-
-// X10 — one inline, src-free, request-free enhancement script, in addition
-// to the ld+json block (X6). Built once: `enhancementScript()` is pure.
-const ENHANCEMENT_SCRIPT_TAG = `<script>${enhancementScript()}</script>`;
-
-// PLACEHOLDER COPY: the Organization block's `name` and `description` are
-// placeholders, started on the owner's explicit instruction ahead of final
-// copy — the same precedent as S6's route titles and descriptions
-// (design/90-decisions.md, 2026-08-06). Replace before publication.
-const organizationName = "SubZeroDev (placeholder name — replace before publication)";
-const organizationDescription =
-  "Placeholder description for the SubZeroDev organisation — replace before publication.";
 
 // A section's anchor and its heading, in one place. The masthead's local nav
 // links to the same headings, and a second copy of the heading text is a
@@ -159,7 +137,7 @@ function renderProjectEntry(project: Project, hrefById: ReadonlyMap<ProjectId, A
 
   return [
     `<div class="${primitives.entry.className}">`,
-    `<h4>${renderProjectName(project, hrefById)}</h4>`,
+    `<h3>${renderProjectName(project, hrefById)}</h3>`,
     `<p class="${primitives.meta.className}">${escapeHtml(project.id)} · ${project.year} · ${escapeHtml(project.stage)}${edge}</p>`,
     `<p>${escapeHtml(project.line)}</p>`,
     question,
@@ -178,7 +156,7 @@ function renderEcosystem(inventory: Inventory, hrefById: ReadonlyMap<ProjectId, 
 
     return [
       `<div class="${primitives.stack.className}" data-ecosystem-stage="${escapeHtml(group.stage)}">`,
-      `<h3>${escapeHtml(group.stage)} (${count})</h3>`,
+      `<h2>${escapeHtml(group.stage)} (${count})</h2>`,
       body,
       `</div>`,
     ].join("");
@@ -258,94 +236,5 @@ export function apexMastheadInput(inventory: Inventory, origin: string, contactP
     theme: apexTheme,
     extraCss: mastheadExtraCss,
     slots: { asideHtml: readingControlsHtml },
-  };
-}
-
-export function subpageMastheadInput(
-  inventory: Inventory,
-  origin: string,
-  currentHref: "./investors/" | "./contact/",
-  contactPreview: boolean,
-): MastheadInput {
-  const apex = apexMastheadInput(inventory, origin, contactPreview);
-  return {
-    ...apex,
-    brand: { ...apex.brand, href: "../" },
-    localNav: (apex.localNav ?? []).map((link) =>
-      link.href === currentHref
-        ? { ...link, href: "./", current: true }
-        : { ...link, href: `../${link.href.replace(/^\.\//, "")}` },
-    ),
-  };
-}
-
-// The footer's outbound row is this site's markup over the same flagged list the masthead is
-// rendered from, then a Projects link to `sourceUrl`; it carries no class of the package's.
-function renderFooterOutbound(input: MastheadInput, contactPreview: boolean): string {
-  const link = (href: string, label: string, current: boolean): string => {
-    const classAttr = current
-      ? `${primitives.link.className} ${primitives["link-current"].className}`
-      : primitives.link.className;
-    const currentAttr = current ? ` aria-current="page"` : "";
-    return `<a class="${classAttr}" href="${escapeHtml(href)}"${currentAttr}>${escapeHtml(label)}</a>`;
-  };
-  const entries = (input.ecosystem ?? []).map((e) => link(e.href, e.label, e.current === true));
-  return [
-    ...entries,
-    link(sourceUrl, "Projects", false),
-    ...(contactPreview ? [link("./contact/", "Get in Touch", false)] : []),
-  ].join("");
-}
-
-export function composeApex(
-  inventory: Inventory,
-  testimonials: Testimonials,
-  origin: string,
-  contactPreview = false,
-): ComposedRoute {
-  const mastheadInput = apexMastheadInput(inventory, origin, contactPreview);
-  const masthead = renderMasthead(mastheadInput);
-  if (!masthead.ok) {
-    // A backstop, not a path: X13 runs this same call in the test stage, before any build.
-    throw new Error(
-      `The apex masthead input is invalid: ${masthead.errors.map((e) => `${e.code} at ${e.path}`).join("; ")}`,
-    );
-  }
-
-  const bodyHtml = [
-    // First in the body, so the stored theme and size are set before anything paints (S27.2).
-    ENHANCEMENT_SCRIPT_TAG,
-    `<div class="${primitives.page.className}">`,
-    `<div class="${primitives.stack.className}">`,
-    // The package's masthead closes with its own rule.
-    masthead.value.html,
-    // The page's one `h1` (S24). The package's brand is a link, not a heading, so the page
-    // owns its level; the sections below it are `h2`. Visually hidden (S26.1): the masthead
-    // already paints the same text as its slogan.
-    `<h1 class="${primitives["visually-hidden"].className}">${primarySlogan}</h1>`,
-    // The four sections are siblings of the outer stack, in their own
-    // order — the masthead's tab order — rather than sharing a `row`. Which one
-    // is shown is Presentation's `view` primitive, in CSS (`X9`); this
-    // composition writes the class and states nothing about the outcome.
-    // The `row` went on 2026-08-10, in the two-day window between the fold's
-    // removal (#77) and the tab switch's restoration (#79), when every section
-    // was visible at once and the row put 02 beside 01 and 03 — out of order,
-    // with a column of void next to the ecosystem.
-    ...Object.values(renderApexSections(inventory, testimonials)),
-    `<hr class="${primitives.rule.className}" />`,
-    `<footer>`,
-    `<div class="${primitives.bar.className}">`,
-    `<p>${apexFooterQuote}</p>`,
-    `<nav aria-label="Footer links">${renderFooterOutbound(mastheadInput, contactPreview)}</nav>`,
-    `</div>`,
-    `</footer>`,
-    `</div>`,
-    `</div>`,
-    `<script type="application/ld+json">${organizationJsonLd(organizationName, organizationDescription, origin)}</script>`,
-  ].join("") as BodyHtml;
-
-  return {
-    bodyHtml,
-    stylesheet: `${stylesheetFor(bodyHtml)}\n\n${masthead.value.css}\n\n${footerRuleCss}` as StylesheetText,
   };
 }

@@ -1,10 +1,10 @@
-// S30 — renderPitchDeck, composeInvestors and investorsMastheadInput over the fixture deck (C22), with
+// S30 — renderPitchDeck and investorsContent over the fixture deck (C22), with
 // scripting never executed. The page-level reading in a browser is tests/build/investors-page.test.ts.
 
 import { renderMasthead } from "subzerodev-platform-ui-masthead";
 import { describe, expect, it } from "vitest";
 
-import { composeInvestors, investorsMastheadInput, renderPitchDeck } from "../../src/composition";
+import { investorsContent, renderPitchDeck } from "../../src/composition";
 import { apexMastheadInput } from "../../src/composition/apex";
 import { escapeHtml } from "../../src/composition/escape-html";
 import type { PitchDeck, PitchDeckBaseline } from "../../src/content";
@@ -147,79 +147,29 @@ describe("S30 / X5 — every value from the deck is HTML-escaped, in text and in
   });
 });
 
-describe("S30 / X14, X15, X12 — composeInvestors", () => {
-  const composed = composeInvestors(baseline, inventory, TEST_ORIGIN);
-  const body = composed.bodyHtml;
+describe("S30 / X14, X15 — investorsContent", () => {
+  const { region, script } = investorsContent(baseline);
 
-  it("is, in order, the script, the masthead and one deck region that is renderPitchDeck's output", () => {
-    const region = renderPitchDeck(baseline.deck, { sha256: baseline.sha256, state: "baseline" }, {
+  it("returns one deck region that is renderPitchDeck's output for the baseline", () => {
+    expect(region).toBe(renderPitchDeck(baseline.deck, { sha256: baseline.sha256, state: "baseline" }, {
       deck: primitives.deck.className,
       meta: primitives.meta.className,
       link: primitives.link.className,
       heading: "mh-page-heading",
-    });
-    expect(body.startsWith("<script>")).toBe(true);
-    const script = body.indexOf("</script>");
-    const masthead = body.indexOf('<header class="mh-masthead">');
-    const at = body.indexOf(region);
-    expect(script).toBeGreaterThan(0);
-    expect(masthead).toBeGreaterThan(script);
-    expect(at).toBeGreaterThan(masthead);
-    expect(body.match(/data-state="baseline"/g)).toHaveLength(1);
+    }));
+    expect(region.match(/data-state="baseline"/g)).toHaveLength(1);
+    expect(region.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(region).not.toMatch(/<script/i);
   });
 
-  it("carries exactly one script element, inline and first, with no src and no closing sequence inside it", () => {
-    expect(body.match(/<script/g)).toHaveLength(1);
-    expect(body.match(/<\/script>/g)).toHaveLength(1);
-    const script = body.slice("<script>".length, body.indexOf("</script>"));
-    expect(script).not.toMatch(/<\/script/i);
-    expect(body).not.toMatch(/<script[^>]* src=/);
-    expect(body).not.toContain("application/ld+json");
-  });
-
-  it("the script restores the stored theme and size and wires the same two controls, and makes the one live request", () => {
-    const script = body.slice("<script>".length, body.indexOf("</script>"));
-    expect(script).toContain('"szd-theme"');
-    expect(script).toContain('"szd-text-size"');
-    expect(script).toContain('[data-control="theme"]');
-    expect(script).toContain('[data-control="size"]');
+  it("the script makes the one live request and no other kind", () => {
     expect(script.match(/fetch\(/g)).toHaveLength(1);
-    expect(script).not.toMatch(/XMLHttpRequest|sendBeacon|WebSocket|import\(|EventSource/);
-  });
-
-  it("has one h1 plus the apex's reading controls and local navigation row", () => {
-    expect(body.match(/<h1[ >]/g)).toHaveLength(1);
-    expect(body).toContain('data-control="theme"');
-    expect(body).toContain("mh-local");
-    expect(body).toContain('href="../"');
-  });
-
-  it("passes the apex's values to the masthead, with every address one level up and For Investors current", () => {
-    const input = investorsMastheadInput(inventory, TEST_ORIGIN);
-    expect(input.brand).toEqual({ text: "SubZeroDev", href: "../" });
-    expect(input.localNav?.at(-1)).toEqual({ href: "./", label: "For Investors", current: true });
-    expect(input.localNav?.slice(0, -1).every((link) => link.href.startsWith("../#"))).toBe(true);
-    expect(renderMasthead(input).ok).toBe(true);
-  });
-
-  it("uses the apex masthead styles and includes Contact only when the contact preview is enabled", () => {
-    const apex = apexMastheadInput(inventory, TEST_ORIGIN, true);
-    const input = investorsMastheadInput(inventory, TEST_ORIGIN, true);
-    expect(input.extraCss).toBe(apex.extraCss);
-    expect(input.localNav?.map((link) => link.label)).toEqual(apex.localNav?.map((link) => link.label));
-    expect(input.localNav?.filter((link) => link.current).map((link) => link.label)).toEqual(["For Investors"]);
-    expect(composeInvestors(baseline, inventory, TEST_ORIGIN, true).bodyHtml).toMatch(/href="\.\.\/contact\/"[^>]*>Contact<\/a>/);
-    expect(body).not.toContain('href="../contact/"');
-  });
-
-  it("every class in the page has a rule, and every selector a user (X4)", () => {
-    const result = assertStyleAgreement(body, composed.stylesheet);
-    expect(result.ok ? [] : result.errors).toEqual([]);
+    expect(script).not.toMatch(/XMLHttpRequest|sendBeacon|WebSocket|import\(|EventSource|<\/script/i);
   });
 
   it("is deterministic and carries the deck's digest and nothing else of the baseline", () => {
-    expect(composeInvestors(baseline, inventory, TEST_ORIGIN)).toEqual(composed);
-    expect(body).toContain("version 0123456789ab");
+    expect(investorsContent(baseline)).toEqual({ region, script });
+    expect(region).toContain("version 0123456789ab");
     expect(sha256Of("x")).toHaveLength(64);
   });
 });

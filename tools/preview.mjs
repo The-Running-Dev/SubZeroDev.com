@@ -7,7 +7,7 @@
 // the browser tab afterward.
 //
 // GITHUB_SHA defaults to the current commit if unset — a dev convenience;
-// the package's build refuses to run without a forty-hex commit id.
+// the build refuses to run without a forty-hex commit id.
 
 import { execFileSync } from "node:child_process";
 import { watch } from "node:fs";
@@ -52,8 +52,7 @@ function scheduleRebuild() {
 
 const watchers = [
   watch(fileURLToPath(new URL("../src", import.meta.url)), { recursive: true }, scheduleRebuild),
-  watch(fileURLToPath(new URL("../site/landing.config.ts", import.meta.url)), scheduleRebuild),
-  watch(fileURLToPath(new URL("../site/sources.public.yml", import.meta.url)), scheduleRebuild),
+  watch(fileURLToPath(new URL("../site/pitch-deck.pin.json", import.meta.url)), scheduleRebuild),
   watch(fileURLToPath(new URL("../site/projects.json", import.meta.url)), scheduleRebuild),
   watch(fileURLToPath(new URL("../site/testimonials.json", import.meta.url)), scheduleRebuild),
 ];

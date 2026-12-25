@@ -11,9 +11,10 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { composeApex } from "../../src/composition";
+import { renderApexSections } from "../../src/composition";
 import type { Inventory, Testimonials } from "../../src/content";
 import { assertStyleAgreement } from "../../src/verification";
+import { apexBody, apexWithStylesheet } from "../helpers/apex-body";
 import { makeProject, makeTestimonial, pid, TEST_ORIGIN } from "../content/fixtures";
 
 const inventory: Inventory = [makeProject({ id: pid("alpha"), name: "Alpha" })];
@@ -30,22 +31,9 @@ const second = makeTestimonial({
 });
 const sample = testimonials(first, second);
 
-// The testimonials section is the last one composeApex renders before the
-// footer's rule (apex.ts) — extracting up to that `<hr` is what lets the
-// no-form/no-iframe/no-image cases below scope to the section itself rather
-// than the whole document, which legitimately carries other markup (the
-// ld+json script) these checks would otherwise trip on.
-function testimonialsSectionOf(bodyHtml: string): string {
-  const start = bodyHtml.indexOf('id="testimonials"');
-  expect(start).toBeGreaterThan(-1);
-  const end = bodyHtml.indexOf("<hr", start);
-  expect(end).toBeGreaterThan(start);
-  return bodyHtml.slice(start, end);
-}
-
-describe("composeApex renders every testimonial quote and author, in input order", () => {
+describe("the testimonials section renders every testimonial quote and author, in input order", () => {
   it("contains every quote and author", () => {
-    const { bodyHtml } = composeApex(inventory, sample, TEST_ORIGIN);
+    const bodyHtml = apexBody(inventory, sample);
     for (const t of sample) {
       expect(bodyHtml).toContain(t.quote);
       expect(bodyHtml).toContain(t.author);
@@ -53,7 +41,7 @@ describe("composeApex renders every testimonial quote and author, in input order
   });
 
   it("author offsets ascend in input order", () => {
-    const { bodyHtml } = composeApex(inventory, sample, TEST_ORIGIN);
+    const bodyHtml = apexBody(inventory, sample);
     const firstIndex = bodyHtml.indexOf(first.author);
     const secondIndex = bodyHtml.indexOf(second.author);
     expect(firstIndex).toBeGreaterThan(-1);
@@ -66,9 +54,8 @@ describe("the testimonials disclosure", () => {
     const quotes = Array.from({ length: 8 }, (_, index) =>
       makeTestimonial({ quote: `Extra quote ${index + 1}.` }),
     );
-    const { bodyHtml } = composeApex(inventory, testimonials(first, ...quotes), TEST_ORIGIN);
-    const section = testimonialsSectionOf(bodyHtml);
-    const [opening, remaining] = section.split("<details data-testimonials-rest>");
+    const bodyHtml = apexBody(inventory, testimonials(first, ...quotes));
+    const [opening, remaining] = bodyHtml.split("<details data-testimonials-rest>");
 
     expect(opening).toContain("data-testimonials-lead");
     expect(opening!.match(/<figure\b/g)).toHaveLength(7);
@@ -82,29 +69,17 @@ describe("the testimonials disclosure", () => {
 
 describe("the metadata line reflects exactly the fields present (X8)", () => {
   it("role but no organization renders role, omits an organization line", () => {
-    const { bodyHtml } = composeApex(
-      inventory,
-      testimonials(makeTestimonial({ author: "Has Role", role: "A Role" })),
-      TEST_ORIGIN,
-    );
+    const bodyHtml = apexBody(inventory, testimonials(makeTestimonial({ author: "Has Role", role: "A Role" })));
     expect(bodyHtml).toContain(`<p class="meta">A Role</p>`);
   });
 
   it("organization but no role renders organization", () => {
-    const { bodyHtml } = composeApex(
-      inventory,
-      testimonials(makeTestimonial({ author: "Has Org", organization: "An Org" })),
-      TEST_ORIGIN,
-    );
+    const bodyHtml = apexBody(inventory, testimonials(makeTestimonial({ author: "Has Org", organization: "An Org" })));
     expect(bodyHtml).toContain(`<p class="meta">An Org</p>`);
   });
 
   it("neither role nor organization renders only the author line — no empty metadata line", () => {
-    const { bodyHtml } = composeApex(
-      inventory,
-      testimonials(makeTestimonial({ author: "Solo Author" })),
-      TEST_ORIGIN,
-    );
+    const bodyHtml = apexBody(inventory, testimonials(makeTestimonial({ author: "Solo Author" })));
     const figcaptionMatch = bodyHtml.match(/<figcaption>(.*?)<\/figcaption>/s);
     expect(figcaptionMatch).not.toBeNull();
     const metaLines = figcaptionMatch![1]!.match(/<p class="meta">/g) ?? [];
@@ -114,21 +89,14 @@ describe("the metadata line reflects exactly the fields present (X8)", () => {
 
   it("a source URL renders as an escaped Source link", () => {
     const source = "https://example.test/issues/212?topic=two%20kinds";
-    const { bodyHtml } = composeApex(
-      inventory,
-      testimonials(makeTestimonial({ author: "Issue 212", url: source })),
-      TEST_ORIGIN,
-    );
+    const bodyHtml = apexBody(inventory, testimonials(makeTestimonial({ author: "Issue 212", url: source })));
     expect(bodyHtml).toContain(`<a class="link" href="${source}">Source</a>`);
   });
 });
 
-describe("composeApex is deterministic and testimonials rendering is content-agnostic", () => {
+describe("the apex's sections are deterministic and testimonials rendering is content-agnostic", () => {
   it("returns byte-identical bodyHtml and stylesheet for the same input on repeated calls", () => {
-    const a = composeApex(inventory, sample, TEST_ORIGIN);
-    const b = composeApex(inventory, sample, TEST_ORIGIN);
-    expect(a.bodyHtml).toBe(b.bodyHtml);
-    expect(a.stylesheet).toBe(b.stylesheet);
+    expect(renderApexSections(inventory, sample)).toEqual(renderApexSections(inventory, sample));
   });
 
   it("the module source carries no committed SubZeroDev testimonial author's name", () => {
@@ -165,7 +133,7 @@ describe("every interpolated field is HTML-escaped in text position (X5)", () =>
         organization: dangerous,
       }),
     );
-    const { bodyHtml } = composeApex(inventory, fixture, TEST_ORIGIN);
+    const bodyHtml = apexBody(inventory, fixture);
     expect(bodyHtml).not.toContain(dangerous);
     expect(bodyHtml).toContain("&lt;script&gt;&amp;&quot;&#39;&gt;");
   });
@@ -173,8 +141,7 @@ describe("every interpolated field is HTML-escaped in text position (X5)", () =>
 
 describe("the testimonials section carries no form, iframe, on* attribute, image or embedded script", () => {
   it("carries none of them within the section itself", () => {
-    const { bodyHtml } = composeApex(inventory, sample, TEST_ORIGIN);
-    const section = testimonialsSectionOf(bodyHtml);
+    const section = renderApexSections(inventory, sample).testimonials;
     expect(section).not.toContain("<form");
     expect(section).not.toContain("<iframe");
     expect(section).not.toMatch(/\son[a-z]+=/i);
@@ -184,9 +151,9 @@ describe("the testimonials section carries no form, iframe, on* attribute, image
   });
 });
 
-describe("assertStyleAgreement holds for composeApex with a testimonials section (X4)", () => {
-  it("returns ok: true for composeApex(inventory, sample, origin)", () => {
-    const { bodyHtml, stylesheet } = composeApex(inventory, sample, TEST_ORIGIN);
+describe("assertStyleAgreement holds for the apex's sections with a testimonials section (X4)", () => {
+  it("returns ok: true", () => {
+    const { bodyHtml, stylesheet } = apexWithStylesheet(inventory, sample, TEST_ORIGIN);
     expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
   });
 });
