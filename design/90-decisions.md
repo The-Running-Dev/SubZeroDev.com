@@ -79,6 +79,22 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 
 ---
 
+### 2026-12-25 — The compact deck masthead returns, and one download rule covers both files
+Context: the full header chosen on 2026-12-22 was followed the same day by a compact one while slides
+show (#179), which the design never recorded and #182 removed with the move to React. `X18` withdrew only
+the PowerPoint link when the live deck differed, and said nothing about the prebuilt PDF.
+Chosen (the owner's brief of 2026-12-25): restore the compact masthead as this site's own styling, with a
+criterion that holds it; both prebuilt downloads are offered only while the full digest shown matches, and
+browser print follows the screen. With it: file names carry the digest, the PDF is stamped by the package
+so it can be byte-identical, and the app imports the package's `mountStage` instead of carrying source.
+Rejected: keeping the full header while presenting (the 2026-12-22 entry below, now replaced on this
+point); a masthead option in the masthead package (one consumer, and styling it here worked); offering an
+out-of-date prebuilt PDF with a note (the reader may not read it); fixed file names (a cached page could
+link to a newer file).
+Consequence: whenever the live deck is ahead of the pin, a reader with scripting sees neither prebuilt
+download. That is so today.
+Reversibility: cheap; documents only.
+
 ### 2026-12-25 — The design describes the React site and the working Contact form
 Context: pull requests 182 to 186 moved the site to one React app and made the Contact form send mail. The
 brief still said the form sends nothing, and the contract, design and slices still described one apex
