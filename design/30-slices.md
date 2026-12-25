@@ -1645,6 +1645,31 @@ Out of scope: a page per project; retaking pictures automatically.
 
 ---
 
+## S41 — Consulting says what the consultancy offers
+
+Delivers: a menu page at `/consulting/`, between Testimonials and For Investors, that says what the
+consultancy does, how an engagement works, what experience is behind it and where to get in touch.
+
+Touches: App — the route, the metadata and in-content navigation (`N10`). Composition — the page
+(`X19`). Content — the one new outbound address (`C17`).
+
+Depends on: S40.
+
+Acceptance:
+  - S41.1 `/consulting/` is eighth in `N1`, in the menu between Testimonials and For Investors, and meets `N1`–`N3` and `N7`.
+  - S41.2 It names eight service areas: architecture and modernization; custom software and product development; DevOps and platform engineering; technical leadership and fractional architecture; AI-assisted and agentic engineering; desktop applications and software distribution; systems integration and business automation; advanced stateful and simulation systems.
+  - S41.3 It names four engagement models: technical assessment, project delivery, embedded senior engineering, ongoing technical partnership.
+  - S41.4 It addresses organizations directly and agencies needing capacity, including work under the agency's brand.
+  - S41.5 Its links to other pages of this site load no new document, and Contact opens with Consulting selected (`N10`).
+  - S41.6 Commercial experience and independent work are in separate, labelled sections (`X19`).
+  - S41.7 It states no price or rate, and no statement about past work beyond what the owner has approved.
+  - S41.8 At 390px and 1440px, in both themes and at each reading size, nothing scrolls sideways.
+
+Out of scope: a consulting subdomain; prices; a second form; the NetAssure case and any career detail
+awaiting the owner's approval.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

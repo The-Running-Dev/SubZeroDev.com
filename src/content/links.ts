@@ -34,6 +34,10 @@ export function absoluteHttpsUrl(value: string): AbsoluteUrl {
 
 export const sourceUrl = absoluteHttpsUrl("https://github.com/The-Running-Dev?tab=repositories");
 
+// The public demonstration of the pipeline-template approach, linked from `/consulting/`. It is not
+// an inventory project, so `checkedLinks` carries it by name (`C17`).
+export const pipelineTemplatesUrl = absoluteHttpsUrl("https://github.com/The-Running-Dev/Demo-AzureDevOps-Templates");
+
 // The two paths this site answers with a redirect document (`R8`), both to the
 // Portfolio site's root (`U13`, closed). The target is validated here, at module
 // load, the way `sourceUrl` is; `V4` covers it through `checkedLinks`.

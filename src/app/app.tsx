@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, MouseEvent } from "react";
 import { Outlet, Route, Routes, useLinkClickHandler, useLocation, useNavigate } from "react-router";
 import { Masthead } from "subzerodev-platform-ui-masthead/react";
 import type { LinkComponent } from "subzerodev-platform-ui-masthead/react";
@@ -113,8 +113,17 @@ function PageBody({ id, html, enhance, contact }: { id: PageId; html: string; en
     container.current?.dispatchEvent(new Event("routefragment"));
   }, [location.hash]);
 
+  // A link in the content to another page of this site navigates like the menu's (N10). A modified
+  // click, and every click with scripting off, is left to the browser.
+  const onClick = (event: MouseEvent<HTMLElement>) => {
+    const route = (event.target as Element).closest<HTMLAnchorElement>("a[data-route]")?.dataset.route;
+    if (!route || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void navigate(route);
+  };
+
   if (id === "contact") return <main className="app-content" ref={container}><ContactForm config={contact} /></main>;
-  return <main className="app-content" ref={container} dangerouslySetInnerHTML={markup} />;
+  return <main className="app-content" ref={container} onClick={onClick} dangerouslySetInnerHTML={markup} />;
 }
 
 export function App({ site, enhancements }: { site: SiteData; enhancements?: Enhancements }) {

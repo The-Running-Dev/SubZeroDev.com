@@ -38,7 +38,7 @@ export { resolvedHomes } from "./resolved-homes";
 export { checkedLinks, linkCheckExemptions } from "./checked-links";
 export { primarySlogan, apexFooterQuote } from "./copy";
 export { contaminationStories, projectAtlas } from "./contamination";
-export { pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
+export { pipelineTemplatesUrl, pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
 export {
   deckAbsoluteAddresses,
   parsePitchDeckPin,

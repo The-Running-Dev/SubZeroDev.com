@@ -100,6 +100,14 @@ try {
         });
       }
 
+      if (id === "consulting") {
+        await page.getByRole("link", { name: "Discuss a project" }).first().click();
+        await page.waitForURL(`${server.url}/contact/`);
+        assert.ok(await page.getByRole("radio", { name: "Consulting" }).isChecked());
+        await page.goBack();
+        await page.waitForURL(`${server.url}${path}`);
+      }
+
       if (id === "contact") {
         assert.equal(await page.locator("html").evaluate((root) => root.style.overflow), "");
         assert.ok(await page.getByRole("radio", { name: "Consulting" }).isChecked());
@@ -144,7 +152,7 @@ try {
     await page.waitForURL(`${server.url}/contact/`);
     assert.equal(documentLoads, 1, "All navigation after the initial document must be client-side");
     assert.deepEqual(errors, []);
-    console.log(`${viewport.width}px: seven routes, persistent masthead, history, deck, and Contact`);
+    console.log(`${viewport.width}px: eight routes, persistent masthead, history, deck, and Contact`);
     await page.close();
   }
 
@@ -164,7 +172,7 @@ try {
     assert.equal(await staticPage.locator("main h1:visible").count(), 1, path);
   }
   assert.equal((await staticPage.goto(`${server.url}/missing-preview-route/`))?.status(), 404);
-  console.log("Seven prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.");
+  console.log("Eight prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.");
 
   if (!process.argv.includes("--preview")) {
     const contact = await browser.newPage();

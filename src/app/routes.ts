@@ -4,6 +4,7 @@ export const routes = [
   { id: "live-projects", path: "/in-the-wild/", label: "In the Wild" },
   { id: "contamination", path: "/contamination/", label: "Contamination" },
   { id: "testimonials", path: "/testimonials/", label: "Testimonials" },
+  { id: "consulting", path: "/consulting/", label: "Consulting" },
   { id: "investors", path: "/investors/", label: "For Investors" },
   { id: "contact", path: "/contact/", label: "Contact" },
 ] as const;

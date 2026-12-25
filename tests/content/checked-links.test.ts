@@ -57,7 +57,7 @@ describe("S22.4, S30.11 — checkedLinks(inventory, deck) (invariant C17) takes 
     const deckAddresses = deckAbsoluteAddresses(fixtureDeck());
     const crossoverSources = [projectAtlas, ...contaminationStories.flatMap((story) => story.sources)];
     expect(checkedLinks.length).toBe(2);
-    expect(links).toHaveLength(5 + ecosystem.length + deckAddresses.length + crossoverSources.length);
+    expect(links).toHaveLength(6 + ecosystem.length + deckAddresses.length + crossoverSources.length);
     for (const citation of crossoverSources) expect(links).toContainEqual(citation);
     expect(links.map((l) => l.label).sort()).toEqual(
       [
@@ -66,6 +66,7 @@ describe("S22.4, S30.11 — checkedLinks(inventory, deck) (invariant C17) takes 
         "owner",
         "sourceUrl",
         "pitchDeckUrl",
+        "pipelineTemplatesUrl",
         ...deckAddresses.map(() => "pitch deck"),
         ...crossoverSources.map((citation) => citation.label),
         ...ecosystem.map((e) => e.label),

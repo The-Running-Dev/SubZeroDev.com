@@ -7,6 +7,7 @@ import type { Validator } from "subzerodev-data-json";
 import { build } from "vite";
 import { finalizeArtifact } from "../artifact";
 import { apexMastheadInput, renderApexSections } from "../composition/apex";
+import { renderConsulting } from "../composition/consulting";
 import { enhancementScript } from "../composition/enhancement";
 import { escapeHtml } from "../composition/escape-html";
 import { investorsContent } from "../composition/investors";
@@ -94,6 +95,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
       "live-projects": { title: "SubZeroDev | In the Wild", description: "The SubZeroDev projects that have a site of their own.", html: liveProjectsHtml },
       contamination: { title: "SubZeroDev | Contamination", description: "Follow the crossovers between SubZeroDev projects.", html: sections.contamination },
       testimonials: { title: "SubZeroDev | Testimonials", description: "An entirely absurd collection of SubZeroDev testimonials.", html: sections.testimonials },
+      consulting: { title: "SubZeroDev | Consulting", description: "Software architecture, engineering and technical leadership: what we do, how engagements work and the experience behind them.", html: renderConsulting(inventory) },
       investors: { title: baseline.deck.title, description: baseline.deck.description, html: deck.region },
       contact: { title: "Get in Touch | SubZeroDev", description: "Get in touch about consulting, a job opportunity, or a personal message.", html: "" },
     },

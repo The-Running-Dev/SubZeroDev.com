@@ -244,7 +244,7 @@ govern.** It supplies four values:
 | brand | `SubZeroDev`, a constant, linking to `./` | Brand names are site-specific by ruling: the Journal and the Portfolio site carry their own. The link is relative because the apex is the root of the published tree on both targets, and the Pages preview may not be served at a host root |
 | meta line | *Professional uncertainty since* the derived `sinceYear` | `X1` forbids typing the year. It is derived from this site's inventory, which no other repository holds |
 | slogan | `primarySlogan` | It is one of the two named copy constants above, chosen here |
-| local navigation | this site's seven pages, in the order of the route list (until 2026-12-23, the apex's four section tabs and a link to `/investors/`) | They are this site's own pages, and nothing outside this repository knows them |
+| local navigation | this site's eight pages, in the order of the route list (until 2026-12-23, the apex's four section tabs and a link to `/investors/`) | They are this site's own pages, and nothing outside this repository knows them |
 
 Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
 preset's dark theme as the default, because this site is dark-first, and gives the light one through two constants of its own (below).
@@ -569,7 +569,7 @@ packages below.
 visitor goes from one to another, and the build that renders each page and bundles the script. Depends
 on every module below it but Adapter and Verification, on the masthead package's React entry point, and
 on React, React Router and Vite. It holds no copy but the page titles and descriptions and the Contact
-page's own words. **It does not own the content of the other five pages**: Composition still turns data
+page's own words. **It does not own the content of the content pages**: Composition still turns data
 into markup, and App places what it is given. That keeps one path from data to markup, and it is why the
 move to React rewrote no content.
 
@@ -634,6 +634,10 @@ discovers, because it has to be handed to the package as a string.
 requires, obtained by asking Presentation for the stylesheet its own body needs. It is the only module
 that turns data and tokens into markup, and it is **total**: no function can fail, because
 validated content cannot be malformed and none performs I/O.
+
+The Consulting page (2026-12-25) is Composition's too. Its words are written there, since this
+repository owns them and reads nothing from another to get them; the projects it cites come from the
+inventory.
 
 The apex composition carries all four of the apex's sections, testimonials included. Which one is
 visible is Presentation's, through the `view` primitive's `:target` rules — Composition writes the
@@ -820,7 +824,7 @@ asserted. That is why byte identity is checked at the image gate rather than arg
 ### 1. Author changes content, and the site redeploys
 
 *Since 2026-12-23 the middle of this flow is App's.* App's build validates the same documents, has
-Composition render each page's content, renders the seven pages around it, bundles the one script, and
+Composition render each page's content, renders the eight pages around it, bundles the one script, and
 hands the tree to Artifact. Everything before that and everything from Artifact on is as written below,
 except that the release deploys the Contact Worker first (flow 2).
 
