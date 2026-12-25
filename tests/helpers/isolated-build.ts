@@ -18,6 +18,8 @@ const copied = [
   "site/projects.json",
   "site/testimonials.json",
   "site/pitch-deck.pin.json",
+  "site/live-projects.json",
+  "site/live-projects",
   "site/generated/pitch-deck.baseline.json",
 ];
 

@@ -4,7 +4,7 @@ Derived from [`00-brief.md`](00-brief.md) and the brand material in [`Idea.md`](
 this document and the brief disagree, the brief wins and this is the defect.
 
 > **Amended 2026-12-25, for what shipped on 2026-12-23 and 2026-12-24.** The site is one React app of
-> six prerendered pages, built by this repository, and the Contact page sends mail through a small
+> seven prerendered pages, built by this repository, and the Contact page sends mail through a small
 > Cloudflare Worker. The first decision below, that the served document already contains the page,
 > stands and is what the prerendering is for. The second has moved again: this repository now owns the
 > build as well as the rendering. Where the text still describes a single apex document, or the
@@ -244,7 +244,7 @@ govern.** It supplies four values:
 | brand | `SubZeroDev`, a constant, linking to `./` | Brand names are site-specific by ruling: the Journal and the Portfolio site carry their own. The link is relative because the apex is the root of the published tree on both targets, and the Pages preview may not be served at a host root |
 | meta line | *Professional uncertainty since* the derived `sinceYear` | `X1` forbids typing the year. It is derived from this site's inventory, which no other repository holds |
 | slogan | `primarySlogan` | It is one of the two named copy constants above, chosen here |
-| local navigation | this site's six pages, in the order of the route list (until 2026-12-23, the apex's four section tabs and a link to `/investors/`) | They are this site's own pages, and nothing outside this repository knows them |
+| local navigation | this site's seven pages, in the order of the route list (until 2026-12-23, the apex's four section tabs and a link to `/investors/`) | They are this site's own pages, and nothing outside this repository knows them |
 
 Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
 preset's dark theme as the default, because this site is dark-first, and gives the light one through two constants of its own (below).
@@ -452,11 +452,11 @@ Turnstile token, which proves a check was passed once and is worth nothing after
 
 ### Route
 
-**Six pages and the miss document since 2026-12-23.** The list is
+**Seven pages and the miss document** (six since 2026-12-23, and `/in-the-wild/` since 2026-12-25). The list is
 [`src/app/routes.ts`](../src/app/routes.ts), and everything that needs it reads it there. Each of the
 former apex's four sections has its own page, Effortless Action keeping `/`, and `/investors/` and
 `/contact/` stand beside them. A page is its address, its label in the menu, its title and description,
-and its content as HTML. All six share one frame, the masthead above and the footer below, and one
+and its content as HTML. All seven share one frame, the masthead above and the footer below, and one
 stylesheet, because a visitor moves between them without a new document. The rest of this section
 describes the arrangement before that date, which is still how the test fixture is built.
 
@@ -820,7 +820,7 @@ asserted. That is why byte identity is checked at the image gate rather than arg
 ### 1. Author changes content, and the site redeploys
 
 *Since 2026-12-23 the middle of this flow is App's.* App's build validates the same documents, has
-Composition render each page's content, renders the six pages around it, bundles the one script, and
+Composition render each page's content, renders the seven pages around it, bundles the one script, and
 hands the tree to Artifact. Everything before that and everything from Artifact on is as written below,
 except that the release deploys the Contact Worker first (flow 2).
 

@@ -31,9 +31,8 @@
 //   - the manifesto's lines are numbered and alternated left/right, and its
 //     closing statement is pulled into a ruled block, as the prototype lays
 //     them out;
-//   - search, stage chips and page controls show a compact subset of the
-//     projects already under `#echo-system`. Search and the multi-select
-//     chips match against the whole inventory before pagination;
+//   - search and stage chips narrow the projects already under `#echo-system`,
+//     one chip at a time, starting on All and matching the whole inventory;
 //   - ecosystem entries open their detail overlay. Each entry is given
 //     `role="button"` and a tab stop so the overlay stays keyboard-reachable;
 //   - the overlay itself is the prototype's: index line and a `×` close
@@ -379,34 +378,31 @@ export function enhancementScript(): string {
       stories.setAttribute("data-contamination-enhanced", "");
     })();
 
-    // ---- the ecosystem's search box and stage chips ----------------------
+    // ---- the search box and chips of the ecosystem and In the Wild --------
 
     var ecosystem = doc.getElementById("echo-system");
-    if (ecosystem) initEcosystemFilter(ecosystem);
+    if (ecosystem) initFilter(ecosystem, ".entry", "stage");
+    var inTheWild = doc.getElementById("live-projects");
+    if (inTheWild) initFilter(inTheWild, "[data-live-project]", "group");
 
-    function initEcosystemFilter(root) {
+    function initFilter(root, itemSelector, chipKind) {
+      var listen = lifecycle ? { signal: lifecycle.signal } : undefined;
       var groups = root.querySelectorAll("[data-ecosystem-stage]");
       var toolbar = root.querySelector("[data-ecosystem-toolbar]");
-      var pager = root.querySelector("[data-ecosystem-pages]");
       var countLine = root.querySelector("[data-ecosystem-count]");
-      if (groups.length === 0 || !toolbar || !pager || !countLine) return;
-      var previous = pager.querySelector('[data-ecosystem-step="previous"]');
-      var next = pager.querySelector('[data-ecosystem-step="next"]');
-      if (!previous || !next) return;
+      if (groups.length === 0 || !toolbar || !countLine) return;
 
       var entries = [];
       var stages = [];
       groups.forEach(function (group) {
         var stageName = group.getAttribute("data-ecosystem-stage");
         stages.push(stageName);
-        group.querySelectorAll(".entry").forEach(function (entry) {
+        group.querySelectorAll(itemSelector).forEach(function (entry) {
           entries.push({ el: entry, group: group, stage: stageName, text: entry.textContent.toLowerCase() });
         });
       });
       if (entries.length === 0) return;
 
-      var pageSize = 6;
-      var pageIndex = 0;
       countLine.setAttribute("role", "status");
 
       var controls = doc.createElement("div");
@@ -427,8 +423,9 @@ export function enhancementScript(): string {
       chipsWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:0.4rem;";
       controls.appendChild(chipsWrap);
 
-      // Multi-select, as the prototype's own stages array is.
-      var activeStages = [];
+      // One chip at a time, like tabs, and "All" to start with (owner,
+      // 2026-12-25). Nothing is paged: a chip shows its whole group.
+      var activeStage = null;
       var chips = [];
 
       function styleChip(chip, active) {
@@ -441,23 +438,21 @@ export function enhancementScript(): string {
             : "border:1px solid var(--rule);background:transparent;color:var(--fg-muted);");
       }
 
-      stages.forEach(function (stage) {
+      [null].concat(stages).forEach(function (stage) {
         var chip = doc.createElement("button");
         chip.type = "button";
-        chip.textContent = stage;
-        chip.setAttribute("aria-pressed", "false");
-        styleChip(chip, false);
+        chip.textContent = stage === null ? "All" : stage;
+        chip.setAttribute("aria-pressed", stage === null ? "true" : "false");
+        styleChip(chip, stage === null);
         chip.addEventListener("click", function () {
-          var at = activeStages.indexOf(stage);
-          if (at === -1) activeStages.push(stage);
-          else activeStages.splice(at, 1);
+          activeStage = stage;
           chips.forEach(function (item) {
-            var pressed = activeStages.indexOf(item.stage) !== -1;
+            var pressed = item.stage === activeStage;
             item.chip.setAttribute("aria-pressed", pressed ? "true" : "false");
             styleChip(item.chip, pressed);
           });
-          resetPage();
-        });
+          render();
+        }, listen);
         chips.push({ stage: stage, chip: chip });
         chipsWrap.appendChild(chip);
       });
@@ -465,20 +460,18 @@ export function enhancementScript(): string {
       root.insertBefore(controls, toolbar);
 
       var emptyMessage = doc.createElement("p");
-      emptyMessage.textContent = "No projects match. Try a different search or stage.";
+      emptyMessage.textContent = "No projects match. Try a different search or " + chipKind + ".";
       emptyMessage.hidden = true;
       emptyMessage.style.cssText = "margin:1rem 0 0;color:var(--fg-muted);";
       root.insertBefore(emptyMessage, groups[0]);
 
-      function renderPage() {
+      function render() {
         var query = searchInput.value.trim().toLowerCase();
         var matches = entries.filter(function (item) {
           return item.text.indexOf(query) !== -1 &&
-            (activeStages.length === 0 || activeStages.indexOf(item.stage) !== -1);
+            (activeStage === null || item.stage === activeStage);
         });
-        var start = pageIndex * pageSize;
-        var end = Math.min(start + pageSize, matches.length);
-        var visible = new Set(matches.slice(start, end));
+        var visible = new Set(matches);
         var visibleGroups = new Set();
         visible.forEach(function (item) {
           visibleGroups.add(item.group);
@@ -490,31 +483,12 @@ export function enhancementScript(): string {
           group.hidden = !visibleGroups.has(group);
         });
         emptyMessage.hidden = matches.length > 0;
-        pager.hidden = matches.length <= pageSize;
-        previous.setAttribute("aria-disabled", String(pageIndex === 0));
-        next.setAttribute("aria-disabled", String(end >= matches.length));
-        var range = pager.hidden ? "" : (start + 1) + "\\u2013" + end + " of ";
-        countLine.textContent = range + matches.length + (matches.length === 1 ? " project" : " projects");
+        countLine.textContent = matches.length + (matches.length === 1 ? " project" : " projects");
       }
 
-      function resetPage() {
-        pageIndex = 0;
-        renderPage();
-      }
-
-      previous.addEventListener("click", function () {
-        if (previous.getAttribute("aria-disabled") === "true") return;
-        pageIndex--;
-        renderPage();
-      });
-      next.addEventListener("click", function () {
-        if (next.getAttribute("aria-disabled") === "true") return;
-        pageIndex++;
-        renderPage();
-      });
-      searchInput.addEventListener("input", resetPage);
+      searchInput.addEventListener("input", render, listen);
       root.setAttribute("data-ecosystem-enhanced", "");
-      renderPage();
+      render();
     }
     } catch (err) {
       /* additive only — a failure here must leave the server-rendered page

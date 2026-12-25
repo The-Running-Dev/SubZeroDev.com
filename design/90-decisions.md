@@ -4657,4 +4657,39 @@ Reversibility: cheap
 Context: `S38` removes the landing-page package and the tree it built. Some of what the old tests used came with that package, and a page that may request more than itself had no capture assertion.
 Chosen: Add `assertOnlyRequests` to Verification (signature in `20-contract.md`). Declare `tsx` 4.23.9 as a devDependency: `tools/lib/pitch-deck.mjs`, `tools/check-live-deck.mjs` and a content test load TypeScript through it, and it was installed only because the removed package depended on it. Remove `investorsMastheadInput` with `composeInvestors`, its one caller. Build-refusal tests run the real build command in a copy of the repository.
 Rejected: Filtering the known requests out before `assertNoAdditionalRequests` in each test (a second copy of a request would pass unseen). Loading the TypeScript through Vite's loader instead of `tsx` (rewrites a loader the live-deck check depends on, inside a slice about tests). Test fixtures that point the build at other input files (needs a new build parameter).
+
+### 2026-12-25 — Live Projects lists the projects that have their own site, with pictures
+Context: The Echo System's entries had moved from project sites to GitHub, and the owner wanted the projects with a site listed under their own subheadings.
+Chosen: A seventh menu page, `Live Projects` at `/live-projects/`, grouped by kind, each project with its inventory line, a link and a committed picture (owner's choices of this date). The pictures are same-origin image files loaded only on that page, a fourth named exception to the brief's request limit (the coordinator's pick, not the owner's; easy to change).
+Rejected: Subheadings on The Echo System page, or a page per project (owner chose one page). `Sites` or `Escaped` as the name (owner chose `Live Projects`). Pictures inlined as data URIs: no rule change, but every page's script would carry all of them.
+Reversibility: cheap
+
+### 2026-12-25 — The Live Projects page is renamed In the Wild
+Context: The owner found "Live Projects" a poor name after seeing the page.
+Chosen: `In the Wild` at `/in-the-wild/` (owner's choice). The route id, file names and picture folder keep `live-projects`. Supersedes the name in the entry above. The same review moved the pictures above the text, and gave the page its own names and lines where shorter ones read better. The page heading shows, as The Echo System's does (owner, after trying it hidden).
+Rejected: Keeping `Live Projects` (the owner disliked it). Renaming the internal files too: nothing a visitor sees depends on them.
+Reversibility: cheap
+
+### 2026-12-25 — In the Wild also lists published sites outside subzerodev.com
+Context: the owner picked eight GitHub Pages sites to add; five are not Echo System projects.
+Chosen: those five are written out in `site/live-projects.json` under `sites`, in a new group, `Apps and Demos`, for the apps among them. The three that the project list holds now point at their sites there, per the owner's earlier rule.
+Rejected: adding the five to the project list, which would put them on The Echo System and the masthead's counts.
+Reversibility: cheap
+
+### 2026-12-25 — In the Wild filters and pages as The Echo System does
+Context: the owner expects the list to grow and asked for the ecosystem's filter and pseudo-tabs.
+Chosen: one filter routine in the enhancement script, used by both pages; this page's chips are its four groups. It never splits a group across pages: whole groups up to six, a larger group alone (owner, after seeing six-to-a-page split a group).
+Rejected: a second copy of the routine, which would drift; the ecosystem's detail overlay on these cards, since each card already shows everything.
+Reversibility: cheap
+
+### 2026-12-25 — The filter chips are tabs: one at a time
+Context: chips added up in a fixed order with only page one showing, so pressing a later group changed nothing but the count, on In the Wild and The Echo System alike.
+Chosen: one chip on at a time on both pages; pressing it again shows everything (owner, 2026-12-25). This replaces the prototype's multi-select, which the script had carried over.
+Rejected: keeping multi-select and jumping to the page where the pressed group starts, because what shows would still depend on what was pressed before.
+Reversibility: cheap
+
+### 2026-12-25 — An All chip, and no paging
+Context: the owner found Previous and Next confusing beside the group chips.
+Chosen: an All chip, first and pressed on arrival, showing every project under its headings; each other chip shows its whole group; no paging on In the Wild or The Echo System (owner, 2026-12-25). Replaces the six-to-a-page rule and pressing a chip again to clear it.
+Rejected: paging All, which keeps two ways to move through one list; a compact one-line-per-project All, held back until the long page proves a problem.
 Reversibility: cheap

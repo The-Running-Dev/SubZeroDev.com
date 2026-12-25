@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import type { PitchDeck } from "../../src/content";
 import { fetchedBaseline } from "../helpers/fetched-baseline";
 import { projects } from "../helpers/site-data";
+import inTheWild from "../../site/live-projects.json";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -41,7 +42,9 @@ describe("S30.8 / C22 — the fetched deck is in no tracked file", () => {
   // A single word or two short ones ("Build", "Investors") is also a word of the code, so what is
   // looked for is a heading or a sentence: at least two words and twelve characters.
   const projectNames = new Set(projects.map((project) => project.name));
-  const prose = proseOf(deck, projectNames).filter((s) => s.length >= 12 && /\s/.test(s));
+  // In the Wild's group headings are category names that a deck heading can share.
+  const groupNames = new Set(inTheWild.groups.map((group) => group.name));
+  const prose = proseOf(deck, projectNames).filter((s) => s.length >= 12 && /\s/.test(s) && !groupNames.has(s));
 
   it("looks at a real number of tracked files and a real number of strings", () => {
     expect(contents.length).toBeGreaterThan(50);

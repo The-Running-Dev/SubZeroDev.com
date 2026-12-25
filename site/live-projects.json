@@ -1,0 +1,35 @@
+{
+  "intro": "Games, developer tools, Windows apps and writing, each on its own site.",
+  "groups": [
+    { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air"] },
+    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page"] },
+    { "name": "Windows", "projects": ["winget", "hotcorners"] },
+    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor"] },
+    { "name": "Writing and Work", "projects": ["publishing", "portfolio"] }
+  ],
+  "sites": {
+    "plugin-contract": { "name": "Plugin Contract", "line": "What a plugin is, what it must do at the process boundary, and how to check that it does.", "url": "https://the-running-dev.github.io/SubZeroDev.PluginContract/" },
+    "barstrad-ui": { "name": "BarStrad UI", "line": "Angular bar menu in English and Bulgarian, with themes and order notifications to Discord.", "url": "https://the-running-dev.github.io/BarStrad-UI/" },
+    "barstrad-bot": { "name": "BarStrad Bot", "line": "Discord bot that shows a bar's menu in Bulgarian and English and takes orders.", "url": "https://the-running-dev.github.io/BarStrad-Bot/" },
+    "rock-paper-scissors": { "name": "Rock Paper Scissors", "line": "Rock Paper Scissors Lizard Spock against the computer.", "url": "https://the-running-dev.github.io/Demo-RockPaperScissors/" },
+    "image-event-processor": { "name": "Image Event Processor", "line": "A small front end for posting an image link with a description.", "url": "https://the-running-dev.github.io/Demo-ImageEventProcessor/" }
+  },
+  "overrides": {
+    "github-governance": { "name": "GitHub", "line": "The same settings and ruleset for every managed GitHub repository, defined once in OpenTofu." },
+    "landing-page": { "name": "LandingPage", "line": "Toolkit for a static project home page built from a README, with a changelog and a GitHub Pages deployment." },
+    "adventures-content": { "name": "Adventures Content", "line": "The published campaigns, as portable JSON. A content feed, not a playable site." },
+    "game-engine": { "name": "GodComplex: Consequences" },
+    "adventures": { "name": "Adventures" },
+    "suntrap": { "name": "Sun Trap" },
+    "ogre-life": { "line": "Life sim about making rent, getting qualified, and being outperformed by a goose with a five-year plan. Still in development." },
+    "project-air": { "line": "Basketball game with dunk contests, three-point shootouts, and slow-motion replays. Still in development." },
+    "platform": { "name": "Platform" },
+    "plugins-github": { "name": "Plugins.GitHub" },
+    "psgenerator": { "name": "PSGenerator" },
+    "workspace": { "name": "Workspace" },
+    "agentkit": { "name": "AgentKit" },
+    "winget": { "name": "WinGet" },
+    "hotcorners": { "name": "HotCorners" },
+    "publishing": { "name": "Journal" }
+  }
+}

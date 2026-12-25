@@ -351,27 +351,6 @@ export const primitives: PrimitiveSet = {
   gap: 0.5rem 1rem;
 }
 
-.view [data-ecosystem-pages]:not([hidden]) {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.view [data-ecosystem-pages] button {
-  border: 1px solid var(--rule);
-  border-radius: 0.4rem;
-  padding: 0.35rem 0.65rem;
-  color: var(--fg);
-  background: transparent;
-  font: inherit;
-  font-size: var(--step--1);
-  cursor: pointer;
-}
-
-.view [data-ecosystem-pages] button[aria-disabled="true"] {
-  color: var(--fg-muted);
-  cursor: default;
-}
-
 .view [data-ecosystem-grid] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

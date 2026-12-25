@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { routes } from "../../src/app/routes";
 import { projects, testimonials } from "../helpers/site-data";
+import inTheWild from "../../site/live-projects.json";
 import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
@@ -83,7 +84,6 @@ describe("with scripting disabled, each tab's page shows its own section and not
         expect(await page.locator(".view:visible").evaluateAll((views) => views.map((v) => v.id))).toEqual([id]);
         if (id === "echo-system") {
           expect(await page.locator("#echo-system .entry:visible").count()).toBe(projects.length);
-          expect(await page.getByRole("navigation", { name: "Project pages" }).isVisible()).toBe(false);
         }
       }
     } finally {
@@ -114,56 +114,64 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
     }
   });
 
-  it("paginates the roster, searches beyond the current page, and resets after a filter change", async () => {
+  it("shows the whole roster unpaged, narrows it by chip and search, and starts on All", async () => {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     try {
       await openEcosystem(page);
-      const entries = page.locator("#echo-system .entry");
-      const total = await entries.count();
+      const total = await page.locator("#echo-system .entry").count();
       const visibleEntries = page.locator("#echo-system .entry:visible");
-      expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
-      expect(await visibleEntries.count()).toBe(6);
-      const firstPage = await visibleEntries.locator("h4").allTextContents();
-      const pager = page.getByRole("navigation", { name: "Project pages" });
-      const previous = pager.getByRole("button", { name: "Previous" });
-      const next = pager.getByRole("button", { name: "Next" });
+      const pressed = page.locator('#echo-system button[aria-pressed="true"]');
       const count = page.locator("[data-ecosystem-count]");
-      expect(await count.innerText()).toBe(`1–6 OF ${total} PROJECTS`);
-      expect(await previous.isDisabled()).toBe(true);
-
-      await next.focus();
-      await next.press("Enter");
-      expect(await visibleEntries.count()).toBe(6);
-      const secondPage = await visibleEntries.locator("h4").allTextContents();
-      expect(secondPage.every((name) => !firstPage.includes(name))).toBe(true);
-      expect(await count.innerText()).toBe(`7–12 OF ${total} PROJECTS`);
-      expect(await previous.isEnabled()).toBe(true);
+      expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
+      expect(await pressed.allTextContents()).toEqual(["All"]);
+      expect(await visibleEntries.count()).toBe(total);
+      expect(await count.innerText()).toBe(`${total} PROJECTS`);
+      for (const name of ["Previous", "Next"]) {
+        expect(await page.getByRole("button", { name, exact: true }).count()).toBe(0);
+      }
 
       await page.getByRole("button", { name: "Reusable", exact: true }).click();
-      expect(await visibleEntries.count()).toBe(6);
-      expect(await previous.isDisabled()).toBe(true);
-
       const search = page.locator("#echo-system input[type='search']");
       await search.fill("AgentKit");
       expect(await visibleEntries.count()).toBe(1);
       expect(await visibleEntries.first().innerText()).toContain("AgentKit");
-      expect(await pager.isVisible()).toBe(false);
       expect(await count.innerText()).toBe("1 PROJECT");
       expect(await page.locator("#echo-system .stack:visible > h2").allTextContents()).toEqual([
         expect.stringMatching(/^Reusable \(\d+\)$/),
       ]);
 
       await search.fill("");
-      await page.getByRole("button", { name: "Reusable", exact: true }).click();
-      expect(await visibleEntries.locator("h4").allTextContents()).toEqual(firstPage);
+      await page.getByRole("button", { name: "All", exact: true }).click();
+      expect(await visibleEntries.count()).toBe(total);
+    } finally {
+      await page.close();
+    }
+  });
+});
 
-      for (let pageIndex = 1; pageIndex < Math.ceil(total / 6); pageIndex++) {
-        await next.click();
-      }
-      expect(await count.innerText()).toMatch(new RegExp(`–${total} OF ${total} PROJECTS$`));
-      expect(await visibleEntries.count()).toBe(((total - 1) % 6) + 1);
-      expect(await next.isDisabled()).toBe(true);
-      expect(await page.evaluate("document.activeElement?.textContent === 'Next'")).toBe(true);
+describe("the stage chips are single-select, like tabs", () => {
+  it.each([
+    ["/ecosystem/", "#echo-system", "Prototype", "Architecture"],
+    ["/in-the-wild/", "#live-projects", "Gaming", "Developer Tools"],
+  ])("%s shows only the chip last pressed, and everything on All", async (path, root, first, second) => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${server.url}${path}`);
+      const count = page.locator(`${root} [data-ecosystem-count]`);
+      const headings = page.locator(`${root} [data-ecosystem-stage]:visible > h2`);
+      const pressed = page.locator(`${root} button[aria-pressed="true"]`);
+      const everything = await count.textContent();
+
+      await page.getByRole("button", { name: first, exact: true }).click();
+      await page.getByRole("button", { name: second, exact: true }).click();
+      expect(await pressed.allTextContents()).toEqual([second]);
+      expect(await headings.allTextContents()).toEqual([expect.stringMatching(new RegExp(`^${second} \\(\\d+\\)$`))]);
+
+      await page.getByRole("button", { name: second, exact: true }).click();
+      expect(await pressed.allTextContents()).toEqual([second]);
+      await page.getByRole("button", { name: "All", exact: true }).click();
+      expect(await pressed.allTextContents()).toEqual(["All"]);
+      expect(await count.textContent()).toBe(everything);
     } finally {
       await page.close();
     }
@@ -249,12 +257,13 @@ describe("S12.9 — under prefers-reduced-motion: reduce, the script applies no 
 const expected = {
   "effortless-action": ["SubZeroDev was always meant to be a business.", "We do the next interesting thing well. Then we see what happened."],
   "echo-system": projects.map((project) => project.name),
+  "live-projects": [inTheWild.intro, ...inTheWild.groups.map((group) => group.name)],
   contamination: ["Ideas are not isolated. They spread."],
   testimonials: testimonials.map((testimonial) => testimonial.quote),
 };
 
 describe("S12.10 — with the script's own initialisation forced to throw, the page still renders in full", () => {
-  it.each(routes.slice(0, 4).map((r) => [r.path, r.id as keyof typeof expected] as const))("%s degrades to the plain served page", async (path, id) => {
+  it.each(routes.slice(0, 5).map((r) => [r.path, r.id as keyof typeof expected] as const))("%s degrades to the plain served page", async (path, id) => {
     const brokenContext = await browser.newContext();
     try {
       // Only the lookups the enhancement script makes for the sections throw, so the app itself runs.
@@ -263,7 +272,7 @@ describe("S12.10 — with the script's own initialisation forced to throw, the p
           for (const name of ["querySelector", "querySelectorAll"]) {
             const real = target[name];
             target[name] = function (selector) {
-              if (/echo-system|ecosystem|contamination|effortless|testimonials/.test(selector)) {
+              if (/echo-system|ecosystem|live-projects|contamination|effortless|testimonials/.test(selector)) {
                 window.__forced = true;
                 throw new Error("forced failure for S12.10");
               }

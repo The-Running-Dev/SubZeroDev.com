@@ -69,11 +69,15 @@ const expectedOn = (base: string, path: string): string[] => [
   ...(path === "/investors/" ? [pitchDeckUrl] : []),
 ];
 
+// `/in-the-wild/` may also load its own pictures (`N9`).
+const picturesOn = (base: string, path: string): string | undefined =>
+  path === "/in-the-wild/" ? `${base}/live-projects` : undefined;
+
 describe("V21 — each published page requests what it may and nothing else", () => {
   it.each(pages.map((p) => p.path))("%s", async (path) => {
     const records = await load(server.url, path);
     const expected = expectedOn(server.url, path);
-    expect(assertOnlyRequests(records, expected)).toEqual({ ok: true, value: null });
+    expect(assertOnlyRequests(records, expected, picturesOn(server.url, path))).toEqual({ ok: true, value: null });
     for (const url of expected) expect(records.map((r) => r.url)).toContain(url);
   });
 
@@ -87,7 +91,7 @@ describe("V21 — each published page requests what it may and nothing else", ()
   it.each(pages.map((p) => p.path))("one added request fails %s", async (path) => {
     const added = `${server.url}/added`;
     const records = await load(server.url, path, undefined, added);
-    const result = assertOnlyRequests(records, expectedOn(server.url, path));
+    const result = assertOnlyRequests(records, expectedOn(server.url, path), picturesOn(server.url, path));
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors.map((e) => e.observed)).toEqual([added]);
   });

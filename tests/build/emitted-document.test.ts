@@ -100,7 +100,12 @@ describe("V13 / N4 — each page carries exactly its scripts and loads nothing e
     [...document.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]!.trim());
 
   it.each(pages.map((p) => [p.path, p.html] as const))("%s", (path, document) => {
-    expect(assertSelfContained(document)).toEqual({ ok: true, value: null });
+    // `/in-the-wild/` alone may load its own pictures (`N9`).
+    const contained = assertSelfContained(document);
+    const faults = contained.ok ? [] : contained.errors;
+    const ownPicture = /^\.\.\/live-projects\/[\w-]+\.jpg$/;
+    const isOwnPicture = (observed: unknown): boolean => path === "/in-the-wild/" && ownPicture.test(String(observed));
+    expect(faults.filter((fault) => !isOwnPicture(fault.observed))).toEqual([]);
     const module = `type="module" src="${path === "/" ? "." : ".."}/${appScript()}"`;
     expect(scriptsOf(document)).toEqual(path === "/" ? ["", 'type="application/ld+json"', module] : ["", module]);
   });
