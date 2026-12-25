@@ -11,7 +11,7 @@ const PINNED_VERSION = "0.4.1";
 const DATA_JSON_PACKAGE_NAME = "subzerodev-data-json";
 const DATA_JSON_PINNED_VERSION = "0.2.0";
 const MASTHEAD_PACKAGE_NAME = "subzerodev-platform-ui-masthead";
-const MASTHEAD_PINNED_VERSION = "0.0.4";
+const MASTHEAD_PINNED_VERSION = "0.0.5";
 const ZOD_PACKAGE_NAME = "zod";
 const ZOD_PINNED_VERSION = "4.4.3";
 

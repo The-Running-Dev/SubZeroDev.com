@@ -4630,3 +4630,9 @@ Context: The owner asked for the investors entry in the menu row to read "for in
 Chosen: The label is `For Investors` on the apex and on `/investors/`. The address, the document title and the deck are unchanged.
 Rejected: `Investors`, which named the audience's members rather than who the page is for.
 Reversibility: cheap
+
+### 2026-12-25 — The masthead pin moves to 0.0.5 and the divider comes from the preset
+Context: Release 0.0.5 sets the preset's `colorRule` to the text colour at 75% over the background, which is the colour this site overrode `.mh-rule` with.
+Chosen: Pin 0.0.5 and remove the `.mh-rule` override. The footer keeps its own rule. `palette.ts` keeps its `rule` colour, so S27.4 now holds for four colours, not five, and S25.1's `0.0.4` reads as `0.0.5`.
+Rejected: Keeping the override (a second copy of the preset's value). Setting `palette.rule` to the mix (it also draws the site's other rules, and `palette.ts` holds six-digit colours).
+Reversibility: cheap
