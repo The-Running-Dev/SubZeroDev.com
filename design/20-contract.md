@@ -2329,11 +2329,14 @@ in `S29` to `S31`.
 
 ### U15 — What Contact shows without scripting
 
-**Open 2026-12-25.** A visitor whose browser runs no script, or whose copy of the app's script fails to
+**Taken as drafted, 2026-12-25: the served page says the form needs JavaScript** (`W8`, `S39`). The
+owner has not ruled on it, and changing it later costs one line. What follows is the question.
+
+A visitor whose browser runs no script, or whose copy of the app's script fails to
 load, sees the whole form with a Send button that does not work and no word about why. The form cannot
 be made to work for them as it stands, because Turnstile needs scripting.
 
-**Drafted as `W8` and `S39`:** one line in the served page says that the form needs JavaScript, and it
+**Chosen for now:** one line in the served page says that the form needs JavaScript, and it
 goes away once the form works. The alternatives are to hide the form until it works, which leaves a page
 with a heading and an invitation and nothing to act on; to publish an address to write to, which puts
 the inbox in public; or to leave it as it is. It blocks nothing else.

@@ -1608,7 +1608,7 @@ instead of pressing a button that does nothing.
 
 Touches: App — one line in the served form, removed once the form can work. Tests.
 
-Depends on: S36, and the owner's answer to [`U15`](20-contract.md#u15--what-contact-shows-without-scripting).
+Depends on: S36. The wording follows [`U15`](20-contract.md#u15--what-contact-shows-without-scripting).
 
 Acceptance:
   - S39.1 With scripting off, `/contact/` shows one line saying the form needs JavaScript, beside the unavailable Send button. There is no `<noscript>` element.
@@ -1774,8 +1774,8 @@ mechanism choice should take.
 
 ## Next
 
-**As of 2026-12-25:** `S37.8` is a message the owner sends and receives, and needs no code. `S39` waits on
-`U15`. `S38` can start now, and `S33` to `S35` follow it and the presentation package. `S36` to `S39` have
+**As of 2026-12-25:** `S37.8` is a message the owner sends and receives, and needs no code. `S38`
+and `S39` can start now, in either order, and `S33` to `S35` follow it and the presentation package. `S36` to `S39` have
 no tracker items yet. What follows is this section as it stood before.
 
 **`/track`, in a fresh session.** This pass appended [`S21`](#s21--old-cv-and-portfolio-links-land-on-the-portfolio-site),
