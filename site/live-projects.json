@@ -1,0 +1,8 @@
+{
+  "groups": [
+    { "name": "Games and the engine", "projects": ["game-engine", "adventures", "suntrap", "ogre-life", "project-air"] },
+    { "name": "Developer tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit"] },
+    { "name": "Windows", "projects": ["winget", "hotcorners"] },
+    { "name": "Writing and work", "projects": ["publishing", "portfolio"] }
+  ]
+}

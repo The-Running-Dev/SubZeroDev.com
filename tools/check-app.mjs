@@ -52,6 +52,15 @@ try {
         assert.ok(await page.locator("[data-contamination-panel]:visible").count());
       }
 
+      if (id === "live-projects") {
+        const pictures = page.locator("[data-live-project] img");
+        assert.ok(await pictures.count());
+        for (const picture of await pictures.all()) {
+          await picture.scrollIntoViewIfNeeded();
+          await picture.evaluate((image) => image.decode());
+        }
+      }
+
       if (id === "investors") {
         await page.locator('.deck[data-mode="present"]').waitFor();
         const next = page.getByRole("button", { name: "Next", exact: true });
@@ -111,7 +120,7 @@ try {
     await page.waitForURL(`${server.url}/contact/`);
     assert.equal(documentLoads, 1, "All navigation after the initial document must be client-side");
     assert.deepEqual(errors, []);
-    console.log(`${viewport.width}px: six routes, persistent masthead, history, deck, and Contact`);
+    console.log(`${viewport.width}px: seven routes, persistent masthead, history, deck, and Contact`);
     await page.close();
   }
 
@@ -131,7 +140,7 @@ try {
     assert.equal(await staticPage.locator("main h1:visible").count(), 1, path);
   }
   assert.equal((await staticPage.goto(`${server.url}/missing-preview-route/`))?.status(), 404);
-  console.log("Six prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.");
+  console.log("Seven prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.");
 
   if (!process.argv.includes("--preview")) {
     const contact = await browser.newPage();

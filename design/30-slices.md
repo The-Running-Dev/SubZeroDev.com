@@ -1619,6 +1619,25 @@ Out of scope: making the form work without scripting; publishing an address.
 
 ---
 
+## S40 — Live Projects shows each project that has its own site
+
+Delivers: a menu page where each project with a site of its own has a subheading, a short description,
+a link to the site and a picture of it, grouped by kind.
+
+Touches: App — the route, the build and the pictures it copies. Composition — the page. Content
+documents — `site/live-projects.json`. A hand-run tool that retakes the pictures.
+
+Depends on: S36.
+
+Acceptance:
+  - S40.1 `/live-projects/` is in the menu after The Echo System and meets `N1`–`N3` and `N7`.
+  - S40.2 It meets `N9`, and a test fails when a project with its own site is left off.
+  - S40.3 The old `/#…` section bookmarks still arrive at their pages (`N8`).
+
+Out of scope: a page per project; retaking pictures automatically.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

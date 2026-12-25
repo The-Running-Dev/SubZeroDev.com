@@ -28,6 +28,10 @@
 > 186): the site is one React app whose sections are pages of their own, and the Contact form sends me
 > an email. The wording is a model's, as above.
 
+> **Amended 2026-12-25**, on decisions I gave in session: this site gains a Live Projects page, which
+> lists the projects that have a site of their own with a picture of each. The wording is a model's, as
+> above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -86,6 +90,10 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   this site's own contact address whether it is ready, then loads Turnstile, which makes the requests
   its check needs. Nothing the visitor typed is sent until they press Send. On any other address,
   including the Pages preview, `/contact/` makes neither request.
+
+  **A fourth exception, scoped to one page** (amended 2026-12-25): `/live-projects/` loads its own
+  pictures, image files served by this site from its own address, and only when that page is viewed.
+  They are committed here, taken by hand from each project's site. The build reads no network for them.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
   The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next
@@ -182,15 +190,18 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 - **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
   rendered by the shared masthead package at the exact pinned version, with its SubZeroDev preset's
   ecosystem row and theme (amended 2026-12-20), carries the brand
-  `SubZeroDev`, and uses this site's six pages as its local navigation row (amended 2026-12-25). The page-level
+  `SubZeroDev`, and uses this site's seven pages as its local navigation row (amended 2026-12-25). The page-level
   headings follow the same shared style. The legibility, motion and keyboard requirements below
   apply to the masthead as they apply to the rest of the page.
-- **The site is six pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
-  System at `/ecosystem/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, For
+- **The site is seven pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
+  System at `/ecosystem/`, Live Projects at `/live-projects/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, For
   Investors at `/investors/` and Contact at `/contact/`. Each has its own address that can be opened,
   shared, bookmarked and indexed directly, and each arrives with its content already in the HTML. Going
   from one to another keeps the masthead in place and loads no new document. A bookmark to one of the
   old sections of the single apex document (`/#echo-system` and the like) still arrives at its page.
+- **`/live-projects/` lists every project that has a site of its own** (amended 2026-12-25), grouped by
+  kind: each under its own subheading, with the line the project list gives it, a link to its site and a
+  picture of that site.
 - **Testimonials is a fixed collection on a page of its own** (amended 2026-12-25; it was a section of
   the single apex document from 2026-08-10). The quotes are
   fabricated, save where one is genuinely citable and carries its citation. The section is presented

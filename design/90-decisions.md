@@ -4636,3 +4636,9 @@ Context: Release 0.0.5 sets the preset's `colorRule` to the text colour at 75% o
 Chosen: Pin 0.0.5 and remove the `.mh-rule` override. The footer keeps its own rule. `palette.ts` keeps its `rule` colour, so S27.4 now holds for four colours, not five, and S25.1's `0.0.4` reads as `0.0.5`.
 Rejected: Keeping the override (a second copy of the preset's value). Setting `palette.rule` to the mix (it also draws the site's other rules, and `palette.ts` holds six-digit colours).
 Reversibility: cheap
+
+### 2026-12-25 — Live Projects lists the projects that have their own site, with pictures
+Context: The Echo System's entries had moved from project sites to GitHub, and the owner wanted the projects with a site listed under their own subheadings.
+Chosen: A seventh menu page, `Live Projects` at `/live-projects/`, grouped by kind, each project with its inventory line, a link and a committed picture (owner's choices of this date). The pictures are same-origin image files loaded only on that page, a fourth named exception to the brief's request limit (the coordinator's pick, not the owner's; easy to change).
+Rejected: Subheadings on The Echo System page, or a page per project (owner chose one page). `Sites` or `Escaped` as the name (owner chose `Live Projects`). Pictures inlined as data URIs: no rule change, but every page's script would carry all of them.
+Reversibility: cheap
