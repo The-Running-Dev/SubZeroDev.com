@@ -1,26 +1,19 @@
-// Composition — the investors route (contract's `composeInvestors`, `X14`, `X15`).
+// Composition — the investors deck region and its script (contract's `X14`, `X15`).
 //
-// The body is, in order: one inline script, the masthead, and one deck region that is exactly
-// `renderPitchDeck`'s output for the baseline. The page has no copy of its own beyond the words
-// `renderPitchDeck` lists. It carries no JSON-LD.
+// The region is exactly `renderPitchDeck`'s output for the baseline. The script is a function App's
+// bundle carries and runs on `/investors/`; the validator and the renderer it calls are imported by
+// that bundle, so they are the functions the build calls.
 
-import { pageHeadingClass, renderMasthead } from "subzerodev-platform-ui-masthead";
-import type { MastheadInput } from "subzerodev-platform-ui-masthead";
+import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 
 import {
   pitchDeckMaxBytes,
   pitchDeckUrl,
-  readPitchDeck,
-  validatePitchDeck,
 } from "../content";
-import type { Inventory, PitchDeckBaseline } from "../content";
-import { primitives, stylesheetFor } from "../presentation";
-import type { BodyHtml, StylesheetText } from "../presentation";
-import { subpageMastheadInput } from "./apex";
+import type { PitchDeckBaseline } from "../content";
+import { primitives } from "../presentation";
 import { renderPitchDeck } from "./pitch-deck";
 import type { DeckClasses } from "./pitch-deck";
-import { readingPreferencesScript } from "./reading-preferences-script";
-import type { ComposedRoute } from "./types";
 
 // The live read (S31, X15, X16). The one request the page makes: a GET for the deck `Data` serves, read
 // as a stream, counted as it arrives and ended at eight seconds. It carries the validator and the
@@ -189,13 +182,7 @@ const liveReadScript = `
 // X15 — the one script: restores the stored theme and size before paint, wires the same two controls
 // once the document has been parsed, opens the stage, and (from S31) makes the one live request.
 // The validator and the renderer in it are the source of the functions the build calls.
-function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses, routed: boolean): string {
-  const carried = routed ? [] : [validatePitchDeck, readPitchDeck, renderPitchDeck].map((fn) => fn.toString());
-  for (const source of carried) {
-    if (/<\/script|<!--/i.test(source)) {
-      throw new Error("A function the investors page carries contains a sequence that would end its script element.");
-    }
-  }
+function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): string {
   // JSON, with the angle brackets written as escapes so no value can end the element.
   const literal = (value: unknown): string => JSON.stringify(value).replaceAll("<", "\\u003c");
   return `(function (scope, lifecycle) {
@@ -205,15 +192,12 @@ function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses, rout
     var root = doc.documentElement;
     var listenerOptions = lifecycle ? { signal: lifecycle.signal } : undefined;
 
-${routed ? "" : readingPreferencesScript}
 
-    // The functions below are the build's own, as source text; \`tsx\` names them with a helper.
-    var __name = function (f) { return f; };
+
     var pitchDeckMaxBytes = ${String(pitchDeckMaxBytes)};
     var liveDeckUrl = ${literal(pitchDeckUrl)};
     var baselineSha = ${literal(baseline.sha256)};
     var liveClasses = ${literal(classes)};
-    ${carried.join("\n    ")}
 
     // ---- The stage -------------------------------------------------------
     //
@@ -499,60 +483,17 @@ ${liveReadScript}
         wireLive();
       });
     } else {
-      ${routed ? "" : "wireControls();"}
+      ${""}
       wireStage();
       wireLive();
     }
   } catch (err) {
     /* additive only: a failure leaves the server-rendered page as it was. */
   }
-})${routed ? "" : "();"}`;
+})`;
 }
 
-// The apex's values with every address pointing from one level down: the brand and the menu row's
-// section tabs lead up to the apex, and `For Investors` is this page (X14). It is built from the apex's own
-// input so the two mastheads cannot drift, and `X12`'s limits bind it too.
-export function investorsMastheadInput(
-  inventory: Inventory,
-  origin: string,
-  contactPreview = false,
-): MastheadInput {
-  return subpageMastheadInput(inventory, origin, "./investors/", contactPreview);
-}
-
-export function composeInvestors(
-  baseline: PitchDeckBaseline,
-  inventory: Inventory,
-  origin: string,
-  contactPreview = false,
-): ComposedRoute {
-  const masthead = renderMasthead(investorsMastheadInput(inventory, origin, contactPreview));
-  if (!masthead.ok) {
-    // A backstop, not a path: the masthead input is validated in the test stage, before any build.
-    throw new Error(
-      `The investors masthead input is invalid: ${masthead.errors.map((e) => `${e.code} at ${e.path}`).join("; ")}`,
-    );
-  }
-
-  const { region, script } = investorsContent(baseline);
-
-  const bodyHtml = [
-    `<script>${script}</script>`,
-    `<div class="${primitives.page.className}">`,
-    `<div class="${primitives.stack.className}">`,
-    masthead.value.html,
-    region,
-    `</div>`,
-    `</div>`,
-  ].join("") as BodyHtml;
-
-  return {
-    bodyHtml,
-    stylesheet: `${stylesheetFor(bodyHtml)}\n\n${masthead.value.css}` as StylesheetText,
-  };
-}
-
-export function investorsContent(baseline: PitchDeckBaseline, routed = false) {
+export function investorsContent(baseline: PitchDeckBaseline) {
   const classes: DeckClasses = {
     deck: primitives.deck.className,
     meta: primitives.meta.className,
@@ -561,6 +502,6 @@ export function investorsContent(baseline: PitchDeckBaseline, routed = false) {
   };
   return {
     region: renderPitchDeck(baseline.deck, { sha256: baseline.sha256, state: "baseline" }, classes),
-    script: investorsScript(baseline, classes, routed),
+    script: investorsScript(baseline, classes),
   };
 }

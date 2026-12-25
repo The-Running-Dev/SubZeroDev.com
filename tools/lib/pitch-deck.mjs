@@ -1,7 +1,7 @@
 // Shared by `fetch-pitch-deck.mjs`, `check-pitch-deck-baseline.mjs` and `check-live-deck.mjs`.
 //
 // The deck's validator and the pin's parser are TypeScript in `src/content`, and are loaded the way the
-// package's own build loads the adapter: through `tsx`'s API, so there is one copy of each rule and no
+// tests load them: through `tsx`'s API, so there is one copy of each rule and no
 // second implementation here. Nothing in this file holds any of the deck's words.
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";

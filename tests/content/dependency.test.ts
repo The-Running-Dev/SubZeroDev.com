@@ -6,8 +6,9 @@ import { describe, expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../..");
-const PACKAGE_NAME = "subzerodev-platform-ui-landing-page";
-const PINNED_VERSION = "0.4.1";
+const REMOVED_PACKAGE_NAME = "subzerodev-platform-ui-landing-page";
+const TSX_PACKAGE_NAME = "tsx";
+const TSX_PINNED_VERSION = "4.23.9";
 const DATA_JSON_PACKAGE_NAME = "subzerodev-data-json";
 const DATA_JSON_PINNED_VERSION = "0.2.0";
 const MASTHEAD_PACKAGE_NAME = "subzerodev-platform-ui-masthead";
@@ -23,7 +24,7 @@ describe("the build-time data dependencies are pinned exactly", () => {
   const dependencies = { ...pkg.dependencies, ...pkg.devDependencies };
 
   it("package.json names every package with no range prefix", () => {
-    expect(dependencies[PACKAGE_NAME]).toBe(PINNED_VERSION);
+    expect(dependencies[TSX_PACKAGE_NAME]).toBe(TSX_PINNED_VERSION);
     expect(dependencies[DATA_JSON_PACKAGE_NAME]).toBe(DATA_JSON_PINNED_VERSION);
     expect(dependencies[ZOD_PACKAGE_NAME]).toBe(ZOD_PINNED_VERSION);
     expect(dependencies[MASTHEAD_PACKAGE_NAME]).toBe(MASTHEAD_PINNED_VERSION);
@@ -33,7 +34,7 @@ describe("the build-time data dependencies are pinned exactly", () => {
     const lock = JSON.parse(readFileSync(resolve(repoRoot, "package-lock.json"), "utf8")) as {
       packages?: Record<string, { version?: string }>;
     };
-    expect(lock.packages?.[`node_modules/${PACKAGE_NAME}`]?.version).toBe(PINNED_VERSION);
+    expect(lock.packages?.[`node_modules/${TSX_PACKAGE_NAME}`]?.version).toBe(TSX_PINNED_VERSION);
     expect(lock.packages?.[`node_modules/${DATA_JSON_PACKAGE_NAME}`]?.version).toBe(
       DATA_JSON_PINNED_VERSION,
     );
@@ -50,6 +51,12 @@ describe("the build-time data dependencies are pinned exactly", () => {
     for (const name of ["react", "react-dom", "react-router"]) {
       expect(pkg.dependencies?.[name]).toMatch(/^\d+\.\d+\.\d+$/);
       expect(lock.packages?.[`node_modules/${name}`]?.version).toBe(pkg.dependencies?.[name]);
+    }
+  });
+
+  it("neither file names the removed landing-page package (S38.7)", () => {
+    for (const file of ["package.json", "package-lock.json"]) {
+      expect(readFileSync(resolve(repoRoot, file), "utf8")).not.toContain(REMOVED_PACKAGE_NAME);
     }
   });
 });

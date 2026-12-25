@@ -1,18 +1,15 @@
 // S27 — the apex's light theme and text size, in a browser over the real output of `npm run build`.
 
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { chromium } from "playwright";
-import type { Browser, BrowserContext } from "playwright";
+import type { Browser, BrowserContext, Page } from "playwright";
 import { auditMasthead } from "subzerodev-platform-ui-masthead/audit";
-import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { lightPalette } from "../../src/presentation";
+import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const distDir = inject("legacyDistDir");
 
 let server: StaticServer;
 let browser: Browser;
@@ -43,9 +40,15 @@ const state = `(() => {
   };
 })()`;
 
-async function open(context: BrowserContext) {
+// The app reveals the two controls once it has taken the page over.
+async function ready(page: Page) {
+  await page.locator('[data-control="theme"]').waitFor({ state: "visible" });
+}
+
+async function open(context: BrowserContext, scripted = true) {
   const page = await context.newPage();
   await page.goto(`${server.url}/`, { waitUntil: "load" });
+  if (scripted) await ready(page);
   return page;
 }
 
@@ -56,7 +59,7 @@ describe("S27 — the reading controls", () => {
   it("S27.1 without scripting the page is dark and standard and both controls are hidden", async () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     try {
-      const page = await open(context);
+      const page = await open(context, false);
       expect(await page.locator("[data-control][hidden]").count()).toBe(2);
       expect(await page.locator("[data-control]:visible").count()).toBe(0);
     } finally {
@@ -71,6 +74,7 @@ describe("S27 — the reading controls", () => {
       expect(await page.evaluate(state)).toMatchObject({ theme: "dark", pressed: "true", themeHidden: false, sizeHidden: false });
       await page.click('[data-control="theme"]');
       await page.reload();
+      await ready(page);
       expect(await page.evaluate(state)).toMatchObject({ theme: "light", pressed: "false", background: rgb(lightPalette.bg) });
     } finally {
       await context.close();
@@ -87,6 +91,7 @@ describe("S27 — the reading controls", () => {
         expect(await page.evaluate(state)).toMatchObject({ fontSize });
       }
       await page.reload();
+      await ready(page);
       expect(await page.evaluate(state)).toMatchObject({ fontSize: "16px" });
     } finally {
       await context.close();
@@ -110,7 +115,7 @@ describe("S27 — the reading controls", () => {
     }
   });
 
-  it("S27.6 a refusing store leaves the dark, standard page, with exactly two scripts and the controls still working", async () => {
+  it("S27.6 a refusing store leaves the dark, standard page, with the page's own three scripts and the controls still working", async () => {
     const context = await browser.newContext();
     try {
       await context.addInitScript(
@@ -118,7 +123,7 @@ describe("S27 — the reading controls", () => {
       );
       const page = await open(context);
       expect(await page.evaluate(state)).toMatchObject({ theme: "dark", fontSize: "18px", themeHidden: false });
-      expect(await page.locator("script").count()).toBe(2);
+      expect(await page.locator("script").count()).toBe(3);
       await page.click('[data-control="theme"]');
       expect(await page.evaluate(state)).toMatchObject({ theme: "light" });
     } finally {
@@ -167,9 +172,9 @@ describe("S27 — the reading controls", () => {
         expect(look.transform).toBe("uppercase");
         expect(look.spacing).toBeCloseTo(0.1, 2);
       }
-      // With no fragment the first section is current, and its tab is bold.
+      // The front page is current, and its tab is bold.
       const weight = await page.evaluate(
-        `getComputedStyle(document.querySelector('.mh-local .mh-link[href="#effortless-action"]')).fontWeight`,
+        `getComputedStyle(document.querySelector('.mh-local .mh-link[aria-current="page"]')).fontWeight`,
       );
       expect(weight).toBe("700");
     } finally {
@@ -198,14 +203,14 @@ describe("S27 — the reading controls", () => {
     }
   });
 
-  it("S27.10 the script is the first element of the body and the structured data the last", async () => {
+  it("S27.10 the stored theme is restored in the head, ahead of the body, and the structured data is in the body (N4)", async () => {
     const context = await browser.newContext();
     try {
       const page = await open(context);
-      const ends = (await page.evaluate(
-        `(() => { const b = document.body; const f = b.firstElementChild; const l = b.lastElementChild; return [f.tagName, f.hasAttribute("src"), l.tagName, l.getAttribute("type")]; })()`,
-      )) as [string, boolean, string, string];
-      expect(ends).toEqual(["SCRIPT", false, "SCRIPT", "application/ld+json"]);
+      const found = (await page.evaluate(
+        `(() => { const f = document.head.querySelector("script"); const json = document.body.querySelector('script[type="application/ld+json"]'); return [f.hasAttribute("src"), f.textContent.includes("szd-theme"), json !== null]; })()`,
+      )) as [boolean, boolean, boolean];
+      expect(found).toEqual([false, true, true]);
     } finally {
       await context.close();
     }

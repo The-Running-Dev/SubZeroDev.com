@@ -1452,7 +1452,7 @@ package now owns (`R10` there).
 Depends on: `S38`; the package's S1–S4 and S7 merged and a version published (owner's go-ahead), pinned
 here to an exact version. **Before the package's S4, an amendment to its contract**, so that its stage
 accepts a signal that ends everything it started, and a function that changes the address in place of
-`history.pushState` (`N6`).
+`history.pushState` (`N6`). (The package's `mountStage`; 2026-12-25.)
 
 Acceptance:
   - S33.1 `X14` as amended: the region is the package's output for the baseline, under one `h1`, every field in the deck's order, `assertDeckContent` passing over it, and the section list and closing line kept.
@@ -1462,10 +1462,12 @@ Acceptance:
   - S33.5 The miss document and both redirect documents are byte-identical before and after. The other five pages change only in the stylesheet and the app script's name, which all six share. (Reworded 2026-12-25: it asked for the apex byte for byte, which one shared stylesheet makes impossible.)
   - S33.6 No section id, deck word or address is in a tracked file of this site or of the package (`C22`, package `R1`).
   - S33.7 The pull request lists what was removed and which tests moved to the package, by name.
-  - S33.8 With slides showing, the full masthead is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
+  - S33.8 With slides showing, the compact masthead (`X17`) is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
   - S33.9 At small, standard and large text each slide keeps the same columns and order, the type is visibly smaller or larger in that order, including headings, and a slide that no longer fits scrolls to its end above the controls.
   - S33.10 Leaving `/investors/` by the menu and coming back shows the deck working, with no control twice, nothing left behind on the other pages, and no listener, observer or request of the first visit still running (`N6`).
   - S33.11 Each change of slide is one entry in the history, made by the app's router: Back and Forward go slide by slide within the deck and then to the page before it, in one document.
+  - S33.12 With slides showing, at 1280x720 and 390x844, the meta line and slogan take no room, the brand, site links, reading controls and menu row are visible and work, and the masthead is shorter than on the apex. *Read as a page*, and going to another page by the menu, restore it. (Added 2026-12-25.)
+  - S33.13 The layout corrections of #177, #179, #180 and #181 hold: one top inset for every slide's heading, cards as tall as their content, compact spacing, and the heading sizes the current tests assert (package `R18`). (Added 2026-12-25.)
 
 ## S34 — A PDF of the deck
 
@@ -1487,10 +1489,12 @@ Depends on: S33; the package's S5.
 Acceptance:
   - S34.1 Printing `/investors/` with scripting on or off gives one 1280x720 page per slide, backgrounds included, nothing clipped, compared page by page with the slide pictures.
   - S34.2 The build-time PDF has every authored string as text and every absolute address as a link, names the baseline digest on every page, and is under 1 MB.
-  - S34.3 It is byte-identical across two builds of one commit, and the image and Pages read-back compare it (`V11`).
+  - S34.3 It is passed through the package's `stampPdf`, is byte-identical across two builds of one commit, and the image and Pages read-back compare it (`V11`).
   - S34.4 Loading the page still makes only `V17`'s one request; the PDF is fetched only when a reader follows its link.
   - S34.5 No link to it is shown before `S31.7` is recorded as passed (`V19`).
   - S34.6 Printing any of the other five pages gives what it gave before this slice.
+  - S34.7 `X18`: the file's name and document information carry the baseline's full digest; when a live read shows a different digest the download link is withdrawn and the line is shown; when the live read fails the link stays; *Save as PDF* stays in all three. (Added 2026-12-25.)
+  - S34.8 Printing `/investors/` leaves out the masthead, the menu, the footer, the section list and the controls, by this site's own print rules. (Added 2026-12-25.)
 
 ## S35 — An editable PowerPoint file of the deck
 
@@ -1508,7 +1512,7 @@ Acceptance:
   - S35.1 The file has one slide per slide, every authored string as text, every absolute address as a hyperlink, no picture element, and the full digest in its properties (package `R12`, `R13`).
   - S35.2 LibreOffice Impress renders every slide with its text inside its frames, in CI.
   - S35.3 Two builds of one commit give the same bytes; the read-back compares it (`V11`).
-  - S35.4 When a live read shows a different digest, the PowerPoint control is withdrawn and the line `X18` names is shown; when the live read fails, the control stays (the saved copy is the file's version).
+  - S35.4 When a live read shows a different digest, the PowerPoint link is withdrawn with the PDF's and the line `X18` names is shown; when the live read fails, both stay (the saved copy is their version). The file's name carries the full digest.
   - S35.5 The owner opens it in PowerPoint on Windows and the pull request records the result.
   - S35.6 No link to it is shown before `S31.7` is recorded as passed (`V19`).
   - S35.7 Nothing of PptxGenJS is in the app's script (added 2026-12-25).

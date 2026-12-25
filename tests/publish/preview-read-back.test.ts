@@ -21,6 +21,7 @@ import {
   deploymentPollRetry,
   pollForCommit,
 } from "../../src/verification";
+import { appScript } from "../build/published";
 import { unknownPathUrl } from "./unknown-path-url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -70,5 +71,17 @@ describe.each([
       ok: true,
       value: null,
     });
+  }, 320_000);
+});
+
+// S38.4 — every page's behaviour is in the app's one script, so it is read back byte for byte too, as
+// the image gate does.
+describe("S38.4 — the deployed Pages serves the app's script byte for byte", () => {
+  it("assertServedBytesMatchEmitted returns ok: true", async () => {
+    const emitted = readFileSync(resolve(distDir, appScript()));
+    const response = await fetch(unknownPathUrl(pagesUrl, appScript()));
+    const servedBytes = new Uint8Array(await response.arrayBuffer());
+
+    expect(assertServedBytesMatchEmitted(servedBytes, new Uint8Array(emitted))).toEqual({ ok: true, value: null });
   }, 320_000);
 });

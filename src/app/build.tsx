@@ -5,7 +5,6 @@ import { StaticRouter } from "react-router";
 import { renderMasthead } from "subzerodev-platform-ui-masthead";
 import type { Validator } from "subzerodev-data-json";
 import { build } from "vite";
-import { origin } from "../../site/landing.config";
 import { finalizeArtifact } from "../artifact";
 import { apexMastheadInput, renderApexSections } from "../composition/apex";
 import { enhancementScript } from "../composition/enhancement";
@@ -31,6 +30,7 @@ import { iconDataUri, stylesheetFor, themeColor } from "../presentation";
 import { contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
 import { App } from "./app";
+import { origin } from "./origin";
 import { routes } from "./routes";
 import type { ContactConfig, SiteData, SitePage } from "./site-data";
 
@@ -75,7 +75,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   const sections = Object.fromEntries(Object.entries(rendered).map(([id, html]) => [
     id, html.replace("<h2 ", "<h1 ").replace("</h2>", "</h1>"),
   ])) as Record<keyof typeof rendered, string>;
-  const deck = investorsContent(baseline, true);
+  const deck = investorsContent(baseline);
   const { intro, groups, overrides, sites } = await loadJson("site/live-projects.json") as { intro: string; groups: LiveProjectGroups; overrides: LiveProjectOverrides; sites: LiveProjectSites };
   const liveProjectsHtml = renderLiveProjects(inventory, groups, overrides, intro, sites);
   const masthead = apexMastheadInput(inventory, origin, true);
@@ -140,7 +140,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
         `import { readPitchDeck } from '/src/content/pitch-deck.ts';`,
         `import { renderPitchDeck } from '/src/composition/pitch-deck.ts';`,
         `export const site = ${JSON.stringify(site)};`,
-        `export const enhancements = { apex: ${enhancementScript(true)}, investors: ${deck.script} };`,
+        `export const enhancements = { apex: ${enhancementScript()}, investors: ${deck.script} };`,
       ].join("\n") : undefined,
     }],
   });

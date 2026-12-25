@@ -110,3 +110,37 @@ export function assertDeckRequestOnly(
   }
   return { ok: true, value: null };
 }
+
+// `V21`: what loading a published page may request beyond the navigation. Each URL in `expected` is
+// admitted once. `openOrigin`, where given, admits any number of requests to that one origin, for
+// Turnstile's own requests on `/contact/`. Every other record is `UnexpectedRequest`, a second copy of
+// an expected one included. Whether an expected request was made at all is the caller's to assert.
+export function assertOnlyRequests(
+  records: readonly RequestRecord[],
+  expected: readonly string[],
+  openOrigin?: string,
+): Result<null, VerificationError> {
+  const errors: VerificationError[] = [];
+  const remaining = [...expected];
+
+  for (const record of records) {
+    if (record.initiatedByTester) continue;
+    const at = remaining.indexOf(record.url);
+    if (at !== -1) {
+      remaining.splice(at, 1);
+      continue;
+    }
+    if (openOrigin !== undefined && record.url.startsWith(`${openOrigin}/`)) continue;
+    errors.push({
+      code: "UnexpectedRequest",
+      detail: `the page triggered a request it may not: "${record.url}".`,
+      observed: record.url,
+      expected: null,
+    });
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors: errors as [VerificationError, ...VerificationError[]] };
+  }
+  return { ok: true, value: null };
+}

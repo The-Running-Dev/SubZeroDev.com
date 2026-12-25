@@ -8,8 +8,7 @@ this document and the brief disagree, the brief wins and this is the defect.
 > Cloudflare Worker. The first decision below, that the served document already contains the page,
 > stands and is what the prerendering is for. The second has moved again: this repository now owns the
 > build as well as the rendering. Where the text still describes a single apex document, or the
-> landing-page package emitting the site, it describes a second tree that only tests read, until `S38`
-> removes it.
+> landing-page package emitting the site, or to Adapter, it describes what `S38` removed on 2026-12-25.
 
 **One decision dominates every section below.** The apex's primary content is prose meant to be read
 by people and indexed by crawlers. The landing-page package, as `SubZeroDev.Platform` consumes it
@@ -781,7 +780,7 @@ import.
 
 ```
 App ──────────► Composition, Content, Presentation, Artifact, Contact (the field rules), Masthead package
-                (React entry), React, React Router, Vite; and Adapter's file for `origin` alone, until S38
+                (React entry), React, React Router, Vite; and `origin` is its own
 Contact ──────► nothing in this repository; at run time Turnstile and Cloudflare's mail service
 Content ──────► Masthead package (the preset's ecosystem list only)
 Presentation ─► Content (Branded)
@@ -802,11 +801,11 @@ App's build ──────────────────────�
                                               Pages deploy                   image build
 ```
 
-*(The landing-page package's CLI still loads Adapter and emits a second tree, which only tests read.)*
+*(Adapter and its edges were removed by `S38`; the lines that name it are the record of what it did.)*
 
 Content imports no repository module and is, with Contact's Worker, a sink inside the repository; its one edge to
 the masthead package leaves the repository and so cannot close a cycle. Nothing imports App or
-Verification from within the repository; App imports Artifact, and Adapter's file for one constant. The graph is therefore acyclic: `Content` is the sink,
+Verification from within the repository; App imports Artifact. The graph is therefore acyclic: `Content` is the sink,
 `Presentation` sits above it, `Composition` above them both, `Adapter` above that, and `App` and
 `Verification` are sources with no in-edges.
 

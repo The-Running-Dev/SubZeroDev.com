@@ -1,6 +1,6 @@
 // The committed-inventory cases for S5.1/S5.4 live in inventory.test.ts —
 // `projects` may be imported only at that call site and Verification's
-// inventory assertion (C14), and composeApex's tests supply their own
+// inventory assertion (C14), and Composition's tests supply their own
 // fixture Inventory rather than reading `projects` from Composition.
 
 import { describe, expect, it } from "vitest";

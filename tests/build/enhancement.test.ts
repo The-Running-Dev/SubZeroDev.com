@@ -2,21 +2,17 @@
 // off disk and drives Chromium against it, the same convention
 // request-capture.test.ts and emitted-document.test.ts already use.
 
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { chromium } from "playwright";
-import type { Browser } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
+import type { Browser, Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { validateInventory, validateTestimonials } from "../../src/content";
-import { context } from "../content/fixtures";
+import { routes } from "../../src/app/routes";
 import { projects, testimonials } from "../helpers/site-data";
+import inTheWild from "../../site/live-projects.json";
+import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const distDir = inject("legacyDistDir");
 
 let server: StaticServer;
 let browser: Browser;
@@ -31,19 +27,17 @@ afterAll(async () => {
   await server.close();
 });
 
-// Duplicated from src/composition/apex.ts, the same accepted exception
-// tests/build/emitted-document.test.ts already names — Composition's public
-// surface carries no manifesto export.
-const manifestoSentences = [
-  "SubZeroDev was always meant to be a business.",
-  "Today we run a software engineering consultancy alongside our own product studio.",
-] as const;
+async function openEcosystem(page: Page): Promise<void> {
+  await page.goto(server.url + "/ecosystem/");
+  await page.locator("#echo-system[data-ecosystem-enhanced]").waitFor();
+}
 
 describe("Contamination stories", () => {
   it("keeps one desktop story open and follows Hollow Moon between stories", async () => {
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
     try {
-      await page.goto(server.url + "/#contamination");
+      await page.goto(server.url + "/contamination/");
+      await page.locator("[data-contamination-choices]").waitFor({ state: "visible" });
       const storyNav = page.getByRole("navigation", { name: "Crossover stories" });
       await storyNav.getByRole("link", { name: "An Engine Takes Shape", exact: true }).click();
       expect(await page.locator("#contamination-game-engine").isVisible()).toBe(true);
@@ -66,14 +60,13 @@ describe("Contamination stories", () => {
       viewport: { width: 390, height: 844 },
     });
     try {
-      await page.goto(server.url + "/#contamination");
+      await page.goto(server.url + "/contamination/");
       expect(await page.locator("#contamination-journal").isVisible()).toBe(true);
       await page.locator("#contamination details summary").filter({ hasText: "One game idea" }).click();
       expect(await page.locator("#contamination-game-engine").isVisible()).toBe(true);
       expect(await page.locator("#contamination-journal").isVisible()).toBe(false);
       await page.getByRole("link", { name: "Follow Hollow Moon into the desktop tools" }).click();
       expect(await page.locator("#contamination-desktop").isVisible()).toBe(true);
-      expect(await page.locator("#effortless-action").isVisible()).toBe(false);
       expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBe(390);
     } finally {
       await page.close();
@@ -81,63 +74,18 @@ describe("Contamination stories", () => {
   });
 });
 
-describe("S12.5 — loading / with the enhancement script executing still triggers exactly one request", () => {
-  it("the apex", async () => {
-    const page = await browser.newPage();
-    try {
-      const requests: string[] = [];
-      page.on("request", (r) => requests.push(r.url()));
-      await page.goto(server.url + "/", { waitUntil: "networkidle" });
-      expect(requests).toHaveLength(1);
-    } finally {
-      await page.close();
-    }
-  });
-});
-
-describe("with scripting disabled, the tab switch still selects one section at a time", () => {
-  it("every project, manifesto sentence and testimonial is in the document, and each tab shows its own section with no script running", async () => {
+describe("with scripting disabled, each tab's page shows its own section and nothing of the others", () => {
+  it("every project and testimonial is on its page, unpaged, with no script running", async () => {
     const noScriptContext = await browser.newContext({ javaScriptEnabled: false });
     try {
       const page = await noScriptContext.newPage();
-      const ids = ["effortless-action", "echo-system", "contamination", "testimonials"];
-
-      // The switch is Presentation's `view` primitive, in CSS, so it holds
-      // with this context's JavaScript disabled. Untargeted, the document
-      // opens on the first tab; each anchor then selects its own and only
-      // its own.
-      await page.goto(server.url + "/");
-      for (const id of ids) {
-        expect(await page.locator(`#${id}`).isVisible()).toBe(id === "effortless-action");
-      }
-
-      for (const selected of ids) {
-        await page.goto(server.url + "/#" + selected);
-        for (const id of ids) {
-          expect(await page.locator(`#${id}`).isVisible()).toBe(id === selected);
-        }
-        if (selected === "echo-system") {
+      for (const { id, path } of routes.slice(0, 4)) {
+        await page.goto(server.url + path);
+        expect(await page.locator(".view:visible").evaluateAll((views) => views.map((v) => v.id))).toEqual([id]);
+        if (id === "echo-system") {
           expect(await page.locator("#echo-system .entry:visible").count()).toBe(projects.length);
           expect(await page.getByRole("navigation", { name: "Project pages" }).isVisible()).toBe(false);
         }
-      }
-
-      await page.goto(server.url + "/");
-
-      const html = await page.content();
-      for (const sentence of manifestoSentences) {
-        expect(html).toContain(sentence);
-      }
-      const validatedInventory = validateInventory(projects, context);
-      if (!validatedInventory.ok) throw new Error("committed inventory failed to validate");
-      for (const project of validatedInventory.value) {
-        expect(html).toContain(project.name);
-      }
-      const validatedTestimonials = validateTestimonials(testimonials);
-      if (!validatedTestimonials.ok) throw new Error("committed testimonials failed to validate");
-      for (const testimonial of validatedTestimonials.value) {
-        expect(html).toContain(testimonial.quote);
-        expect(html).toContain(testimonial.author);
       }
     } finally {
       await noScriptContext.close();
@@ -149,7 +97,7 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
   it("a filter matching nothing leaves every entry in the DOM, hidden, with the empty-result sentence visible", async () => {
     const page = await browser.newPage();
     try {
-      await page.goto(server.url + "/#echo-system");
+      await openEcosystem(page);
       const entries = page.locator("#echo-system .entry");
       const before = await entries.count();
       expect(before).toBeGreaterThan(0);
@@ -170,7 +118,7 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
   it("paginates the roster, searches beyond the current page, and resets after a filter change", async () => {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     try {
-      await page.goto(server.url + "/#echo-system");
+      await openEcosystem(page);
       const entries = page.locator("#echo-system .entry");
       const total = await entries.count();
       const visibleEntries = page.locator("#echo-system .entry:visible");
@@ -202,7 +150,7 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
       expect(await visibleEntries.first().innerText()).toContain("AgentKit");
       expect(await pager.isVisible()).toBe(false);
       expect(await count.innerText()).toBe("1 PROJECT");
-      expect(await page.locator("#echo-system .stack:visible > h3").allTextContents()).toEqual([
+      expect(await page.locator("#echo-system .stack:visible > h2").allTextContents()).toEqual([
         expect.stringMatching(/^Reusable \(\d+\)$/),
       ]);
 
@@ -227,7 +175,7 @@ describe("S12.8 — the detail overlay is keyboard-reachable, returns focus on c
   it("opens on click, traps Tab within itself, closes on Escape, and returns focus to the trigger", async () => {
     const page = await browser.newPage();
     try {
-      await page.goto(server.url + "/#echo-system");
+      await openEcosystem(page);
       // The prototype binds its detail handler to the entry itself rather
       // than to a button, so the entry is the control that opens the overlay.
       const trigger = page.locator("#echo-system .entry").first();
@@ -269,7 +217,7 @@ describe("S12.9 — under prefers-reduced-motion: reduce, the script applies no 
     const page = await browser.newPage();
     try {
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(server.url + "/#echo-system");
+      await openEcosystem(page);
 
       const search = page.locator("#echo-system input[type='search']");
       await search.fill("documentation");
@@ -298,41 +246,41 @@ describe("S12.9 — under prefers-reduced-motion: reduce, the script applies no 
   });
 });
 
-describe("S12.10 — with the script's own initialisation forced to throw, the document still renders in full", () => {
-  it("degrades to the plain server-rendered page rather than a broken one", async () => {
+// What each section must still show, whatever the script did not get to.
+const expected = {
+  "effortless-action": ["SubZeroDev was always meant to be a business.", "We do the next interesting thing well. Then we see what happened."],
+  "echo-system": projects.map((project) => project.name),
+  "live-projects": [inTheWild.intro, ...inTheWild.groups.map((group) => group.name)],
+  contamination: ["Ideas are not isolated. They spread."],
+  testimonials: testimonials.map((testimonial) => testimonial.quote),
+};
+
+describe("S12.10 — with the script's own initialisation forced to throw, the page still renders in full", () => {
+  it.each(routes.slice(0, 5).map((r) => [r.path, r.id as keyof typeof expected] as const))("%s degrades to the plain served page", async (path, id) => {
     const brokenContext = await browser.newContext();
     try {
-      // Forces the enhancement script's very first DOM call to throw, before
-      // it registers any listener or touches the document.
+      // Only the lookups the enhancement script makes for the sections throw, so the app itself runs.
       await brokenContext.addInitScript(
-        `document.querySelector = () => { throw new Error("forced failure for S12.10"); };`,
+        `for (const target of [Document.prototype, Element.prototype]) {
+          for (const name of ["querySelector", "querySelectorAll"]) {
+            const real = target[name];
+            target[name] = function (selector) {
+              if (/echo-system|ecosystem|live-projects|contamination|effortless|testimonials/.test(selector)) {
+                window.__forced = true;
+                throw new Error("forced failure for S12.10");
+              }
+              return real.call(this, selector);
+            };
+          }
+        }`,
       );
       const page = await brokenContext.newPage();
-      await page.goto(server.url + "/");
-
-      const html = await page.content();
-      for (const sentence of manifestoSentences) {
-        expect(html).toContain(sentence);
-      }
-      const validatedInventory = validateInventory(projects, context);
-      if (!validatedInventory.ok) throw new Error("committed inventory failed to validate");
-      for (const project of validatedInventory.value) {
-        expect(html).toContain(project.name);
-      }
-      const validatedTestimonials = validateTestimonials(testimonials);
-      if (!validatedTestimonials.ok) throw new Error("committed testimonials failed to validate");
-      for (const testimonial of validatedTestimonials.value) {
-        expect(html).toContain(testimonial.quote);
-      }
-
-      // The tab switch is CSS, so a broken script cannot leave the document
-      // showing nothing: it opens on the first tab, and the other three stay
-      // reachable by their anchors.
-      for (const id of ["effortless-action", "echo-system", "contamination", "testimonials"]) {
-        expect(await page.locator(`#${id}`).isVisible()).toBe(id === "effortless-action");
-      }
-      await page.goto(server.url + "/#contamination");
-      expect(await page.locator("#contamination").isVisible()).toBe(true);
+      await page.goto(server.url + path);
+      await page.locator('[data-control="theme"]').waitFor({ state: "visible" });
+      expect(await page.evaluate("window.__forced === true")).toBe(true);
+      expect(await page.locator(`#${id}`).isVisible()).toBe(true);
+      const text = await page.locator(`#${id}`).textContent();
+      for (const value of expected[id]) expect(text).toContain(value);
     } finally {
       await brokenContext.close();
     }

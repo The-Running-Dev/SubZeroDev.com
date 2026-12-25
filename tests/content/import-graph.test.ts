@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   foreignImportsNamedOutside,
   importedNamesBySpecifier,
+  importSpecifiers,
   importsIntoDir,
   importViolations,
   importViolationsAllowing,
@@ -22,6 +23,8 @@ const compositionDir = resolve(here, "../../src/composition");
 const verificationDir = resolve(here, "../../src/verification");
 const artifactDir = resolve(here, "../../src/artifact");
 const repoRoot = resolve(here, "../..");
+const appDir = resolve(repoRoot, "src/app");
+const appBuild = resolve(appDir, "build.tsx");
 
 describe("S1.10 — Content imports no other repository module (invariant C1)", () => {
   it("no file under src/content imports outside the module", () => {
@@ -60,16 +63,16 @@ describe("S1.10 — Content imports no other repository module (invariant C1)", 
   });
 });
 
-describe("the adapter is the sole production importer of the projects document validator", () => {
+describe("App's build is the sole production importer of the projects document validator", () => {
   const targetFiles = [resolve(contentDir, "index.ts")];
-  // The Adapter owns the production source boundary; test readers consume the
+  // App's build tool owns the production source boundary; test readers consume the
   // committed JSON directly and never import a production data collection.
   const callSites = [
-    resolve(repoRoot, "site/landing.config.ts"),
+    appBuild,
     resolve(repoRoot, "tests/content/documents.test.ts"),
   ];
 
-  it("the only importers are the Adapter and document-validator tests", () => {
+  it("the only importers are App's build and the document-validator tests", () => {
     const files = listTsFiles(repoRoot);
     expect(files.length).toBeGreaterThan(0);
     const users = namedImportUsers(readEntries(files), targetFiles, "projectsDocumentValidator");
@@ -128,14 +131,14 @@ describe("the adapter is the sole production importer of the projects document v
   });
 });
 
-describe("the adapter is the sole production importer of the testimonials document validator", () => {
+describe("App's build is the sole production importer of the testimonials document validator", () => {
   const targetFiles = [resolve(contentDir, "index.ts")];
   const callSites = [
-    resolve(repoRoot, "site/landing.config.ts"),
+    appBuild,
     resolve(repoRoot, "tests/content/documents.test.ts"),
   ];
 
-  it("the only importers across the repository are the adapter and validator tests", () => {
+  it("the only importers across the repository are App's build and the validator tests", () => {
     const files = listTsFiles(repoRoot);
     expect(files.length).toBeGreaterThan(0);
     const users = namedImportUsers(readEntries(files), targetFiles, "testimonialsDocumentValidator");
@@ -268,7 +271,7 @@ const AUDIT = "subzerodev-platform-ui-masthead/audit";
 function packageImports(dir: string): Map<string, Set<string>> {
   const merged = new Map<string, Set<string>>();
   for (const entry of readEntries(listTsFiles(dir))) {
-    for (const [specifier, names] of importedNamesBySpecifier(entry.source)) {
+    for (const [specifier, names] of importedNamesBySpecifier(entry.source, entry.file)) {
       if (!specifier.startsWith(CORE)) continue;
       const set = merged.get(specifier) ?? new Set<string>();
       for (const n of names) set.add(n);
@@ -288,10 +291,10 @@ describe("S23.9 — the package edge (X2, A3)", () => {
     expect([...imports.keys()].sort()).toEqual([CORE, PRESET]);
   });
 
-  it("nothing in src or Adapter imports the React wrapper's entry point", () => {
-    expect(packageImports(repoSrc).has(REACT)).toBe(false);
-    const adapter = readFileSync(resolve(repoRoot, "site/landing.config.ts"), "utf8");
-    expect([...importedNamesBySpecifier(adapter).keys()].some((s) => s.startsWith(CORE))).toBe(false);
+  it("only App imports the React wrapper's entry point", () => {
+    const users = readEntries(listTsFiles(repoSrc)).filter((e) => importedNamesBySpecifier(e.source, e.file).has(REACT));
+    expect(users.length).toBeGreaterThan(0);
+    expect(users.filter((e) => !e.file.startsWith(appDir))).toEqual([]);
   });
 
   it("Content imports exactly ecosystem from the preset entry point and nothing else from the package", () => {
@@ -308,10 +311,8 @@ describe("S23.9 — the package edge (X2, A3)", () => {
 
   // S25.5 — the audit is Verification's harness, called from the build shard's tests; it brings axe-core
   // and Playwright, so nothing that ships may import it (U12).
-  it("nothing in src or Adapter imports the audit entry point", () => {
+  it("nothing in src imports the audit entry point", () => {
     expect(packageImports(repoSrc).has(AUDIT)).toBe(false);
-    const adapter = readFileSync(resolve(repoRoot, "site/landing.config.ts"), "utf8");
-    expect(importedNamesBySpecifier(adapter).has(AUDIT)).toBe(false);
   });
 
   it("the check has teeth: a React wrapper import is seen", () => {
@@ -329,28 +330,20 @@ describe("S23.10 — the old header machinery is gone", () => {
   });
 });
 
-describe("S6.13 — nothing imports Composition except Adapter (X2)", () => {
-  // Scoped to non-test source: `src` plus Adapter's file, which lives outside
-  // it at site/landing.config.ts because that path is the package CLI's own
-  // convention. Tests import Composition directly for their own assertions
-  // (tests/composition/*.test.ts, tests/content/inventory.test.ts), the same
-  // exemption the Verification boundary check below takes.
+describe("S6.13 / S38.5 — nothing imports Composition except App (X2)", () => {
+  // Scoped to `src`. Tests import Composition directly for their own assertions, the same exemption
+  // the Verification boundary check below takes.
   const srcDir = resolve(repoRoot, "src");
-  const adapterFile = resolve(repoRoot, "site/landing.config.ts");
 
-  it("only site/landing.config.ts imports Composition among non-test source", () => {
-    const files = [...listTsFiles(srcDir), adapterFile];
-    expect(files.length).toBeGreaterThan(0);
-    const violations = importsIntoDir(compositionDir, readEntries(files));
-    expect(violations.map((v) => v.file)).toEqual([adapterFile]);
+  it("only src/app imports Composition", () => {
+    const violations = importsIntoDir(compositionDir, readEntries(listTsFiles(srcDir)));
+    expect(violations.length).toBeGreaterThan(0);
+    expect(violations.filter((v) => !v.file.startsWith(appDir))).toEqual([]);
   });
 
-  it("the check has teeth: a second non-test importer of Composition is flagged", () => {
+  it("the check has teeth: a second importer of Composition is flagged", () => {
     const violations = importsIntoDir(compositionDir, [
-      {
-        file: resolve(contentDir, "rogue.ts"),
-        source: 'import { composeApex } from "../composition";',
-      },
+      { file: resolve(contentDir, "rogue.ts"), source: 'import { composeMiss } from "../composition";' },
     ]);
     expect(violations).toHaveLength(1);
   });
@@ -363,73 +356,70 @@ describe("S6.13 — nothing imports Composition except Adapter (X2)", () => {
   });
 });
 
-describe("the adapter imports Composition, the external package, document validators and its local configuration dependencies", () => {
-  const adapterFile = resolve(repoRoot, "site/landing.config.ts");
-  // Composition and the external package may be imported by whichever names
-  // they expose — A3 closes the module list, not which symbols travel from
-  // Composition or the package. Content and Presentation each close to an
-  // exact name list.
-  const ALLOWED_ANY_NAMES = new Set([
-    "subzerodev-platform-ui-landing-page",
-    "../src/composition",
-    // The deck's pin (A3, S30): a data file, not a module of this repository.
-    "./pitch-deck.pin.json",
-  ]);
-  const ALLOWED_NAMES: Record<string, readonly string[]> = {
-    "../src/content": [
-      "projectsDocumentValidator",
-      "testimonialsDocumentValidator",
-      "cvDocumentValidator",
-      "portfolioDocumentValidator",
-      "BuildContext",
-      "Inventory",
-      "Testimonials",
-      "CvData",
-      "PortfolioData",
-      "parseCommitId",
-      "parsePitchDeckPin",
-      "pitchDeckBaselineValidator",
-      "PitchDeckBaseline",
-      "PitchDeckPin",
-    ],
-    "../src/presentation": ["themeColor", "iconDataUri"],
-  };
+// The modules App may import (20-contract.md § App, and Contact's one edge).
+const APP_PACKAGES = [
+  "node:fs/promises",
+  "node:path",
+  "react",
+  "react-dom/client",
+  "react-dom/server",
+  "react-router",
+  // Types only, and the masthead package's own dependency: the validator shape `build.tsx` calls.
+  "subzerodev-data-json",
+  CORE,
+  REACT,
+  "vite",
+  // The one module App's own build plugin provides to the browser entry.
+  "virtual:subzerodev-site",
+];
+const APP_MODULES = [appDir, contentDir, presentationDir, compositionDir, artifactDir];
+const contactRules = resolve(repoRoot, "worker/contact-fields.mjs");
 
-  it("imports only the allowed specifiers, and only the allowed names from Content and Presentation", () => {
-    const source = readFileSync(adapterFile, "utf8");
-    const imports = importedNamesBySpecifier(source);
-    const allowedSpecifiers = new Set([...ALLOWED_ANY_NAMES, ...Object.keys(ALLOWED_NAMES)]);
+function appViolations(entries: ReturnType<typeof readEntries>): string[] {
+  return entries.flatMap(({ file, source }) =>
+    importSpecifiers(source, file)
+      .filter((specifier) => {
+        if (!specifier.startsWith(".")) return !APP_PACKAGES.includes(specifier);
+        const target = resolve(dirname(file), specifier);
+        return target !== contactRules && !APP_MODULES.some((dir) => `${target}${sep}`.startsWith(`${dir}${sep}`));
+      })
+      .map((specifier) => `${file}: ${specifier}`),
+  );
+}
 
-    expect([...imports.keys()].sort()).toEqual([...allowedSpecifiers].sort());
-
-    for (const [specifier, allowedNames] of Object.entries(ALLOWED_NAMES)) {
-      const names = [...(imports.get(specifier) ?? [])];
-      expect(names.length).toBeGreaterThan(0);
-      for (const name of names) expect(allowedNames).toContain(name);
-    }
+describe("S38.5 — App imports only what the contract names", () => {
+  it("holds over src/app, .tsx included", () => {
+    const files = listTsFiles(appDir);
+    expect(files).toContain(appBuild);
+    expect(appViolations(readEntries(files))).toEqual([]);
   });
 
-  it("the check has teeth: an extra Content import is flagged", () => {
-    const imports = importedNamesBySpecifier(
-      'import { sinceYear } from "../src/content";\nimport { projects } from "../src/content";',
-    );
-    const names = [...(imports.get("../src/content") ?? [])];
-    const allowed = ALLOWED_NAMES["../src/content"]!;
-    expect(names.some((n) => !allowed.includes(n))).toBe(true);
+  it.each([
+    'import { checkLinks } from "../verification";',
+    'import puppeteer from "puppeteer";',
+    'import { handleContact } from "../../worker/contact.mjs";',
+    'const v = await import("../verification/self-contained");',
+  ])("fails on a planted import in src/app/build.tsx: %s", (planted) => {
+    const source = `${readFileSync(appBuild, "utf8")}\n${planted}\n`;
+    expect(appViolations([{ file: appBuild, source }])).toHaveLength(1);
   });
 
-  it("the check has teeth: an import from an unlisted specifier is flagged", () => {
-    const imports = importedNamesBySpecifier('import { checkLinks } from "../src/verification";');
-    const allowedSpecifiers = new Set([...ALLOWED_ANY_NAMES, ...Object.keys(ALLOWED_NAMES)]);
-    expect([...imports.keys()].some((s) => !allowedSpecifiers.has(s))).toBe(true);
+  it("nothing in src outside App imports it", () => {
+    expect(importsIntoDir(appDir, readEntries(listTsFiles(resolve(repoRoot, "src"))))).toEqual([]);
   });
 });
 
-describe("S21.13 — Adapter imports neither redirectDocuments nor redirectDocumentFor", () => {
-  it("names neither in site/landing.config.ts", () => {
-    const source = readFileSync(resolve(repoRoot, "site/landing.config.ts"), "utf8");
-    expect(source).not.toMatch(/\bredirectDocuments\b/);
-    expect(source).not.toMatch(/\bredirectDocumentFor\b/);
+describe("S38.5 — Contact's edge: the page takes the Worker's field rules and nothing else", () => {
+  const workerDir = resolve(repoRoot, "worker");
+  const workerFiles = ["contact.mjs", "contact-email.mjs", "contact-fields.mjs"].map((name) => resolve(workerDir, name));
+
+  it("only contact-form.tsx reaches into worker/, and only for contact-fields.mjs", () => {
+    const reaching = importsIntoDir(workerDir, readEntries(listTsFiles(resolve(repoRoot, "src"))));
+    expect(reaching).toEqual([{ file: resolve(appDir, "contact-form.tsx"), specifier: "../../worker/contact-fields.mjs" }]);
+  });
+
+  it("the Worker imports nothing from src", () => {
+    expect(importsIntoDir(resolve(repoRoot, "src"), readEntries(workerFiles))).toEqual([]);
   });
 });
 

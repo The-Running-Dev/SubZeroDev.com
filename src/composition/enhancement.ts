@@ -1,7 +1,7 @@
 // Composition — the inline enhancement script (contract's `X10`, `X9`).
 //
-// Not part of Composition's public surface (the contract closes that to
-// `composeApex` and `composeMiss`) — imported by `apex.ts` alone.
+// Not exported from Composition's index; App's build imports it and bundles the
+// string it returns into the page's script.
 //
 // The returned string is plain, hand-written vanilla JavaScript with no
 // import, no template compilation and no build step (S12's *Depends on*
@@ -44,20 +44,18 @@
 // The prototype's scroll reveal is deliberately absent: S12's *Out of scope*
 // rules it out by name, because it sets `opacity: 0` before observing and
 // `S12.9`'s second clause requires a reveal to only ever add visibility.
-import { readingPreferencesScript } from "./reading-preferences-script";
-
-export function enhancementScript(routed = false): string {
+export function enhancementScript(): string {
   return `(function (scope, lifecycle) {
   "use strict";
   try {
     var doc = document;
     var root = doc.documentElement;
 
-${routed ? "" : readingPreferencesScript}
+
 
     function enhance() {
     try {
-    ${routed ? "" : "wireControls();"}
+    ${""}
     var page = scope || doc.querySelector(".page");
     if (!page) return;
 
@@ -191,7 +189,7 @@ ${routed ? "" : readingPreferencesScript}
     // nothing here is interpolated from Content.
     function fieldsFrom(entry) {
       var paragraphs = directChildren(entry, "P");
-      var heading = entry.querySelector("h4");
+      var heading = entry.querySelector("h3");
       var anchor = heading ? heading.querySelector("a") : null;
       return {
         metaLine: paragraphs[0] ? paragraphs[0].textContent : "",
@@ -243,7 +241,7 @@ ${routed ? "" : readingPreferencesScript}
       topRow.appendChild(closeButton);
       panel.appendChild(topRow);
 
-      var title = doc.createElement("h3");
+      var title = doc.createElement("h2");
       title.textContent = field.name;
       title.style.cssText =
         "margin:0;font-size:clamp(1.3rem,2.4vw,1.75rem);line-height:1.15;" +
@@ -359,7 +357,7 @@ ${routed ? "" : readingPreferencesScript}
         var panel = openStory(link.hash);
         if (!panel || !link.hasAttribute("data-contamination-related")) return;
         var focusTarget = wide.matches
-          ? panel.querySelector("h3")
+          ? panel.querySelector("h2")
           : panel.parentElement.querySelector("summary");
         if (focusTarget) focusTarget.focus();
       });
@@ -553,5 +551,5 @@ ${routed ? "" : readingPreferencesScript}
   } catch (err) {
     /* additive only, as above */
   }
-})${routed ? "" : "();"}`;
+})`;
 }

@@ -1,9 +1,9 @@
 // S2.1–S2.7 — the committed JSON inventory, read through the shared test
-// helper. Production validation belongs to the Adapter's document validator.
+// helper. Production validation belongs to the document validator App's build calls.
 
 import { describe, expect, it } from "vitest";
 
-import { composeApex } from "../../src/composition";
+import { apexMastheadInput } from "../../src/composition";
 import {
   contaminationForest,
   primarySlogan,
@@ -13,6 +13,7 @@ import {
 } from "../../src/content";
 import type { BuildContext, CommitId, Inventory, Testimonials, Year } from "../../src/content";
 import { assertStyleAgreement } from "../../src/verification";
+import { apexBody, apexWithStylesheet } from "../helpers/apex-body";
 import { makeTestimonial, TEST_ORIGIN } from "./fixtures";
 import { projects } from "../helpers/site-data";
 
@@ -127,19 +128,11 @@ const ESCAPE_TABLE: Record<string, string> = {
 };
 const htmlEscape = (s: string): string => s.replace(ESCAPE_SOURCE, (c) => ESCAPE_TABLE[c]!);
 
-describe("S5.5 — composeApex(inventory)'s bodyHtml over the committed inventory", () => {
-  const { bodyHtml } = composeApex(committed, testimonials, TEST_ORIGIN);
+describe("S5.5 — the apex's sections over the committed inventory", () => {
+  const body = apexBody(committed, testimonials);
 
   it.each(projects.map((p) => p.name))("contains project name %s (escaped where X5 requires it)", (name) => {
-    expect(bodyHtml).toContain(htmlEscape(name));
-  });
-
-  it("contains the text of primarySlogan", () => {
-    expect(bodyHtml).toContain(primarySlogan);
-  });
-
-  it("contains the text of apexFooterQuote", () => {
-    expect(bodyHtml).toContain(apexFooterQuote);
+    expect(body).toContain(htmlEscape(name));
   });
 });
 
@@ -156,11 +149,9 @@ describe("the committed inventory still resolves the ids the apex's ecosystem li
     );
   });
 
-  it("composeApex over the committed inventory renders the masthead's three preset entries and the footer's Projects link", () => {
-    const { bodyHtml } = composeApex(committed, testimonials, TEST_ORIGIN);
-    for (const label of ["SubZeroDev.com", "Journal", "Portfolio", "Projects"]) {
-      expect(bodyHtml, `the apex lost its ${label} link`).toContain(`>${label}</a>`);
-    }
+  it("the masthead over the committed inventory carries the three preset entries", () => {
+    const labels = apexMastheadInput(committed, TEST_ORIGIN).ecosystem?.map((entry) => entry.label);
+    expect(labels).toEqual(["SubZeroDev.com", "Journal", "Portfolio"]);
   });
 
   it("S18.7 — the ecosystem list still carries the portfolio record's own home", () => {
@@ -169,16 +160,16 @@ describe("the committed inventory still resolves the ids the apex's ecosystem li
     const home = record!.home;
     expect(home.kind, "the portfolio record's home is no longer its own URL").toBe("own");
     const href = home.kind === "own" ? home.url : "";
-    const { bodyHtml } = composeApex(committed, testimonials, TEST_ORIGIN);
+    const bodyHtml = apexBody(committed, testimonials);
     expect(bodyHtml, "the ecosystem list lost the portfolio record's link").toContain(
       `href="${href}">${record!.name}</a>`,
     );
   });
 });
 
-describe("S5.9 — assertStyleAgreement holds for composeApex(inventory) over the committed inventory", () => {
+describe("S5.9 — assertStyleAgreement holds for the apex's sections over the committed inventory", () => {
   it("returns ok: true", () => {
-    const { bodyHtml, stylesheet } = composeApex(committed, testimonials, TEST_ORIGIN);
+    const { bodyHtml, stylesheet } = apexWithStylesheet(committed, testimonials, TEST_ORIGIN);
     expect(assertStyleAgreement(bodyHtml, stylesheet)).toEqual({ ok: true, value: null });
   });
 });
