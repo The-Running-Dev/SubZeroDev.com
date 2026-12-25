@@ -2,8 +2,9 @@
 // signatures, `V13`).
 //
 // Three faults, each independent of the other two: a `<script>` element that
-// is neither of the two permitted kinds — the single `application/ld+json`
-// block (`X6`) and the single inline enhancement script `X10` admits — a
+// is none of the three kinds `N4` permits — the single `application/ld+json`
+// block (`X6`), the single inline script, and the single module script naming
+// this site's own `assets/app-<hash>.js` by a relative address — a
 // linked stylesheet rather than an inlined one, and any other element that
 // loads a resource by URL rather than by data URI. `<link rel="canonical">`
 // is excluded — it names the document's own address and the browser never
@@ -31,6 +32,8 @@ const REL_ATTR_PATTERN = /\brel=["']([^"']*)["']/i;
 const HREF_ATTR_PATTERN = /\bhref=["']([^"']*)["']/i;
 const CLOSE_SCRIPT_SEQUENCE = /<\/script/i;
 const LD_JSON_TYPE = "application/ld+json";
+// The app's script as a page addresses it: relative, so the same bytes work at the apex and on Pages.
+const APP_SCRIPT_SRC = /^\.{1,2}\/assets\/app-[\w-]+\.js$/;
 
 function isDataUri(value: string): boolean {
   return value.startsWith("data:");
@@ -43,6 +46,7 @@ export function assertSelfContained(documentHtml: string): Result<null, Verifica
   let matchedCount = 0;
   let ldJsonCount = 0;
   let enhancementCount = 0;
+  let appCount = 0;
 
   for (const match of documentHtml.matchAll(SCRIPT_TAG_PATTERN)) {
     matchedCount++;
@@ -52,7 +56,11 @@ export function assertSelfContained(documentHtml: string): Result<null, Verifica
     const hasSrc = SRC_ATTR_PATTERN.test(attrs);
     const hasForbiddenCloseSequence = CLOSE_SCRIPT_SEQUENCE.test(content);
     const isLdJsonKind = type === LD_JSON_TYPE;
-    // The enhancement script (X10) carries no `type` attribute at all — a
+    const src = SRC_ATTR_PATTERN.exec(attrs)?.[1];
+    if (type === "module" && src !== undefined && APP_SCRIPT_SRC.test(src) && content === "" && ++appCount <= 1) {
+      continue;
+    }
+    // The inline script carries no `type` attribute at all — a
     // third, unrecognised `type` (the imported prototype's own
     // `text/x-dc` block is exactly this case) is neither kind and is flagged.
     const isEnhancementKind = type === undefined;
@@ -68,8 +76,8 @@ export function assertSelfContained(documentHtml: string): Result<null, Verifica
       errors.push({
         code: "ScriptElementPresent",
         detail:
-          "the document contains a <script> element that is neither the single permitted " +
-          "application/ld+json block nor the single permitted inline enhancement script.",
+          "the document contains a <script> element that is not the one permitted " +
+          "application/ld+json block, inline script or app module script.",
         observed: null,
         expected: null,
       });

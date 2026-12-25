@@ -162,14 +162,11 @@ export const primitives: PrimitiveSet = {
   color: var(--fg-muted);
 }
 
-.entry > h3,
-.entry > h4 {
-  overflow-wrap: anywhere;
-}
-
 .entry > h3 {
-  font-size: clamp(1.05rem, 1.6vw, 1.1rem);
-  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  letter-spacing: normal;
 }
 
 .entry .stack {
@@ -338,6 +335,14 @@ export const primitives: PrimitiveSet = {
   font-weight: 700;
 }
 
+.view [data-ecosystem-stage] > h2 {
+  max-width: none;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
 .view [data-ecosystem-toolbar] {
   display: flex;
   flex-wrap: wrap;
@@ -504,7 +509,7 @@ export const primitives: PrimitiveSet = {
   scroll-margin-block: 1rem;
 }
 
-.view [data-contamination-panel] > h3 {
+.view [data-contamination-panel] > h2 {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -513,6 +518,9 @@ export const primitives: PrimitiveSet = {
   white-space: nowrap;
   max-width: 36ch;
   font-size: clamp(1.25rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -589,7 +597,7 @@ export const primitives: PrimitiveSet = {
     border-top: 0;
   }
 
-  .view [data-contamination-enhanced] [data-contamination-panel] > h3 {
+  .view [data-contamination-enhanced] [data-contamination-panel] > h2 {
     position: static;
     inline-size: auto;
     block-size: auto;

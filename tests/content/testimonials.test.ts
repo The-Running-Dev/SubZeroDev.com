@@ -1,6 +1,6 @@
 // S11.1, S11.2 — validateTestimonials and testimonialTotal, including the
-// committed collection (C16's call site for `testimonials`, until Adapter's
-// own call is the production path).
+// committed collection (C16's call site for `testimonials`, beside the
+// validator App's build calls).
 
 import { describe, expect, it } from "vitest";
 

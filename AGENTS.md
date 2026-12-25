@@ -6,7 +6,7 @@ This file is binding for every agent session in this repo, regardless of tool or
 
 ## Project identity
 
-This repository hosts the `SubZeroDev.com` site. It consumes the `SubZeroDev.Platform.UI.LandingPage` package for its UI and carries its own site-level configuration on top of it — it does not own or fork the landing-page UI itself. Companion repository: `SubZeroDev.Platform.UI.LandingPage`.
+This repository hosts the `SubZeroDev.com` site. The site is its own React application, built with Vite and prerendered (`src/app/`). Its masthead comes from the `subzerodev-platform-ui-masthead` package, which this repository consumes and does not fork. Companion repository: `SubZeroDev.Platform.UI.Masthead`.
 
 ## Source of truth
 

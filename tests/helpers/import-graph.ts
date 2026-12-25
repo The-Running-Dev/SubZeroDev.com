@@ -2,7 +2,7 @@
 // import boundary (invariant C1) is asserted by a check that fails when an
 // import escapes the module, rather than by convention alone.
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 import ts from "typescript";
@@ -13,8 +13,8 @@ export type SourceEntry = { readonly file: string; readonly source: string };
 
 // Walks the AST rather than scanning text, so specifiers in comments or strings
 // are never mistaken for imports, and dynamic `import("x")` is not missed.
-export function importSpecifiers(source: string): string[] {
-  const sourceFile = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, true);
+export function importSpecifiers(source: string, file = "source.ts"): string[] {
+  const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const specifiers: string[] = [];
 
   const visit = (node: ts.Node): void => {
@@ -55,7 +55,7 @@ export function listTsFiles(dir: string): string[] {
     if (SKIP_DIRS.has(entry)) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) files.push(...listTsFiles(full));
-    else if (entry.endsWith(".ts")) files.push(full);
+    else if (entry.endsWith(".ts") || entry.endsWith(".tsx")) files.push(full);
   }
   return files;
 }
@@ -73,7 +73,7 @@ export function importViolations(
   const rootAbs = resolve(root);
   const violations: ImportViolation[] = [];
   for (const { file, source } of entries) {
-    for (const specifier of importSpecifiers(source)) {
+    for (const specifier of importSpecifiers(source, file)) {
       if (!specifier.startsWith(".")) continue;
       const resolved = resolve(dirname(file), specifier);
       if (relative(rootAbs, resolved).startsWith("..")) {
@@ -85,8 +85,8 @@ export function importViolations(
 }
 
 // Resolves a relative module specifier the same way Node/TS would for this
-// repository's `.ts` sources: a directory resolves to its `index.ts`, an
-// extensionless file gains `.ts`.
+// repository's `.ts` and `.tsx` sources: a directory resolves to its `index.ts`,
+// an extensionless file gains `.tsx` where that file exists and `.ts` otherwise.
 function resolveModuleFile(fromFile: string, specifier: string): string {
   const target = resolve(dirname(fromFile), specifier);
   try {
@@ -94,7 +94,8 @@ function resolveModuleFile(fromFile: string, specifier: string): string {
   } catch {
     // not a directory (or doesn't exist) — fall through to extension handling
   }
-  return target.endsWith(".ts") ? target : `${target}.ts`;
+  if (target.endsWith(".ts") || target.endsWith(".tsx")) return target;
+  return existsSync(`${target}.tsx`) ? `${target}.tsx` : `${target}.ts`;
 }
 
 // A violation is a file outside `targetDir` whose relative import resolves
@@ -114,7 +115,7 @@ export function importsIntoDir(
   const violations: ImportViolation[] = [];
   for (const { file, source } of entries) {
     if (isInsideTarget(file)) continue;
-    for (const specifier of importSpecifiers(source)) {
+    for (const specifier of importSpecifiers(source, file)) {
       if (!specifier.startsWith(".")) continue;
       const resolved = resolve(dirname(file), specifier);
       if (isInsideTarget(resolved)) {
@@ -132,11 +133,11 @@ export function namedBindingNames(clause: ts.NamedImports | ts.NamedExports): st
 }
 
 // Maps each import specifier used in `source` to the set of names it binds —
-// used for exact-surface checks like Adapter's import list (A3, S6.7). A
+// used for exact-surface checks like the package edge (X2, A3). A
 // namespace import binds the sentinel "*", since no finite name list could
 // describe what it grants.
-export function importedNamesBySpecifier(source: string): Map<string, Set<string>> {
-  const sourceFile = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, true);
+export function importedNamesBySpecifier(source: string, file = "source.ts"): Map<string, Set<string>> {
+  const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const result = new Map<string, Set<string>>();
 
   const add = (specifier: string, names: readonly string[]): void => {
@@ -177,7 +178,7 @@ export function importViolationsAllowing(
   const roots = [dir, ...allowedDirs].map((d) => resolve(d));
   const violations: ImportViolation[] = [];
   for (const { file, source } of entries) {
-    for (const specifier of importSpecifiers(source)) {
+    for (const specifier of importSpecifiers(source, file)) {
       if (!specifier.startsWith(".")) continue;
       const resolved = resolve(dirname(file), specifier);
       const insideAny = roots.some((root) => !relative(root, resolved).startsWith(".."));
