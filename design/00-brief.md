@@ -24,6 +24,10 @@
 > drawn by a reusable presentation package of its own repository, every field is on its slide, and the
 > page offers the deck as a PDF and a PowerPoint file. The wording is a model's, as above.
 
+> **Amended 2026-12-25**, to record what I shipped on 2026-12-23 and 2026-12-24 (pull requests 182 to
+> 186): the site is one React app whose sections are pages of their own, and the Contact form sends me
+> an email. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -56,9 +60,13 @@ Traffic is assumed negligible and is not designed for.
 
 The binding list. Out of scope for every agent, permanently, until this file changes.
 
-- **The Contact form is a preview.** It accepts local input and demonstrates the interaction in the
-  browser. It sends and stores no messages. There is no subscribe box or newsletter.
-- **No analytics, no cookie banner, no consent surface, no third-party script.**
+- **The Contact form sends one email to me and does nothing else** (amended 2026-12-25; it was a
+  preview that sent nothing until 2026-12-23). A visitor picks a topic, writes a message and presses
+  Send, and the message reaches my inbox with their address to reply to. The site keeps no copy of it.
+  There is no subscribe box or newsletter. On the Pages preview the same form sends nothing and says so.
+- **No analytics, no cookie banner, no consent surface, and no third-party script but one** (amended
+  2026-12-25). The one is Cloudflare Turnstile, the spam check in front of the Contact form. It loads
+  only where the form can send, and only once a visitor has opened `/contact/`.
 - **The React app loads one same-origin JavaScript bundle.** The app's routes are prerendered and
   use inline styles and icons. Additional load-triggered requests are limited to the cases below.
   User-initiated navigation through an outbound link is excluded.
@@ -73,6 +81,11 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   GitHub Pages address, and nothing else. It sends no credentials, does not retry and does not poll, and
   it is limited in both size and time. The page is complete before that request is made and stays
   complete if it fails.
+
+  **A third exception, scoped to one page** (amended 2026-12-25): on the release site, `/contact/` asks
+  this site's own contact address whether it is ready, then loads Turnstile, which makes the requests
+  its check needs. Nothing the visitor typed is sent until they press Send. On any other address,
+  including the Pages preview, `/contact/` makes neither request.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
   The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next
@@ -125,6 +138,13 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   and not the configuration of the thing that does. Nothing else joins it, so the old clause about
   what else is on the network no longer has anything to cover. Declaring a network is not
   configuring what fronts this site — the sentence above still binds, and Q7 stays foreclosed.
+
+  **One thing in front of the site is this repository's too, named rather than general** (amended
+  2026-12-25): the Contact Worker, a Cloudflare Worker that answers `/api/contact` on the apex and on
+  `www` and no other path. This repository owns its code, its two routes and the CI step that deploys
+  it. The zone, its DNS, its TLS, the Turnstile widget and the verified mail addresses are set up by me
+  and stay out of scope.
+
   Observable behaviour of a deployed target may still be verified, including its response to an
   unknown path.
 
@@ -149,8 +169,8 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   its own site contradicts. This is a release assertion, not a preview gate and not a claim that a
   static artifact can observe later changes to other sites. The Pages preview may publish before that
   attestation because it is development output rather than the release.
-- The page carries a title, meta description, canonical URL, Open Graph and X/Twitter metadata and an
-  icon set — asserted against the built HTML. It carries no `<noscript>` content: that element renders
+- Every page carries its own title, meta description, canonical URL, Open Graph and X/Twitter
+  metadata and an icon set — asserted against the built HTML. It carries no `<noscript>` content: that element renders
   precisely when scripting is off, and on a document that needs no scripting there is no fallback for
   it to describe.
 - A 404 route exists, is on-voice, and is served for an unknown path at the apex.
@@ -162,13 +182,17 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 - **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
   rendered by the shared masthead package at the exact pinned version, with its SubZeroDev preset's
   ecosystem row and theme (amended 2026-12-20), carries the brand
-  `SubZeroDev`, and uses the apex's own section tabs as its local navigation row. The page-level
+  `SubZeroDev`, and uses this site's six pages as its local navigation row (amended 2026-12-25). The page-level
   headings follow the same shared style. The legibility, motion and keyboard requirements below
   apply to the masthead as they apply to the rest of the page.
-- **The apex carries a fixed collection of testimonials as one of its sections** — not a
-  separate route. Effortless Action, The Echo System, Contamination and Testimonials are all sections
-  of the single apex document, selected by that document's own navigation (2026-08-10, "merge
-  testimonials into the apex"; the tab switch restored the same day, PR #79). The quotes are
+- **The site is six pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
+  System at `/ecosystem/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, For
+  Investors at `/investors/` and Contact at `/contact/`. Each has its own address that can be opened,
+  shared, bookmarked and indexed directly, and each arrives with its content already in the HTML. Going
+  from one to another keeps the masthead in place and loads no new document. A bookmark to one of the
+  old sections of the single apex document (`/#echo-system` and the like) still arrives at its page.
+- **Testimonials is a fixed collection on a page of its own** (amended 2026-12-25; it was a section of
+  the single apex document from 2026-08-10). The quotes are
   fabricated, save where one is genuinely citable and carries its citation. The section is presented
   with the same corporate seriousness as the rest of the site and names nothing on it as fictional,
   satirical or fake.
@@ -186,6 +210,11 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   count, valuation or funding figure. I approve its exact wording before any of it reaches a public
   repository, branches included. It is ready to send to anyone only after a wording change published in
   `Data` has been seen on the live page.
+- **`/contact/` sends a message that arrives** (amended 2026-12-25). The page says a message was sent
+  only when the mail service has accepted it. Anything else keeps what the visitor wrote and says it
+  could not be confirmed. The address messages go to appears nowhere in the site or the repository. It
+  is done when a message sent from the live page has reached my inbox and a reply to it goes to the
+  sender. A visitor without scripting cannot send, and the page tells them so.
 - The page is legible in greyscale, **moves** nothing under `prefers-reduced-motion: reduce`, and is
   keyboard-traversable in visual order. Moves means no transform, translation, scale, rotation,
   position change or scroll behaviour, animated or transitioned. A transition of a non-positional
@@ -197,13 +226,17 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 
 ## Environment
 
-Static site. No application runtime, no persisted state and no application concurrency. The release is
+Static pages, and one small service beside them (amended 2026-12-25). The pages have no server-side
+runtime, no persisted state and no application concurrency. The release is
 delivered by a container, and that container is a **delivery wrapper, not a runtime**: it serves a
 read-only tree, executes nothing per request, holds no state, and adds nothing to the bytes it serves.
-A static file server inside it is not an application. Nothing anywhere computes a response.
-CI workflow runs may overlap and must be ordered around publication. Consumes
-`SubZeroDev.Platform.UI.LandingPage` through its custom `defineLandingPage` adapter — not its generic
-README renderer — matching the pattern `SubZeroDev.Platform` proved in its L2 slice.
+A static file server inside it is not an application. **The Contact Worker is the only thing that
+computes a response**, for `/api/contact` alone, and it holds no state either.
+CI workflow runs may overlap and must be ordered around publication.
+
+The pages are one React app, prerendered at build time and taken over by React in the browser. This
+repository builds it itself (amended 2026-12-25). `SubZeroDev.Platform.UI.LandingPage`, which built the
+site until 2026-12-23, builds nothing that is published; only some tests still use it.
 
 Single author, single deployment target, hand-authored content committed to this repository — the
 pitch deck excepted, whose content is committed to `Data` (amended 2026-12-21).
@@ -243,10 +276,10 @@ Four things about it are settled here rather than there:
    describe the voice everywhere else on the site, and item 2 holds everywhere else. Testimonials is
    the one section built the opposite way on purpose: its quotes are fabricated, most of them
    adversarial to SubZeroDev, and the page never says so. The joke depends on the page never breaking
-   character — no "fake", "satire", "not real" or "for entertainment" label anywhere on it. It no
-   longer needs its own route to carry that exception — it is one section of the single apex document
-   (2026-08-10) — but the exception itself is unchanged and still scoped to it alone; the
-   ecosystem list and everything else on the apex still answer to item 2 as written.
+   character — no "fake", "satire", "not real" or "for entertainment" label anywhere on it. Whether it
+   is a section or a page of its own, as it is again since 2026-12-23, the exception is unchanged and
+   scoped to it alone; the ecosystem list and everything else on the site still answer to item 2 as
+   written.
 
    **The exception is that no fabricated quote is labelled, not that every quote is fabricated**
    (2026-08-20). Where a quote is a real line from a real SubZeroDev repository, it is used as itself

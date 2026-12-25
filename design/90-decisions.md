@@ -73,7 +73,42 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
   implemented in the pull request that adds it, and `S27` follows in its own. `/track` opens their
   issues, and this item comes out when it does.
 
+- **`S36` to `S39` have no tracker items yet.** Staged 2026-12-25. `S36` and `S37` record work that has
+  merged; `S37` is open on `S37.8` alone. `S38` and `S39` are not started. `/track` opens their issues, and
+  this item comes out when it does.
+
 ---
+
+### 2026-12-25 — The design describes the React site and the working Contact form
+Context: pull requests 182 to 186 moved the site to one React app and made the Contact form send mail. The
+brief still said the form sends nothing, and the contract, design and slices still described one apex
+document built by the landing-page package. `S33` to `S35` were written for that document. The owner asked
+for the design to catch up.
+Chosen: the documents follow what shipped. App and Contact become modules with invariants of their own
+(`N1`–`N8`, `W1`–`W10`); superseded rows keep their ids and say what replaced them; `S36` and `S37` record
+the merged work, with `S37` open until a live message is recorded as received; `S33` to `S35` are amended
+for a page React puts up and takes down. A check counts as evidence about the site only if it runs on the
+published files (`V23`), so `S38` moves the checks that still run on the old build and removes that build,
+the landing-page package with it, before `S33` starts.
+Rejected: keeping the old build as a standing fixture (each check on it says less about the site with every
+change, and `S33` would have to replace the deck's renderer in two places); starting `S33` first (its
+strongest comparison, `V18`, runs in full only on the old build); rewriting the superseded rows in place
+(tests cite them by id for what they say).
+Reversibility: cheap; documents only.
+
+### 2026-12-23 — The Contact form sends through a Cloudflare Worker on the site's own origin
+Recorded 2026-12-25 from pull requests 183 to 186; the alternatives below are the ones the result rules out
+and were not written down at the time.
+Context: the form shipped as a preview the same day, and the owner wanted it to reach the inbox.
+Chosen: a Worker at `/api/contact` on the apex and `www`, holding nothing; Turnstile in interaction-only
+mode, and a rate limit, in front of it; Cloudflare's mail service to one verified inbox, with the visitor as
+Reply-To; one build for both targets, in which only the release's hosts send; the Worker deployed and
+checked before the site in the same job.
+Rejected: a mail link (publishes the inbox); a third party's form service (would hold visitors' messages); a
+server in the site's container (it would stop being a wrapper around fixed files); sending from the Pages
+preview (anyone can reach it, and it carries unreleased work).
+Reversibility: cheap. Without the Worker the form says it is unavailable, and the build can go back to the
+preview form with one option.
 
 ### 2026-12-23 - The site uses React routes
 

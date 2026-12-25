@@ -860,7 +860,10 @@ same day, for the owner's ask that the apex's type match the Journal's. `S29` to
 2026-12-21 for the investor introduction at `/investors/`, and run in number order with one piece of
 work in `Data` between the first two. `S32` followed on 2026-12-22. `S33` to `S35` were appended
 2026-12-22 for the presentation package the owner chose that day; they wait on the package's own
-slices in `SubZeroDev.Platform.UI.Presentation`. The next allocated slice is `S36`.
+slices in `SubZeroDev.Platform.UI.Presentation`. `S36` to `S39` were appended 2026-12-25. `S36` and `S37`
+record work that had already merged without a slice, the React app and the Contact form; `S37` stays open
+on one criterion. `S38` and `S39` are what that work left to do, and `S38` comes before `S33`. The next
+allocated slice is `S40`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1375,6 +1378,9 @@ Acceptance:
   - S31.9 A reply that starts at once and then stops, and one that keeps sending a byte at a time, are each ended at eight seconds from the request.
   - S31.10 Every case in S31.8 and S31.9 that is refused leaves every section as the baseline had it, changes the closing line to say so, and causes no second request.
 
+**`S31.7` was recorded as passed on 2026-12-22**, on
+[#165](https://github.com/The-Running-Dev/SubZeroDev.com/pull/165).
+
 **Until `S31.7` is recorded, the page is not ready to send to anyone** (`V19`). A passing build and
 passing tests do not change that.
 
@@ -1431,26 +1437,36 @@ live read and the saved copy behave as before. Nothing else on the site changes.
 the text-size behaviour and the removal of Details were put on the existing drawings on 2026-12-22,
 ahead of this slice; the slice keeps them.
 
-Touches: Composition — `renderPitchDeck` becomes a call to the package's `compose` and `renderSlides`
-(still carried as source text, `C20`, `V18`); the stage half of `X15`'s script becomes the package's
-`stageSource` with this site's words. Presentation — the `deck` primitive's drawing rules (about 1,180
-lines) are removed and the package's stylesheet, with its SubZeroDev preset, is inlined. A new pinned
-package dependency (decision-log entry). Tests: `tests/build/investors-deck.test.ts` keeps every check
-that remains this site's and drops the ones the package now owns (`R10` there).
+**Amended 2026-12-25, because this slice was written before the React app.** The deck now lives inside a
+page that React puts up and takes down, and the app's router owns the address. The package's stage was
+specified for a page that is loaded once and writes the address itself, so it needs two things it does
+not have, and they come first.
 
-Depends on: the package's S1–S4 and S7 merged and a version published (owner's go-ahead), pinned here
-to an exact version.
+Touches: Composition — `renderPitchDeck` becomes a call to the package's `compose` and `renderSlides`,
+imported by the build and by the app's bundle alike (`V18`); the stage half of `X15`'s script becomes the
+package's stage with this site's words. Presentation — the `deck` primitive's drawing rules (about 1,180
+lines) are removed and the package's stylesheet, with its SubZeroDev preset, joins the site's one
+stylesheet (`P6`). A new pinned package dependency (decision-log entry). Tests:
+`tests/build/investors-deck.test.ts` keeps every check that remains this site's and drops the ones the
+package now owns (`R10` there).
+
+Depends on: `S38`; the package's S1–S4 and S7 merged and a version published (owner's go-ahead), pinned
+here to an exact version. **Before the package's S4, an amendment to its contract**, so that its stage
+accepts a signal that ends everything it started, and a function that changes the address in place of
+`history.pushState` (`N6`).
 
 Acceptance:
   - S33.1 `X14` as amended: the region is the package's output for the baseline, under one `h1`, every field in the deck's order, `assertDeckContent` passing over it, and the section list and closing line kept.
   - S33.2 `V20` as amended: at 1280x720 and 1920x1080, both themes, in full screen every slide shows every authored field without scrolling, clipping or text under 14px; single column at 390x844, 844x390 and 640x360; a picture of every slide given to the owner before merge.
   - S33.3 `X17` holds, each behaviour by a browser test against the built page, including the address staying `#<id>`.
   - S33.4 `V17`, `V18` and `X16` hold unchanged: one request, the page's script and the build produce the same markup, any failure leaves the baseline with the saved-copy line.
-  - S33.5 The apex, the miss document and both redirect documents are byte-identical before and after.
+  - S33.5 The miss document and both redirect documents are byte-identical before and after. The other five pages change only in the stylesheet and the app script's name, which all six share. (Reworded 2026-12-25: it asked for the apex byte for byte, which one shared stylesheet makes impossible.)
   - S33.6 No section id, deck word or address is in a tracked file of this site or of the package (`C22`, package `R1`).
   - S33.7 The pull request lists what was removed and which tests moved to the package, by name.
   - S33.8 With slides showing, the full masthead is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
   - S33.9 At small, standard and large text each slide keeps the same columns and order, the type is visibly smaller or larger in that order, including headings, and a slide that no longer fits scrolls to its end above the controls.
+  - S33.10 Leaving `/investors/` by the menu and coming back shows the deck working, with no control twice, nothing left behind on the other pages, and no listener, observer or request of the first visit still running (`N6`).
+  - S33.11 Each change of slide is one entry in the history, made by the app's router: Back and Forward go slide by slide within the deck and then to the page before it, in one document.
 
 ## S34 — A PDF of the deck
 
@@ -1458,9 +1474,14 @@ Delivers: a reader can save the deck as a PDF, one widescreen page per slide, wi
 file names the version it came from. The reader's own print gives the same for whatever version is on
 screen, live or saved copy.
 
-Touches: Composition — the package's print stylesheet inlined; one control, *Save as PDF*, that opens the
-browser's print. Artifact — a build-time PDF of the pinned baseline beside `/investors/` (`A6`, `V11` as
+Touches: Composition — the package's print stylesheet; one control, *Save as PDF*, that opens the
+browser's print. App — a build-time PDF of the pinned baseline beside `/investors/` (`A6`, `V11` as
 amended). Tests.
+
+**Amended 2026-12-25 for the React app.** The six pages share one stylesheet (`P6`), so the print rules
+are on every page and must reach only the deck. The file is printed from the built page once the app is
+running and once without it, since both have to give the same pages. The link to it is a plain download
+that the router leaves alone.
 
 Depends on: S33; the package's S5.
 
@@ -1470,14 +1491,16 @@ Acceptance:
   - S34.3 It is byte-identical across two builds of one commit, and the image and Pages read-back compare it (`V11`).
   - S34.4 Loading the page still makes only `V17`'s one request; the PDF is fetched only when a reader follows its link.
   - S34.5 No link to it is shown before `S31.7` is recorded as passed (`V19`).
+  - S34.6 Printing any of the other five pages gives what it gave before this slice.
 
 ## S35 — An editable PowerPoint file of the deck
 
 Delivers: a reader can download the deck as a PowerPoint file with native, editable text and shapes,
 live links and the version it came from. It is offered only while the page shows that same version.
 
-Touches: Artifact — a build-time `.pptx` of the pinned baseline from the package's `…/pptx` beside
-`/investors/` (`A6`, `V11`). Composition — one control, *Download PowerPoint*, shown only while the shown
+Touches: App — a build-time `.pptx` of the pinned baseline from the package's `…/pptx` beside
+`/investors/` (`A6`, `V11`), made by the build and never part of the app's script, which only carries the
+link and the digest it compares (amended 2026-12-25). Composition — one control, *Download PowerPoint*, shown only while the shown
 digest equals the file's (`X18`). Tests. A decision-log entry for `pptxgenjs` as a build dependency.
 
 Depends on: S34; the package's S6.
@@ -1489,10 +1512,110 @@ Acceptance:
   - S35.4 When a live read shows a different digest, the PowerPoint control is withdrawn and the line `X18` names is shown; when the live read fails, the control stays (the saved copy is the file's version).
   - S35.5 The owner opens it in PowerPoint on Windows and the pull request records the result.
   - S35.6 No link to it is shown before `S31.7` is recorded as passed (`V19`).
+  - S35.7 Nothing of PptxGenJS is in the app's script (added 2026-12-25).
 
 Out of scope for S33–S35: a PowerPoint file made in the reader's browser for a newer live version (it
 needs PptxGenJS in the page or a second request, both amendments of their own), speaker notes,
 transitions, and any wording written for slides.
+
+---
+
+## S36 — Every section has its own address, and the menu never reloads the page
+
+**Written after the fact, 2026-12-25.** Merged on 2026-12-23 as
+[#182](https://github.com/The-Running-Dev/SubZeroDev.com/pull/182). The criteria say what that work has to
+keep true, and name the check that holds each.
+
+Delivers: a visitor can open, share or bookmark any part of the site by its own address, and going from
+one to another is immediate, with the masthead, the theme and the text size staying put. Old bookmarks
+still arrive. A reader or a crawler without scripting gets every page in full.
+
+Touches: App, new. Composition — the sections and the deck offered as content without the document around
+them. Artifact — unchanged. CI — the image gate and both read-backs cover every page.
+
+Depends on: S23, S27, S31, S32.
+
+Acceptance:
+  - S36.1 Each of `N1`'s six pages answers 200 at its own address and, with scripting off, shows exactly one `h1`; an unknown address answers 404. (`tools/check-app.mjs`)
+  - S36.2 Going through all six by the menu, at a desktop and a phone width, loads one document, keeps the same masthead element and the chosen theme, and marks the page in view in the menu. Back and Forward cross pages. (`tools/check-app.mjs`)
+  - S36.3 The filter, the detail view, the crossover stories and the slides work after arriving by the menu, and Back from a slide returns to the one before. (`tools/check-app.mjs`)
+  - S36.4 `/#echo-system` arrives at `/ecosystem/`. (`tools/check-app.mjs`; the other old fragments are not tested)
+  - S36.5 The same build works under a path, opened directly and by the menu. (`tools/check-app.mjs`)
+  - S36.6 The image and Pages serve each page byte for byte as built, and the release endpoint serves each with the commit's marker. (`tests/image-gate/`, `tests/publish/`)
+
+Out of scope: moving the older checks onto the new pages, which is `S38`.
+
+## S37 — The Contact form reaches the owner
+
+**Written after the fact, 2026-12-25.** Merged on 2026-12-23 and 2026-12-24 as
+[#183](https://github.com/The-Running-Dev/SubZeroDev.com/pull/183) to
+[#186](https://github.com/The-Running-Dev/SubZeroDev.com/pull/186). **`S37.8` is not recorded, so this
+slice is open.**
+
+Delivers: someone who wants to hire, employ or just write to the owner fills in a short form, and the
+message is in the owner's inbox, ready to answer by replying.
+
+Touches: Contact, new: the form, the Worker, its deploy script and its settings. CI — the Worker's step in
+the deploy job.
+
+Depends on: S36. Outside this repository: the Turnstile widget, the verified sender and inbox, and the
+settings [`worker/README.md`](../worker/README.md) names.
+
+Acceptance:
+  - S37.1 The form starts on Consulting, shows each problem beside its field without moving anything, and puts focus on the first. (`tools/check-app.mjs`)
+  - S37.2 While a message is being sent every control is locked. After a failure everything typed is still there and a second try works; after success the page says so and the form is empty. (`tools/check-app.mjs`, the service stubbed)
+  - S37.3 The request carries exactly the known fields and the token, whatever else Turnstile adds to the form. (`tools/check-app.mjs`)
+  - S37.4 The Worker refuses a wrong origin and a rate-limited visitor before it asks Turnstile anything, and names each invalid field without sending. (`tests/contact/worker.test.ts`)
+  - S37.5 The mail keeps line breaks, escapes the visitor's text and leaves out an empty link; a mail service that refuses gives a failure and never a success. (`tests/contact/worker.test.ts`)
+  - S37.6 On an address that is not the release's the form says it is a preview and sends nothing. (`tools/check-app.mjs`)
+  - S37.7 The release goes on only after both hosts report the Worker ready with that commit. (the deploy job; both reported `e197ac9` when read on 2026-12-25)
+  - S37.8 A message sent from the live page arrives, and a reply to it goes to the address the sender gave (`V22`). The date is recorded on this slice's tracker item, and nothing of the message or the inbox is. **Not recorded.** A local run was confirmed by the owner before #183 merged, and #185 then fixed a fault that only the live page had, so the local run does not stand in for it.
+
+Out of scope: an automatic reply, attachments, a second inbox, keeping a copy, and anything that watches
+the form between releases.
+
+## S38 — The checks run on the pages that are published
+
+Delivers: a green build means what it says again. Today several of the strongest checks (that every
+sentence and project is in the HTML, that nothing unexpected is requested, that the deck's live read
+survives every kind of bad reply) run on a second site, built the old way, that nobody visits. After this
+slice they run on the real one, and the second one is gone.
+
+Touches: Tests — the files that ask for `legacyDistDir`, and `tests/build/global-setup.ts`. Verification —
+one capture assertion for `V21`, and `assertSelfContained` brought to `N4`. Composition — `composeApex`,
+`composeInvestors` and the not-in-the-app halves of the two scripts go. Adapter — goes; `origin` moves to
+App. `package.json` — the landing-page package goes. `AGENTS.md` § *Project identity*, which still says the
+site takes its UI from that package. App — the heading levels.
+
+Depends on: S36, S37.
+
+Acceptance:
+  - S38.1 `V21` holds for every page of the published tree in a browser: `/contact/` on both kinds of origin, the miss document, and both redirects by `assertRedirectOnly`. One added request fails it.
+  - S38.2 `V3`, `V13` and `X4` hold over the published tree: every manifesto sentence, project name and deck field on its own page with scripting off; exactly `N4`'s scripts; every class with a rule and every rule with a user.
+  - S38.3 Every case of `S31.1` to `S31.6` and `S31.8` to `S31.10`, and `V18`'s full comparison, pass against `/investors/` as published. Two more: leaving the page before the reply arrives ends the request and changes nothing, and coming back reads once more.
+  - S38.4 The Pages read-back compares the app's script byte for byte, as the image gate does.
+  - S38.5 The import check reads `.tsx`, knows App and Contact, and fails on a planted import in `src/app/build.tsx`.
+  - S38.6 No page skips a heading level, by a browser check over all six.
+  - S38.7 Every test that asked for `legacyDistDir` is moved or removed, and the pull request lists which, by name, with the reason for each removal. Nothing in the repository imports the landing-page package, and the published tree is byte-identical before and after but for `S38.6`'s headings and what follows from them.
+
+Out of scope: accessibility checks over the page body (`U9`), and any change a visitor would notice other
+than the heading levels, which look the same.
+
+## S39 — Contact says when it cannot work
+
+Delivers: a visitor whose browser runs no script reads, on the Contact page, that the form needs it,
+instead of pressing a button that does nothing.
+
+Touches: App — one line in the served form, removed once the form can work. Tests.
+
+Depends on: S36, and the owner's answer to [`U15`](20-contract.md#u15--what-contact-shows-without-scripting).
+
+Acceptance:
+  - S39.1 With scripting off, `/contact/` shows one line saying the form needs JavaScript, beside the unavailable Send button. There is no `<noscript>` element.
+  - S39.2 With scripting on, the line is gone once the app is running, on both kinds of origin, and nothing on the page moves when it goes.
+  - S39.3 If the app's script is blocked, the line stays.
+
+Out of scope: making the form work without scripting; publishing an address.
 
 ---
 
@@ -1573,6 +1696,10 @@ removes the two documents; nothing here is pending on the owner.
 
 ## The publication CI
 
+**Since 2026-12-23 the `deploy` job deploys and checks the Contact Worker before it triggers the site's
+redeploy** (`W9`), and stops there if the Worker does not answer for the commit. Preview publication has
+no Worker step.
+
 The job graph below is derived from [`10-design.md`](10-design.md)'s ordering invariant `V7` and its
 *Concurrency and ordering* section. It is recorded here so the shape is not re-derived per slice; it is
 not itself a slice, and it allocates no number.
@@ -1646,6 +1773,10 @@ mechanism choice should take.
 ---
 
 ## Next
+
+**As of 2026-12-25:** `S37.8` is a message the owner sends and receives, and needs no code. `S39` waits on
+`U15`. `S38` can start now, and `S33` to `S35` follow it and the presentation package. `S36` to `S39` have
+no tracker items yet. What follows is this section as it stood before.
 
 **`/track`, in a fresh session.** This pass appended [`S21`](#s21--old-cv-and-portfolio-links-land-on-the-portfolio-site),
 [`S22`](#s22--the-site-stops-carrying-its-own-cv-and-portfolio) and
