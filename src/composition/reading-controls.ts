@@ -28,7 +28,6 @@ const mastheadHeadCss = `.mh-masthead{line-height:1.65}`;
 const mastheadLocalRowCss = `.mh-masthead .mh-local{gap:max(.5rem,min(1.5vw,.75rem));align-items:center;min-height:2rem}
 .mh-masthead .mh-local .mh-link{font-family:var(--mh-font-mono);font-size:var(--mh-size-small);line-height:1.4;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:.2em}`;
 const dividerColor = "color-mix(in srgb,var(--mh-color-text) 75%,var(--mh-color-background))";
-const mastheadRuleCss = `.mh-masthead .mh-rule{border-top-color:${dividerColor}}`;
 export const footerRuleCss = `.page > .stack > .rule:has(+ footer){border-top-color:${dividerColor}}`;
 const mastheadControlsCss = `.mh-aside-slot{display:flex}
 .reading-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;font-size:.8rem}
@@ -47,4 +46,4 @@ const mastheadControlsCss = `.mh-aside-slot{display:flex}
 :root[data-theme="light"]{--mh-color-background:${light.colorBackground};--mh-color-text:${light.colorText};--mh-color-text-muted:${light.colorTextMuted};--mh-color-rule:${light.colorRule};--mh-color-link:${light.colorLink};--mh-color-focus:${light.colorFocus}}`;
 
 
-export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadRuleCss}\n${mastheadControlsCss}`;
+export const mastheadExtraCss = `${mastheadHeadCss}\n${mastheadLocalRowCss}\n${mastheadControlsCss}`;

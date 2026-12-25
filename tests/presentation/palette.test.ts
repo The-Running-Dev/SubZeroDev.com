@@ -96,13 +96,14 @@ function contrast(a: string, b: string): number {
 }
 
 describe("S27.4 — the light palette is the preset's lightTheme, and readable", () => {
-  it("its five colours are the preset's", () => {
+  // The preset's `colorRule` is its divider, a mix of text and background, so the site's own `rule`
+  // colour is no longer one of the preset's.
+  it("its four text and surface colours are the preset's", () => {
     const t = lightTheme.tokens;
-    expect(lightPalette).toEqual({
+    expect(lightPalette).toMatchObject({
       bg: t.colorBackground,
       fg: t.colorText,
       "fg-muted": t.colorTextMuted,
-      rule: t.colorRule,
       link: t.colorLink,
     });
   });
