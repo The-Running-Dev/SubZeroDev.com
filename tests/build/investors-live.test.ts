@@ -208,7 +208,7 @@ describe("S31.4 — markup in a live deck stays text", () => {
       await settle(page);
       expect(await page.evaluate(() => window.__ran)).toBeUndefined();
       expect(await page.locator(".deck > section").nth(1).locator("img").count()).toBe(0);
-      expect(await page.locator(".deck > section").nth(1).locator("p").first().textContent()).toBe(hostile);
+      expect(await page.locator(".deck > section").nth(1).locator("[data-part=lead]").textContent()).toBe(hostile);
       expect(requests.map((r) => r.url).filter((u) => u.includes("x"))).not.toContain(url("/investors/x"));
       expect(assertDeckRequestOnly(beyondTheApp(requests), pitchDeckUrl).ok).toBe(true);
     });

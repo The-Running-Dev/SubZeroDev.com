@@ -140,22 +140,13 @@ describe("S26.7 — page has no selector whose subject is a bare header element"
   });
 });
 
-describe("S30 / P8 — the deck primitive covers every layout and every status through attribute selectors anchored at .deck", () => {
+describe("S30 / P8 — the deck primitive styles only what this site puts around the slides", () => {
   const { rules } = primitives.deck;
-  const layouts = ["title", "statement", "cards", "columns", "close"];
-  const statuses = ["available", "preview", "in-development", "proposed", "concept"];
 
-  it("names every DeckLayout in a [data-layout] selector", () => {
-    for (const layout of layouts) expect(rules).toContain(`[data-layout="${layout}"]`);
-  });
-
-  it("names every DeckStatus in a [data-status] selector", () => {
-    for (const status of statuses) expect(rules).toContain(`[data-status="${status}"]`);
-  });
-
+  // The slides' own layouts and statuses are the presentation package's to style (S33).
   it("every selector begins with .deck and adds no further class", () => {
     const selectors = extractSelectors(rules);
-    expect(selectors.length).toBeGreaterThan(20);
+    expect(selectors.length).toBeGreaterThan(3);
     for (const selector of selectors) {
       expect(selector, selector).toMatch(/^\.deck(?![\w-])/);
       expect(selector.slice(1).match(/\.[a-z]/g) ?? [], selector).toEqual([]);

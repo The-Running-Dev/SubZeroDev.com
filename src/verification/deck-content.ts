@@ -47,6 +47,37 @@ export function expectedSectionContent(section: PitchDeck["sections"][number]): 
   ];
 }
 
+// A section too long for one slide is drawn on several, `<id>`, `<id>.2` and so on, each repeating the
+// heading and the closing paragraphs (`V3`). Those repeats, and no others, are taken out here, so the
+// section reads as the deck wrote it. A part whose repeat is missing or different is left as it is and
+// fails the comparison.
+function joinParts(
+  sections: ObservedDeck["sections"],
+  deck: PitchDeck,
+): ObservedDeck["sections"] {
+  const joined: { id: string; content: string[] }[] = [];
+  let parts = 1;
+  for (const section of sections) {
+    const last = joined[joined.length - 1];
+    const want = deck.sections.find((s) => s.id === last?.id);
+    const closing = want?.closing ?? [];
+    const repeats =
+      last !== undefined &&
+      section.id === `${last.id}.${parts + 1}` &&
+      section.content[0] === want?.heading &&
+      closing.every((text, i) => last.content[last.content.length - closing.length + i] === text);
+    if (!repeats) {
+      joined.push({ id: section.id, content: [...section.content] });
+      parts = 1;
+      continue;
+    }
+    parts += 1;
+    last.content.splice(last.content.length - closing.length, closing.length);
+    last.content.push(...section.content.slice(1));
+  }
+  return joined;
+}
+
 export function assertDeckContent(
   observed: ObservedDeck,
   deck: PitchDeck,
@@ -72,10 +103,11 @@ export function assertDeckContent(
     }
   }
 
-  const sectionCount = Math.max(deck.sections.length, observed.sections.length);
+  const sections = joinParts(observed.sections, deck);
+  const sectionCount = Math.max(deck.sections.length, sections.length);
   for (let s = 0; s < sectionCount; s++) {
     const want = deck.sections[s];
-    const seen = observed.sections[s];
+    const seen = sections[s];
     if (want === undefined || seen === undefined) {
       mismatch(
         `section ${s + 1} is ${want === undefined ? "on the page but not in the deck" : "in the deck but not on the page"}`,

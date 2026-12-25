@@ -195,8 +195,16 @@ function measure(page: Page): Promise<{
   });
 }
 
+// The reading controls appear once the app is running and make the masthead taller, and the stage
+// follows its height on the next frame.
+async function settled(page: Page): Promise<void> {
+  await page.locator('.mh-masthead [data-control="theme"]').waitFor();
+  await page.evaluate(() => new Promise((done) => window.requestAnimationFrame(() => window.requestAnimationFrame(done))));
+}
+
 async function eachSlide(page: Page, check: (m: Awaited<ReturnType<typeof measure>>, index: number) => Promise<void> | void, tag: string, fullScreen = false): Promise<void> {
   await page.goto(url("/investors/"), { waitUntil: "load" });
+  await settled(page);
   if (fullScreen) {
     await page.getByRole("button", { name: "Full screen" }).click();
     await page.getByRole("button", { name: "Exit full screen" }).waitFor({ timeout: 5000 });
@@ -594,7 +602,7 @@ describe("S32.6 — the keyboard stays on the stage, and leaving it puts the rea
       await page.locator('[data-control="theme"]').click();
       expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).not.toBe(before);
       await page.locator('[data-control="size"]').click();
-      expect(await page.locator(".deck").getAttribute("data-text")).toBe("large");
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("20px");
       expect(await page.locator(".deck").getAttribute("data-fit")).toBe("");
       expect(await page.locator(".deck > section:visible").count()).toBe(1);
     });
@@ -789,19 +797,81 @@ describe("S32.7 — every slide's text has enough contrast on the stage, in both
   }
 });
 
-describe("S32.12 — each slide is drawn as the composition it was meant for", () => {
-  it("every section carries the drawing the approved deck names for it", async () => {
-    const expected: Record<string, string> = {
-      "introduction": "hero", "opportunity": "paths", "founder": "credentials", "commercial-track-record": "proof",
-      "consultancy": "groups", "product-studio": "families", "shared-technology": "layers", "godcomplex": "workflow",
-      "interactive-experiences": "channels", "ai-assisted-creation": "workflow", "games": "showcase",
-      "desktop-software": "showcase", "developer-tools": "layers", "emerging-opportunities": "concepts", "commercial-pathways": "lanes",
-      "invitation": "invitation",
-    };
+describe("S33 — each slide is drawn by the template the deck's own data gives it", () => {
+  it("uses the package's template and variant, a flow wherever there are steps, and none of the old drawings", async () => {
     await withPage({}, async (page) => {
       await page.goto(url("/investors/"), { waitUntil: "load" });
-      const drawn = await page.evaluate(() => [...document.querySelectorAll(".deck > section")].map((s) => [s.id, s.getAttribute("data-visual")]));
-      expect(Object.fromEntries(drawn)).toEqual(expected);
+      const drawn = await page.evaluate(() => [...document.querySelectorAll(".deck > section")].map((s) => [s.getAttribute("data-section"), s.getAttribute("data-template"), s.hasAttribute("data-visual")]));
+      expect(drawn).toEqual(sections.map((section) => [
+        section.id,
+        section.layout === "title" || section.layout === "close" ? section.layout : section.steps !== undefined ? "flow" : section.layout,
+        false,
+      ]));
+    });
+  });
+});
+
+describe("S33.12 — while slides are showing the masthead is compact", () => {
+  const sizes = [{ width: 1280, height: 720 }, { width: 390, height: 844 }];
+  for (const size of sizes) {
+    it(`${size.width}x${size.height}: no meta line or slogan, shorter than the apex's, restored by Read as a page and by leaving`, async () => {
+      await withPage(size, async (page) => {
+        const height = () => page.evaluate(() => document.querySelector(".mh-masthead").getBoundingClientRect().height);
+        const taglines = page.locator(".mh-masthead .mh-meta, .mh-masthead .mh-slogan");
+        const shown = async () => (await taglines.evaluateAll((all) => all.filter((e: any) => e.getClientRects().length > 0).length));
+        await page.goto(url("/"), { waitUntil: "load" });
+        await page.locator('.mh-masthead [data-control="theme"]').waitFor();
+        const apex = await height();
+        await page.goto(url("/investors/"), { waitUntil: "load" });
+        await settled(page);
+        expect(await shown()).toBe(0);
+        expect(await height()).toBeLessThan(apex);
+        for (const locator of [".mh-brand", ".mh-ecosystem", ".mh-local", '[data-control="size"]', '[data-control="theme"]']) {
+          expect(await page.locator(`.mh-masthead ${locator}`).isVisible(), locator).toBe(true);
+        }
+        await page.getByRole("button", { name: "Read as a page" }).click();
+        expect(await shown()).toBe(2);
+        await page.getByRole("button", { name: "Present as slides" }).click();
+        expect(await shown()).toBe(0);
+        await page.locator('.mh-local a', { hasText: "Effortless Action" }).click();
+        await page.waitForFunction(() => location.pathname === "/");
+        expect(await shown()).toBe(2);
+      });
+    });
+  }
+});
+
+describe("S33.10 and S33.11 — leaving by the menu and coming back, and one history entry per slide", () => {
+  it("Back goes slide by slide and then to the page before, in one document, and returning leaves one set of controls", async () => {
+    await withPage({}, async (page) => {
+      await page.goto(url("/"), { waitUntil: "load" });
+      await page.locator('.mh-masthead [data-control="theme"]').waitFor();
+      let documents = 0;
+      page.on("request", (request) => { if (request.resourceType() === "document") documents++; });
+      const current = () => page.locator(".deck > section[data-current]").getAttribute("id");
+      const nav = page.locator(".mh-local a", { hasText: "For Investors" });
+      await nav.click();
+      await settled(page);
+      for (const index of [1, 2]) {
+        await page.getByRole("button", { name: "Next", exact: true }).click();
+        await page.waitForURL(url(`/investors/#${sections[index]!.id}`));
+      }
+      for (const index of [1, 0]) {
+        await page.goBack();
+        await page.waitForFunction((id) => document.querySelector(".deck > section[data-current]")?.id === id, sections[index]!.id);
+      }
+      await page.goBack();
+      await page.waitForURL(url("/"));
+      expect(await page.locator('[data-part="controls"]').count()).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+
+      await nav.click();
+      await settled(page);
+      expect(await page.locator('[data-part="controls"]').count()).toBe(1);
+      expect(await current()).toBe(sections[0]!.id);
+      await page.keyboard.press("ArrowRight");
+      expect(await current(), "one key press moves one slide").toBe(sections[1]!.id);
+      expect(documents).toBe(0);
     });
   });
 });

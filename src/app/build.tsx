@@ -12,7 +12,7 @@ import { escapeHtml } from "../composition/escape-html";
 import { investorsContent } from "../composition/investors";
 import { organizationJsonLd } from "../composition/json-ld";
 import { composeMiss } from "../composition/miss";
-import { footerRuleCss } from "../composition/reading-controls";
+import { deckMastheadCss, footerRuleCss } from "../composition/reading-controls";
 import { readingPreferenceSetup } from "../composition/reading-preferences-script";
 import {
   apexFooterQuote,
@@ -25,6 +25,7 @@ import {
 } from "../content";
 import type { Year } from "../content";
 import { iconDataUri, stylesheetFor, themeColor } from "../presentation";
+import { deckCss } from "../presentation/deck";
 import { contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
 import { App } from "./app";
@@ -106,7 +107,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   line-height: 1.2;
   letter-spacing: -0.025em;
 }`;
-  const css = [coreCss, shell.value.css, footerRuleCss, contactStyles, routeCss].join("\n\n");
+  const css = [coreCss, deckCss, shell.value.css, footerRuleCss, deckMastheadCss, contactStyles, routeCss].join("\n\n");
   const virtualModule = "virtual:subzerodev-site";
   const moduleId = `\0${virtualModule}`;
 
@@ -126,6 +127,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
       name: "subzerodev-app-data",
       resolveId: (id) => id === virtualModule ? moduleId : undefined,
       load: (id) => id === moduleId ? [
+        `import { mountStage } from 'subzerodev-platform-ui-presentation';`,
         `import { readPitchDeck } from '/src/content/pitch-deck.ts';`,
         `import { renderPitchDeck } from '/src/composition/pitch-deck.ts';`,
         `export const site = ${JSON.stringify(site)};`,

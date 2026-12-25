@@ -91,7 +91,7 @@ describe("S30.3 — scripting never executed, the page carries every authored fi
   // For each kind of field, removing it from the rendered page fails the check.
   const kinds: ReadonlyArray<[string, string]> = [
     ["a section heading", ".deck > section:nth-of-type(2) > h2"],
-    ["a lead paragraph", ".deck > section:nth-of-type(1) > p"],
+    ["a lead paragraph", ".deck > section:nth-of-type(1) > [data-part='lead']"],
     ["a point", ".deck > section > ul[data-part='points'] > li"],
     ["a step", ".deck [data-part='steps'] > li"],
     ["a step's status word", ".deck [data-part='steps'] [data-status]"],
