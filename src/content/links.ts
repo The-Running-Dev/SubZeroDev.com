@@ -38,6 +38,9 @@ export const sourceUrl = absoluteHttpsUrl("https://github.com/The-Running-Dev?ta
 // an inventory project, so `checkedLinks` carries it by name (`C17`).
 export const pipelineTemplatesUrl = absoluteHttpsUrl("https://github.com/The-Running-Dev/Demo-AzureDevOps-Templates");
 
+// The patent the Ensemble Video case study cites.
+export const patentUrl = absoluteHttpsUrl("https://patents.google.com/patent/US9262545B2/en");
+
 // The two paths this site answers with a redirect document (`R8`), both to the
 // Portfolio site's root (`U13`, closed). The target is validated here, at module
 // load, the way `sourceUrl` is; `V4` covers it through `checkedLinks`.

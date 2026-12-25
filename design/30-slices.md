@@ -1647,26 +1647,29 @@ Out of scope: a page per project; retaking pictures automatically.
 
 ## S41 — Consulting says what the consultancy offers
 
-Delivers: a menu page at `/consulting/`, between Testimonials and For Investors, that says what the
+Delivers: one menu entry, `/consulting/`, leading to a section of its own pages that says what the
 consultancy does, how an engagement works, what experience is behind it and where to get in touch.
 
-Touches: App — the route, the metadata and in-content navigation (`N10`). Composition — the page
-(`X19`). Content — the one new outbound address (`C17`).
+Touches: App — the routes, the second menu row (`N11`), metadata, relative paths at depth and
+in-content navigation (`N10`). Composition — the pages (`X19`). Content — the new outbound addresses
+(`C17`). Verification — the app script's address at any depth.
 
 Depends on: S40.
 
 Acceptance:
-  - S41.1 `/consulting/` is eighth in `N1`, in the menu between Testimonials and For Investors, and meets `N1`–`N3` and `N7`.
-  - S41.2 It names eight service areas: architecture and modernization; custom software and product development; DevOps and platform engineering; technical leadership and fractional architecture; AI-assisted and agentic engineering; desktop applications and software distribution; systems integration and business automation; advanced stateful and simulation systems.
-  - S41.3 It names four engagement models: technical assessment, project delivery, embedded senior engineering, ongoing technical partnership.
-  - S41.4 It addresses organizations directly and agencies needing capacity, including work under the agency's brand.
-  - S41.5 Its links to other pages of this site load no new document, and Contact opens with Consulting selected (`N10`).
-  - S41.6 Commercial experience and independent work are in separate, labelled sections (`X19`).
-  - S41.7 It states no price or rate, and no statement about past work beyond what the owner has approved.
-  - S41.8 At 390px and 1440px, in both themes and at each reading size, nothing scrolls sideways.
+  - S41.1 The menu gains one entry, between Testimonials and For Investors, marked on every page of the section. A second row lists Overview, Services, Engagement Models, Case Studies and Engineering in Practice, marks the subsection shown, and works by keyboard, with Back and Forward, on direct load and reload, at the apex and under a path, and with scripting off (`N1`, `N7`, `N11`).
+  - S41.2 The Overview gives the headline, the positioning, that it is founder-led, who it works with (directly and through agencies), how it works, a link to each subsection and a link to Contact, without repeating the subsections.
+  - S41.3 Services lists eight areas, each with its own page (`X19`): architecture and modernization; custom software and product development; DevOps and platform engineering; technical leadership and fractional architecture; AI-assisted and agentic engineering; desktop applications and software distribution; systems integration and business automation; advanced stateful and simulation systems.
+  - S41.4 Engagement Models says, for technical assessment, project delivery, embedded senior engineering and ongoing technical partnership, what it involves, when to use it and what is delivered, and that each is scoped and quoted individually.
+  - S41.5 Case Studies links to Derivco, Ensemble Video and NetAssure, each on its own page in the owner's words.
+  - S41.6 Engineering in Practice says, for each example, what was built, what it shows, why it matters, its maturity and where to inspect it.
+  - S41.7 Links between pages of this site load no new document, and Contact opens with Consulting selected (`N10`).
+  - S41.8 Each page of the section has its own title, description and canonical address.
+  - S41.9 No page states a price or rate, or a statement about past work beyond what the owner has approved.
+  - S41.10 At 390px and 1440px, in both themes and at each reading size, no page of the section scrolls sideways.
 
-Out of scope: a consulting subdomain; prices; a second form; the NetAssure case and any career detail
-awaiting the owner's approval.
+Out of scope: a consulting subdomain; subsections in the masthead; prices; a second form; changes to the
+masthead package or the Contact service.
 
 ---
 

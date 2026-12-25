@@ -46,9 +46,13 @@ const sharedWithConsulting = new Set([
   "Technical leadership",
   "Director of Software Engineering",
   "Derivco Sports",
+  "Principal Engineer",
+  "Technical Lead",
+  "Desktop software",
 ]);
 const consultingFiles = new Set([
   "src/composition/consulting.ts",
+  "src/composition/consulting-cases.ts",
   "tests/build/deck-not-tracked.test.ts",
   "tests/build/enhancement.test.ts",
   "tests/composition/consulting.test.ts",

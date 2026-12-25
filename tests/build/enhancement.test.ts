@@ -260,7 +260,7 @@ const expected = {
   "live-projects": [inTheWild.intro, ...inTheWild.groups.map((group) => group.name)],
   contamination: ["Ideas are not isolated. They spread."],
   testimonials: testimonials.map((testimonial) => testimonial.quote),
-  consulting: ["Architecture. Engineering. Delivery.", "Ongoing technical partnership"],
+  consulting: ["Architecture. Engineering. Delivery.", "Who we work with"],
 };
 
 describe("S12.10 — with the script's own initialisation forced to throw, the page still renders in full", () => {

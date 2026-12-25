@@ -5,8 +5,8 @@ import { Masthead } from "subzerodev-platform-ui-masthead/react";
 import type { LinkComponent } from "subzerodev-platform-ui-masthead/react";
 import { ContactForm } from "./contact-form";
 import { ReadingControls } from "./reading-controls";
-import { legacyRoute, routes } from "./routes";
-import type { PageId } from "./routes";
+import { legacyRoute, menu, routes, sectionNav } from "./routes";
+import type { PageId, Route as SiteRoute } from "./routes";
 import type { ContactConfig, Enhancements, RouteEnhancement, SiteData } from "./site-data";
 
 function normalized(path: string) {
@@ -16,8 +16,9 @@ function normalized(path: string) {
 function Link({ to, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href" | "onClick"> & { to: string }) {
   const { pathname } = useLocation();
   const onClick = useLinkClickHandler<HTMLAnchorElement>(to, props.target ? { target: props.target } : undefined);
-  // The paths are one level deep. Relative anchors let the same HTML work at the apex or on Pages.
-  const from = pathname === "/" || !pathname.endsWith("/") ? "." : "..";
+  // Relative anchors let the same HTML work at the apex or on Pages, at whatever depth the page is.
+  const depth = pathname.split("/").filter(Boolean).length - (pathname.endsWith("/") ? 0 : 1);
+  const from = depth > 0 ? Array(depth).fill("..").join("/") : ".";
   return <a {...props} href={`${from}${to}`} onClick={onClick} />;
 }
 
@@ -25,14 +26,17 @@ function Shell({ site }: { site: SiteData }) {
   const location = useLocation();
   const navigate = useNavigate();
   const firstPath = useRef(location.pathname);
-  const active = routes.find(({ path }) => normalized(path) === normalized(location.pathname));
+  const active: SiteRoute | undefined = (routes as readonly SiteRoute[]).find(({ path }) => normalized(path) === normalized(location.pathname));
 
   const mastheadLink: LinkComponent = useCallback(({ href, ...props }) => {
     if (href.startsWith("/") || href === `${site.origin}/`) {
-      return <Link to={href.startsWith("/") ? href : "/"} {...props} />;
+      // On a page below a section's own, its menu entry marks the section and not this page.
+      const within = props["aria-current"] !== undefined && href !== "/" && href.startsWith("/")
+        && normalized(href) !== normalized(location.pathname) && normalized(location.pathname).startsWith(normalized(href));
+      return <Link to={href.startsWith("/") ? href : "/"} {...props} {...(within ? { "aria-current": "true" as const } : {})} />;
     }
     return <a href={href} {...props} />;
-  }, [site.origin]);
+  }, [site.origin, location.pathname]);
 
   useEffect(() => {
     const home = location.pathname === "/" && legacyRoute(location.hash);
@@ -64,12 +68,27 @@ function Shell({ site }: { site: SiteData }) {
     <div className="page">
       <div className="stack">
         <Masthead {...site.masthead} brand={{ ...site.masthead.brand, href: "/" }}
-          localNav={routes.map(({ path, label }) => ({ href: path, label, ...(active?.path === path ? { current: true } : {}) }))}
+          localNav={menu.map(({ id, path, label }) => ({ href: path, label, ...((active?.parent ?? active?.id) === id ? { current: true } : {}) }))}
           linkAs={mastheadLink} aside={<ReadingControls />} />
+        {active && <SectionNav active={active} />}
         <Outlet />
         {active && active.id !== "investors" && active.id !== "contact" && <Footer site={site} />}
       </div>
     </div>
+  );
+}
+
+function SectionNav({ active }: { active: SiteRoute }) {
+  const entries = sectionNav(active.parent ?? active.id);
+  if (!entries.length) return null;
+  return (
+    <nav className="section-nav" aria-label="Consulting sections">
+      {entries.map(({ id, path, label }) => {
+        // `page` for the page shown; `true` for the subsection a detail page belongs to.
+        const current = id === active.id ? "page" : id === active.under ? "true" : undefined;
+        return <Link key={id} to={path} className={current ? "link link-current" : "link"} aria-current={current}>{label}</Link>;
+      })}
+    </nav>
   );
 }
 

@@ -1,5 +1,5 @@
-// Composition — the `/consulting/` page (`X19`): what the consultancy offers, how an engagement works
-// and what experience is behind it.
+// Composition — the pages under `/consulting/` (`X19`): what the consultancy offers, how an engagement
+// works and what experience is behind it.
 //
 // The words are this repository's. A statement about past work goes in only once the owner has
 // approved it. A project cited as evidence is read from the inventory by id, so its name, address and
@@ -7,15 +7,19 @@
 
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 
-import { pipelineTemplatesUrl, projectAtlas, resolvedHomes } from "../content";
+import { patentUrl, pipelineTemplatesUrl, projectAtlas, resolvedHomes } from "../content";
 import type { Inventory } from "../content";
+import { caseStudies } from "./consulting-cases";
+import type { CaseStudy } from "./consulting-cases";
 import { primitives } from "../presentation";
 import { escapeHtml } from "./escape-html";
 
 type Cited = { readonly id: string; readonly label: string };
 
 type Service = {
+  readonly slug: string;
   readonly name: string;
+  readonly cases: readonly string[];
   readonly problem: string;
   readonly work: readonly string[];
   readonly commercial?: string;
@@ -24,100 +28,184 @@ type Service = {
 
 const services: readonly Service[] = [
   {
+    slug: "architecture",
     name: "Software architecture and modernization",
+    cases: ["ensemble-video"],
     problem: "For a system that has become hard to change, or one you have inherited and need to take over.",
     work: ["architecture and systems design", "legacy modernization", "product takeover and recovery", "technical debt remediation", "API, contract and persistence design", "incremental migration", "architecture review and implementation"],
-    commercial: "software architect roles and product architecture for Ensemble Video",
+    commercial: "Software architect roles and product architecture for Ensemble Video.",
     independent: [{ id: "platform", label: "SubZeroDev Platform" }],
   },
   {
+    slug: "product-development",
     name: "Custom software and product development",
+    cases: ["netassure", "ensemble-video"],
     problem: "For a product or internal tool that needs to be built, or an existing one that needs to move forward.",
     work: ["new and existing products", "minimum viable products", "internal business applications", "full-stack and SaaS applications", "backend services and APIs", "web and desktop applications", "delivery from start to finish"],
-    commercial: "the NetAssure network-assurance application and other application work",
+    commercial: "The NetAssure network-assurance application and other application work.",
     independent: [{ id: "adventures", label: "Adventures" }, { id: "filemanager", label: "FileManager" }],
   },
   {
+    slug: "devops",
     name: "DevOps and platform engineering",
+    cases: ["derivco"],
     problem: "For releases that are slow, manual or different in every repository.",
     work: ["CI/CD architecture and modernization", "Azure DevOps and GitHub Actions", "reusable pipeline frameworks", "infrastructure as code", "repository governance", "containers and deployment", "build infrastructure and release engineering"],
-    commercial: "the pipeline standardization work at Derivco Sports",
+    commercial: "The pipeline standardization work at Derivco Sports.",
     independent: [{ id: "build-agent", label: "BuildAgent" }, { id: "runners", label: "Runners" }, { id: "automation", label: "Automation" }],
   },
   {
+    slug: "technical-leadership",
     name: "Technical leadership and fractional architecture",
+    cases: ["derivco", "ensemble-video"],
     problem: "For a team that needs technical direction without a full-time architect.",
     work: ["hands-on architecture", "embedded technical leadership", "fractional architecture", "technical roadmaps", "architecture and code review", "engineering standards", "coaching and mentoring"],
-    commercial: "architect, team lead and director of software engineering roles",
+    commercial: "Architect, team lead and director of software engineering roles.",
     independent: [],
   },
   {
+    slug: "ai-engineering",
     name: "AI-assisted and agentic engineering",
+    cases: [],
     problem: "For a team that wants to use coding agents without losing track of what was agreed, built and checked. We offer it as a service and use it in our own work.",
     work: ["contract-driven AI-assisted development", "agent task decomposition", "implementation and acceptance workflows", "independent review and verification", "MCP integrations", "persistent context and agent memory", "controlled agent access and workflow governance"],
     independent: [{ id: "agentkit", label: "AgentKit" }, { id: "memorykit", label: "MemoryKit" }],
   },
   {
+    slug: "desktop",
     name: "Desktop applications and software distribution",
+    cases: ["ensemble-video"],
     problem: "For desktop software that is difficult to install, update or license.",
     work: ["Windows development and modernization", "shared desktop and web architectures", "plugin and extension systems", "installation and upgrade engineering", "licensing and offline activation", "signed distribution", "repeatable virtual-machine acceptance testing"],
-    commercial: "installation and upgrade packages for Ensemble Video",
+    commercial: "Installation and upgrade packages for Ensemble Video.",
     independent: [{ id: "filemanager", label: "FileManager" }, { id: "platform-updater", label: "Platform Updater" }, { id: "licensing", label: "Licensing" }],
   },
   {
+    slug: "integration",
     name: "Systems integration and business automation",
+    cases: ["netassure"],
     problem: "For work that is copied between systems by hand, or problems nobody hears about until a customer does.",
     work: ["third-party integrations", "internal operational applications", "API integration and data synchronization", "event-driven processing", "workflow automation", "monitoring and notifications", "operational dashboards"],
-    commercial: "NetAssure and other integration work",
+    commercial: "NetAssure and other integration work.",
     independent: [{ id: "automation", label: "Automation" }, { id: "docker-watchdog", label: "DockerWatchDog" }],
   },
   {
+    slug: "stateful-systems",
     name: "Advanced stateful and simulation systems",
+    cases: [],
     problem: "For software whose behaviour depends on rules and saved state, and has to give the same result twice. The patterns are shown here in games. They apply to other stateful systems, though we do not claim experience in every industry that has them.",
     work: ["rules engines", "deterministic processing", "stateful application architecture", "simulation engines", "state versioning and migration", "save and restore", "reproducible execution and replay", "extensible architectures"],
     independent: [{ id: "game-engine", label: "GodComplex" }, { id: "adventures", label: "Adventures" }],
   },
 ];
 
-const engagements: readonly { readonly name: string; readonly body: readonly string[] }[] = [
+type Engagement = {
+  readonly name: string;
+  readonly involves: string;
+  readonly useWhen: string;
+  readonly deliverables: readonly string[];
+  readonly note?: string;
+};
+
+const engagements: readonly Engagement[] = [
   {
     name: "Technical assessment",
-    body: [
-      "A bounded review of an existing system, architecture, development workflow or technical problem.",
-      "You get findings backed by evidence, risks and opportunities in order of priority, architectural recommendations, practical next steps and a walkthrough. Implementation can be scoped separately.",
-    ],
+    involves: "A bounded review of an existing system, architecture, development workflow or technical problem.",
+    useWhen: "You have a decision to make, a system you have inherited, or a problem you want understood before paying to change it.",
+    deliverables: ["findings backed by evidence", "risks and opportunities in order of priority", "architectural recommendations", "practical next steps", "a walkthrough of the findings"],
+    note: "Implementation can be scoped separately.",
   },
   {
     name: "Project delivery",
-    body: [
-      "Hands-on design and implementation of a defined technical project.",
-      "We agree the scope, acceptance criteria, milestones and responsibilities for each engagement. Fixed scope or time and materials, depending on the work.",
-    ],
+    involves: "Hands-on design and implementation of a defined technical project. Fixed scope or time and materials, depending on the work.",
+    useWhen: "You know what needs to be built or changed and want it designed, implemented and handed over.",
+    deliverables: ["an agreed scope and acceptance criteria", "delivery in agreed milestones", "working, verified software", "the documentation needed to run and change it"],
+    note: "Responsibilities are established for each engagement.",
   },
   {
     name: "Embedded senior engineering",
-    body: [
-      "Direct participation in your engineering team, or in an agency's: senior implementation, architecture, modernization, delivery capacity and technical leadership.",
-      "Agencies can subcontract the work under their own brand.",
-    ],
+    involves: "Direct participation in your engineering team, or in an agency's.",
+    useWhen: "You need senior implementation, architecture, modernization, delivery capacity or technical leadership inside an existing team.",
+    deliverables: ["implementation work from your backlog", "architecture and code review", "technical direction and mentoring where wanted"],
+    note: "Agencies can subcontract the work under their own brand.",
   },
   {
     name: "Ongoing technical partnership",
-    body: [
-      "Retained engineering, architecture or technical leadership for organizations that need more than a single engagement.",
-      "Capacity and responsibilities are agreed individually.",
-    ],
+    involves: "Retained engineering, architecture or technical leadership.",
+    useWhen: "The need continues beyond a single engagement, for example after an assessment or a first delivery.",
+    deliverables: ["an agreed monthly capacity", "agreed responsibilities and exclusions", "continued delivery, review and advice"],
+    note: "Capacity and responsibilities are agreed individually.",
   },
 ];
 
-const evidence: readonly { readonly name: string; readonly why: string; readonly projects: readonly Cited[]; readonly atlas?: true }[] = [
-  { name: "Project Atlas", why: "How separate projects fit together into one system: useful if your problem spans several services or repositories.", projects: [], atlas: true },
-  { name: "Platform", why: "Reusable application infrastructure, so common concerns are built once.", projects: [{ id: "platform", label: "SubZeroDev Platform" }] },
-  { name: "AgentKit", why: "Contract-driven work with coding agents, reviewed independently of whoever wrote it.", projects: [{ id: "agentkit", label: "AgentKit" }] },
-  { name: "MemoryKit", why: "Context that agents keep between sessions, and that you can read.", projects: [{ id: "memorykit", label: "MemoryKit" }] },
-  { name: "GodComplex and Adventures", why: "Deterministic execution and saved state, from an engine to a player you can use in a browser.", projects: [{ id: "game-engine", label: "GodComplex" }, { id: "adventures", label: "Adventures" }] },
-  { name: "FileManager and desktop infrastructure", why: "Desktop delivery with architecture shared with the web. These tools and their update and licensing parts are previews.", projects: [{ id: "filemanager", label: "FileManager" }, { id: "platform-updater", label: "Platform Updater" }, { id: "licensing", label: "Licensing" }] },
-  { name: "Runners and automation", why: "Release and build infrastructure that behaves the same way each time.", projects: [{ id: "runners", label: "Runners" }, { id: "automation", label: "Automation" }] },
+type Example = {
+  readonly name: string;
+  readonly built: string;
+  readonly capability: string;
+  readonly relevance: string;
+  readonly maturity: string;
+  readonly projects: readonly Cited[];
+  readonly atlas?: true;
+};
+
+const examples: readonly Example[] = [
+  {
+    name: "Project Atlas",
+    built: "A written map of how the separate SubZeroDev projects share parts and depend on each other.",
+    capability: "System composition and architecture across projects.",
+    relevance: "Your problem may span several services or repositories.",
+    maturity: "An article in the Journal, not a product.",
+    projects: [],
+    atlas: true,
+  },
+  {
+    name: "Platform",
+    built: "A reusable application framework and hosting layer: configuration, identity, storage, notifications and observability.",
+    capability: "Reusable application infrastructure.",
+    relevance: "Common concerns are built once instead of in every application.",
+    maturity: "Preview.",
+    projects: [{ id: "platform", label: "SubZeroDev Platform" }],
+  },
+  {
+    name: "AgentKit",
+    built: "A workflow kit for building software with coding agents, from written design to independent review and verification.",
+    capability: "Contract-driven engineering with independent review.",
+    relevance: "A team can use agents and still see what was agreed, built and checked.",
+    maturity: "Released, and used on SubZeroDev's own repositories.",
+    projects: [{ id: "agentkit", label: "AgentKit" }],
+  },
+  {
+    name: "MemoryKit",
+    built: "Durable memory for applications and agents, stored in SQLite or Markdown with a record of where entries came from.",
+    capability: "Persistent, inspectable context for agents.",
+    relevance: "What an agent remembers can be read, checked and corrected.",
+    maturity: "Preview.",
+    projects: [{ id: "memorykit", label: "MemoryKit" }],
+  },
+  {
+    name: "GodComplex and Adventures",
+    built: "A deterministic engine for rules and consequences, and a browser application that plays campaigns on it.",
+    capability: "Deterministic execution, versioned state, save and restore, and replay.",
+    relevance: "Software that runs on rules and saved state has to give the same result twice.",
+    maturity: "The engine has tagged releases before version 1.0. The player is deployed.",
+    projects: [{ id: "game-engine", label: "GodComplex" }, { id: "adventures", label: "Adventures" }],
+  },
+  {
+    name: "FileManager and desktop infrastructure",
+    built: "A Windows-first file manager with desktop and browser clients on one .NET host, with update and licensing components.",
+    capability: "Desktop delivery and architectures shared with the web.",
+    relevance: "Desktop software has to install, update and be licensed, not only run.",
+    maturity: "Preview: installers are available, and the update and licensing parts are previews too.",
+    projects: [{ id: "filemanager", label: "FileManager" }, { id: "platform-updater", label: "Platform Updater" }, { id: "licensing", label: "Licensing" }],
+  },
+  {
+    name: "Runners and automation",
+    built: "Tooling for self-hosted GitHub Actions runners, and shared scripts for installer testing and desktop releases.",
+    capability: "Repeatable build and release infrastructure.",
+    relevance: "Releases behave the same way each time.",
+    maturity: "Preview.",
+    projects: [{ id: "runners", label: "Runners" }, { id: "automation", label: "Automation" }],
+  },
 ];
 
 const steps: readonly string[] = [
@@ -129,11 +217,13 @@ const steps: readonly string[] = [
   "Deliver, document and improve.",
 ];
 
-// A link to another page of this site. The address is relative so the same HTML works at the apex and
-// under Pages (N7), and `data-route` is what App navigates to instead of loading a document (N10).
-function pageLink(route: string, text: string): string {
-  return `<a class="${primitives.link.className}" href="..${route}" data-route="${route}">${text}</a>`;
-}
+export type ConsultingPage = { readonly title: string; readonly description: string; readonly html: string };
+
+const root = "/consulting/";
+const servicesRoot = `${root}services/`;
+const engagementsRoot = `${root}engagements/`;
+const casesRoot = `${root}case-studies/`;
+const engineeringRoot = `${root}engineering/`;
 
 function outLink(url: string, text: string): string {
   return `<a class="${primitives.link.className}" href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
@@ -144,77 +234,133 @@ function section(heading: string, content: readonly string[]): string {
 }
 
 function entry(heading: string, content: readonly string[]): string {
-  return [`<div class="${primitives.entry.className}">`, `<h3>${heading}</h3>`, ...content, `</div>`].join("");
+  return [`<div class="${primitives.entry.className}">`, `<h2>${heading}</h2>`, ...content, `</div>`].join("");
 }
 
-export function renderConsulting(inventory: Inventory): string {
+const paragraph = (text: string): string => `<p>${text}</p>`;
+const list = (items: readonly string[]): string => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+const sentenceCase = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+// Every page under `/consulting/`, by its address.
+export function renderConsulting(inventory: Inventory): Readonly<Record<string, ConsultingPage>> {
   const homes = new Map<string, string>(resolvedHomes(inventory).map((home) => [home.projectId, home.url]));
-  const stages = new Map<string, string>(inventory.map((project) => [project.id, project.stage]));
-  const cite = ({ id, label }: Cited, withStage = false): string => {
+  const address = (id: string): string => {
     const url = homes.get(id);
-    const stage = stages.get(id);
-    if (url === undefined || stage === undefined) throw new Error(`consulting: "${id}" has no address in the inventory.`);
-    return `${outLink(url, label)}${withStage ? ` (${escapeHtml(stage)})` : ""}`;
+    if (url === undefined) throw new Error(`consulting: "${id}" has no address in the inventory.`);
+    return url;
   };
-  const blog = homes.get("publishing");
-  const portfolio = homes.get("portfolio");
-  if (blog === undefined || portfolio === undefined) throw new Error("consulting: the blog or portfolio has no address in the inventory.");
+  const cite = ({ id, label }: Cited): string => outLink(address(id), label);
 
-  const service = ({ name, problem, work, commercial, independent }: Service): string => entry(name, [
-    `<p>${problem}</p>`,
-    `<p>Typical work: ${work.join(", ")}.</p>`,
-    ...(commercial ? [`<p>Commercial experience: ${commercial}.</p>`] : []),
-    ...(independent.length ? [`<p>Independent work: ${independent.map((cited) => cite(cited)).join(", ")}.</p>`] : []),
-  ]);
+  const pages: Record<string, ConsultingPage> = {};
+  const add = (path: string, name: string, description: string, heading: string, content: readonly string[]): void => {
+    // A link to another page of this site: relative, so the same HTML works at the apex and under
+    // Pages at any depth (N7), with the route App navigates to instead of loading a document (N10).
+    const up = "../".repeat(path.split("/").filter(Boolean).length);
+    const html = [
+      `<div class="${primitives.stack.className} ${primitives.view.className}" id="consulting">`,
+      `<h1 class="${pageHeadingClass}">${heading}</h1>`,
+      ...content,
+      `</div>`,
+    ].join("").replace(/href="route:([^"]*)"/g, (_, route: string) => `href="${up}${route.slice(1)}" data-route="${route}"`);
+    pages[path] = { title: `SubZeroDev | ${name}`, description, html };
+  };
+  const pageLink = (route: string, text: string): string => `<a class="${primitives.link.className}" href="route:${route}">${text}</a>`;
+  const discuss = paragraph(pageLink("/contact/", "Discuss a project"));
+  const caseLink = (study: CaseStudy): string => pageLink(`${casesRoot}${study.slug}/`, escapeHtml(study.name));
 
-  const discuss = `<p>${pageLink("/contact/", "Discuss a project")}</p>`;
-
-  return [
-    `<div class="${primitives.stack.className} ${primitives.view.className}" id="consulting">`,
-    `<h1 class="${pageHeadingClass}">Architecture. Engineering. Delivery.</h1>`,
-    "<p>SubZeroDev is an independent software engineering and technology consultancy providing hands-on software architecture, product development, modernization, platform engineering and technical leadership.</p>",
-    "<p>From technical discovery through implementation, verification, deployment and ongoing improvement, we help teams build maintainable software and improve how they deliver it.</p>",
-    "<p>It is founder-led, with more than 20 years of commercial software engineering and technical leadership, and a set of independent software built and operated today. We take part in the implementation and do not stop at recommendations.</p>",
-    section("Who we work with", [
-      entry("Organizations that need engineering help", ["<p>Work with us directly on a system, a product or the way your team delivers software.</p>"]),
-      entry("Agencies and consultancies that need senior capacity", ["<p>Bring hands-on senior engineering into your own client work, including under your brand.</p>"]),
-    ]),
+  add(root, "Consulting", "Software architecture, engineering and technical leadership from a founder-led consultancy.", "Architecture. Engineering. Delivery.", [
+    paragraph("SubZeroDev is an independent software engineering and technology consultancy providing hands-on software architecture, product development, modernization, platform engineering and technical leadership."),
+    paragraph("From technical discovery through implementation, verification, deployment and ongoing improvement, we help teams build maintainable software and improve how they deliver it."),
+    paragraph("It is founder-led, with more than 20 years of commercial software engineering and technical leadership, and a set of independent software built and operated today. We take part in the implementation and do not stop at recommendations."),
     discuss,
-    section("What we do", services.map(service)),
-    section("How engagements work", [
-      ...engagements.map(({ name, body }) => entry(name, body.map((text) => `<p>${text}</p>`))),
-      "<p>Every engagement is scoped and quoted individually.</p>",
-    ]),
-    section("Commercial experience", [
-      "<p>Previous professional work. These were not client engagements undertaken by SubZeroDev.</p>",
-      entry("Derivco Sports: enterprise CI/CD transformation", [
-        "<p>As a team and technical lead, our founder initiated and championed the division's move from CI/CD configured in a web interface to version-controlled Azure DevOps YAML pipelines, working with contributors on a reusable delivery framework.</p>",
-        "<p>That work helped standardize delivery across approximately 430 projects, eight teams and about 60 engineers.</p>",
-        `<p>${outLink(pipelineTemplatesUrl, "A generalized public demonstration of the template approach")}. It is not the employer's code.</p>`,
-      ]),
-      entry("Symphony Video, Inc.: Ensemble Video", [
-        "<p>As Director of Software Engineering from 2007 to 2013, our founder directed the technical design and development of Ensemble Video, the company's video platform, and worked directly with clients on requirements and implementation.</p>",
-        "<p>The work included product architecture and installation and upgrade packages that reduced support and installation time.</p>",
-        "<p>Named co-inventor on US patent 9,262,545 B2, Distributed video content management and sharing system, granted in 2016 and held by its assignee.</p>",
-      ]),
-    ]),
-    section("Engineering in practice", [
-      "<p>Independent SubZeroDev work. It shows how we build, not that anyone else has adopted it.</p>",
-      ...evidence.map(({ name, why, projects, atlas }) => entry(name, [
-        `<p>${why}</p>`,
-        `<p>${atlas ? outLink(projectAtlas.url, projectAtlas.label) : projects.map((cited) => cite(cited, true)).join(", ")}</p>`,
-      ])),
-      `<p>The rest is on ${pageLink("/ecosystem/", "The Echo System")} and in the ${outLink(portfolio, "portfolio")}.</p>`,
+    section("Who we work with", [
+      paragraph("Organizations that need engineering help: work with us directly on a system, a product or the way your team delivers software."),
+      paragraph("Agencies and consultancies that need senior capacity: bring hands-on senior engineering into your own client work, including under your brand."),
     ]),
     section("How we work", [
       `<ol>${steps.map((step) => `<li>${step}</li>`).join("")}</ol>`,
-      "<p>Where it helps, coding agents do part of the implementation. They work to a written design and acceptance criteria, and their output is reviewed and verified. The discipline and the quality of what is delivered are the point, not the tool.</p>",
+      paragraph("Where it helps, coding agents do part of the implementation. They work to a written design and acceptance criteria, and their output is reviewed and verified. The discipline and the quality of what is delivered are the point, not the tool."),
     ]),
-    section("Let's discuss what you're building.", [
-      "<p>Whether you're modernizing an existing system, developing a new product, improving your engineering delivery, or looking for an experienced engineering partner, get in touch.</p>",
+    section("Explore", [list([
+      `${pageLink(servicesRoot, "Services")}: eight areas of one engineering practice.`,
+      `${pageLink(engagementsRoot, "Engagement models")}: four ways of working together.`,
+      `${pageLink(casesRoot, "Case studies")}: previous commercial work in detail.`,
+      `${pageLink(engineeringRoot, "Engineering in practice")}: independent software you can inspect.`,
+    ])]),
+  ]);
+
+  add(servicesRoot, "Consulting services", "Eight areas of software architecture, engineering and delivery.", "Services", [
+    paragraph("These are capabilities of one engineering practice. Choose one for the detail."),
+    ...services.map((service) => entry(pageLink(`${servicesRoot}${service.slug}/`, service.name), [paragraph(service.problem.split(". ")[0]!.replace(/\.?$/, "."))])),
+    discuss,
+  ]);
+
+  for (const { slug, name, problem, work, commercial, independent, cases } of services) {
+    add(`${servicesRoot}${slug}/`, name, problem.split(". ")[0]!.replace(/\.?$/, "."), name, [
+      section("Problems it addresses", [paragraph(problem)]),
+      section("Representative work and deliverables", [list(work.map(sentenceCase))]),
+      ...(commercial ? [section("Commercial experience", [
+        paragraph(commercial),
+        ...(cases.length ? [list(caseStudies.filter((study) => cases.includes(study.slug)).map(caseLink))] : []),
+      ])] : []),
+      ...(independent.length ? [section("Independent engineering", [
+        paragraph("SubZeroDev's own software, which shows how we build."),
+        list(independent.map((cited) => `${cite(cited)}: ${escapeHtml(inventory.find((project) => project.id === cited.id)!.line)}`)),
+      ])] : []),
       discuss,
-      `<p>${pageLink("/ecosystem/", "Explore the ecosystem")} · ${outLink(portfolio, "View the portfolio")} · ${outLink(blog, "Read engineering articles")}</p>`,
-    ]),
-    `</div>`,
-  ].join("");
+      paragraph(pageLink(servicesRoot, "All services")),
+    ]);
+  }
+
+  add(engagementsRoot, "Engagement models", "Technical assessment, project delivery, embedded senior engineering and ongoing technical partnership.", "Engagement models", [
+    paragraph("Each is available to you directly or through an agency. Every engagement is scoped and quoted individually."),
+    ...engagements.map(({ name, involves, useWhen, deliverables, note }) => entry(name, [
+      paragraph(involves),
+      paragraph(`Use it when: ${useWhen}`),
+      paragraph("What you get:"),
+      list(deliverables.map(sentenceCase)),
+      ...(note ? [paragraph(note)] : []),
+    ])),
+    discuss,
+  ]);
+
+  const previous = paragraph("Previous professional experience. These were not client engagements undertaken by SubZeroDev.");
+
+  add(casesRoot, "Case studies", "Previous commercial work: delivery pipelines, a video product and a network-assurance application.", "Case studies", [
+    previous,
+    ...caseStudies.map((study) => entry(caseLink(study), [
+      `<p class="${primitives.meta.className}">${escapeHtml(study.organization)}</p>`,
+      paragraph(escapeHtml(study.summary)),
+    ])),
+    discuss,
+  ]);
+
+  for (const study of caseStudies) {
+    add(`${casesRoot}${study.slug}/`, study.name, study.summary, study.title, [
+      `<p class="${primitives.meta.className}">${escapeHtml(study.organization)}</p>`,
+      paragraph(`<em>${escapeHtml(study.role)}</em>`),
+      previous,
+      ...study.body.map((block) => (typeof block === "string" ? paragraph(escapeHtml(block)) : list(block.map(escapeHtml)))),
+      paragraph(`<strong>Capabilities demonstrated:</strong> ${escapeHtml(study.capabilities)}`),
+      ...(study.link === "templates" ? [paragraph(`${outLink(pipelineTemplatesUrl, "Explore the generalized Azure DevOps templates")}. A public demonstration, not the employer's source.`)] : []),
+      ...(study.link === "patent" ? [paragraph(outLink(patentUrl, "View U.S. Patent US9262545B2"))] : []),
+      discuss,
+      paragraph(pageLink(casesRoot, "All case studies")),
+    ]);
+  }
+
+  add(engineeringRoot, "Engineering in practice", "Independent SubZeroDev software that shows how we build.", "Engineering in practice", [
+    paragraph("Independent SubZeroDev work. It shows how we build, not that anyone else has adopted it."),
+    ...examples.map(({ name, built, capability, relevance, maturity, projects, atlas }) => entry(name, [
+      paragraph(`<strong>Built:</strong> ${built}`),
+      paragraph(`<strong>Shows:</strong> ${capability}`),
+      paragraph(`<strong>Why it matters to you:</strong> ${relevance}`),
+      paragraph(`<strong>Maturity:</strong> ${maturity}`),
+      paragraph(`<strong>Inspect:</strong> ${atlas ? outLink(projectAtlas.url, projectAtlas.label) : projects.map(cite).join(", ")}`),
+    ])),
+    paragraph(`The rest is on ${pageLink("/ecosystem/", "The Echo System")} and in the ${outLink(address("portfolio"), "portfolio")}. More writing is in the ${outLink(address("publishing"), "Journal")}.`),
+    discuss,
+  ]);
+
+  return pages;
 }

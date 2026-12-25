@@ -17,7 +17,7 @@ import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 import { contaminationStories, projectAtlas } from "./contamination";
 import { deckAbsoluteAddresses } from "./pitch-deck-baseline";
 import type { PitchDeck } from "./pitch-deck";
-import { pipelineTemplatesUrl, pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
+import { patentUrl, pipelineTemplatesUrl, pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
 import { resolvedHomes } from "./resolved-homes";
 import type { AbsoluteUrl, CheckedLink, Inventory, LinkCheckExemption } from "./types";
 
@@ -60,6 +60,7 @@ export function checkedLinks(
     ...fromDeck,
     projectAtlas,
     { label: "pipelineTemplatesUrl", url: pipelineTemplatesUrl },
+    { label: "patentUrl", url: patentUrl },
     ...contaminationStories.flatMap((story) => story.sources),
   ];
 

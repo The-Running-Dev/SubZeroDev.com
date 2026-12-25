@@ -4711,3 +4711,9 @@ Context: a page's content is inserted as HTML, so a plain link to another page o
 Chosen: such a link carries `data-route`, and App navigates on a plain click (`N10`).
 Rejected: building the Consulting page as React components (a second way to write content, and Composition would no longer own the words). Handling it in the page's enhancement script (`N6` lets that script change only the fragment).
 Reversibility: cheap
+
+### 2026-12-25 — Consulting is one menu entry with a section of pages under it
+Context: the owner found the single long Consulting page unreadable and asked for the same material organized (owner, 2026-12-25). This replaces "one page keeps the menu and the routes flat" in the entry above.
+Chosen: one menu entry; a second row for Overview, Services, Engagement Models, Case Studies and Engineering in Practice; a page for each service and each case study; the three case studies in the owner's first-person drafts. The route list holds every page and marks which belong to a section.
+Rejected: tabs that switch content within one document (no address, no history, nothing without scripting); adding the subsections to the menu; expanding sections in place on one page; a second route list for subordinate pages (two lists could disagree about what is published).
+Reversibility: cheap
