@@ -3,6 +3,14 @@
 Derived from [`00-brief.md`](00-brief.md) and the brand material in [`Idea.md`](../Idea.md). Where
 this document and the brief disagree, the brief wins and this is the defect.
 
+> **Amended 2026-12-25, for what shipped on 2026-12-23 and 2026-12-24.** The site is one React app of
+> six prerendered pages, built by this repository, and the Contact page sends mail through a small
+> Cloudflare Worker. The first decision below, that the served document already contains the page,
+> stands and is what the prerendering is for. The second has moved again: this repository now owns the
+> build as well as the rendering. Where the text still describes a single apex document, or the
+> landing-page package emitting the site, it describes a second tree that only tests read, until `S38`
+> removes it.
+
 **One decision dominates every section below.** The apex's primary content is prose meant to be read
 by people and indexed by crawlers. The landing-page package, as `SubZeroDev.Platform` consumes it
 today, renders client-side. For a joke status page that trade is invisible. For a manifesto addressed
@@ -10,7 +18,9 @@ to recruiters and clients it is a defect: the page's entire substance would be a
 source. This design therefore **requires that the served document already contain the page**, with no
 linked runtime asset and nothing rendered client-side. The inline enhancement script `X10` admitted on
 2026-08-10 does not soften this: it may only act on content the served document already carries, and
-`V3` fails the build if any of that content comes to depend on it.
+`V3` fails the build if any of that content comes to depend on it. *(Since 2026-12-23 there is one
+linked asset, the app's own script. The page is complete before it arrives and stays complete if it
+never does.)*
 
 **Where the rendering happens is the second decision, and it moved.** An earlier draft of this
 document required the *package* to render. Verified against
@@ -51,8 +61,8 @@ release proves nothing about the release.
 ## Data model
 
 Nothing is persisted. There is no database, no server, no runtime state, no session, no cookie, no
-`localStorage`. (The apex's two reading preferences are the exception since `S27`, 2026-12-21, and
-`/investors/` reads the same two.) Every entity below but one is a compile-time constant in this repository, materialised into
+`localStorage`. (Two reading preferences are the exception since `S27`, 2026-12-21: the theme and the
+text size, shared by every page. A Contact message is not one: it passes through and is not kept.) Every entity below but one is a compile-time constant in this repository, materialised into
 HTML by the build and immutable thereafter; the exception is the *Pitch deck*, which `Data` owns. "Lifecycle" throughout means *the lifecycle of the record
 in this repository*, not a row's lifecycle in a store.
 
@@ -235,7 +245,7 @@ govern.** It supplies four values:
 | brand | `SubZeroDev`, a constant, linking to `./` | Brand names are site-specific by ruling: the Journal and the Portfolio site carry their own. The link is relative because the apex is the root of the published tree on both targets, and the Pages preview may not be served at a host root |
 | meta line | *Professional uncertainty since* the derived `sinceYear` | `X1` forbids typing the year. It is derived from this site's inventory, which no other repository holds |
 | slogan | `primarySlogan` | It is one of the two named copy constants above, chosen here |
-| local navigation | the apex's four section tabs, then a `For Investors` link to `./investors/` | The tabs select this document's own sections, and nothing outside this document knows them |
+| local navigation | this site's six pages, in the order of the route list (until 2026-12-23, the apex's four section tabs and a link to `/investors/`) | They are this site's own pages, and nothing outside this repository knows them |
 
 Beside those four it passes the preset's ecosystem list, unchanged apart from one flag, and the
 preset's dark theme as the default, because this site is dark-first, and gives the light one through two constants of its own (below).
@@ -249,6 +259,11 @@ address has this site's origin, and on no other. A preset that stops carrying su
 two, makes `X12` fail rather than render a row with no current site. Every address the row carries is
 still checked here by `V4`, because a dead link on this page is this page's defect wherever the link was
 written.
+
+**From 2026-12-23 App draws it with the package's React entry point**, from the same values, once at
+build time into every page's HTML and then in the browser, where it stays in place while the pages
+under it change. The next paragraph's first sentence is therefore true of the test fixture only; the
+rest of it, that the masthead loads nothing, is true of both.
 
 **It is consumed at build time and leaves no trace at runtime.** The package returns the masthead as
 an HTML string and its stylesheet as a CSS string. Composition puts both into the document it composes,
@@ -419,7 +434,32 @@ to be one text. What the approval has to cover is listed with the work, in
 narrative's sections and the opportunities it covers are not fields, ids or rules in the validator, and
 this site does not know them.
 
+### Contact message
+
+What a visitor writes on `/contact/`. It has no record anywhere: it exists in the page while it is being
+written, in one request, and in one email.
+
+| Field | | |
+|---|---|---|
+| topic | required | Consulting, Job opportunity or Personal. It starts on Consulting. All three reach the same inbox, and the topic leads the subject line |
+| name | required | Also in the subject line |
+| email | required | Becomes the mail's Reply-To, so the owner answers by replying. It is checked for shape and not for existence |
+| message | required | Line breaks are kept |
+| link | optional | An `http` or `https` address. The mail leaves the row out when it is empty |
+
+The limits on each and the wording of each error are in one file that the page and the Worker both use
+([`worker/contact-fields.mjs`](../worker/contact-fields.mjs)). Beside the fields the request carries one
+Turnstile token, which proves a check was passed once and is worth nothing after.
+
 ### Route
+
+**Six pages and the miss document since 2026-12-23.** The list is
+[`src/app/routes.ts`](../src/app/routes.ts), and everything that needs it reads it there. Each of the
+former apex's four sections has its own page, Effortless Action keeping `/`, and `/investors/` and
+`/contact/` stand beside them. A page is its address, its label in the menu, its title and description,
+and its content as HTML. All six share one frame, the masthead above and the footer below, and one
+stylesheet, because a visitor moves between them without a new document. The rest of this section
+describes the arrangement before that date, which is still how the test fixture is built.
 
 **Three since 2026-12-21: `/` is the apex, `/investors/` is the investor introduction, and the miss
 route is last.** The paragraphs below describe the apex and the miss route; *Pitch deck* above and
@@ -490,6 +530,7 @@ Two, and they publish the same tree.
 | Target | GitHub Pages | A container image, delivered by a compose stack |
 | Identity | the commit's build marker | the image tag, which **is** the full commit id |
 | Unknown paths | served by the host's root-`404.html` convention | served by a **server configuration this repository owns** |
+| Contact form | Sends nothing and says so | Sends, through the Contact Worker |
 | Publication checks | post-publication marker, byte and unknown-path read-back. **No human approval, truth attestation, image gate or link gate precedes the Pages publish** | the image is run in CI and gated before publication, outbound links are checked, then the truth attestation, then the endpoint is read back after redeploy |
 | Cadence | every commit, and genuinely so — nothing human is in front of it | every release |
 
@@ -498,6 +539,11 @@ it. That is asserted by comparing what **each** serves for each content route ag
 — the running image at the CI gate, and Pages at its read-back — and it is the only thing that makes a
 preview evidence about a release. Comparing one side and arguing the other from shared construction
 was the earlier form, and it left the target the brief's clause is half about unchecked.
+
+**The one difference a visitor can find is not in the bytes** (2026-12-25). The page reads its own
+address after it loads and decides whether its Contact form may send. The same file therefore behaves
+one way on `subzerodev.com` and the other on Pages, and byte identity still holds. What it costs is that
+the preview says nothing about whether the form works on the release; only the release can show that.
 
 **Image identity is commit identity.** The image is tagged with the full commit id — the same value
 the build marker carries — so there is exactly one answer to what is deployed, and the marker inside a
@@ -517,7 +563,21 @@ server satisfies them is not a design decision.
 
 ## Module boundaries
 
-Six modules in this repository, plus one external package.
+Eight modules in this repository since 2026-12-23, when App and Contact joined, plus the external
+packages below.
+
+**App** — owns the site as one thing: the list of pages, the frame around them, what happens when a
+visitor goes from one to another, and the build that renders each page and bundles the script. Depends
+on every module below it but Adapter and Verification, on the masthead package's React entry point, and
+on React, React Router and Vite. It holds no copy but the page titles and descriptions and the Contact
+page's own words. **It does not own the content of the other five pages**: Composition still turns data
+into markup, and App places what it is given. That keeps one path from data to markup, and it is why the
+move to React rewrote no content.
+
+**Contact** — owns the form's behaviour and the Worker behind it. The two are one module in two places
+because neither is right alone: they share the field rules and one small set of replies, and they are
+released together. The Worker runs in front of the site on Cloudflare and answers one address. It is the
+only code of this repository that runs on a server for each request, and it keeps nothing.
 
 **Content** — owns `Stage`, `Genre`, the two named copy constants, the validators for the project and
 testimonial documents, and the derivation functions that turn a validated inventory into counts,
@@ -720,6 +780,9 @@ shown separately because the package CLI loads repository entries rather than be
 import.
 
 ```
+App ──────────► Composition, Content, Presentation, Artifact, Contact (the field rules), Masthead package
+                (React entry), React, React Router, Vite; and Adapter's file for `origin` alone, until S38
+Contact ──────► nothing in this repository; at run time Turnstile and Cloudflare's mail service
 Content ──────► Masthead package (the preset's ecosystem list only)
 Presentation ─► Content (Branded)
 Composition ──► Content, Presentation, Masthead package
@@ -732,17 +795,19 @@ Data (one commit) ─fetched, converted, digest-checked before the build─► d
 Pin + deck baseline ─commit and digest compared again inside the build─► the same validators
 Two JSON documents and the deck baseline ─validated by─► Content's document validators
                                        │
-Package CLI ──loads──► Adapter ────────┴─emits──► tree ──► Artifact ──► publishable tree
+App's build ───────────────────────────┴─emits──► tree ──► Artifact ──► publishable tree
                                                                    │
                                                     ┌──────────────┴──────────────┐
                                                     ▼                             ▼
                                               Pages deploy                   image build
 ```
 
-Content imports no repository module and is the only sink inside the repository; its one edge to
-the masthead package leaves the repository and so cannot close a cycle. Nothing imports Adapter, Artifact or
-Verification from within the repository. The graph is therefore acyclic: `Content` is the sink,
-`Presentation` sits above it, `Composition` above them both, `Adapter` above that, and `Artifact` and
+*(The landing-page package's CLI still loads Adapter and emits a second tree, which only tests read.)*
+
+Content imports no repository module and is, with Contact's Worker, a sink inside the repository; its one edge to
+the masthead package leaves the repository and so cannot close a cycle. Nothing imports App or
+Verification from within the repository; App imports Artifact, and Adapter's file for one constant. The graph is therefore acyclic: `Content` is the sink,
+`Presentation` sits above it, `Composition` above them both, `Adapter` above that, and `App` and
 `Verification` are sources with no in-edges.
 
 **The fork at the bottom is where the two targets separate, and it is the last point at which they
@@ -754,6 +819,11 @@ asserted. That is why byte identity is checked at the image gate rather than arg
 ## Control flow
 
 ### 1. Author changes content, and the site redeploys
+
+*Since 2026-12-23 the middle of this flow is App's.* App's build validates the same documents, has
+Composition render each page's content, renders the six pages around it, bundles the one script, and
+hands the tree to Artifact. Everything before that and everything from Artifact on is as written below,
+except that the release deploys the Contact Worker first (flow 2).
 
 The only content write path, the pitch deck excepted (3c). Author edits `site/projects.json`, `site/testimonials.json`, or copy in
 Content → the network-free build resolves both declared sources and validates each exactly once —
@@ -830,6 +900,13 @@ composition. Those are the same two assertions the image gate already ran, now a
 instance rather than a CI approximation. **Only that read-back licenses a live claim about the site.**
 A pushed image is not a deployed one, on exactly the rule that governs the Pages URL.
 
+**The Contact Worker goes out between the push and the redeploy** (2026-12-23). The deploy job deploys
+it from the same commit, then asks `/api/contact` on the apex and on `www` until both say they are ready
+with that commit, and only then triggers the redeploy. The order is chosen: a new page in front of an old
+Worker could offer something the Worker refuses, and a new Worker behind an old page is safe as long as
+it still accepts what the old page sends. That is a rule on every change to the form (`W9`), because the
+gap is real: it lasts for the redeploy, and for as long as someone leaves a page open.
+
 **The Compose file names a variable, and the endpoint supplies the identity.** It pulls the image named by
 `SUBZERODEV_COM_IMAGE`, which the Infra deploy sets to the pushed digest (`90-decisions.md`, 2026-11-13;
 until then the file named `ghcr.io/the-running-dev/subzerodev-com:latest` with `pull_policy: always`), so
@@ -847,7 +924,18 @@ in front of it, and the configuration of the thing that does, remain out of scop
 non-goal as amended on 2026-12-12, which admits that network and re-states that exclusion in the same
 breath.
 
-### 3. Visitor requests `/`
+### 3. Visitor requests a page
+
+*Rewritten 2026-12-25; the paragraph after this one describes the document before 2026-12-23.*
+
+1. The server answers with that page's own HTML, whole: masthead, menu, content and stylesheet. A
+   crawler or a reader with scripting off has everything at this point.
+2. An inline script restores the stored theme and text size before anything is painted.
+3. The browser fetches the app's script from this site. React takes over the markup that is already
+   there, and changes nothing the visitor can see.
+4. The page's own script, if it has one, adds what needs scripting: the filter and the detail view on
+   The Echo System, the slides and the live read on For Investors.
+5. An old bookmark such as `/#echo-system` is sent on to the page that now holds that section.
 
 Pages edge, or the container's file server → prerendered HTML → the manifesto and the ecosystem list
 are **present in the response body**, readable with scripting disabled and by a crawler. The
@@ -859,7 +947,16 @@ something the visitor asked to hide, never invent or lose a project, a sentence 
 All four sections are present in the same response; three are hidden by default, by CSS the response
 also carries. The path is the same on both targets because the bytes are the same.
 
-### 3a. Visitor switches between the apex's sections
+### 3a. Visitor goes from one page to another
+
+*Rewritten 2026-12-25.* The menu's links are ordinary links with real addresses, so opening one in a new
+tab, copying it or following it without scripting all work. With the app running, a click loads no
+document: the page being left ends its listeners and requests, the new page's content takes its place,
+the address, title and description change with it, the window goes to the top and focus goes to the new
+heading. The masthead is the same element throughout, so the theme, the text size and the menu do not
+blink. Back and Forward go through the same steps.
+
+The rest describes the switch inside the single apex document, until 2026-12-23.
 
 The apex navigation changes the fragment to one of the four section anchors. CSS `:target` reveals the
 selected section and leaves the other three hidden; no request starts and the document is not replaced.
@@ -901,6 +998,26 @@ One line at the foot of the deck states the review date, the first twelve charac
 shown, and, after a failed live read, that this is the saved copy and the current one could not be
 loaded. The digest is computed from the bytes, so nobody has to remember to update a revision number.
 
+### 3d. Visitor sends a message from `/contact/`
+
+1. The served page holds the whole form with Send unavailable. After it loads, the form looks at its own
+   address. On any but the release's two hosts it becomes the preview: it checks the fields, contacts
+   nobody and says so.
+2. On the release it asks `/api/contact` whether the service is ready. A Worker that is missing,
+   misconfigured or slow means *temporarily unavailable*, and Send stays off.
+3. It then loads Turnstile, which usually finishes on its own and shows a check above Send only when it
+   wants one. Send works once Turnstile has given a token.
+4. On Send, the page checks the fields and puts each problem beside its field. If they pass, it locks the
+   form and posts the fields and the token.
+5. The Worker checks the request's origin and type, the rate limit, the size, the fields, and then the
+   token with Cloudflare. Only then does it hand the mail over.
+6. When the mail service accepts it, the page thanks the visitor and clears the form. On anything else the
+   form unlocks with everything still in it and says what is known, and Turnstile issues a new token,
+   because a token works once.
+
+The page never waits on any of this to show itself, and leaving it ends whatever is still running but a
+message already on its way.
+
 ### 4. Visitor requests an unknown path
 
 The two targets reach the same document by different routes, which is exactly why both are checked.
@@ -921,7 +1038,58 @@ published.
 
 ## Failure modes
 
+### The app's script does not load, or fails
+
+**What fails:** the file is blocked, lost between two releases, or throws.
+
+**Detected by:** for a broken build, the browser run over the published tree
+([`tools/check-app.mjs`](../tools/check-app.mjs)) and the image gate, which fetches the script and
+compares it. For one visitor's network, nothing.
+
+**Response:** every page still reads in full and every link still works, as a plain load of the next
+page. What is lost is the filter, the slides, the reading controls and sending a message.
+
+**Known limit:** a visitor holding a page from before a release may ask for a script the release has
+replaced, and get a 404. A reload fixes it.
+
+### Contact cannot send
+
+**What fails:** the Worker is down or misconfigured, Turnstile is blocked, the rate limit is reached, or
+the mail service refuses.
+
+**Detected by:** the page, which says so where it can tell which. In the release, by the deploy's check
+that both hosts are ready. **Afterwards, by nobody**: nothing watches the form between releases, so a mail
+service that starts refusing is noticed when a visitor says so some other way.
+
+**Response:** Send stays off, or the form comes back with everything still in it. Nothing is retried and
+nothing is queued.
+
+### A message is accepted and never arrives, or arrives twice
+
+**What fails:** the mail service took the message and it was filtered or lost after that; or the reply was
+lost on its way back and the visitor pressed Send again.
+
+**Detected by:** neither is detected. The page says *sent* when the service accepts, which is the last
+thing it can know.
+
+**Response:** accepted as the cost of keeping no copy. A copy would settle both, and would make this site
+a holder of other people's messages. The live test in `S37.8` shows that the path works once, not that it
+always will.
+
+### The Worker is released and the site is not
+
+**What fails:** the Worker's step succeeds and a later one does not, so a new Worker stands in front of
+the previous site.
+
+**Detected by:** the deploy job, which goes red.
+
+**Response:** safe under `W9`. Run the job again; the Worker's step can be repeated. If the Worker's own
+step fails, the site's redeploy never starts and the previous site stays, though its Worker may already be
+the new one.
+
 ### The package cannot accept a caller-supplied body
+
+*Since 2026-12-23 the package builds only the test fixture, so this concerns no published page.*
 
 **What fails:** the composed content has nowhere to go. The emitted document is the fixed shell, the
 manifesto is absent from the served HTML, and the document loads a module script.
@@ -944,6 +1112,9 @@ blocks nothing that emits a document.
 **State left behind:** none. Nothing is built and nothing is published.
 
 ### The emitted document is not self-contained
+
+*Since 2026-12-23 each page links one script, the app's own (`N4`), and `V21` says what a page may
+request. The rest of this entry stands for everything else a bundler might add.*
 
 **What fails:** the package or Vite injects something the design forbids — a module script, a
 preload hint, a linked stylesheet, a rewritten asset URL. This is the failure mode that must not be
@@ -1240,6 +1411,17 @@ redirect can land on a page that answers but does not yet show the CV, and `V4` 
 checks that the target answers rather than what it says. See [`90-decisions.md`](90-decisions.md),
 2026-12-19.
 
+### A React, router or bundler release changes the site
+
+**What fails:** the pages are now drawn by code this repository does not own, and an update could change
+the markup, the script or what happens on a click.
+
+**Detected by:** exact pins and the lockfile, so nothing arrives without a pull request, and then the
+browser run over the published tree. One copy of React is enforced in `package.json`, because the
+validator package offers to bring an older one.
+
+**Response:** the pin is not moved until the checks pass.
+
 ### The package is unavailable or drifts
 
 **What fails:** a version disappears, or a floating range moves under the build.
@@ -1326,7 +1508,50 @@ wastes the one gate in this pipeline that cannot be re-run cheaply.
 
 ## Alternatives considered
 
+### One React app of prerendered pages (2026-12-23)
+
+**Chosen:** each section is a page with an address of its own, prerendered to HTML, and one React app
+takes the pages over so that going between them loads no document and keeps the masthead in place. This
+repository builds it with Vite. It replaces three choices recorded below, which are kept as the record of
+why they were made: one document rather than routes, an inline script rather than a client runtime, and
+the landing-page package as the build.
+
+**What changed since those were made.** `/investors/` and `/contact/` are not sections of the manifesto,
+so the menu had to lead across documents, and tabs that switch by fragment cannot do that. Once the menu
+does, a full load on some entries and an instant switch on others is what a visitor notices.
+
+**Rejected — keep the sections as tabs and load a document for the other two.** That is the mixed menu
+above.
+
+**Rejected — a client-only app behind one HTML file.** Direct links would show nothing without scripting,
+and the server would have to answer every address with a 200, unknown ones included.
+
+**The cost, stated plainly:** one script of about 330 KB, 100 KB compressed, where there used to be
+small inline ones; React, its router and a bundler to keep current; and a build owned here, which this
+document had argued against. The content reaches a reader before any of it runs.
+
+### A Worker of this repository's own for the Contact form (2026-12-23)
+
+**Chosen:** a Cloudflare Worker on the site's own origin that checks a message and hands it to
+Cloudflare's mail service, with Turnstile and a rate limit in front.
+
+*The reasons that follow are read from what was built, not from a comparison made at the time; the
+decision log says the same.*
+
+**Not taken — a hosted form service.** It would hold visitors' messages, which this site does not do
+itself, and would put another party's address in the page.
+
+**Not taken — a mail link.** It needs no service at all, and publishes the inbox.
+
+**Not taken — a server inside the container.** The container stays a delivery wrapper that runs nothing
+per request, and so stays checkable by comparing bytes.
+
+**The cost, stated plainly:** the one third-party script on the site, a second thing to release in the
+right order, and settings that live in Cloudflare where no check here can read them.
+
 ### Render here and hand the package a body, rather than making the package render
+
+*Superseded 2026-12-23 for the published site by the first entry in this section.*
 
 **Chosen:** this repository renders its composition to HTML; the package accepts that body, omits the
 entry script, and keeps Vite, the shell and the head.
@@ -1470,6 +1695,8 @@ non-goal: it makes the build depend on twelve repositories' internal formats or 
 
 ### One document, rather than routes per section
 
+*Superseded 2026-12-23: the sections are pages. See the first entry in this section.*
+
 **Chosen:** `/` and the miss route. From 2026-08-21 to 2026-12-19 `/cv/` and `/portfolio/` stood beside
 them as routes; they are now redirect documents, and the paragraph below is retained as the record of
 why adding them did not reverse this rejection.
@@ -1539,6 +1766,9 @@ produces a permission with no user — which is the shape this design elsewhere 
 declaration and refuses.
 
 ### One inline enhancement script, rather than a client runtime or nothing
+
+*Superseded 2026-12-23: there is a client runtime, bundled here and served from this site. The rejection
+of one loaded from a CDN with no content in the HTML stands.*
 
 **Chosen:** a single inline, request-free script (`X10`) that upgrades the apex's section switch and
 adds project filtering and a detail overlay, over markup the response body already carries in full.
@@ -1789,6 +2019,7 @@ Further unresolved items were raised downstream and are owned by
 [`20-contract.md`](20-contract.md) rather than restated here: whether a social image asset exists
 (`U6`), the Verification surface that would check `P2`–`P4` over the page body (`U9`, narrowed by
 `S25` to everything outside the masthead), the masthead package's surface
-before it is published (`U12`), and, answered 2026-12-19, the `/cv/` redirect target (`U13`). Raised there and answered on
+before it is published (`U12`), what `/contact/` shows a visitor without scripting (`U15`), and, answered
+2026-12-19, the `/cv/` redirect target (`U13`). Raised there and answered on
 2026-08-06: Presentation's token set (`U2`), where the attestation record lives (`U3`), and which
 server serves the container tree (`U7`).
