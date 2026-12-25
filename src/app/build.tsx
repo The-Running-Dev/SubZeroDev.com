@@ -13,7 +13,7 @@ import { escapeHtml } from "../composition/escape-html";
 import { investorsContent } from "../composition/investors";
 import { organizationJsonLd } from "../composition/json-ld";
 import { liveProjectImage, liveProjects, renderLiveProjects } from "../composition/live-projects";
-import type { LiveProjectGroups } from "../composition/live-projects";
+import type { LiveProjectGroups, LiveProjectOverrides, LiveProjectSites } from "../composition/live-projects";
 import { composeMiss } from "../composition/miss";
 import { footerRuleCss } from "../composition/reading-controls";
 import { readingPreferenceSetup } from "../composition/reading-preferences-script";
@@ -76,8 +76,8 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     id, html.replace("<h2 ", "<h1 ").replace("</h2>", "</h1>"),
   ])) as Record<keyof typeof rendered, string>;
   const deck = investorsContent(baseline, true);
-  const { groups } = await loadJson("site/live-projects.json") as { groups: LiveProjectGroups };
-  const liveProjectsHtml = renderLiveProjects(inventory, groups);
+  const { intro, groups, overrides, sites } = await loadJson("site/live-projects.json") as { intro: string; groups: LiveProjectGroups; overrides: LiveProjectOverrides; sites: LiveProjectSites };
+  const liveProjectsHtml = renderLiveProjects(inventory, groups, overrides, intro, sites);
   const masthead = apexMastheadInput(inventory, origin, true);
   const shell = renderMasthead(masthead);
   if (!shell.ok) throw new Error("The shared site masthead failed validation.");
@@ -91,7 +91,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     pages: {
       "effortless-action": { title: "SubZeroDev | Effortless Action", description: "An engineering consultancy and product studio.", html: sections["effortless-action"] },
       "echo-system": { title: "SubZeroDev | The Echo System", description: "Explore the games, desktop apps, developer tools, and infrastructure in the SubZeroDev ecosystem.", html: sections["echo-system"] },
-      "live-projects": { title: "SubZeroDev | Live Projects", description: "The SubZeroDev projects that have a site of their own.", html: liveProjectsHtml },
+      "live-projects": { title: "SubZeroDev | In the Wild", description: "The SubZeroDev projects that have a site of their own.", html: liveProjectsHtml },
       contamination: { title: "SubZeroDev | Contamination", description: "Follow the crossovers between SubZeroDev projects.", html: sections.contamination },
       testimonials: { title: "SubZeroDev | Testimonials", description: "An entirely absurd collection of SubZeroDev testimonials.", html: sections.testimonials },
       investors: { title: baseline.deck.title, description: baseline.deck.description, html: deck.region },
@@ -111,10 +111,12 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
-[data-live-grid] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 2rem 1.5rem; }
+[data-live-grid] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 3.5rem 1.5rem; }
+#live-projects [data-ecosystem-stage]:not([hidden]) ~ [data-ecosystem-stage] { margin-top: 2rem; }
 [data-live-project] { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; overflow-wrap: anywhere; }
+[data-live-project][hidden] { display: none; }
 [data-live-project] > * { margin: 0; }
-[data-live-project] > img { width: 100%; height: auto; margin-top: auto; border: 1px solid var(--rule); }`;
+[data-live-project] > img { width: 100%; height: auto; border: 1px solid var(--rule); }`;
   const css = [coreCss, shell.value.css, footerRuleCss, contactStyles, routeCss].join("\n\n");
   const virtualModule = "virtual:subzerodev-site";
   const moduleId = `\0${virtualModule}`;
@@ -153,7 +155,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     await writeFile(path, content);
   };
   for (const file of bundle.output) await write(file.fileName, file.type === "asset" ? file.source : file.code);
-  for (const { id } of liveProjects(inventory, groups).flatMap((group) => group.projects)) {
+  for (const { id } of liveProjects(inventory, groups, overrides, sites).flatMap((group) => group.projects)) {
     await write(liveProjectImage(id), await readFile(`site/${liveProjectImage(id)}`));
   }
   for (const { route, body } of prerendered) {

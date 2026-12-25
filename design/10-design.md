@@ -453,7 +453,7 @@ Turnstile token, which proves a check was passed once and is worth nothing after
 
 ### Route
 
-**Seven pages and the miss document** (six since 2026-12-23, and `/live-projects/` since 2026-12-25). The list is
+**Seven pages and the miss document** (six since 2026-12-23, and `/in-the-wild/` since 2026-12-25). The list is
 [`src/app/routes.ts`](../src/app/routes.ts), and everything that needs it reads it there. Each of the
 former apex's four sections has its own page, Effortless Action keeping `/`, and `/investors/` and
 `/contact/` stand beside them. A page is its address, its label in the menu, its title and description,

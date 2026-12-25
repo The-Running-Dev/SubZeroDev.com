@@ -43,7 +43,7 @@
       "line": "The published campaign files Adventures fetches. In development, with content releases independent of the player.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Adventures.Content"
+        "url": "https://the-running-dev.github.io/SubZeroDev.Adventures.Content/"
       }
     },
     {
@@ -253,7 +253,7 @@
       "line": "Released infrastructure for managing shared GitHub organization and repository settings with OpenTofu.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.GitHub"
+        "url": "https://the-running-dev.github.io/SubZeroDev.GitHub/"
       }
     },
     {
@@ -389,7 +389,7 @@
       "line": "Preview toolkit for building static project homepages and changelogs.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Platform.UI.LandingPage"
+        "url": "https://the-running-dev.github.io/SubZeroDev.Platform.UI.LandingPage/"
       }
     }
   ]

@@ -4642,3 +4642,21 @@ Context: The Echo System's entries had moved from project sites to GitHub, and t
 Chosen: A seventh menu page, `Live Projects` at `/live-projects/`, grouped by kind, each project with its inventory line, a link and a committed picture (owner's choices of this date). The pictures are same-origin image files loaded only on that page, a fourth named exception to the brief's request limit (the coordinator's pick, not the owner's; easy to change).
 Rejected: Subheadings on The Echo System page, or a page per project (owner chose one page). `Sites` or `Escaped` as the name (owner chose `Live Projects`). Pictures inlined as data URIs: no rule change, but every page's script would carry all of them.
 Reversibility: cheap
+
+### 2026-12-25 — The Live Projects page is renamed In the Wild
+Context: The owner found "Live Projects" a poor name after seeing the page.
+Chosen: `In the Wild` at `/in-the-wild/` (owner's choice). The route id, file names and picture folder keep `live-projects`. Supersedes the name in the entry above. The same review moved the pictures above the text, and gave the page its own names and lines where shorter ones read better. The page heading shows, as The Echo System's does (owner, after trying it hidden).
+Rejected: Keeping `Live Projects` (the owner disliked it). Renaming the internal files too: nothing a visitor sees depends on them.
+Reversibility: cheap
+
+### 2026-12-25 — In the Wild also lists published sites outside subzerodev.com
+Context: the owner picked eight GitHub Pages sites to add; five are not Echo System projects.
+Chosen: those five are written out in `site/live-projects.json` under `sites`, in a new group, `Apps and Demos`, for the apps among them. The three that the project list holds now point at their sites there, per the owner's earlier rule.
+Rejected: adding the five to the project list, which would put them on The Echo System and the masthead's counts.
+Reversibility: cheap
+
+### 2026-12-25 — In the Wild filters and pages as The Echo System does
+Context: the owner expects the list to grow and asked for the ecosystem's filter and pseudo-tabs.
+Chosen: one filter routine in the enhancement script, used by both pages; this page's chips are its four groups. It never splits a group across pages: whole groups up to six, a larger group alone (owner, after seeing six-to-a-page split a group).
+Rejected: a second copy of the routine, which would drift; the ecosystem's detail overlay on these cards, since each card already shows everything.
+Reversibility: cheap

@@ -1,7 +1,7 @@
 export const routes = [
   { id: "effortless-action", path: "/", label: "Effortless Action" },
   { id: "echo-system", path: "/ecosystem/", label: "The Echo System" },
-  { id: "live-projects", path: "/live-projects/", label: "Live Projects" },
+  { id: "live-projects", path: "/in-the-wild/", label: "In the Wild" },
   { id: "contamination", path: "/contamination/", label: "Contamination" },
   { id: "testimonials", path: "/testimonials/", label: "Testimonials" },
   { id: "investors", path: "/investors/", label: "For Investors" },

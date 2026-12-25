@@ -1619,7 +1619,7 @@ Out of scope: making the form work without scripting; publishing an address.
 
 ---
 
-## S40 — Live Projects shows each project that has its own site
+## S40 — In the Wild shows each project that has its own site
 
 Delivers: a menu page where each project with a site of its own has a subheading, a short description,
 a link to the site and a picture of it, grouped by kind.
@@ -1630,9 +1630,12 @@ documents — `site/live-projects.json`. A hand-run tool that retakes the pictur
 Depends on: S36.
 
 Acceptance:
-  - S40.1 `/live-projects/` is in the menu after The Echo System and meets `N1`–`N3` and `N7`.
+  - S40.1 `/in-the-wild/` is in the menu after The Echo System and meets `N1`–`N3` and `N7`.
   - S40.2 It meets `N9`, and a test fails when a project with its own site is left off.
   - S40.3 The old `/#…` section bookmarks still arrive at their pages (`N8`).
+  - S40.4 It filters, switches group and pages as The Echo System does (`N9`), and the app check drives it.
+  - S40.5 Its heading is followed by the line `site/live-projects.json` gives, and each group reads alphabetically.
+  - S40.6 It also lists the other published sites `site/live-projects.json` names (`N9`).
 
 Out of scope: a page per project; retaking pictures automatically.
 

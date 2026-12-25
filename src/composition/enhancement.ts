@@ -381,12 +381,15 @@ ${routed ? "" : readingPreferencesScript}
       stories.setAttribute("data-contamination-enhanced", "");
     })();
 
-    // ---- the ecosystem's search box and stage chips ----------------------
+    // ---- the search box and chips of the ecosystem and In the Wild --------
 
     var ecosystem = doc.getElementById("echo-system");
-    if (ecosystem) initEcosystemFilter(ecosystem);
+    if (ecosystem) initFilter(ecosystem, ".entry", "stage");
+    var inTheWild = doc.getElementById("live-projects");
+    if (inTheWild) initFilter(inTheWild, "[data-live-project]", "group");
 
-    function initEcosystemFilter(root) {
+    function initFilter(root, itemSelector, chipKind) {
+      var listen = lifecycle ? { signal: lifecycle.signal } : undefined;
       var groups = root.querySelectorAll("[data-ecosystem-stage]");
       var toolbar = root.querySelector("[data-ecosystem-toolbar]");
       var pager = root.querySelector("[data-ecosystem-pages]");
@@ -401,7 +404,7 @@ ${routed ? "" : readingPreferencesScript}
       groups.forEach(function (group) {
         var stageName = group.getAttribute("data-ecosystem-stage");
         stages.push(stageName);
-        group.querySelectorAll(".entry").forEach(function (entry) {
+        group.querySelectorAll(itemSelector).forEach(function (entry) {
           entries.push({ el: entry, group: group, stage: stageName, text: entry.textContent.toLowerCase() });
         });
       });
@@ -459,7 +462,7 @@ ${routed ? "" : readingPreferencesScript}
             styleChip(item.chip, pressed);
           });
           resetPage();
-        });
+        }, listen);
         chips.push({ stage: stage, chip: chip });
         chipsWrap.appendChild(chip);
       });
@@ -467,10 +470,24 @@ ${routed ? "" : readingPreferencesScript}
       root.insertBefore(controls, toolbar);
 
       var emptyMessage = doc.createElement("p");
-      emptyMessage.textContent = "No projects match. Try a different search or stage.";
+      emptyMessage.textContent = "No projects match. Try a different search or " + chipKind + ".";
       emptyMessage.hidden = true;
       emptyMessage.style.cssText = "margin:1rem 0 0;color:var(--fg-muted);";
       root.insertBefore(emptyMessage, groups[0]);
+
+      // Where each page starts among the matches, and where the last one ends.
+      function wholeGroupPages(matches) {
+        var bounds = [0];
+        var first = 0;
+        for (var i = 1; i <= matches.length; i++) {
+          if (i < matches.length && matches[i].group === matches[first].group) continue;
+          var open = bounds[bounds.length - 1];
+          if (i - open > pageSize && first > open) bounds.push(first);
+          first = i;
+        }
+        bounds.push(matches.length);
+        return bounds;
+      }
 
       function renderPage() {
         var query = searchInput.value.trim().toLowerCase();
@@ -480,6 +497,13 @@ ${routed ? "" : readingPreferencesScript}
         });
         var start = pageIndex * pageSize;
         var end = Math.min(start + pageSize, matches.length);
+        // In the Wild never splits a group: each page holds whole groups up to
+        // the page size, and a larger group has a page to itself.
+        if (chipKind === "group") {
+          var bounds = wholeGroupPages(matches);
+          start = bounds[pageIndex] || 0;
+          end = bounds[pageIndex + 1] || matches.length;
+        }
         var visible = new Set(matches.slice(start, end));
         var visibleGroups = new Set();
         visible.forEach(function (item) {
@@ -492,7 +516,7 @@ ${routed ? "" : readingPreferencesScript}
           group.hidden = !visibleGroups.has(group);
         });
         emptyMessage.hidden = matches.length > 0;
-        pager.hidden = matches.length <= pageSize;
+        pager.hidden = start === 0 && end === matches.length;
         previous.setAttribute("aria-disabled", String(pageIndex === 0));
         next.setAttribute("aria-disabled", String(end >= matches.length));
         var range = pager.hidden ? "" : (start + 1) + "\\u2013" + end + " of ";
@@ -508,13 +532,13 @@ ${routed ? "" : readingPreferencesScript}
         if (previous.getAttribute("aria-disabled") === "true") return;
         pageIndex--;
         renderPage();
-      });
+      }, listen);
       next.addEventListener("click", function () {
         if (next.getAttribute("aria-disabled") === "true") return;
         pageIndex++;
         renderPage();
-      });
-      searchInput.addEventListener("input", resetPage);
+      }, listen);
+      searchInput.addEventListener("input", resetPage, listen);
       root.setAttribute("data-ecosystem-enhanced", "");
       renderPage();
     }
