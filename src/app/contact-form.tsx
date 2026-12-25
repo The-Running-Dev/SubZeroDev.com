@@ -19,7 +19,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
   const [mode, setMode] = useState<ContactConfig["mode"]>("demo");
   const [siteKey, setSiteKey] = useState("");
   const [token, setToken] = useState("");
-  const [needsChallenge, setNeedsChallenge] = useState(false);
+  const [challengeShown, setChallengeShown] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -51,17 +51,18 @@ export function ContactForm({ config }: { config: ContactConfig }) {
     if (!siteKey) return;
     let active = true;
     let remove: (() => void) | undefined;
+    // Turnstile keeps a challenge on the page after it is solved, so its callbacks can't say whether it is visible.
+    const size = new ResizeObserver(([entry]) => setChallengeShown(entry!.contentRect.height > 0));
+    if (widget.current) size.observe(widget.current);
     void loadTurnstile().then((widgetApi) => {
       if (!active || !widget.current) return;
       const id = widgetApi.render(widget.current, {
         sitekey: siteKey,
         action: "contact",
         appearance: "interaction-only",
-        callback: (value) => { setToken(value); setNeedsChallenge(false); },
-        "before-interactive-callback": () => setNeedsChallenge(true),
-        "after-interactive-callback": () => setNeedsChallenge(false),
+        callback: setToken,
         "expired-callback": () => setToken(""),
-        "error-callback": () => { setToken(""); setNeedsChallenge(false); setStatus("The spam check could not load. Reload the page to try again."); },
+        "error-callback": () => { setToken(""); setStatus("The spam check could not load. Reload the page to try again."); },
       });
       reset.current = () => widgetApi.reset(id);
       remove = () => widgetApi.remove(id);
@@ -69,7 +70,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
     }).catch(() => {
       if (active) setStatus("The spam check could not load. Reload the page to try again.");
     });
-    return () => { active = false; remove?.(); reset.current = () => {}; };
+    return () => { active = false; size.disconnect(); remove?.(); reset.current = () => {}; };
   }, [siteKey]);
 
   function showFieldErrors(form: HTMLFormElement, issues: FieldErrors) {
@@ -184,7 +185,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
           {fieldError("url")}
         </div>
         <div data-contact-actions>
-          {mode === "cloudflare" && <div ref={widget} data-contact-verification data-interactive={needsChallenge || undefined} />}
+          {mode === "cloudflare" && <div ref={widget} data-contact-verification data-challenge-shown={challengeShown || undefined} />}
           <button type="submit" disabled={!ready || pending || (mode === "cloudflare" && !token)}>Send</button>
           {mode === "demo" && ready && <p>Preview only. Submitting here won't send email.</p>}
         </div>

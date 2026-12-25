@@ -861,9 +861,8 @@ same day, for the owner's ask that the apex's type match the Journal's. `S29` to
 work in `Data` between the first two. `S32` followed on 2026-12-22. `S33` to `S35` were appended
 2026-12-22 for the presentation package the owner chose that day; they wait on the package's own
 slices in `SubZeroDev.Platform.UI.Presentation`. `S36` to `S39` were appended 2026-12-25. `S36` and `S37`
-record work that had already merged without a slice, the React app and the Contact form; `S37` stays open
-on one criterion. `S38` and `S39` are what that work left to do, and `S38` comes before `S33`. The next
-allocated slice is `S40`.
+record work that had already merged without a slice, the React app and the Contact form. `S38` and `S39`
+are what that work left to do, and `S38` comes before `S33`. The next allocated slice is `S40`.
 
 **`S14` and `S15` were appended here on 2026-08-21 and retired to [`## Landed`](#landed) the same
 day.** Both had already merged — [#90](https://github.com/The-Running-Dev/SubZeroDev.com/pull/90) and
@@ -1549,8 +1548,8 @@ Out of scope: moving the older checks onto the new pages, which is `S38`.
 
 **Written after the fact, 2026-12-25.** Merged on 2026-12-23 and 2026-12-24 as
 [#183](https://github.com/The-Running-Dev/SubZeroDev.com/pull/183) to
-[#186](https://github.com/The-Running-Dev/SubZeroDev.com/pull/186). **`S37.8` is not recorded, so this
-slice is open.**
+[#186](https://github.com/The-Running-Dev/SubZeroDev.com/pull/186). `S37.8`, the last criterion, was met
+on 2026-12-25.
 
 Delivers: someone who wants to hire, employ or just write to the owner fills in a short form, and the
 message is in the owner's inbox, ready to answer by replying.
@@ -1569,7 +1568,8 @@ Acceptance:
   - S37.5 The mail keeps line breaks, escapes the visitor's text and leaves out an empty link; a mail service that refuses gives a failure and never a success. (`tests/contact/worker.test.ts`)
   - S37.6 On an address that is not the release's the form says it is a preview and sends nothing. (`tools/check-app.mjs`)
   - S37.7 The release goes on only after both hosts report the Worker ready with that commit. (the deploy job; both reported `e197ac9` when read on 2026-12-25)
-  - S37.8 A message sent from the live page arrives, and a reply to it goes to the address the sender gave (`V22`). The date is recorded on this slice's tracker item, and nothing of the message or the inbox is. **Not recorded.** A local run was confirmed by the owner before #183 merged, and #185 then fixed a fault that only the live page had, so the local run does not stand in for it.
+  - S37.8 A message sent from the live page arrives, and a reply to it goes to the address the sender gave (`V22`). Nothing of the message or the inbox is recorded. **Confirmed by the owner on 2026-12-25**, from the live page.
+  - S37.9 Whenever the spam check is visible, solved or not, there is space between it and Send; when it is not, it takes no room. (`tools/check-app.mjs`; added 2026-12-25)
 
 Out of scope: an automatic reply, attachments, a second inbox, keeping a copy, and anything that watches
 the form between releases.
@@ -1774,9 +1774,8 @@ mechanism choice should take.
 
 ## Next
 
-**As of 2026-12-25:** `S37.8` is a message the owner sends and receives, and needs no code. `S38`
-and `S39` can start now, in either order, and `S33` to `S35` follow it and the presentation package. `S36` to `S39` have
-no tracker items yet. What follows is this section as it stood before.
+**As of 2026-12-25:** `S38` and `S39` can start now, in either order, and `S33` to `S35` follow `S38`
+and the presentation package. `S36` to `S39` have no tracker items yet. What follows is this section as it stood before.
 
 **`/track`, in a fresh session.** This pass appended [`S21`](#s21--old-cv-and-portfolio-links-land-on-the-portfolio-site),
 [`S22`](#s22--the-site-stops-carrying-its-own-cv-and-portfolio) and

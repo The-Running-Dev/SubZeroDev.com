@@ -152,6 +152,11 @@ try {
               responseField.name = "cf-turnstile-response";
               responseField.value = "widget-test-token";
               node.append(responseField);
+              const challenge = document.createElement("div");
+              challenge.id = "test-challenge";
+              challenge.hidden = true;
+              challenge.style.height = "65px";
+              node.append(challenge);
               completeChallenge = options.callback;
               completeChallenge("widget-test-token");
               return "widget";
@@ -174,6 +179,13 @@ try {
     const disabledControls = () => controls.evaluateAll((elements) => elements.filter((element) => element.matches(":disabled")).length);
     const send = contact.getByRole("button", { name: "Send", exact: true });
     const message = contact.getByLabel("Message", { exact: true });
+    await contact.waitForFunction(() => !document.querySelector("[data-contact-actions] button").disabled);
+    const spaceAboveSend = () => send.evaluate((button) =>
+      button.getBoundingClientRect().top - document.querySelector("[data-contact-verification]").getBoundingClientRect().bottom);
+    assert.equal(await spaceAboveSend(), 0, "A hidden challenge should leave no space above Send");
+    await contact.locator("#test-challenge").evaluate((node) => { node.hidden = false; });
+    await contact.locator("[data-challenge-shown]").waitFor();
+    assert.ok(await spaceAboveSend() >= 8, "A solved challenge that stays visible should keep its distance from Send");
     await contact.getByRole("radio", { name: "Personal" }).check();
     await contact.getByLabel("Name", { exact: true }).fill("Contact Test");
     await contact.getByLabel("Email", { exact: true }).fill("contact@example.test");
