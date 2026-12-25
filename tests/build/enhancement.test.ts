@@ -171,6 +171,33 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
   });
 });
 
+describe("the stage chips are single-select, like tabs", () => {
+  it.each([
+    ["/ecosystem/", "#echo-system", "Prototype", "Architecture"],
+    ["/in-the-wild/", "#live-projects", "Gaming", "Developer Tools"],
+  ])("%s shows only the chip last pressed, and everything once it is pressed again", async (path, root, first, second) => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${server.url}${path}`);
+      const count = page.locator(`${root} [data-ecosystem-count]`);
+      const headings = page.locator(`${root} [data-ecosystem-stage]:visible > h2`);
+      const pressed = page.locator(`${root} button[aria-pressed="true"]`);
+      const everything = await count.textContent();
+
+      await page.getByRole("button", { name: first, exact: true }).click();
+      await page.getByRole("button", { name: second, exact: true }).click();
+      expect(await pressed.allTextContents()).toEqual([second]);
+      expect(await headings.allTextContents()).toEqual([expect.stringMatching(new RegExp(`^${second} \\(\\d+\\)$`))]);
+
+      await page.getByRole("button", { name: second, exact: true }).click();
+      expect(await pressed.count()).toBe(0);
+      expect(await count.textContent()).toBe(everything);
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe("S12.8 — the detail overlay is keyboard-reachable, returns focus on close, closes on Escape, and traps focus", () => {
   it("opens on click, traps Tab within itself, closes on Escape, and returns focus to the trigger", async () => {
     const page = await browser.newPage();

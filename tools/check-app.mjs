@@ -76,7 +76,9 @@ try {
         assert.deepEqual(await headings.allTextContents(), ["Writing and Work (2)"]);
 
         const tab = page.getByRole("button", { name: "Windows", exact: true });
+        await page.getByRole("button", { name: "Gaming", exact: true }).click();
         await tab.click();
+        assert.deepEqual(await page.locator('#live-projects button[aria-pressed="true"]').allTextContents(), ["Windows"]);
         assert.equal(await tab.getAttribute("aria-pressed"), "true");
         assert.deepEqual(await page.locator("#live-projects h2:visible").allTextContents(), ["Windows (2)"]);
         assert.equal(await shown.count(), 2);

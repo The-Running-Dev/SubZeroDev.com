@@ -430,8 +430,9 @@ export function enhancementScript(): string {
       chipsWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:0.4rem;";
       controls.appendChild(chipsWrap);
 
-      // Multi-select, as the prototype's own stages array is.
-      var activeStages = [];
+      // One chip at a time, like tabs; the pressed one again shows everything.
+      // The prototype's multi-select was replaced by the owner on 2026-12-25.
+      var activeStage = null;
       var chips = [];
 
       function styleChip(chip, active) {
@@ -451,11 +452,9 @@ export function enhancementScript(): string {
         chip.setAttribute("aria-pressed", "false");
         styleChip(chip, false);
         chip.addEventListener("click", function () {
-          var at = activeStages.indexOf(stage);
-          if (at === -1) activeStages.push(stage);
-          else activeStages.splice(at, 1);
+          activeStage = activeStage === stage ? null : stage;
           chips.forEach(function (item) {
-            var pressed = activeStages.indexOf(item.stage) !== -1;
+            var pressed = item.stage === activeStage;
             item.chip.setAttribute("aria-pressed", pressed ? "true" : "false");
             styleChip(item.chip, pressed);
           });
@@ -491,7 +490,7 @@ export function enhancementScript(): string {
         var query = searchInput.value.trim().toLowerCase();
         var matches = entries.filter(function (item) {
           return item.text.indexOf(query) !== -1 &&
-            (activeStages.length === 0 || activeStages.indexOf(item.stage) !== -1);
+            (activeStage === null || item.stage === activeStage);
         });
         var start = pageIndex * pageSize;
         var end = Math.min(start + pageSize, matches.length);

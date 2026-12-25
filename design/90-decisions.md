@@ -4681,3 +4681,9 @@ Context: the owner expects the list to grow and asked for the ecosystem's filter
 Chosen: one filter routine in the enhancement script, used by both pages; this page's chips are its four groups. It never splits a group across pages: whole groups up to six, a larger group alone (owner, after seeing six-to-a-page split a group).
 Rejected: a second copy of the routine, which would drift; the ecosystem's detail overlay on these cards, since each card already shows everything.
 Reversibility: cheap
+
+### 2026-12-25 — The filter chips are tabs: one at a time
+Context: chips added up in a fixed order with only page one showing, so pressing a later group changed nothing but the count, on In the Wild and The Echo System alike.
+Chosen: one chip on at a time on both pages; pressing it again shows everything (owner, 2026-12-25). This replaces the prototype's multi-select, which the script had carried over.
+Rejected: keeping multi-select and jumping to the page where the pressed group starts, because what shows would still depend on what was pressed before.
+Reversibility: cheap
