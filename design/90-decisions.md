@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-26 — The podcast server says where the show can be listened to
+Context: the blog should link only to directories where the show is really listed, and that changes without a blog release.
+Chosen: `/blog/listings.json` beside the feed, written by the publisher, never cached without asking, readable from any origin: it holds only public addresses.
+Rejected: links written into the blog (they would go out unverified); a CORS header on the whole server (only this file is read by a page).
+Reversibility: cheap
+
 ### 2026-12-26 — The podcast server also serves cover pictures
 Context: podcast apps need the show's and each episode's cover at a public HTTPS address.
 Chosen: `/blog/artwork/` beside the episodes, from the same read-only mount, JPEG and PNG only, cached for a year because the publisher names each file by its content.
@@ -4734,6 +4740,18 @@ Reversibility: cheap
 Context: The Echo System and In the Wild had small pills, Contamination large boxes and Consulting small links above its heading. The owner chose Contamination's boxes and asked for one design, keeping the search and project count (handoff in the owner's Notes, approved 2026-12-26).
 Chosen: a fifteenth primitive, `section-tabs`, drawn by anchors and buttons alike; title, introduction, tabs, search and count, content; a "Consulting" title above that section's tabs that is not a heading; the story tabs at every width when scripting runs, with the disclosures kept for when it does not (owner's choices). Columns are at least 8.9em so two fit a 390px screen and one takes over at the largest text size (implementation choice).
 Rejected: tabs sized to their text, and keeping pills for the filters (both offered to the owner). One controller or routing abstraction for the three behaviours: only the look is shared. A second `h1` for Consulting.
+Reversibility: cheap
+
+### 2026-12-26 — Smaller titles and tabs, and tabs on Testimonials
+Context: the owner found the page headings and the new tabs too big even at the small text size, and asked for the same tabs on Testimonials.
+Chosen: page headings at clamp(1.25rem, 3vw, 1.5rem), overriding the masthead package's size that `S26.3` and `S28` matched to the Journal; tabs at 0.85rem and 2.25rem tall, 2.75rem on touch screens. Testimonials are grouped as Clients, Colleagues, Famous Names, and Things and Creatures, with search and count (owner's choice). The lead quote and the "Read more" disclosure are gone, since the tabs do that work.
+Rejected: tabs without search on Testimonials (offered to the owner).
+Reversibility: cheap
+
+### 2026-12-26 — Four text sizes on every page
+Context: the owner found the text inconsistent from page to page. Measured, a card title matched the page heading, the Contact heading was larger than every other, and several labels and pull lines had sizes of their own.
+Chosen: page heading 1.5rem, subheading 1.1rem, body 1rem, small print 0.85rem (`--step--1`, up from 0.8rem). The deck on `/investors/`, the masthead and the footer are left as they are.
+Rejected: shrinking body text too (not asked).
 Reversibility: cheap
 
 ### 2026-12-26 — An application page has its own document and validator, in this repository

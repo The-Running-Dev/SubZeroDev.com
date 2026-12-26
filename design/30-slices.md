@@ -1696,6 +1696,40 @@ Out of scope: the masthead, project data, Consulting's words, routes, and any ot
 
 ---
 
+## S43 — Smaller titles and tabs, and tabs on Testimonials
+
+Delivers: page headings and tabs that take less of the screen, and Testimonials chosen by who is
+speaking, as the project pages are chosen.
+
+Touches: Content — a `group` on each testimonial. Composition — the testimonials section. The
+enhancement script. Presentation and App's styles. Tests.
+
+Depends on: S42.
+
+Acceptance:
+  - S43.1 A page heading is 27px at 1440px and 22.5px at 390px at the default text size. A tab is at least 36px tall, and at least 44px on a touch screen.
+  - S43.2 `/testimonials/` has the tabs All, Clients, Colleagues, Famous Names and Things and Creatures, with search and a live count (`N12`). Every quote is on the page, unfiltered, without scripting.
+  - S43.3 A testimonial without a known group stops the build.
+
+Out of scope: the quotes' words; the masthead.
+
+---
+
+## S44 — One set of text sizes on every page
+
+Delivers: pages whose text reads at the same sizes from one to the next.
+
+Touches: Presentation, App and the enhancement script's styles. Tests.
+
+Depends on: S43.
+
+Acceptance:
+  - S44.1 Outside `/investors/`, every piece of text in a page's body is at one of four sizes: 1.5, 1.1, 1 or 0.85rem, at each text size (`N12`).
+
+Out of scope: the masthead, the footer and the deck.
+
+---
+
 ## S45 — An application document is accepted or refused as a whole
 
 Delivers: one definition of an application page's content, checked before anything is drawn from it,
@@ -1703,7 +1737,7 @@ and the three reading depths taken from that one document.
 
 Touches: Content — the document's types, validator and projection. Tests — two made-up samples.
 
-Depends on: nothing. (`S43` and `S44` are in an open pull request.)
+Depends on: nothing.
 
 Acceptance:
   - S45.1 Two made-up documents for different companies and roles are accepted (`AP5`). (`tests/content/application.test.ts`)

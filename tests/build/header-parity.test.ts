@@ -134,10 +134,10 @@ describe.each([
     expect(Math.abs(m.headingToNext! - JOURNAL_HEADING_TO_NEXT)).toBeLessThanOrEqual(TOLERANCE);
   });
 
-  it("S26.3 the section heading's size, face and line height are the package's page-heading rule's", () => {
-    expect(m.heading.fontSize).toBe(m.referenceHeading.fontSize);
+  it("S26.3 the section heading has the package's face and, since S43, this site's smaller size", () => {
+    expect(m.heading.fontSize).toBe(width === 390 ? "22.5px" : "27px");
     expect(m.heading.fontFamily).toBe(m.referenceHeading.fontFamily);
-    expect(m.heading.lineHeight).toBe(m.referenceHeading.lineHeight);
+    expect(parseFloat(m.heading.lineHeight)).toBeCloseTo(1.2 * parseFloat(m.heading.fontSize), 1);
   });
 
   it("S26.7 no page rule outranks the package's: meta and slogan margins are .25rem, the heading's is the gap token", () => {

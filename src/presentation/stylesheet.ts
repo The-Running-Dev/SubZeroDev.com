@@ -16,7 +16,7 @@ function tokenBlock(): string {
   return `:root {
   --font-sans: Verdana, Geneva, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
-  --step--1: 0.8rem;
+  --step--1: 0.85rem;
   --step-0: 1rem;
   --step-1: 1.25rem;
   --step-2: 1.563rem;

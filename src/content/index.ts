@@ -26,6 +26,7 @@ export type {
   Testimonials,
   Year,
 } from "./types";
+export { testimonialGroups } from "./types";
 export type { ContentError, ContentErrorCode } from "./errors";
 export { stageOrder } from "./stage-order";
 export { validateInventory, validateTestimonials } from "./validate";
