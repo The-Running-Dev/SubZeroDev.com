@@ -15,6 +15,9 @@ services:
     image: ${SUBZERODEV_COM_IMAGE:?Set SUBZERODEV_COM_IMAGE}
     container_name: subzerodev-com
     restart: unless-stopped
+    volumes:
+      # The podcast's published files (config/podcast.conf). Read-only here; the publisher writes them over SFTP.
+      - /srv/subzerodev/podcast/public:/srv/podcast:ro
     networks:
       - edge
 
