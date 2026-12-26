@@ -1696,6 +1696,24 @@ Out of scope: the masthead, project data, Consulting's words, routes, and any ot
 
 ---
 
+## S45 — An application document is accepted or refused as a whole
+
+Delivers: one definition of an application page's content, checked before anything is drawn from it,
+and the three reading depths taken from that one document.
+
+Touches: Content — the document's types, validator and projection. Tests — two made-up samples.
+
+Depends on: nothing. (`S43` and `S44` are in an open pull request.)
+
+Acceptance:
+  - S45.1 Two made-up documents for different companies and roles are accepted (`AP5`). (`tests/content/application.test.ts`)
+  - S45.2 A document that breaks `AP2`, `AP3` or `AP4` is refused, and the fault names where. (same)
+  - S45.3 The full depth is the document's sections; a shorter depth is the blocks its view names (`AP1`). (same)
+
+Out of scope: any page or route; real candidate content; the `Data` producer and the pinned fetch.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

@@ -4735,3 +4735,9 @@ Context: The Echo System and In the Wild had small pills, Contamination large bo
 Chosen: a fifteenth primitive, `section-tabs`, drawn by anchors and buttons alike; title, introduction, tabs, search and count, content; a "Consulting" title above that section's tabs that is not a heading; the story tabs at every width when scripting runs, with the disclosures kept for when it does not (owner's choices). Columns are at least 8.9em so two fit a 390px screen and one takes over at the largest text size (implementation choice).
 Rejected: tabs sized to their text, and keeping pills for the filters (both offered to the owner). One controller or routing abstraction for the three behaviours: only the look is shared. A second `h1` for Consulting.
 Reversibility: cheap
+
+### 2026-12-26 — An application page has its own document and validator, in this repository
+Context: the owner asked for the application page platform in the 2026-12-23 handoff, kept in the private Notes repository. One role's content has to read at three depths, and a second role has to need no code.
+Chosen: one closed JSON document per application, validated by `src/content/application.ts`; shorter depths select its blocks by id. This first pass is the content rules alone, exercised by made-up samples, because the real content is private until approved and this repository is public.
+Rejected: a static article per role, which keeps three copies of each figure in step by hand. Extending the pitch-deck schema, which is shaped for slides and would change the deck's contract. A new shared package, which has no second consumer yet. Diagrams, demonstrations, project references and source snapshots in version 1, which nothing draws yet.
+Reversibility: cheap

@@ -741,6 +741,29 @@ address in it, and `pitchDeckUrl`. That gate asks only whether the address answe
 check above. The links of a live document that differs from the baseline are
 checked by `Data`'s own release, since no gate here runs when `Data` publishes.
 
+### The application document
+
+New on 2026-12-26 ([`S45`](30-slices.md#s45--an-application-document-is-accepted-or-refused-as-a-whole)). An
+application page answers one company's role with evidence, at three reading depths made from one
+document. **[`src/content/application.ts`](../src/content/application.ts) is the only definition of an
+acceptable document**: its types, its limits and `readApplication`, which takes the JSON text and
+returns the document or every fault found in the first stage that fails (size, JSON, shape, then what
+one part says about another). The file imports nothing, so `Data` can fetch it at a pinned commit.
+
+No page is published from one yet. Where documents come from on the release site, and the exception the
+brief's sibling-content non-goal needs for it, are decided when the first real document is.
+
+| Id | Guarantee |
+|---|---|
+| AP1 | The full depth is every section and block of the document, as written. A shorter depth is only blocks its view names, in that order, each under its own section, so a claim carries the same words, figures and caveat at every depth. |
+| AP2 | A document is refused on an unknown field or block kind, a repeated or dangling id, an address that is not canonical https, or text over its limit. Text is never read as markup. |
+| AP3 | A claim that is not `proposed` rests on evidence that is not `pending`. Only public evidence has an address. A metric states its scope and date. |
+| AP4 | Every requirement has exactly one mapping and appears on the full page. A mapping that is not `pending` names a claim. |
+| AP5 | Nothing about a particular company, role or person is written in code. A second application is a second document. |
+
+A claim's words being true, and a shorter wording staying within what its evidence supports, are the
+owner's review; no check here can establish either.
+
 ## Persisted schemas
 
 **None.** There is no database, no collection, no file this repository writes and reads back, and no

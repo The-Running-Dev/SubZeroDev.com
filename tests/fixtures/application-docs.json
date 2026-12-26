@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-developer-advocate",
+  "slug": "sample-docs",
+  "title": "What we could build together",
+  "description": "A second sample application page for a different company and role.",
+  "reviewedOn": "2026-03-05",
+  "role": {
+    "company": "Example Library Co",
+    "title": "Documentation Lead",
+    "retrievedOn": "2026-03-01"
+  },
+  "links": [],
+  "evidence": [
+    {
+      "id": "guide",
+      "title": "Example guide",
+      "access": "public",
+      "summary": "A made-up published guide.",
+      "observedOn": "2026-03-01",
+      "href": "https://example.org/guide"
+    }
+  ],
+  "claims": [
+    {
+      "id": "wrote-guide",
+      "statement": "I wrote the sample getting-started guide.",
+      "kind": "candidate-report",
+      "evidence": [
+        "guide"
+      ]
+    }
+  ],
+  "metrics": [],
+  "requirements": [
+    {
+      "id": "writing",
+      "group": "Core",
+      "text": "Writes guides engineers finish."
+    }
+  ],
+  "mappings": [
+    {
+      "requirement": "writing",
+      "status": "partial",
+      "summary": "One guide, no completion figures.",
+      "claims": [
+        "wrote-guide"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "writing-work",
+      "title": "Writing",
+      "blocks": [
+        {
+          "id": "guide-claim",
+          "kind": "claims",
+          "claims": [
+            "wrote-guide"
+          ]
+        },
+        {
+          "id": "writing-match",
+          "kind": "requirements",
+          "requirements": [
+            "writing"
+          ]
+        }
+      ]
+    }
+  ],
+  "views": {
+    "overview": {
+      "readingTime": "1 minute",
+      "blocks": [
+        "guide-claim"
+      ]
+    },
+    "evidence": {
+      "readingTime": "2 minutes",
+      "blocks": [
+        "guide-claim",
+        "writing-match"
+      ]
+    },
+    "full": {
+      "readingTime": "2 minutes"
+    }
+  }
+}
