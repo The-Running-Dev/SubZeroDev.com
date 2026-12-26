@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // S45/S46 — application preview isolation, collision refusal, and route metadata in the real SPA.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
@@ -54,6 +55,8 @@ const expected = (title: string, description: string, path: string, unlisted: bo
   robots: unlisted ? ["noindex, nofollow"] : [],
 });
 
+const samplesInRelease = () => [platform, docs].some(({ slug }) => existsSync(join(distDir, "applications", slug)));
+
 describe("S45/S46 — generated application documents", () => {
   it("refuses duplicate slugs before writing an artifact", async () => {
     const { buildApp } = await import("../../src/app/build");
@@ -68,7 +71,7 @@ describe("S45/S46 — generated application documents", () => {
   });
 
   it("keeps sample applications out of the release and serves each preview depth directly", async () => {
-    expect(existsSync(join(distDir, "applications"))).toBe(false);
+    expect(samplesInRelease()).toBe(false);
     const page = await browser!.newPage({ javaScriptEnabled: false });
     try {
       for (const application of [platform, docs]) {
@@ -185,20 +188,23 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
       expect(await page.locator(".application-bullets li").count()).toBe(2);
       expect(await page.locator("pre").textContent()).toBe("graph TD\n\tA-->B");
-      expect(await page.locator('[data-diagram-kind="flow"] .application-graphic-scroll > svg').count()).toBe(1);
-      expect(await page.locator("[data-edge-from]").count()).toBe(1);
+      const diagram = page.getByRole("img", { name: "Architecture" });
+      await diagram.waitFor();
+      expect(await diagram.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      expect(await diagram.getAttribute("src")).toMatch(/^data:image\/svg\+xml,/);
+      expect(await page.locator('[data-diagram-kind="flow"] [data-edge-from]').count()).toBe(1);
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toBe("noindex, nofollow");
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Evidence/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "evidence"));
       await page.getByRole("heading", { level: 2, name: "Written evidence", exact: true }).waitFor();
       expect(await page.locator("main h2").textContent()).toBe("Written evidence");
       expect(await page.locator("table a").getAttribute("href")).toBe("https://example.com/project");
-      expect(await page.locator('[data-diagram-kind="xy"] .application-graphic-scroll > svg').count()).toBe(1);
+      expect(await page.locator('[data-diagram-kind="xy"]  img').count()).toBe(1);
       expect(await page.locator('[data-chart-value="12.10"]').count()).toBe(1);
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Full dossier/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "full"));
       await page.locator("#application-section_fit").waitFor();
-      expect(await page.locator('[data-diagram-kind="pie"] .application-graphic-scroll > svg').count()).toBe(1);
+      expect(await page.locator('[data-diagram-kind="pie"]  img').count()).toBe(1);
       expect(await page.locator('[data-chart-value="0"]').count()).toBe(1);
       expect(await page.locator("main").textContent()).not.toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
       expect(pageErrors).toEqual([]);
@@ -206,7 +212,7 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       // The private document is never part of the ordinary preview or production artifact.
       expect((await page.goto(server!.url + path))?.status()).toBe(404);
       expect((await page.goto(server!.url + applicationPath(platform, "overview")))?.status()).toBe(200);
-      expect(existsSync(join(distDir, "applications"))).toBe(false);
+      expect(samplesInRelease()).toBe(false);
 
       // Invalid replacement must not disturb a previously successful build.
       writeFileSync(file, JSON.stringify({ ...privateDocument, slug: "../invalid" }), "utf8");
@@ -215,6 +221,29 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(invalid.stderr).toContain("slug");
       expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
       expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
+
+      // A private pin holds the preview to the named document's exact bytes, and to its slug.
+      writeFileSync(file, JSON.stringify(privateDocument), "utf8");
+      const pinDirectory = mkdtempSync(join(tmpdir(), "application-private-pin-"));
+      try {
+        const named = join(pinDirectory, `${privateDocument.slug}.json`);
+        const pin = join(pinDirectory, "pin.json");
+        const bytes = JSON.stringify(privateDocument);
+        const pinned = (sha256: string) => {
+          writeFileSync(pin, JSON.stringify({ [privateDocument.slug]: { commit: "a".repeat(40), sha256 } }), "utf8");
+          return spawnSync(process.execPath, ["tools/build-app.mjs", "--preview", "--applications", pinDirectory, "--applications-pin", pin], { encoding: "utf8" });
+        };
+        writeFileSync(named, bytes, "utf8");
+        const refused = pinned("0".repeat(64));
+        expect(refused.status).not.toBe(0);
+        expect(refused.stderr).toContain("is missing or is not the pinned document");
+        expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
+        const accepted = pinned(createHash("sha256").update(bytes).digest("hex"));
+        expect(accepted.status, accepted.stderr).toBe(0);
+        expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
+      } finally {
+        rmSync(pinDirectory, { recursive: true, force: true });
+      }
 
       // A successful build with the document removed must no longer serve any of its depths.
       unlinkSync(file);

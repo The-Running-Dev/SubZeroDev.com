@@ -8,6 +8,23 @@ This is a local review path, not a release or submission workflow.
 4. With Playwright installed, run `npm run applications:verify -- --application <new-private-directory>/applications/<slug>.json --audit <new-private-directory>/audit/<slug>.json --source <private.md> --dist site/generated/application-preview/site/dist`. It reads direct prerendered pages at all three depths, checks source hash, complete source-line ledger, DOM headings, paragraphs, ordered lists, tables, links, visual diagrams, exact numeric series and graph topology, and rechecks structured requirement/reference rows. Ordinary CI tests use only synthetic documents for application hydration and build isolation.
 5. For interactive inspection, run `npm run preview -- --applications <new-private-directory>/applications`. The private preview binds loopback and is not a Docker/publishing context.
 
-Supported static Mermaid syntax: one statement per line; flowchart/graph TD/TB/LR/RL/BT with quoted or plain rectangular and decision-node labels, solid/dotted arrows and optional edge labels; xychart-beta with title, labelled x-axis, named numeric y-axis range, bar/line series; pie with title and nonnegative slices (zero values retained). There are no external resources, Mermaid directives, HTML evaluation or raw SVG injection. All numeric values retain their lexical representation in the data tables; series without source legend names use positional labels, not invented semantics. Diagrams that are not in the checked subset are explicitly unsupported and refused by import.
+The build draws each diagram with Mermaid. The importer accepts only source whose data it can also read
+out exactly: flowchart/graph TD/TB/LR/RL/BT with one statement per line, rectangular and decision nodes,
+solid or dotted arrows with optional labels; `xychart-beta` with title, labelled x-axis, numeric y-axis
+range and bar or line series; pie with title and non-negative slices. Numbers keep their source spelling
+in the data tables. Anything else is refused at import.
+
+To hold a preview to one exact document, for instance one reviewed in `Data`, add
+`--applications-pin <private-pin.json>` to step 3. The file has the form of `site/applications.pin.json`
+(`{"<slug>": {"commit": "...", "sha256": "..."}}`), kept outside this repository; the build refuses a
+document that is missing, has other bytes, or is not named for its slug. Its values are never copied
+into the release pin, which names only the public repository's commit after publication.
+
+Besides the text, step 4 reads each drawing back against its source (words, bar, point and slice sizes,
+and which boxes each arrow joins), checks the header, sources and embedded document, and loads each page
+with scripts on to see that hydration changes nothing.
+
+Without `--audit` and `--source`, step 4's command reads the built pages back against the document alone,
+which is how a document published by `Data` is checked.
 
 No conversion, review reference, test result, or unlisted address constitutes public disclosure approval. Original candidate-provided references and qualifications are retained; the audit does not infer a classified claim or an approved source from a link. Explicitly approve any release projection separately.

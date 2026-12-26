@@ -41,6 +41,8 @@ export function isolatedBuild(): IsolatedBuild {
   const root = mkdtempSync(join(tmpdir(), "szd-build-"));
   mkdirSync(join(root, "site/generated"), { recursive: true });
   for (const path of copied) cpSync(join(repoRoot, path), join(root, path), { recursive: true });
+  // The copy publishes no application: these tests change the other documents.
+  writeFileSync(join(root, "site/applications.pin.json"), "{}");
   symlinkSync(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
   return {
     root,

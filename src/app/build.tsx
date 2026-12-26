@@ -30,6 +30,7 @@ import type { Year } from "../content";
 import { applicationDepths } from "../content/application";
 import type { Application } from "../content/application";
 import { applicationPath } from "./application";
+import type { ApplicationDiagrams } from "./application";
 import { iconDataUri, stylesheetFor, themeColor } from "../presentation";
 import { contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
@@ -79,7 +80,7 @@ function consultingPages(inventory: Parameters<typeof renderConsulting>[0]) {
   })) as Record<Extract<PageId, "consulting" | `consulting-${string}` | `service-${string}` | `case-${string}`>, SitePage>;
 }
 
-export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }, applications: readonly Application[] = []) {
+export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }, applications: readonly Application[] = [], diagrams: readonly ApplicationDiagrams[] = []) {
   const commit = parseCommitId(rawCommit);
   if (!commit) throw new Error("GITHUB_SHA must be a forty-character lowercase commit id.");
   const slugs = new Set<string>();
@@ -128,9 +129,9 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     route,
     body: renderToString(<StaticRouter location={route.path}><App site={site} /></StaticRouter>),
   }));
-  const applicationPages = applications.flatMap((application) => applicationDepths.map((depth) => {
+  const applicationPages = applications.flatMap((application, index) => applicationDepths.map((depth) => {
     const path = applicationPath(application, depth);
-    return { application, path, body: renderToString(<StaticRouter location={path}><App site={site} application={application} /></StaticRouter>) };
+    return { application, path, drawn: diagrams[index] ?? {}, body: renderToString(<StaticRouter location={path}><App site={site} application={application} diagrams={diagrams[index] ?? {}} /></StaticRouter>) };
   }));
   const coreCss = stylesheetFor([...prerendered, ...applicationPages].map(({ body }) => body).join("") as BodyHtml);
   const routeCss = `.app-content > .view { display: flex; }
@@ -175,6 +176,10 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .application-table th, .application-table td { text-align: left; border-bottom: 1px solid var(--rule); padding: 0.4rem 0.5rem 0.4rem 0; }
 .application summary { cursor: pointer; }
 .application-bullets { margin: 0; padding-left: 1.25rem; max-width: 42rem; line-height: 1.6; display: flex; flex-direction: column; gap: 0.35rem; }
+.application-diagram { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.application-diagram figure { margin: 0; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.application-diagram-frame { overflow-x: auto; background: #fff; border: 1px solid var(--rule); border-radius: 0.4rem; padding: 0.75rem; }
+.application-diagram img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .application-diagram pre { overflow-x: auto; max-width: 100%; font-size: var(--step--1); }
 .application-block, .application section { min-width: 0; }
 .application-table { display: block; overflow-x: auto; }
@@ -182,27 +187,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .application h4, .application h5, .application h6 { margin: 0; font-size: var(--step-0); line-height: 1.4; }
 .application-optional { min-width: 0; }
 .application-optional summary > h2, .application-optional summary > h3, .application-optional summary > h4, .application-optional summary > h5, .application-optional summary > h6 { display: inline; }
-.application-optional-content { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); min-width: 0; }
-.application-graphic { display: flex; flex-direction: column; gap: .75rem; margin: 0; min-width: 0; max-width: 100%; }
-.application-graphic figcaption { font-weight: 700; }
-.application-graphic-scroll { overflow: auto; max-width: 100%; border: 1px solid var(--rule); border-radius: .4rem; }
-.application-graphic-scroll svg { display: block; max-width: none; font-family: var(--font-sans); color: var(--fg); }
-.application-graphic-node { fill: var(--bg); stroke: var(--fg-muted); stroke-width: 1.5; }
-.application-graphic-label { fill: var(--bg); fill-opacity: .95; }
-.application-graphic-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; }
-.application-graphic-legend li { display: flex; gap: .5rem; align-items: center; }
-.application-legend-mark { width: .9rem; height: .9rem; display: inline-block; flex: none; border-radius: .15rem; }
-.application-legend-0 { background: #2563eb; }
-.application-legend-1 { background: #b45309; }
-.application-legend-2 { background: #047857; }
-.application-legend-3 { background: #9333ea; }
-.application-legend-4 { background: #be123c; }
-.application-legend-5 { background: #0369a1; }
-.application-legend-6 { background: #475569; }
-.application-legend-7 { background: #a16207; }
-.application-graphic-transcript { max-width: 100%; }
-.application-graphic-data { max-width: 100%; }
-.application-graphic-data td { overflow-wrap: anywhere; }`;
+.application-optional-content { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); min-width: 0; }`;
   const virtualModule = "virtual:subzerodev-site";
   const moduleId = `\0${virtualModule}`;
 
@@ -251,9 +236,10 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
       `${route.path === "/" ? "." : route.path.split("/").filter(Boolean).map(() => "..").join("/")}/${entry.fileName}`,
     ));
   }
-  for (const { application, path, body } of applicationPages) {
+  for (const { application, path, body, drawn } of applicationPages) {
     // Unlisted, not private: anyone with the address can read it.
-    const data = `<script type="application/json" id="application">${JSON.stringify(application).replace(/</g, "\\u003c")}</script>`;
+    const json = (id: string, value: unknown) => `<script type="application/json" id="${id}">${JSON.stringify(value).replace(/</g, "\\u003c")}</script>`;
+    const data = json("application", application) + json("application-diagrams", drawn);
     await write(`${path.slice(1)}index.html`, renderDocument(
       { title: application.title, description: application.description, html: "" }, `${origin}${path}`,
       `${css}\n\n${applicationCss}`, `<div id="app">${body}</div>${data}`,

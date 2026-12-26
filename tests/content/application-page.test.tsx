@@ -98,9 +98,9 @@ describe("text in an application", () => {
     expect(html).toContain('href="https://example.com/"');
     expect(html).toContain("<strong>List item</strong>");
     expect(html).toContain("[literal](javascript:x)");
-    expect(html).toContain("Architecture</figcaption>");
+    expect(html).toContain("Architecture (diagram not drawn)</figcaption>");
     expect(html).toContain('data-diagram-kind="flow"');
-    expect(html).toContain("<svg");
+    expect(html).toContain('data-edge-from="A"');
     expect(html).toContain("graph TD\n\tA--&gt;B\nC--&gt;D");
     expect(html).not.toContain("\r");
     expect(html).toContain('href="https://example.com/project"');

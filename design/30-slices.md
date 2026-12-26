@@ -1784,6 +1784,22 @@ Out of scope: drawing diagrams; real content in this repository; the `Data` fetc
 
 ---
 
+## S48 — An application's diagrams are drawn
+
+Delivers: each Mermaid diagram as a picture, with its source as the text equivalent.
+
+Touches: Tools — a build-time renderer. App — the diagram block. Tests.
+
+Depends on: S47.
+
+Acceptance:
+  - S48.1 A diagram shows as an image with its caption, and loading the page makes no request for it.
+  - S48.2 A source that cannot be drawn fails the build and names the block.
+
+Out of scope: a dark drawing of each diagram; real content in this repository; the `Data` fetch.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice
@@ -1959,3 +1975,20 @@ was published on 2026-12-21, and `S23` adopts it.
 **What remains under [`## Blocked`](#blocked):** `U9`'s Verification surface for `P2`–`P4` over the
 page body (`S25` covered the masthead),
 the scheduled post-deploy link re-check (*Open question* 6), and the foreclosed TLS question.
+
+## S49 — An application is published from `Data`
+
+Delivers: a real application page on the release site, from a document `Data` publishes.
+
+Touches: Tools — the fetch and the build's input. CI. Brief — the named exception.
+
+Depends on: S48.
+
+Acceptance:
+  - S49.1 The build draws exactly the documents the pin names, and fails on a missing or different one. (`tests/tooling/applications-pin.test.ts`)
+  - S49.2 The fetch is the only networked step, and refuses another digest, a missing file or a malformed pin.
+  - S49.3 A released application page is marked `noindex, nofollow`, and no other page or file of the release names it. (`tests/build/application-unlisted.test.ts`)
+  - S49.4 Every diagram has its picture and its text, and the built pages read back against the document: each picture's words, sizes and arrows against its source, and the same content after hydration. (`tools/verify-application-preview.ts`, `tests/build/drawing-check.test.ts`)
+  - S49.5 A pinned document, released or private, is a regular file whose slug is its name. (`tests/tooling/applications-pin.test.ts`, `tests/build/application-pages.test.ts`)
+
+Out of scope: a menu link or listing; a PDF of a page.

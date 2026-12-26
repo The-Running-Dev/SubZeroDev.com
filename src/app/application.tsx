@@ -2,7 +2,10 @@
 // or a person (AP5); every word of content comes from the document.
 
 import { useEffect } from "react";
-import { ApplicationDiagram } from "./application-diagram";
+import { DiagramBlock } from "./application-diagram";
+import type { ApplicationDiagram, ApplicationDiagrams } from "./application-diagram";
+
+export type { ApplicationDiagram, ApplicationDiagrams };
 import type { ComponentType, ReactNode } from "react";
 import { useLocation } from "react-router";
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
@@ -26,9 +29,9 @@ const blockAnchor = (id: string) => `application-block_${id}`;
 const sourcesId = "application-sources_";
 
 type LinkType = ComponentType<{ to: string; className?: string; "aria-current"?: "page"; children: ReactNode }>;
-type Props = { application: Application; depth: ApplicationDepth; Link: LinkType };
+type Props = { application: Application; depth: ApplicationDepth; Link: LinkType; diagrams?: ApplicationDiagrams };
 
-export function ApplicationPage({ application, depth, Link }: Props) {
+export function ApplicationPage({ application, depth, Link, diagrams = {} }: Props) {
   const { hash } = useLocation();
   useEffect(() => {
     if (hash) {
@@ -74,7 +77,7 @@ export function ApplicationPage({ application, depth, Link }: Props) {
       )}
       {sectionRuns.map(({ section, anchor }) => {
         const Heading = (`h${section.level ?? 2}`) as "h2" | "h3" | "h4" | "h5" | "h6";
-        const content = section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />);
+        const content = section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} diagram={diagrams[block.id]} />);
         return (
           <section key={anchor} id={anchor}>
             {section.optional ? <details className="application-optional"><summary><Heading>{section.title}</Heading></summary><div className="application-optional-content">{content}</div></details> : <>
@@ -99,8 +102,8 @@ export function ApplicationPage({ application, depth, Link }: Props) {
   );
 }
 
-// The only marks text may carry are a link to a https address and bold. Everything else stays text,
-// and nothing is read as HTML.
+// The only marks text may carry are a link to a https address, bold, emphasis and code. Everything
+// else stays text, and nothing is read as HTML.
 function Inline({ text }: { text: string }): ReactNode {
   return parseApplicationInline(text).map((mark, index) => {
     if (mark.kind === "link" && mark.canonical) return <a key={index} className="link" href={mark.href}><Inline text={mark.label} /></a>;
@@ -138,14 +141,14 @@ function Claim({ application, claim, short }: { application: Application; claim:
   );
 }
 
-function Block({ application, depth, block }: { application: Application; depth: ApplicationDepth; block: ApplicationBlock }) {
+function Block({ application, depth, block, diagram }: { application: Application; depth: ApplicationDepth; block: ApplicationBlock; diagram: ApplicationDiagram | undefined }) {
   const claim = (id: string) => application.claims.find((entry) => entry.id === id)!;
   return (
     <div className="application-block" id={blockAnchor(block.id)}>
       {block.heading && <h3>{block.heading}</h3>}
       {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}><Inline text={paragraph} /></p>)}
       {block.kind === "list" && (block.ordered ? <ol className="application-bullets" start={block.start}>{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ol> : <ul className="application-bullets">{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ul>)}
-      {block.kind === "diagram" && <ApplicationDiagram id={block.id} caption={block.caption} source={block.source} />}
+      {block.kind === "diagram" && <DiagramBlock caption={block.caption} source={block.source} drawn={diagram} />}
       {block.kind === "claims" && (
         <ul className="application-list">
           {block.claims.map((id) => <li key={id}><Claim application={application} claim={claim(id)} short={depth === "overview"} /></li>)}
@@ -187,7 +190,7 @@ function Block({ application, depth, block }: { application: Application; depth:
         </ul>
       )}
       {block.kind === "table" && (
-        <table className="application-table">
+        <table className="application-table" tabIndex={0}>
           <caption>{block.caption}</caption>
           <thead><tr>{block.columns.map((column, index) => <th key={index} scope="col">{column}</th>)}</tr></thead>
           <tbody>{block.rows.map((row, index) => <tr key={index}>{row.map((cell, at) => <td key={at}><Inline text={cell} /></td>)}</tr>)}</tbody>

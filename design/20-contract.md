@@ -757,8 +757,12 @@ one part says about another). The file imports nothing, so `Data` can fetch it a
 or the menu, are marked `noindex`, and only their own pages carry the document. Unlisted is not private:
 anyone with the address can read them.
 
-No page is published from one yet; `npm run applications:preview` draws the made-up samples. Where documents come from on the release site, and the exception the
-brief's sibling-content non-goal needs for it, are decided when the first real document is.
+The release site's documents are the ones [`site/applications.pin.json`](../site/applications.pin.json)
+names, each by a `Data` commit and a SHA-256 ([`S49`](30-slices.md#s49--an-application-is-published-from-data)).
+`npm run fetch-applications` is the only step that fetches them; the build reads the fetched files, and
+refuses one that is missing, is not the pinned bytes, is not a regular file, or whose slug is not its name.
+A preview of private documents may be held to the same checks by a pin kept outside the repository
+([`S49`](30-slices.md#s49--an-application-is-published-from-data)).
 
 | Id | Guarantee |
 |---|---|
@@ -772,7 +776,17 @@ brief's sibling-content non-goal needs for it, are decided when the first real d
 version separately; `AP1`'s rule about picked blocks then does not apply to it, and keeping its figures in
 step with the full one is the owner's review. All block validation applies equally to these sections and
 the full dossier. Inline links obey the same canonical credential-free HTTPS rule as structured links;
-bold, emphasis, code and links are drawn as elements and never as HTML. Lists may preserve ordered numbering. Sections may carry a heading level and optional disclosure, and heading-only sections preserve chapter hierarchy. A diagram block retains its Mermaid source (normalized line endings only); the renderer draws the checked static flowchart/graph, xychart-beta bar/line and pie subsets using native SVG elements without executing Mermaid or raw markup, with accessible exact-data/relationship tables and original source. Unsupported syntax is explicitly reported; the Markdown importer refuses it rather than silently discarding it.
+bold, emphasis, code and links are drawn as elements and never as HTML. Lists may preserve ordered
+numbering. A section may carry a heading level and be an optional disclosure, and a section of a heading
+alone keeps a chapter's place. A diagram block holds Mermaid source.
+[`tools/draw-diagrams.mjs`](../tools/draw-diagrams.mjs) draws it while the site is built, in a headless
+browser with the network off, and only that application's pages carry the result, inline: showing it makes
+no request and runs no script. A source Mermaid cannot read fails the build, and a build with no diagram
+starts no browser. Under the picture stands its text: a chart's exact values, or, folded, a diagram's
+nodes and relationships, and always the original source. The exact data comes from a bounded reader of
+flowchart, `xychart-beta` and pie source
+([`src/content/application-diagram.ts`](../src/content/application-diagram.ts)); other source shows as
+source alone, and the Markdown importer refuses it.
 
 External application documents are accepted only in preview mode. The private application preview
 and ordinary preview are separate trees: a successful build promotes its complete staging tree rather

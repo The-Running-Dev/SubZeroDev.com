@@ -4766,8 +4766,20 @@ Chosen: the owner's choice, "as written": a view holds either picked block ids o
 Rejected: cutting the shorter depths from the full one, which drops the owner's two shorter drafts.
 Reversibility: cheap
 
-### 2026-12-26 — Private Markdown parity and static application graphics
-Context: S47 merged before the owner's real private dossier was rendered. The private document uses authored reading depths, optional proof, flowcharts, bar/line and pie charts, requirement rows and a private source register. The owner requested a successor PR and private proof of complete rendering.
-Chosen: render a bounded Mermaid subset as deterministic React/SVG with exact data and relationship tables, original source, and explicit unsupported-state feedback; no dynamic Mermaid execution or new package. Import Markdown using explicit source boundaries, optional/excluded content, a closed JSON document and separate private audit. Unapproved register entries and row-to-source links stay in the audit rather than being misclassified as approved claims. The importer refuses missing source markers, malformed rows, invalid diagram inputs, dangling source references and declared count mismatches. Private candidate-content input/output remains outside the checkout; only synthetic fixtures enter CI. See the contract amendment in the same successor PR.
-Rejected: executable raw SVG/HTML, third-party live rendering, embedding the private source register in the application/public build, treating a passed renderer as evidence approval, or dropping content to fit reading-time targets.
+### 2026-12-26 — Diagrams are drawn at build time with Mermaid
+Context: the first real application holds its charts and dependency diagrams as Mermaid source, and the brief allows a page no extra requests.
+Chosen: `mermaid`, pinned, as a development dependency. The build draws SVG in the Playwright browser the repository already uses and inlines it as an image, on a white panel in both themes.
+Rejected: Mermaid in the visitor's browser, which puts a large library in the one bundle every page loads. Image files beside the page, which are new load-time requests. The site's own chart components, which would mean redrawing every dependency diagram by hand. `@mermaid-js/mermaid-cli`, a second browser-driving package for the same work.
+Reversibility: cheap
+
+### 2026-12-26 — Application documents are pinned from `Data`
+Context: the first real document had to reach the release build without entering this repository.
+Chosen: `Data` publishes it; this repository pins a commit and a digest, fetched before the build, as for the pitch deck.
+Rejected: committing the document here, which puts candidate text in this repository's history; fetching the latest at build or view time, which publishes whatever `Data` holds without a review here.
+Reversibility: cheap
+
+### 2026-12-26 — One diagram renderer, with exact data under it
+Context: pull requests 204 and 205 each drew application diagrams, one with Mermaid at build time and one with its own SVG layout over a bounded subset.
+Chosen: Mermaid draws the picture; the bounded reader from 205 supplies the data tables, the importer's refusals and the read-back checks. The private Markdown importer, with its separate private audit, and the read-back tool are kept from 205.
+Rejected: the hand-written SVG layout, a second renderer to maintain that covers only part of the syntax. Mermaid pictures with source as their only text, which leaves a chart's values unreadable.
 Reversibility: cheap

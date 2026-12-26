@@ -47,7 +47,7 @@ describe("private Markdown projection",()=>{
     for(const depth of ["overview","evidence","full"] as const){
       const html=renderToStaticMarkup(<StaticRouter location="/"><ApplicationPage application={application} depth={depth} Link={({to,children,...rest})=><a href={to} {...rest}>{children}</a>}/></StaticRouter>);
       expect(html).not.toContain("SECRET");
-      expect(html).not.toContain("Diagram not rendered");
+      expect(html).not.toContain('data-diagram-kind="other"');
       expect((html.match(/data-diagram-kind=/g)??[]).length).toBe(audit.counts[depth].diagrams);
       if(depth==="overview"){expect(html).toContain("<em>shared</em>");expect(html).toContain("<code>tools</code>");expect(html).toContain("application-optional")}
       if(depth==="evidence"){expect(html).toContain('<ol class="application-bullets" start="1">');expect(html).toContain('data-chart-value="12.10"')}
