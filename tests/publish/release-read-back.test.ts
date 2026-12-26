@@ -39,7 +39,7 @@ describe("S10.11 — the redeployed endpoint serves the exact commit and answers
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(readBuildMarker(html), path).toEqual({ ok: true, value: commit });
-      const asset = html.match(/src="((?:\.\.|\.)\/assets\/app-[\w-]+\.js)"/)?.[1];
+      const asset = html.match(/src="((?:\.|\.\.(?:\/\.\.)*)\/assets\/app-[\w-]+\.js)"/)?.[1];
       expect(asset, path).toBeDefined();
       if (path === "/") {
         const bundle = await fetch(new URL(asset!, response.url));
