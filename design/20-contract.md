@@ -760,7 +760,9 @@ anyone with the address can read them.
 The release site's documents are the ones [`site/applications.pin.json`](../site/applications.pin.json)
 names, each by a `Data` commit and a SHA-256 ([`S49`](30-slices.md#s49--an-application-is-published-from-data)).
 `npm run fetch-applications` is the only step that fetches them; the build reads the fetched files, and
-refuses one that is missing or is not the pinned bytes.
+refuses one that is missing, is not the pinned bytes, is not a regular file, or whose slug is not its name.
+A preview of private documents may be held to the same checks by a pin kept outside the repository
+([`S49`](30-slices.md#s49--an-application-is-published-from-data)).
 
 | Id | Guarantee |
 |---|---|

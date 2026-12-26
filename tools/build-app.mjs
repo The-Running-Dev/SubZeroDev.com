@@ -22,6 +22,12 @@ const from = process.argv.indexOf("--applications");
 if (from >= 0 && !preview) throw new Error("--applications needs --preview.");
 const directory = from >= 0 ? process.argv[from + 1] : undefined;
 if (from >= 0 && (!directory || directory.startsWith("--"))) throw new Error("--applications needs a directory.");
+// `--applications-pin <file>` holds a preview of private documents to their names and digests, in the
+// release pin's form. It is a private file: what it names is never copied into the release pin.
+const pinned = process.argv.indexOf("--applications-pin");
+if (pinned >= 0 && from < 0) throw new Error("--applications-pin needs --applications.");
+const pin = pinned >= 0 ? process.argv[pinned + 1] : undefined;
+if (pinned >= 0 && (!pin || pin.startsWith("--"))) throw new Error("--applications-pin needs a file.");
 const localContact = preview && process.argv.includes("--contact-preview");
 const contact = localContact ? { mode: "local" } : preview
   ? { mode: "demo" }
@@ -42,7 +48,9 @@ try {
   const files = samples
     ? ["platform", "docs"].map((name) => fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))
     : directory === undefined ? await pinnedApplicationFiles() : [];
-  if (directory !== undefined) {
+  if (pin !== undefined) {
+    files.push(...await pinnedApplicationFiles({ pin, directory }));
+  } else if (directory !== undefined) {
     files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).sort().map((name) => join(directory, name)));
   }
   if (files.length) {

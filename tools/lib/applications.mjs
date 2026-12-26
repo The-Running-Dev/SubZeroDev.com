@@ -2,7 +2,7 @@
 // digest in `site/applications.pin.json`. Shared by the fetch, which is the only networked step, and the
 // build, which trusts only the pin.
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,14 +41,23 @@ export async function fetchApplications({ pin = applicationsPinPath, out = appli
   return pins.length;
 }
 
+// A document is published under its own slug: another name would put one application at another's address.
+export function assertNamedForSlug(file, name, text) {
+  let slug;
+  try { slug = JSON.parse(text)?.slug; } catch { throw new Error(`${file} is not JSON.`); }
+  if (slug !== name) throw new Error(`${file} holds the slug ${JSON.stringify(slug)}, not "${name}".`);
+}
+
 // The fetched files the pin names, each checked against the pin again.
 export async function pinnedApplicationFiles({ pin = applicationsPinPath, directory = applicationsDirectory } = {}) {
   return Promise.all((await readApplicationPins(pin)).map(async ({ name, sha256 }) => {
     const file = join(directory, `${name}.json`);
-    const bytes = await readFile(file).catch(() => null);
+    const regular = await lstat(file).then((found) => found.isFile(), () => false);
+    const bytes = regular ? await readFile(file) : null;
     if (bytes === null || digest(bytes) !== sha256) {
       throw new Error(`${file} is missing or is not the pinned document. Run \`npm run fetch-applications\`.`);
     }
+    assertNamedForSlug(file, name, bytes.toString("utf8"));
     return file;
   }));
 }

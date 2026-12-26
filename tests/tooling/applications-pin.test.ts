@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fetchApplications, pinnedApplicationFiles, readApplicationPins } from "../../tools/lib/applications.mjs";
 
-const body = '{"made":"up"}\n';
+const body = '{"slug":"sample","made":"up"}\n';
 const sha256 = createHash("sha256").update(body).digest("hex");
 const commit = "a".repeat(40);
 let server: Server;
@@ -53,6 +53,18 @@ describe("pinned application documents", () => {
     for (const pins of [[], { "../up": { commit, sha256 } }, { sample: { commit: "main", sha256 } }, { sample: { commit, sha256, url: base } }]) {
       await expect(readApplicationPins(await pinFile(pins))).rejects.toThrow("malformed");
     }
+  });
+
+  it("refuses a pinned document that is not named for its slug, or is a link", async () => {
+    const directory = await mkdtemp(join(scratch, "slug-"));
+    const other = '{"slug":"other"}\n';
+    await writeFile(join(directory, "sample.json"), other);
+    const pin = await pinFile({ sample: { commit, sha256: createHash("sha256").update(other).digest("hex") } });
+    await expect(pinnedApplicationFiles({ pin, directory })).rejects.toThrow('not "sample"');
+    await writeFile(join(directory, "elsewhere"), body);
+    await rm(join(directory, "sample.json"));
+    await symlink(join(directory, "elsewhere"), join(directory, "sample.json"));
+    await expect(pinnedApplicationFiles({ pin: await pinFile({ sample: { commit, sha256 } }), directory })).rejects.toThrow("npm run fetch-applications");
   });
 
   it("admits an empty pin", async () => {

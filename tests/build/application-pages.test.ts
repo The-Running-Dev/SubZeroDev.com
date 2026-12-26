@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // S45/S46 — application preview isolation, collision refusal, and route metadata in the real SPA.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
@@ -220,6 +221,29 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(invalid.stderr).toContain("slug");
       expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
       expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
+
+      // A private pin holds the preview to the named document's exact bytes, and to its slug.
+      writeFileSync(file, JSON.stringify(privateDocument), "utf8");
+      const pinDirectory = mkdtempSync(join(tmpdir(), "application-private-pin-"));
+      try {
+        const named = join(pinDirectory, `${privateDocument.slug}.json`);
+        const pin = join(pinDirectory, "pin.json");
+        const bytes = JSON.stringify(privateDocument);
+        const pinned = (sha256: string) => {
+          writeFileSync(pin, JSON.stringify({ [privateDocument.slug]: { commit: "a".repeat(40), sha256 } }), "utf8");
+          return spawnSync(process.execPath, ["tools/build-app.mjs", "--preview", "--applications", pinDirectory, "--applications-pin", pin], { encoding: "utf8" });
+        };
+        writeFileSync(named, bytes, "utf8");
+        const refused = pinned("0".repeat(64));
+        expect(refused.status).not.toBe(0);
+        expect(refused.stderr).toContain("is missing or is not the pinned document");
+        expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
+        const accepted = pinned(createHash("sha256").update(bytes).digest("hex"));
+        expect(accepted.status, accepted.stderr).toBe(0);
+        expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
+      } finally {
+        rmSync(pinDirectory, { recursive: true, force: true });
+      }
 
       // A successful build with the document removed must no longer serve any of its depths.
       unlinkSync(file);

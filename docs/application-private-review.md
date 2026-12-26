@@ -14,6 +14,16 @@ solid or dotted arrows with optional labels; `xychart-beta` with title, labelled
 range and bar or line series; pie with title and non-negative slices. Numbers keep their source spelling
 in the data tables. Anything else is refused at import.
 
+To hold a preview to one exact document, for instance one reviewed in `Data`, add
+`--applications-pin <private-pin.json>` to step 3. The file has the form of `site/applications.pin.json`
+(`{"<slug>": {"commit": "...", "sha256": "..."}}`), kept outside this repository; the build refuses a
+document that is missing, has other bytes, or is not named for its slug. Its values are never copied
+into the release pin, which names only the public repository's commit after publication.
+
+Besides the text, step 4 reads each drawing back against its source (words, bar, point and slice sizes,
+and which boxes each arrow joins), checks the header, sources and embedded document, and loads each page
+with scripts on to see that hydration changes nothing.
+
 Without `--audit` and `--source`, step 4's command reads the built pages back against the document alone,
 which is how a document published by `Data` is checked.
 

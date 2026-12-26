@@ -1,13 +1,17 @@
 // Read back the private, prerendered pages, not an exported synthetic fixture.
-// It checks text, tables, links, lists, source/visual diagram data and source ledger without
-// network access. The ordinary integration suite separately exercises routing/hydration.
+// It checks text, tables, links, lists, header, sources, the embedded document, each drawing against its
+// source, and the source ledger; then loads each page with scripts on, from this machine only, and
+// checks that hydration changes nothing it showed.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { applicationDepths, readApplication, projectApplication, parseApplicationInline } from "../src/content/application";
 import { parseApplicationDiagram } from "../src/content/application-diagram";
 import type { ImportAudit } from "../src/content/application-markdown";
+import { drawingErrors } from "./lib/drawing-check";
 const args=process.argv.slice(2);
 const arg=(name:string)=>{const index=args.indexOf(name);const value=index<0?undefined:args[index+1];if(!value||value.startsWith("--"))throw Error("Missing "+name);return resolve(value)};
 const flags=args.filter(x=>x.startsWith("--"));
@@ -33,6 +37,7 @@ const browser=await chromium.launch();
 const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:1280,height:800}});
 await context.route("**/*",route=>route.abort());
 const page=await context.newPage();
+const canvas=await context.newPage();
 try{
  for(const depth of applicationDepths){
    const sections=projectApplication(app,depth);
@@ -42,6 +47,20 @@ try{
    equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow",depth+" privacy metadata");
    const ids=await page.locator("[id]").evaluateAll(nodes=>nodes.map(n=>n.id));check(ids.length===new Set(ids).size,depth+" duplicate anchors");
    let checked=0;
+   equal(await page.locator("main header p.meta").textContent(),app.role.company+" · "+app.role.title,depth+" role");
+   equal(await page.locator("main header .application-links a").evaluateAll(a=>a.map(x=>[x.textContent,x.getAttribute("href")])),app.links.map(l=>[l.label,l.href]),depth+" header links");
+   const tabs=page.locator('main nav[aria-label="Reading depth"] a');
+   equal(await tabs.locator("small").allTextContents(),applicationDepths.map(d=>app.views[d].readingTime),depth+" reading times");
+   const at=(d:string)=>"/applications/"+app.slug+"/"+(d==="overview"?"":d+"/");
+   equal((await tabs.evaluateAll(a=>a.map(x=>x.getAttribute("href")!))).map(href=>new URL(href,"http://x"+at(depth)).pathname),applicationDepths.map(at),depth+" tabs");
+   equal(await tabs.evaluateAll(a=>a.map(x=>x.getAttribute("aria-current"))),applicationDepths.map(d=>d===depth?"page":null),depth+" current tab");
+   if(depth==="full"){
+     equal(await page.locator("#application-sources_ li").evaluateAll(items=>items.map(li=>[...li.querySelectorAll("p")].map(p=>p.textContent))),
+       app.evidence.map(e=>[e.href?e.title:e.title+" ("+(e.access==="pending"?"pending":"no public address")+")",e.summary,e.observedOn+(e.limitation?" · "+e.limitation:"")]),"sources");
+     equal(await page.locator("#application-sources_ a").evaluateAll(a=>a.map(x=>x.getAttribute("href"))),app.evidence.flatMap(e=>e.href?[e.href]:[]),"source links");
+   }
+   // Every depth carries the whole document for the script to hydrate from: check that it is this one.
+   equal(JSON.parse(await page.locator("script#application").textContent()??"null"),app,depth+" embedded document");
    for(const section of sections){
      const sectionElement=page.locator("#application-section_"+section.id);
      equal(await sectionElement.locator("h2,h3,h4,h5,h6").first().textContent(),section.title,section.id+" heading");
@@ -76,6 +95,7 @@ try{
          equal(await image.count(),1,block.id+" drawn picture");
          check((await image.getAttribute("src"))?.startsWith("data:image/svg+xml,"),block.id+" inline picture");
          check(await image.evaluate(async(element:HTMLImageElement)=>{await element.decode();return element.naturalWidth>0&&element.naturalHeight>0}),block.id+" picture does not draw");
+         equal(await drawingErrors(canvas,(await image.getAttribute("src"))!,parsed.diagram),[],block.id+" drawing differs from its source");
          equal(await drawing.locator("pre").textContent(),block.source.replace(/\r\n?/g,"\n"),block.id+" original diagram in DOM");
          const rows=()=>drawing.locator("table tbody tr").evaluateAll(found=>found.map(row=>[...row.querySelectorAll("td")].map(cell=>cell.textContent)));
          if(parsed.diagram.kind==="flow"){
@@ -109,5 +129,39 @@ try{
  }
  for(const span of audit.spans)check((span.refs??[]).every(id=>proof.has(id)),"Unknown source reference at line "+span.start);
  }
+ await hydrated(arg("--dist"));
  console.log(JSON.stringify({result:"PASS",requirements:audit?.requirements.length,register:audit?.register.length,sourceLines:audit?.lineCount}));
 }finally{await browser.close()}
+
+/** Each page as the server would send it, and again after its script has run: the same content. */
+async function hydrated(dist:string){
+ const types:Record<string,string>={".html":"text/html",".js":"text/javascript"};
+ const server=createServer((request,response)=>{
+   let file=join(dist,decodeURIComponent(new URL(request.url!,"http://x").pathname));
+   if(existsSync(file)&&statSync(file).isDirectory())file=join(file,"index.html");
+   if(!file.startsWith(dist)||!existsSync(file))return void response.writeHead(404).end();
+   response.writeHead(200,{"content-type":types[extname(file)]??"application/octet-stream"}).end(readFileSync(file));
+ });
+ await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));
+ const origin="http://127.0.0.1:"+(server.address() as AddressInfo).port;
+ const live=await browser.newContext({viewport:{width:1280,height:800}});
+ const errors:string[]=[];
+ await live.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():(errors.push("outside request "+route.request().url()),route.abort()));
+ try{
+   const tab=await live.newPage();
+   tab.on("pageerror",e=>errors.push(e.message));
+   tab.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
+   const shown=()=>tab.evaluate(()=>({text:document.querySelector("main")!.textContent,images:[...document.querySelectorAll("main img")].map(i=>i.getAttribute("src")),links:[...document.querySelectorAll("main a")].map(a=>a.getAttribute("href"))}));
+   // The server's addresses are relative and the script's are from the root: compare where they lead.
+   const resolved=(found:{links:(string|null)[]},path:string)=>({...found,links:found.links.map(href=>new URL(href!,origin+path).href)});
+   for(const depth of applicationDepths){
+     const path="/applications/"+app.slug+"/"+(depth==="overview"?"":depth+"/");
+     const sent=readFileSync(join(dist,path,"index.html"),"utf8");
+     await tab.goto(origin+path,{waitUntil:"networkidle"});
+     const after=resolved(await shown(),path);
+     await page.setContent(sent);
+     equal(after,resolved(await page.evaluate(()=>({text:document.querySelector("main")!.textContent,images:[...document.querySelectorAll("main img")].map(i=>i.getAttribute("src")),links:[...document.querySelectorAll("main a")].map(a=>a.getAttribute("href"))})),path),depth+" changed on hydration");
+   }
+   equal(errors,[],"browser errors");
+ }finally{await live.close();server.close()}
+}

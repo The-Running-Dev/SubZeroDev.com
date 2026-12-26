@@ -17,8 +17,8 @@ const read = (file: string) => readFileSync(join(copy.root, "site/dist", file), 
 beforeAll(() => {
   copy = isolatedBuild();
   mkdirSync(join(copy.root, "site/generated/applications"));
-  copy.write("site/generated/applications/sample.json", document);
-  copy.write("site/applications.pin.json", { sample: { commit: "a".repeat(40), sha256: createHash("sha256").update(document).digest("hex") } });
+  copy.write(`site/generated/applications/${slug}.json`, document);
+  copy.write("site/applications.pin.json", { [slug]: { commit: "a".repeat(40), sha256: createHash("sha256").update(document).digest("hex") } });
   const result = copy.run();
   expect(result.status, result.stderr).toBe(0);
   files = readdirSync(join(copy.root, "site/dist"), { recursive: true, withFileTypes: true })
