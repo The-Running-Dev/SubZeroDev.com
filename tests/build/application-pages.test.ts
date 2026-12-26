@@ -181,6 +181,10 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
       expect(await page.locator(".application-bullets li").count()).toBe(2);
       expect(await page.locator("pre").textContent()).toBe("graph TD\n\tA-->B");
+      const diagram = page.getByRole("img", { name: "Architecture" });
+      await diagram.waitFor();
+      expect(await diagram.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      expect(await diagram.getAttribute("src")).toMatch(/^data:image\/svg\+xml,/);
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toBe("noindex, nofollow");
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Evidence/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "evidence"));

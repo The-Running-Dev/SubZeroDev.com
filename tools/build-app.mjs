@@ -3,6 +3,7 @@ import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm } from "node
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { drawDiagrams } from "./draw-diagrams.mjs";
 import { replacePreview } from "./preview-output.mjs";
 
 if (!process.env.GITHUB_SHA) {
@@ -51,7 +52,7 @@ try {
       applications.push(result.value);
     }
   }
-  await buildApp(staging, process.env.GITHUB_SHA, contact, applications);
+  await buildApp(staging, process.env.GITHUB_SHA, contact, applications, await drawDiagrams(applications));
   if (preview) {
     const output = await replacePreview(generated, staging, from >= 0);
     console.log(from >= 0 ? `Private application preview (local review only): ${output}` : `React preview and Docker build context: ${output}`);

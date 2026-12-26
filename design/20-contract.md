@@ -772,9 +772,11 @@ brief's sibling-content non-goal needs for it, are decided when the first real d
 version separately; `AP1`'s rule about picked blocks then does not apply to it, and keeping its figures in
 step with the full one is the owner's review. All block validation applies equally to these sections and
 the full dossier. Inline links obey the same canonical credential-free HTTPS rule as structured links;
-bold and links are drawn as elements and never as HTML. A diagram block holds Mermaid source, allowing
-tabs and line breaks but not other control characters; the page shows it with normalized line endings
-and does not yet draw it.
+bold and links are drawn as elements and never as HTML. A diagram block holds Mermaid source.
+[`tools/draw-diagrams.mjs`](../tools/draw-diagrams.mjs) draws it while the site is built, in a headless browser
+with the network off, and only that application's pages carry the result, inline: showing it makes no
+request and runs no script. A source Mermaid cannot read fails the build, and a build with no diagram
+starts no browser. The source stays on the page as the diagram's text.
 
 External application documents are accepted only in preview mode. The private application preview
 and ordinary preview are separate trees: a successful build promotes its complete staging tree rather

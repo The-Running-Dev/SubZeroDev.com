@@ -1784,6 +1784,22 @@ Out of scope: drawing diagrams; real content in this repository; the `Data` fetc
 
 ---
 
+## S48 — An application's diagrams are drawn
+
+Delivers: each Mermaid diagram as a picture, with its source as the text equivalent.
+
+Touches: Tools — a build-time renderer. App — the diagram block. Tests.
+
+Depends on: S47.
+
+Acceptance:
+  - S48.1 A diagram shows as an image with its caption, and loading the page makes no request for it.
+  - S48.2 A source that cannot be drawn fails the build and names the block.
+
+Out of scope: a dark drawing of each diagram; real content in this repository; the `Data` fetch.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

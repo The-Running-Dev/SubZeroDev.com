@@ -4765,3 +4765,9 @@ Context: the first real application writes its overview and evidence versions se
 Chosen: the owner's choice, "as written": a view holds either picked block ids or its own sections.
 Rejected: cutting the shorter depths from the full one, which drops the owner's two shorter drafts.
 Reversibility: cheap
+
+### 2026-12-26 — Diagrams are drawn at build time with Mermaid
+Context: the first real application holds its charts and dependency diagrams as Mermaid source, and the brief allows a page no extra requests.
+Chosen: `mermaid`, pinned, as a development dependency. The build draws SVG in the Playwright browser the repository already uses and inlines it as an image, on a white panel in both themes.
+Rejected: Mermaid in the visitor's browser, which puts a large library in the one bundle every page loads. Image files beside the page, which are new load-time requests. The site's own chart components, which would mean redrawing every dependency diagram by hand. `@mermaid-js/mermaid-cli`, a second browser-driving package for the same work.
+Reversibility: cheap

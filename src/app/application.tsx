@@ -8,6 +8,10 @@ import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 import { applicationDepths, parseApplicationInline, projectApplication } from "../content/application";
 import type { Application, ApplicationBlock, ApplicationClaim, ApplicationDepth, ApplicationEvidence } from "../content/application";
 
+// Drawn by the build (`tools/draw-diagrams.mjs`), by block id.
+export type ApplicationDiagram = { readonly src: string; readonly width: number; readonly height: number };
+export type ApplicationDiagrams = Readonly<Record<string, ApplicationDiagram>>;
+
 export function applicationPath(application: Application, depth: ApplicationDepth): string {
   return `/applications/${application.slug}/${depth === "overview" ? "" : `${depth}/`}`;
 }
@@ -25,9 +29,9 @@ const blockAnchor = (id: string) => `application-block_${id}`;
 const sourcesId = "application-sources_";
 
 type LinkType = ComponentType<{ to: string; className?: string; "aria-current"?: "page"; children: ReactNode }>;
-type Props = { application: Application; depth: ApplicationDepth; Link: LinkType };
+type Props = { application: Application; depth: ApplicationDepth; Link: LinkType; diagrams?: ApplicationDiagrams };
 
-export function ApplicationPage({ application, depth, Link }: Props) {
+export function ApplicationPage({ application, depth, Link, diagrams = {} }: Props) {
   const { hash } = useLocation();
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -74,7 +78,7 @@ export function ApplicationPage({ application, depth, Link }: Props) {
             <h2>{section.title}</h2>
             {depth !== "full" && !application.views[depth].sections && <Link className="link" to={`${full}#${sectionAnchor(section.id)}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
           </div>
-          {section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />)}
+          {section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} diagram={diagrams[block.id]} />)}
         </section>
       ))}
       {depth === "full" && (
@@ -126,7 +130,7 @@ function Claim({ application, claim, short }: { application: Application; claim:
   );
 }
 
-function Block({ application, depth, block }: { application: Application; depth: ApplicationDepth; block: ApplicationBlock }) {
+function Block({ application, depth, block, diagram }: { application: Application; depth: ApplicationDepth; block: ApplicationBlock; diagram: ApplicationDiagram | undefined }) {
   const claim = (id: string) => application.claims.find((entry) => entry.id === id)!;
   return (
     <div className="application-block" id={blockAnchor(block.id)}>
@@ -134,10 +138,21 @@ function Block({ application, depth, block }: { application: Application; depth:
       {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}><Inline text={paragraph} /></p>)}
       {block.kind === "list" && <ul className="application-bullets">{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ul>}
       {block.kind === "diagram" && (
-        <details className="application-diagram">
-          <summary>{block.caption} (diagram not drawn yet)</summary>
-          <pre>{block.source.replace(/\r\n?/g, "\n")}</pre>
-        </details>
+        <div className="application-diagram">
+          {diagram && (
+            <figure>
+              {/* A wide diagram scrolls rather than shrinking past reading, so the keyboard needs to reach it. */}
+              <div className="application-diagram-frame" tabIndex={0} role="group" aria-label={block.caption}>
+                <img src={diagram.src} width={diagram.width} height={diagram.height} alt={block.caption} style={{ minWidth: `min(${diagram.width}px, 36rem)` }} />
+              </div>
+              <figcaption className="application-note">{block.caption}</figcaption>
+            </figure>
+          )}
+          <details>
+            <summary>{diagram ? "Diagram as text" : `${block.caption} (diagram not drawn yet)`}</summary>
+            <pre>{block.source.replace(/\r\n?/g, "\n")}</pre>
+          </details>
+        </div>
       )}
       {block.kind === "claims" && (
         <ul className="application-list">
@@ -180,7 +195,7 @@ function Block({ application, depth, block }: { application: Application; depth:
         </ul>
       )}
       {block.kind === "table" && (
-        <table className="application-table">
+        <table className="application-table" tabIndex={0}>
           <caption>{block.caption}</caption>
           <thead><tr>{block.columns.map((column, index) => <th key={index} scope="col">{column}</th>)}</tr></thead>
           <tbody>{block.rows.map((row, index) => <tr key={index}>{row.map((cell, at) => <td key={at}><Inline text={cell} /></td>)}</tr>)}</tbody>

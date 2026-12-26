@@ -27,6 +27,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "axe-core": "4.14.1",
+    "mermaid": "13.0.0",
     "playwright": "^1.62.1",
     "subzerodev-data-json": "0.2.0",
     "subzerodev-platform-ui-masthead": "0.0.5",
@@ -42,6 +43,8 @@
     "react-router": "8.4.0"
   },
   "overrides": {
-    "subzerodev-data-json": { "react": "$react" }
+    "subzerodev-data-json": {
+      "react": "$react"
+    }
   }
 }
