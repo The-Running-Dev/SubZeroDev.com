@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-26 — The podcast server says where the show can be listened to
+Context: the blog should link only to directories where the show is really listed, and that changes without a blog release.
+Chosen: `/blog/listings.json` beside the feed, written by the publisher, never cached without asking, readable from any origin: it holds only public addresses.
+Rejected: links written into the blog (they would go out unverified); a CORS header on the whole server (only this file is read by a page).
+Reversibility: cheap
+
 ### 2026-12-26 — The podcast server also serves cover pictures
 Context: podcast apps need the show's and each episode's cover at a public HTTPS address.
 Chosen: `/blog/artwork/` beside the episodes, from the same read-only mount, JPEG and PNG only, cached for a year because the publisher names each file by its content.
