@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-26 — The podcast server also serves cover pictures
+Context: podcast apps need the show's and each episode's cover at a public HTTPS address.
+Chosen: `/blog/artwork/` beside the episodes, from the same read-only mount, JPEG and PNG only, cached for a year because the publisher names each file by its content.
+Rejected: the site's own tree (a new cover would need a release); another host or storage (declined with the audio).
+Reversibility: cheap
+
 ### 2026-12-26 — The site's container also serves the podcast
 Context: the owner wants podcast files on the VPS, with no new server, no paid storage and no audio in Git.
 Chosen: a second nginx server in this image for `podcasts.subzerodev.com`, serving `/srv/subzerodev/podcast/public` mounted read-only at `/blog/` (one path per show, owner, 2026-12-26), reached through the existing tunnel (owner, 2026-12-26). The site's own server and its headers are unchanged. The feed is revalidated every time; episode files are named by their content and cached for a year.
