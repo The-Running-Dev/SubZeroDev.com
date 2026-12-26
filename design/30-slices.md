@@ -1766,6 +1766,22 @@ Out of scope: real candidate content, the `Data` fetch, diagrams and screenshots
 
 ---
 
+## S47 — A shorter depth can have its own written text
+
+Delivers: an application whose owner wrote each reading depth separately shows each as written.
+
+Touches: Content — the view and block shapes. App — lists, diagrams, links. Tools — private preview input.
+
+Depends on: S46.
+
+Acceptance:
+  - S47.1 A view has either picked blocks or its own sections, and is refused with neither or both.
+  - S47.2 A link or bold in text is drawn as an element; anything else stays text.
+
+Out of scope: drawing diagrams; real content in this repository; the `Data` fetch.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

@@ -76,3 +76,19 @@ describe("ApplicationPage", () => {
     for (const depth of applicationDepths) expect(render(depth)).toContain(caveat);
   });
 });
+
+describe("text in an application", () => {
+  it("draws an https link and bold as elements and leaves markup as text", () => {
+    const [first, ...rest] = application.sections;
+    const written = { ...first!, blocks: [{ id: "marks", kind: "text" as const, paragraphs: ["**Bold** [here](https://example.com/) <b>not</b> [no](javascript:x)"] }] };
+    const html = renderToStaticMarkup(
+      <StaticRouter location="/">
+        <ApplicationPage application={{ ...application, sections: [written, ...rest] }} depth="full" Link={({ children }) => <a>{children}</a>} />
+      </StaticRouter>,
+    );
+    expect(html).toContain("<strong>Bold</strong>");
+    expect(html).toContain('href="https://example.com/"');
+    expect(html).toContain("&lt;b&gt;not&lt;/b&gt;");
+    expect(html).not.toContain('href="javascript:');
+  });
+});

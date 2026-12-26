@@ -71,6 +71,13 @@ describe("readApplication", () => {
     expect(changed((d) => { d.claims[0].evidence = ["missing", "example-demo"]; })).toContain("claims[0].evidence");
   });
 
+  it("takes a view's own sections in place of picked blocks, and refuses neither or both", () => {
+    const own = [{ id: "written", title: "Written", blocks: [{ id: "written-list", kind: "list", items: ["One"] }] }];
+    expect(changed((d) => { d.views.overview = { readingTime: "1 minute", sections: own }; })).toEqual([]);
+    expect(changed((d) => { d.views.overview.sections = own; })).toContain("views.overview");
+    expect(changed((d) => { delete d.views.overview.blocks; })).toContain("views.overview");
+  });
+
   it("rejects text that is not JSON, not an object, or too large", () => {
     for (const json of ["{", "null", "[]", " ".repeat(applicationMaxBytes + 1)]) expect(readApplication(json).ok).toBe(false);
   });
