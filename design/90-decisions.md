@@ -4753,3 +4753,9 @@ Context: the owner found the text inconsistent from page to page. Measured, a ca
 Chosen: page heading 1.5rem, subheading 1.1rem, body 1rem, small print 0.85rem (`--step--1`, up from 0.8rem). The deck on `/investors/`, the masthead and the footer are left as they are.
 Rejected: shrinking body text too (not asked).
 Reversibility: cheap
+
+### 2026-12-26 — An application page has its own document and validator, in this repository
+Context: the owner asked for the application page platform in the 2026-12-23 handoff, kept in the private Notes repository. One role's content has to read at three depths, and a second role has to need no code.
+Chosen: one closed JSON document per application, validated by `src/content/application.ts`; shorter depths select its blocks by id. This first pass is the content rules alone, exercised by made-up samples, because the real content is private until approved and this repository is public.
+Rejected: a static article per role, which keeps three copies of each figure in step by hand. Extending the pitch-deck schema, which is shaped for slides and would change the deck's contract. A new shared package, which has no second consumer yet. Diagrams, demonstrations, project references and source snapshots in version 1, which nothing draws yet.
+Reversibility: cheap

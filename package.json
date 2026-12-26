@@ -13,6 +13,7 @@
     "check-live-deck": "node tools/check-live-deck.mjs",
     "build": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs",
     "build:app": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview",
+    "applications:preview": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview --sample-applications",
     "contact:preview": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview --contact-preview && node tools/contact-preview.mjs",
     "test:app": "node tools/check-app.mjs",
     "finalize-artifact": "vitest run --config vitest.build.config.ts",

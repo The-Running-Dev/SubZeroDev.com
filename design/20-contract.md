@@ -742,6 +742,35 @@ address in it, and `pitchDeckUrl`. That gate asks only whether the address answe
 check above. The links of a live document that differs from the baseline are
 checked by `Data`'s own release, since no gate here runs when `Data` publishes.
 
+### The application document
+
+New on 2026-12-26 ([`S45`](30-slices.md#s45--an-application-document-is-accepted-or-refused-as-a-whole)). An
+application page answers one company's role with evidence, at three reading depths made from one
+document. **[`src/content/application.ts`](../src/content/application.ts) is the only definition of an
+acceptable document**: its types, its limits and `readApplication`, which takes the JSON text and
+returns the document or every fault found in the first stage that fails (size, JSON, shape, then what
+one part says about another). The file imports nothing, so `Data` can fetch it at a pinned commit.
+
+[`src/app/application.tsx`](../src/app/application.tsx) draws a document at
+`/applications/<slug>/`, `/applications/<slug>/evidence/` and `/applications/<slug>/full/`
+([`S46`](30-slices.md#s46--an-application-reads-at-three-depths)). These addresses are not in `N1`'s list
+or the menu, are marked `noindex`, and only their own pages carry the document. Unlisted is not private:
+anyone with the address can read them.
+
+No page is published from one yet; `npm run applications:preview` draws the made-up samples. Where documents come from on the release site, and the exception the
+brief's sibling-content non-goal needs for it, are decided when the first real document is.
+
+| Id | Guarantee |
+|---|---|
+| AP1 | The full depth contains every section and block as written, with every canonical claim, metric and requirement reachable. A shorter depth is only blocks its view names, in that order, each under its own section, so a claim carries the same words, figures and caveat at every depth. |
+| AP2 | A document is refused on an unknown field or block kind, a repeated or dangling id, an address that is not canonical https, or text over its limit. Text is never read as markup. Rendered anchors are unique and cannot collide with the shell or embedded document, even when a shorter view returns to a section. |
+| AP3 | A claim that is not `proposed` and every metric rest on at least one source that is not `pending`. Only public evidence has an address. A metric states its scope and date. |
+| AP4 | Every requirement has exactly one mapping and appears on the full page. A mapping that is not `pending` names at least one non-proposed claim with non-pending evidence. |
+| AP5 | Nothing about a particular company, role or person is written in code. A second application is a second document. A build refuses duplicate application slugs before emitting pages. Each depth has its own canonical and Open Graph address; the active route owns its title, description and robots metadata on both direct load and SPA navigation. |
+
+A claim's words being true, and a shorter wording staying within what its evidence supports, are the
+owner's review; no check here can establish either.
+
 ## Persisted schemas
 
 **None.** There is no database, no collection, no file this repository writes and reads back, and no
