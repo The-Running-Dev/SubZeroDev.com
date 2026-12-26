@@ -770,9 +770,19 @@ brief's sibling-content non-goal needs for it, are decided when the first real d
 
 **A shorter depth may instead have sections written for it** (2026-12-26), where the owner wrote that
 version separately; `AP1`'s rule about picked blocks then does not apply to it, and keeping its figures in
-step with the full one is the owner's review. Text may carry a link to an `https` address and bold, drawn
-as elements and never as HTML. A diagram block holds Mermaid source, which the page shows and does not yet
-draw.
+step with the full one is the owner's review. All block validation applies equally to these sections and
+the full dossier. Inline links obey the same canonical credential-free HTTPS rule as structured links;
+bold and links are drawn as elements and never as HTML. A diagram block holds Mermaid source, allowing
+tabs and line breaks but not other control characters; the page shows it with normalized line endings
+and does not yet draw it.
+
+External application documents are accepted only in preview mode. The private application preview
+and ordinary preview are separate trees: a successful build promotes its complete staging tree rather
+than overlaying prior files; a failed promotion restores the previous tree if possible. Removing an
+application from a successful private build removes every one of its routes. The private preview is
+for local review, not a publication or Docker build context. `npm run preview -- --applications <directory>`
+serves it on loopback; the ordinary preview never serves that tree. A failed initial build must not
+start a server on an earlier tree of unknown provenance.
 
 A claim's words being true, and a shorter wording staying within what its evidence supports, are the
 owner's review; no check here can establish either.

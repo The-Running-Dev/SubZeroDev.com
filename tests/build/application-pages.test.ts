@@ -1,6 +1,6 @@
 // S45/S46 — application preview isolation, collision refusal, and route metadata in the real SPA.
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -9,6 +9,7 @@ import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { applicationDepths, readApplication } from "../../src/content/application";
+import type { Application } from "../../src/content/application";
 import { applicationPath } from "../../src/app/application";
 import { origin } from "../../src/app/origin";
 import { distDir } from "./published";
@@ -137,4 +138,87 @@ describe("S45/S46 — generated application documents", () => {
       await page.close();
     }
   });
+});
+
+describe("S47 — the external application preview owns a replaceable, isolated tree", () => {
+  it("renders an external written view, refuses a release input, keeps the last successful private tree on failure, and removes retired pages", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "application-preview-synthetic-"));
+    const file = join(directory, "synthetic.json");
+    const privateDocument: Application = {
+      ...platform,
+      id: "synthetic-private",
+      slug: "synthetic-private",
+      title: "Synthetic private application only",
+      views: {
+        ...platform.views,
+        overview: { readingTime: "30 seconds", sections: [{ id: "private-overview", title: "Written overview", blocks: [
+          { id: "private-intro", kind: "text", paragraphs: ["SYNTHETIC PRIVATE PREVIEW SENTINEL **Bold** [example](https://example.com/)"] },
+          { id: "private-list", kind: "list", items: ["One", "Two"] },
+          { id: "private-diagram", kind: "diagram", caption: "Architecture", source: "graph TD\r\n\tA-->B" },
+        ] }] },
+        evidence: { readingTime: "2 minutes", sections: [{ id: "private-evidence", title: "Written evidence", blocks: [
+          { id: "private-table", kind: "table", caption: "Evidence", columns: ["Source"], rows: [["[project](https://example.com/project)"]] },
+        ] }] },
+      },
+    };
+    const runPrivate = () => execFileSync(process.execPath, ["tools/build-app.mjs", "--preview", "--applications", directory], { stdio: "inherit" });
+    const path = applicationPath(privateDocument, "overview");
+    let privateServer: StaticServer | undefined;
+    let page: Page | undefined;
+    try {
+      writeFileSync(file, JSON.stringify(privateDocument), "utf8");
+      const release = spawnSync(process.execPath, ["tools/build-app.mjs", "--applications", directory], { encoding: "utf8" });
+      expect(release.status).not.toBe(0);
+      expect(release.stderr).toContain("--applications needs --preview");
+
+      runPrivate();
+      privateServer = await startStaticServer(resolve("site/generated/application-preview/site/dist"));
+      page = await browser!.newPage();
+      const pageErrors: string[] = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+      await page.goto(privateServer.url + path);
+      expect(await page.locator("main h1").textContent()).toBe(privateDocument.title);
+      expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
+      expect(await page.locator(".application-bullets li").count()).toBe(2);
+      expect(await page.locator("pre").textContent()).toBe("graph TD\n\tA-->B");
+      expect(await page.locator('meta[name="robots"]').getAttribute("content")).toBe("noindex, nofollow");
+      await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Evidence/ }).click();
+      await page.waitForURL(privateServer.url + applicationPath(privateDocument, "evidence"));
+      expect(await page.locator("main h2").textContent()).toBe("Written evidence");
+      expect(await page.locator("table a").getAttribute("href")).toBe("https://example.com/project");
+      await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Full dossier/ }).click();
+      await page.waitForURL(privateServer.url + applicationPath(privateDocument, "full"));
+      expect(await page.locator("main").textContent()).not.toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
+      expect(pageErrors).toEqual([]);
+
+      // The private document is never part of the ordinary preview or production artifact.
+      expect((await page.goto(server!.url + path))?.status()).toBe(404);
+      expect((await page.goto(server!.url + applicationPath(platform, "overview")))?.status()).toBe(200);
+      expect(existsSync(join(distDir, "applications"))).toBe(false);
+
+      // Invalid replacement must not disturb a previously successful build.
+      writeFileSync(file, JSON.stringify({ ...privateDocument, slug: "../invalid" }), "utf8");
+      const invalid = spawnSync(process.execPath, ["tools/build-app.mjs", "--preview", "--applications", directory], { encoding: "utf8" });
+      expect(invalid.status).not.toBe(0);
+      expect(invalid.stderr).toContain("slug");
+      expect((await page.goto(privateServer.url + path))?.status()).toBe(200);
+      expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
+
+      // A successful build with the document removed must no longer serve any of its depths.
+      unlinkSync(file);
+      runPrivate();
+      for (const depth of applicationDepths) expect((await page.goto(privateServer.url + applicationPath(privateDocument, depth)))?.status()).toBe(404);
+      expect(existsSync(resolve("site/generated/application-preview/site/dist/applications"))).toBe(false);
+      expect((await page.goto(server!.url + applicationPath(platform, "overview")))?.status()).toBe(200);
+
+      // Ordinary previews also replace their complete tree rather than leaving stale sample routes.
+      execFileSync(process.execPath, ["tools/build-app.mjs", "--preview"], { stdio: "inherit" });
+      expect((await page.goto(server!.url + applicationPath(platform, "overview")))?.status()).toBe(404);
+      expect((await page.goto(server!.url + "/"))?.status()).toBe(200);
+    } finally {
+      await page?.close();
+      await privateServer?.close();
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

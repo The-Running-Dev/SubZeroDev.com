@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { useLocation } from "react-router";
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
-import { applicationDepths, projectApplication } from "../content/application";
+import { applicationDepths, parseApplicationInline, projectApplication } from "../content/application";
 import type { Application, ApplicationBlock, ApplicationClaim, ApplicationDepth, ApplicationEvidence } from "../content/application";
 
 export function applicationPath(application: Application, depth: ApplicationDepth): string {
@@ -92,11 +92,10 @@ export function ApplicationPage({ application, depth, Link }: Props) {
 // The only marks text may carry are a link to a https address and bold. Everything else stays text,
 // and nothing is read as HTML.
 function Inline({ text }: { text: string }): ReactNode {
-  return text.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\)|\*\*[^*]+\*\*)/).map((part, index) => {
-    const link = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(part);
-    if (link) return <a key={index} className="link" href={link[2]}><Inline text={link[1]!} /></a>;
-    if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
-    return part;
+  return parseApplicationInline(text).map((mark, index) => {
+    if (mark.kind === "link" && mark.canonical) return <a key={index} className="link" href={mark.href}><Inline text={mark.label} /></a>;
+    if (mark.kind === "bold") return <strong key={index}>{mark.text}</strong>;
+    return mark.text;
   });
 }
 
@@ -137,7 +136,7 @@ function Block({ application, depth, block }: { application: Application; depth:
       {block.kind === "diagram" && (
         <details className="application-diagram">
           <summary>{block.caption} (diagram not drawn yet)</summary>
-          <pre>{block.source}</pre>
+          <pre>{block.source.replace(/\r\n?/g, "\n")}</pre>
         </details>
       )}
       {block.kind === "claims" && (

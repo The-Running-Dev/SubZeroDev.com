@@ -3,6 +3,7 @@ import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm } from "node
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { replacePreview } from "./preview-output.mjs";
 
 if (!process.env.GITHUB_SHA) {
   process.env.GITHUB_SHA = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -17,6 +18,8 @@ if (samples && !preview) throw new Error("--sample-applications needs --preview.
 // `--applications <directory>` draws private documents kept outside this repository, in a preview only.
 const from = process.argv.indexOf("--applications");
 if (from >= 0 && !preview) throw new Error("--applications needs --preview.");
+const directory = from >= 0 ? process.argv[from + 1] : undefined;
+if (from >= 0 && (!directory || directory.startsWith("--"))) throw new Error("--applications needs a directory.");
 const localContact = preview && process.argv.includes("--contact-preview");
 const contact = localContact ? { mode: "local" } : preview
   ? { mode: "demo" }
@@ -37,9 +40,8 @@ try {
   const files = samples
     ? ["platform", "docs"].map((name) => fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))
     : [];
-  if (from >= 0) {
-    const directory = process.argv[from + 1];
-    files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).map((name) => join(directory, name)));
+  if (directory !== undefined) {
+    files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).sort().map((name) => join(directory, name)));
   }
   if (files.length) {
     const { readApplication } = await vite.ssrLoadModule("/src/content/application.ts");
@@ -51,9 +53,8 @@ try {
   }
   await buildApp(staging, process.env.GITHUB_SHA, contact, applications);
   if (preview) {
-    const output = join(generated, "app-preview");
-    await cp(staging, output, { recursive: true });
-    console.log(`React preview and Docker build context: ${output}`);
+    const output = await replacePreview(generated, staging, from >= 0);
+    console.log(from >= 0 ? `Private application preview (local review only): ${output}` : `React preview and Docker build context: ${output}`);
   } else {
     const dist = join(site, "dist");
     const existing = await lstat(dist).catch((error) => {
@@ -68,7 +69,12 @@ try {
   }
 } finally {
   await vite.close();
-  if (dirname(await realpath(staging)) === generated) {
+  // A successful preview promotion moves staging away; a failed build leaves it to clean up.
+  const remaining = await lstat(staging).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (remaining) {
+    if (!remaining.isDirectory() || await realpath(staging) !== staging || dirname(staging) !== generated) throw new Error(`Unexpected staging output: ${staging}`);
     await rm(staging, { recursive: true, force: true, maxRetries: 5 });
   }
 }

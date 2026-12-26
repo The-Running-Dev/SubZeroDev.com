@@ -79,6 +79,34 @@ export type ApplicationResult =
   | { readonly ok: true; readonly value: Application }
   | { readonly ok: false; readonly errors: readonly [ApplicationFault, ...ApplicationFault[]] };
 
+function isCanonicalHttps(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password && parsed.href === value;
+  } catch {
+    return false;
+  }
+}
+
+type ApplicationInline =
+  | { readonly kind: "text" | "bold"; readonly text: string }
+  | { readonly kind: "link"; readonly text: string; readonly label: string; readonly href: string; readonly canonical: boolean };
+
+// Validation and rendering must recognize exactly the same marks. Unsupported syntax stays text;
+// a recognized https link must pass the same URL rule as an explicit evidence or application link.
+export function parseApplicationInline(text: string): readonly ApplicationInline[] {
+  return text.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\)|\*\*[^*]+\*\*)/).map<ApplicationInline>((part) => {
+    const link = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(part);
+    if (link) {
+      const href = link[2]!;
+      return { kind: "link", text: part, label: link[1]!, href, canonical: isCanonicalHttps(href) };
+    }
+    if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) return { kind: "bold", text: part.slice(2, -2) };
+    return { kind: "text", text: part };
+  });
+}
+
 export function readApplication(json: string): ApplicationResult {
   const errors: ApplicationFault[] = [];
   const fault = (path: string, message: string): void => {
@@ -115,14 +143,13 @@ export function readApplication(json: string): ApplicationResult {
     if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== value) fault(path, "must be a YYYY-MM-DD date");
   };
   const url: Shape = (value, path) => {
-    let parsed: URL | undefined;
-    try {
-      parsed = typeof value === "string" ? new URL(value) : undefined;
-    } catch {
-      parsed = undefined;
-    }
-    if (!parsed || parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.href !== value) {
-      fault(path, "must be a canonical https address without credentials");
+    if (!isCanonicalHttps(value)) fault(path, "must be a canonical https address without credentials");
+  };
+  const inlineText: Shape = (value, path) => {
+    text(value, path);
+    if (typeof value !== "string" || value.length > 4000) return;
+    for (const mark of parseApplicationInline(value)) {
+      if (mark.kind === "link" && !mark.canonical) fault(path, "inline link must be a canonical https address without credentials");
     }
   };
   const oneOf = (...allowed: readonly (string | number)[]): Shape => (value, path) => {
@@ -146,20 +173,21 @@ export function readApplication(json: string): ApplicationResult {
     }
   };
 
-  // Diagram source keeps its line breaks, so it has its own rule.
+  // Diagram source may contain tabs and line breaks (including Windows line endings).
   const source: Shape = (value, path) => {
     if (typeof value !== "string" || value.trim() === "" || value.length > 8000) fault(path, "must be 1 to 8000 characters");
+    else if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(value)) fault(path, "must have no control characters except tabs and line breaks");
   };
   const ids = list(id);
   const heading = { optional: text };
   const blockShapes: Readonly<Record<string, Shape>> = {
-    text: object({ id, kind: text, heading, paragraphs: list(text, 1) }),
+    text: object({ id, kind: text, heading, paragraphs: list(inlineText, 1) }),
     claims: object({ id, kind: text, heading, claims: list(id, 1) }),
     metrics: object({ id, kind: text, heading, metrics: list(id, 1) }),
     requirements: object({ id, kind: text, heading, requirements: list(id, 1) }),
-    list: object({ id, kind: text, heading, items: list(text, 1) }),
+    list: object({ id, kind: text, heading, items: list(inlineText, 1) }),
     diagram: object({ id, kind: text, heading, caption: text, source }),
-    table: object({ id, kind: text, heading, caption: text, columns: list(text, 1, 12), rows: list(list(text, 1, 12), 1) }),
+    table: object({ id, kind: text, heading, caption: text, columns: list(text, 1, 12), rows: list(list(inlineText, 1, 12), 1) }),
   };
   const block: Shape = (value, path) => {
     const kind = isObject(value) && typeof value["kind"] === "string" ? value["kind"] : "";
@@ -256,30 +284,22 @@ export function readApplication(json: string): ApplicationResult {
   const shownRequirements = new Set<string>();
   const shownClaims = new Set<string>();
   const shownMetrics = new Set<string>();
-  // A view's own sections may only name what exists; being shown there does not count for the full page.
-  for (const { entry, path } of viewBlocks) {
+  // Every block follows the same semantic rules, regardless of its reading depth.
+  for (const { entry, path } of [...blocks, ...viewBlocks]) {
     if (entry.kind === "claims") refer(entry.claims, claims, `${path}.claims`);
     if (entry.kind === "metrics") refer(entry.metrics, metrics, `${path}.metrics`);
     if (entry.kind === "requirements") refer(entry.requirements, requirements, `${path}.requirements`);
-  }
-  for (const { entry, path } of blocks) {
-    if (entry.kind === "claims") {
-      refer(entry.claims, claims, `${path}.claims`);
-      for (const ref of entry.claims) shownClaims.add(ref);
-    }
-    if (entry.kind === "metrics") {
-      refer(entry.metrics, metrics, `${path}.metrics`);
-      for (const ref of entry.metrics) shownMetrics.add(ref);
-    }
-    if (entry.kind === "requirements") {
-      refer(entry.requirements, requirements, `${path}.requirements`);
-      for (const ref of entry.requirements) shownRequirements.add(ref);
-    }
     if (entry.kind === "table") {
       entry.rows.forEach((row, index) => {
         if (row.length !== entry.columns.length) fault(`${path}.rows[${index}]`, "must have one cell for each column");
       });
     }
+  }
+  // Showing evidence in an independently written view cannot satisfy full-dossier coverage.
+  for (const { entry } of blocks) {
+    if (entry.kind === "claims") for (const ref of entry.claims) shownClaims.add(ref);
+    if (entry.kind === "metrics") for (const ref of entry.metrics) shownMetrics.add(ref);
+    if (entry.kind === "requirements") for (const ref of entry.requirements) shownRequirements.add(ref);
   }
   // A claim may appear directly or through a requirement's evidence disclosure.
   // Every canonical claim, metric and requirement must be reachable in the full dossier.
