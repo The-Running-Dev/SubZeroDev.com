@@ -4738,6 +4738,12 @@ Reversibility: cheap
 
 ### 2026-12-26 — Smaller titles and tabs, and tabs on Testimonials
 Context: the owner found the page headings and the new tabs too big even at the small text size, and asked for the same tabs on Testimonials.
-Chosen: page headings at clamp(1.25rem, 2vw, 1.5rem), overriding the masthead package's size that `S26.3` and `S28` matched to the Journal; tabs at 0.85rem and 2.25rem tall, 2.75rem on touch screens. Testimonials are grouped as Clients, Colleagues, Famous Names, and Things and Creatures, with search and count (owner's choice). The lead quote and the "Read more" disclosure are gone, since the tabs do that work.
+Chosen: page headings at clamp(1.25rem, 3vw, 1.5rem), overriding the masthead package's size that `S26.3` and `S28` matched to the Journal; tabs at 0.85rem and 2.25rem tall, 2.75rem on touch screens. Testimonials are grouped as Clients, Colleagues, Famous Names, and Things and Creatures, with search and count (owner's choice). The lead quote and the "Read more" disclosure are gone, since the tabs do that work.
 Rejected: tabs without search on Testimonials (offered to the owner).
+Reversibility: cheap
+
+### 2026-12-26 — Four text sizes on every page
+Context: the owner found the text inconsistent from page to page. Measured, a card title matched the page heading, the Contact heading was larger than every other, and several labels and pull lines had sizes of their own.
+Chosen: page heading 1.5rem, subheading 1.1rem, body 1rem, small print 0.85rem (`--step--1`, up from 0.8rem). The deck on `/investors/`, the masthead and the footer are left as they are.
+Rejected: shrinking body text too (not asked).
 Reversibility: cheap

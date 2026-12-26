@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { routes } from "../../src/app/routes";
 import { distDir } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
@@ -129,6 +130,30 @@ describe("S43 — sizes, and the testimonial tabs", () => {
       await page.close();
     }
   });
+});
+
+describe("S44 — every page uses the same few text sizes", () => {
+  for (const [size, root] of [["small", 16], ["default", 18], ["large", 20]] as const) {
+    it(`title, subheading, body and small print only, at the ${size} text size`, async () => {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      try {
+        await page.addInitScript((value) => localStorage.setItem("szd-text-size", value), size);
+        const allowed = [1.5, 1.1, 1, 0.85].map((step) => (step * root).toFixed(1));
+        // The deck on `/investors/` sizes its own slides.
+        for (const { path } of routes.filter((route) => route.id !== "investors")) {
+          await page.goto(server.url + path);
+          await page.locator('[data-control="theme"]').waitFor({ state: "visible" });
+          const stray = await page.locator("main *").evaluateAll((nodes, sizes) => nodes
+            .filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent!.trim()) && node.getClientRects().length)
+            .filter((node) => !sizes.includes(parseFloat(getComputedStyle(node).fontSize).toFixed(1)))
+            .map((node) => `${node.tagName} ${getComputedStyle(node).fontSize} ${node.textContent!.slice(0, 30)}`), allowed);
+          expect(stray, path).toEqual([]);
+        }
+      } finally {
+        await page.close();
+      }
+    });
+  }
 });
 
 describe("S42.2 — the tabs wrap and nothing scrolls sideways", () => {

@@ -63,7 +63,7 @@ export function enhancementScript(): string {
     // literals — S4.2 keeps one colour to one spelling.
     var META =
       "margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-      "font-size:0.8rem;color:var(--fg-muted);letter-spacing:0.1em;" +
+      "font-size:var(--step--1);color:var(--fg-muted);letter-spacing:0.1em;" +
       "line-height:1.4;text-transform:uppercase;";
 
     // ---- keep a tab switch at the top of the document -------------------
@@ -118,7 +118,7 @@ export function enhancementScript(): string {
         num.textContent = ordinal < 10 ? "0" + ordinal : String(ordinal);
         num.style.cssText =
           "flex:none;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:0.72rem;letter-spacing:0.1em;color:var(--rule);";
+          "font-size:var(--step--1);letter-spacing:0.1em;color:var(--rule);";
 
         paragraph.style.cssText =
           "margin:0;font-size:1rem;line-height:1.65;" +
@@ -138,7 +138,7 @@ export function enhancementScript(): string {
       section.insertBefore(block, closing[0]);
 
       closing[0].style.cssText =
-        "margin:0;font-size:clamp(1.3rem,1.9vw,1.75rem);" +
+        "margin:0;font-size:1.1rem;" +
         "line-height:1.15;letter-spacing:-0.025em;font-weight:700;";
       closing[1].style.cssText = META + "color:var(--link);";
       block.appendChild(closing[0]);
@@ -233,7 +233,7 @@ export function enhancementScript(): string {
         "appearance:none;background:none;border:1px solid var(--rule);" +
         "border-radius:0.35rem;color:var(--fg-muted);cursor:pointer;" +
         "padding:0.15rem 0.5rem;font-family:ui-monospace,monospace;" +
-        "font-size:0.9rem;line-height:1.4;";
+        "font-size:var(--step--1);line-height:1.4;";
       closeButton.addEventListener("click", closeOverlay);
 
       topRow.appendChild(metaLine);
@@ -243,7 +243,7 @@ export function enhancementScript(): string {
       var title = doc.createElement("h2");
       title.textContent = field.name;
       title.style.cssText =
-        "margin:0;font-size:clamp(1.3rem,2.4vw,1.75rem);line-height:1.15;" +
+        "margin:0;font-size:1.1rem;line-height:1.15;" +
         "letter-spacing:-0.02em;font-weight:700;";
       panel.appendChild(title);
 
@@ -270,7 +270,7 @@ export function enhancementScript(): string {
           "display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:0.4rem;" +
           "padding-top:0.9rem;border-top:1px solid var(--rule);" +
           "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;" +
+          "font-size:var(--step--1);letter-spacing:0.1em;text-transform:uppercase;" +
           "color:var(--fg-muted);";
         var homeLink = doc.createElement("a");
         homeLink.setAttribute("href", field.href);

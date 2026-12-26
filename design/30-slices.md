@@ -1715,6 +1715,21 @@ Out of scope: the quotes' words; the masthead.
 
 ---
 
+## S44 — One set of text sizes on every page
+
+Delivers: pages whose text reads at the same sizes from one to the next.
+
+Touches: Presentation, App and the enhancement script's styles. Tests.
+
+Depends on: S43.
+
+Acceptance:
+  - S44.1 Outside `/investors/`, every piece of text in a page's body is at one of four sizes: 1.5, 1.1, 1 or 0.85rem, at each text size (`N12`).
+
+Out of scope: the masthead, the footer and the deck.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

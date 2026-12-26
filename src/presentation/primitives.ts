@@ -70,11 +70,12 @@ export const primitives: PrimitiveSet = {
 .page h2 {
   max-width: 56ch;
   font-weight: 800;
+  font-size: 1.1rem;
   letter-spacing: -0.025em;
 }
 
 .page h3 {
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: 1.1rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
@@ -361,7 +362,7 @@ export const primitives: PrimitiveSet = {
   background: transparent;
   color: var(--fg);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--step--1);
 }
 
 @media (pointer: coarse) {
@@ -371,7 +372,7 @@ export const primitives: PrimitiveSet = {
 }
 
 .view [data-ecosystem-toolbar] > [data-ecosystem-count] {
-  font-size: 0.85rem;
+  font-size: var(--step--1);
   color: var(--fg-muted);
 }
 
@@ -1899,7 +1900,7 @@ export const primitives: PrimitiveSet = {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9em), 1fr));
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--step--1);
 }
 
 .section-tabs[hidden] {

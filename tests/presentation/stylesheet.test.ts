@@ -12,7 +12,7 @@ const ALL_PRIMITIVES = bodyHtml(
 // for the fixed (non-palette) entries. The five palette-derived properties
 // are checked separately, against `palette` itself.
 const FIXED_PROPERTIES: Record<string, string> = {
-  "--step--1": "0.8rem",
+  "--step--1": "0.85rem",
   "--step-0": "1rem",
   "--step-1": "1.25rem",
   "--step-2": "1.563rem",
