@@ -160,7 +160,8 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   and stay out of scope.
 
   **The podcast's files are served by this site's container** (amended 2026-12-26), on
-  `podcast-test.subzerodev.com` and on no other address. This repository owns that nginx server, the
+  `podcasts.subzerodev.com` and on no other hostname, each show under a path of its own (the blog's is
+  `/blog`). This repository owns that nginx server, the
   read-only mount of the folder it serves and the tunnel route to it. It does not own the files: they are
   published into the folder from `SubZeroDev.Workflows`, which also owns the account that may write them.
 

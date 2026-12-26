@@ -4,7 +4,7 @@ Append-only. Newest at the top. The rejected alternatives are the point — with
 
 ### 2026-12-26 — The site's container also serves the podcast
 Context: the owner wants podcast files on the VPS, with no new server, no paid storage and no audio in Git.
-Chosen: a second nginx server in this image for `podcast-test.subzerodev.com`, serving `/srv/subzerodev/podcast/public` mounted read-only, reached through the existing tunnel (owner, 2026-12-26). The site's own server and its headers are unchanged. The feed is revalidated every time; episode files are named by their content and cached for a year.
+Chosen: a second nginx server in this image for `podcasts.subzerodev.com`, serving `/srv/subzerodev/podcast/public` mounted read-only at `/blog/` (one path per show, owner, 2026-12-26), reached through the existing tunnel (owner, 2026-12-26). The site's own server and its headers are unchanged. The feed is revalidated every time; episode files are named by their content and cached for a year.
 Rejected: a separate nginx stack or object storage (the owner declined both); a path under `www`, which would put files that change outside a release into the site's verified tree.
 Reversibility: cheap
 
