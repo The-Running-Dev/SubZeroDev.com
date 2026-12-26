@@ -63,7 +63,7 @@ export function DiagramBlock({ caption, source, drawn }: { caption: string; sour
             )}
           </>
         )}
-        <pre>{source.replace(/\r\n?/g, "\n")}</pre>
+        <pre tabIndex={0}>{source.replace(/\r\n?/g, "\n")}</pre>
       </details>
     </div>
   );
