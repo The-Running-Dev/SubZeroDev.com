@@ -64,7 +64,7 @@ describe("S41 — the pages under /consulting/", () => {
   it("S41.4 explains the four engagement models", () => {
     expect(headings("/consulting/engagements/", 2)).toEqual(["Technical assessment", "Project delivery", "Embedded senior engineering", "Ongoing technical partnership"]);
     expect(html("/consulting/engagements/").match(/Use it when:/g)).toHaveLength(4);
-    expect(html("/consulting/engagements/").match(/What you get:/g)).toHaveLength(4);
+    expect(html("/consulting/engagements/").match(/Typical deliverables:/g)).toHaveLength(4);
     expect(html("/consulting/engagements/")).toContain("scoped and quoted individually");
   });
 
@@ -73,7 +73,7 @@ describe("S41 — the pages under /consulting/", () => {
       expect(html("/consulting/case-studies/")).toContain(`data-route="/consulting/case-studies/${slug}/"`);
       expect(html(`/consulting/case-studies/${slug}/`)).toContain("not client engagements undertaken by SubZeroDev");
     }
-    for (const text of ["approximately 430 projects, eight teams and approximately 60 engineers", "initiated and championed", "Working alongside other engineers"]) expect(html("/consulting/case-studies/derivco/")).toContain(text);
+    for (const text of ["across 430 projects, eight teams and approximately 60 engineers", "initiated and championed", "Working alongside other engineers"]) expect(html("/consulting/case-studies/derivco/")).toContain(text);
     for (const text of ["Syracuse University", "around 30 minutes", "one-click updater", patentUrl]) expect(html("/consulting/case-studies/ensemble-video/")).toContain(text);
     for (const text of ["Zabbix", "Salesforce", "TypeORM", "AWS Lambda", "Octopus Deploy"]) expect(html("/consulting/case-studies/netassure/")).toContain(text);
   });
@@ -101,6 +101,23 @@ describe("S41 — the pages under /consulting/", () => {
     expect(html("/consulting/")).toContain("When implementation is in scope, we work directly on the software rather than stopping at recommendations.");
     expect(all).not.toContain("do not stop at recommendations");
     expect(html("/consulting/engagements/")).toContain("Implementation can be scoped separately.");
+  });
+
+  it("S41.5 gives the owner's confirmed Derivco figure without a qualifier", () => {
+    expect(all).toContain("430 projects,");
+    expect(all).not.toContain("approximately 430");
+  });
+
+  it("S41.4 keeps deliverables, availability and capacity to what is agreed", () => {
+    const page = html("/consulting/engagements/");
+    expect(page).toContain("Deliverables, responsibilities, access requirements, availability and support arrangements are agreed individually for each engagement.");
+    for (const item of ["Software implemented and verified against agreed acceptance criteria", "Agreed operational and technical documentation", "Continued engineering, review and advisory work within the agreed capacity"]) {
+      expect(page).toContain(`<li>${item}</li>`);
+    }
+  });
+
+  it("S41.2 uses coding agents only where the client has agreed", () => {
+    expect(html("/consulting/")).toContain("Where appropriate and agreed with the client, coding agents assist with implementation");
   });
 
   it("S41.6 says licensing is not yet enforced wherever licensing is evidence", () => {

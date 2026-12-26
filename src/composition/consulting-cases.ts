@@ -27,7 +27,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Software delivery should not have to be reinvented for every application.",
       "While working in Derivco's Trading Division, I initiated and championed the transition from individually configured CI/CD pipelines to a reusable, version-controlled Azure DevOps YAML framework.",
       "Working alongside other engineers, I helped design and implement shared pipeline templates covering application builds, infrastructure provisioning, automated testing, deployments and operational workloads. We used the framework ourselves while developing it, allowing real engineering requirements to shape its evolution.",
-      "The initiative helped standardize software delivery across approximately 430 projects, eight teams and approximately 60 engineers.",
+      "The initiative helped standardize software delivery across 430 projects, eight teams and approximately 60 engineers.",
       "Rather than introducing another layer of process, the framework made software delivery itself reusable engineering infrastructure.",
       "That same principle continues to underpin SubZeroDev's approach to CI/CD, repository governance and platform engineering.",
     ],
