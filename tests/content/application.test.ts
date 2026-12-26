@@ -41,6 +41,14 @@ describe("readApplication", () => {
     ["a repeated claim id", (d) => { d.claims[1].id = d.claims[0].id; }, "claims[1].id"],
     ["a block named like a section", (d) => { d.sections[0].blocks[0].id = "fit"; }, "sections[0].blocks[0].id"],
     ["a metric with no scope", (d) => { delete d.metrics[0].scope; }, "metrics[0].scope"],
+    ["a metric resting only on pending evidence", (d) => { d.metrics[0].evidence = ["example-demo"]; }, "metrics[0].evidence"],
+    ["a metric with an unknown source", (d) => { d.metrics[0].evidence = ["missing"]; }, "metrics[0].evidence[0]"],
+    ["a claim id repeated across collections", (d) => { d.claims[0].id = "example-repo"; }, "claims[0].id"],
+    ["a canonical claim with no rendered reference", (d) => { d.claims.push({ ...d.claims[0], id: "orphan-claim" }); }, "claims[3]"],
+    ["a canonical metric with no rendered reference", (d) => { d.metrics.push({ ...d.metrics[0], id: "orphan-metric" }); }, "metrics[3]"],
+    ["direct evidence made solely of a proposal", (d) => { d.mappings[0].claims = ["agent-review"]; }, "mappings[0].claims"],
+    ["transferable evidence made solely of a proposal", (d) => { d.mappings[1].claims = ["agent-review"]; }, "mappings[1].claims"],
+    ["partial evidence made solely of a proposal", (d) => { d.mappings[2].status = "partial"; }, "mappings[2].claims"],
     ["an unmapped requirement", (d) => { d.mappings.pop(); }, "requirements[2]"],
     ["a requirement no block shows", (d) => { d.sections.splice(2, 1); d.views.evidence.blocks.splice(4, 2); }, "requirements[0]"],
     ["a matched requirement with no claim", (d) => { d.mappings[0].claims = []; }, "mappings[0].claims"],
@@ -48,6 +56,19 @@ describe("readApplication", () => {
     ["a view naming no block", (d) => { d.views.overview.blocks.push("nothing"); }, "views.overview.blocks[3]"],
   ])("rejects %s", (_name, change, path) => {
     expect(changed(change)).toContain(path);
+  });
+
+  it("accepts a mapped-only claim, mixed observed and pending sources, and a proposal alongside established support", () => {
+    expect(changed((d) => {
+      // The shared-pipeline claim is still reachable through the delivery requirement.
+      d.sections[1].blocks[0].claims = ["faster-builds"];
+      d.metrics[0].evidence.push("example-demo");
+      d.mappings[0].claims.push("agent-review");
+    })).toEqual([]);
+  });
+
+  it("does not mistake an unknown evidence id for established support", () => {
+    expect(changed((d) => { d.claims[0].evidence = ["missing", "example-demo"]; })).toContain("claims[0].evidence");
   });
 
   it("rejects text that is not JSON, not an object, or too large", () => {

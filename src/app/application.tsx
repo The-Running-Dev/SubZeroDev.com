@@ -18,8 +18,11 @@ const claimKinds = {
   "candidate-report": "My own report", inference: "Inference", proposed: "Proposed, not built",
 } as const;
 const matches = { direct: "Direct evidence", transferable: "Transferable evidence", partial: "Partial", pending: "Pending" } as const;
-// Not a possible document id, so no section can collide with it.
-const sourcesId = "sources_";
+// Document ids cannot contain underscores. Separate DOM namespaces keep content anchors
+// clear of the shell, the embedded JSON script, and each other.
+const sectionAnchor = (id: string) => `application-section_${id}`;
+const blockAnchor = (id: string) => `application-block_${id}`;
+const sourcesId = "application-sources_";
 
 type LinkType = ComponentType<{ to: string; className?: string; "aria-current"?: "page"; children: ReactNode }>;
 type Props = { application: Application; depth: ApplicationDepth; Link: LinkType };
@@ -27,15 +30,19 @@ type Props = { application: Application; depth: ApplicationDepth; Link: LinkType
 export function ApplicationPage({ application, depth, Link }: Props) {
   const { hash } = useLocation();
   useEffect(() => {
-    document.title = application.title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", application.description);
-  }, [application]);
-  useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash, depth]);
 
   const sections = projectApplication(application, depth);
   const full = applicationPath(application, "full");
+  // A view may return to a section after showing another one. Keep the requested
+  // block order; only the first run owns the canonical section anchor.
+  const seenSections = new Set<string>();
+  const sectionRuns = sections.map((section) => {
+    const first = !seenSections.has(section.id);
+    seenSections.add(section.id);
+    return { section, anchor: first ? sectionAnchor(section.id) : `${sectionAnchor(section.id)}_${section.blocks[0]!.id}` };
+  });
   return (
     <main className="app-content application">
       <header>
@@ -56,16 +63,16 @@ export function ApplicationPage({ application, depth, Link }: Props) {
         <details className="application-contents">
           <summary>Contents</summary>
           <ol>
-            {sections.map((section) => <li key={section.id}><a className="link" href={`#${section.id}`}>{section.title}</a></li>)}
+            {sections.map((section) => <li key={section.id}><a className="link" href={`#${sectionAnchor(section.id)}`}>{section.title}</a></li>)}
             <li><a className="link" href={`#${sourcesId}`}>Sources</a></li>
           </ol>
         </details>
       )}
-      {sections.map((section) => (
-        <section key={section.id} id={section.id}>
+      {sectionRuns.map(({ section, anchor }) => (
+        <section key={anchor} id={anchor}>
           <div className="application-section-head">
             <h2>{section.title}</h2>
-            {depth !== "full" && <Link className="link" to={`${full}#${section.id}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
+            {depth !== "full" && <Link className="link" to={`${full}#${sectionAnchor(section.id)}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
           </div>
           {section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />)}
         </section>
@@ -112,7 +119,7 @@ function Claim({ application, claim, short }: { application: Application; claim:
 function Block({ application, depth, block }: { application: Application; depth: ApplicationDepth; block: ApplicationBlock }) {
   const claim = (id: string) => application.claims.find((entry) => entry.id === id)!;
   return (
-    <div className="application-block" id={block.id}>
+    <div className="application-block" id={blockAnchor(block.id)}>
       {block.heading && <h3>{block.heading}</h3>}
       {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
       {block.kind === "claims" && (

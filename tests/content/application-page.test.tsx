@@ -4,15 +4,15 @@ import { StaticRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { ApplicationPage } from "../../src/app/application";
 import { applicationDepths, readApplication } from "../../src/content/application";
-import type { ApplicationDepth } from "../../src/content/application";
+import type { Application, ApplicationDepth } from "../../src/content/application";
 
 const result = readApplication(await readFile(new URL("../fixtures/application-platform.json", import.meta.url), "utf8"));
 if (!result.ok) throw new Error(JSON.stringify(result.errors));
 const application = result.value;
 
-const render = (depth: ApplicationDepth) => renderToStaticMarkup(
+const render = (depth: ApplicationDepth, document: Application = application) => renderToStaticMarkup(
   <StaticRouter location="/">
-    <ApplicationPage application={application} depth={depth} Link={({ to, children, ...props }) => <a href={to} {...props}>{children}</a>} />
+    <ApplicationPage application={document} depth={depth} Link={({ to, children, ...props }) => <a href={to} {...props}>{children}</a>} />
   </StaticRouter>,
 );
 
@@ -29,8 +29,46 @@ describe("ApplicationPage", () => {
     const all = application.sections.flatMap((section) => section.blocks.map(({ id }) => id));
     for (const depth of applicationDepths) {
       const shown = depth === "full" ? all : application.views[depth].blocks;
-      for (const id of all) expect(render(depth).includes(`id="${id}"`)).toBe(shown.includes(id));
+      for (const id of all) expect(render(depth).includes(`id="application-block_${id}"`)).toBe(shown.includes(id));
     }
+  });
+
+  it("namespaces anchors away from the shell and embedded JSON, including TOC links", () => {
+    const section = application.sections[0]!;
+    const document: Application = {
+      ...application,
+      sections: [{ ...section, id: "application", blocks: [{ ...section.blocks[0]!, id: "app" }, ...section.blocks.slice(1)] }, ...application.sections.slice(1)],
+      views: {
+        ...application.views,
+        overview: { ...application.views.overview, blocks: ["app", ...application.views.overview.blocks.slice(1)] },
+        evidence: { ...application.views.evidence, blocks: ["app", ...application.views.evidence.blocks.slice(1)] },
+      },
+    };
+    expect(readApplication(JSON.stringify(document)).ok).toBe(true);
+    const html = render("full", document);
+    expect(html).not.toContain('id="application"');
+    expect(html).not.toContain('id="app"');
+    expect(html).toContain('id="application-section_application"');
+    expect(html).toContain('id="application-block_app"');
+    expect(html).toContain('href="#application-section_application"');
+    expect(render("overview", document)).toContain('/full/#application-section_application');
+  });
+
+  it("preserves interleaved view order without repeating a section anchor", () => {
+    const document: Application = {
+      ...application,
+      views: { ...application.views, overview: { ...application.views.overview, blocks: ["fit-intro", "delivery-claims", "headline-numbers"] } },
+    };
+    expect(readApplication(JSON.stringify(document)).ok).toBe(true);
+    const html = render("overview", document);
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter((id) => id?.startsWith("application-block_"))).toEqual([
+      "application-block_fit-intro", "application-block_delivery-claims", "application-block_headline-numbers",
+    ]);
+    expect(ids).toContain("application-section_fit");
+    expect(ids).toContain("application-section_fit_headline-numbers");
+    expect(html.match(/\/full\/#application-section_fit"/g)).toHaveLength(2);
   });
 
   it("keeps a claim's caveat at every depth that shows the claim", () => {

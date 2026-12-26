@@ -51,11 +51,11 @@
   ],
   "sections": [
     {
-      "id": "writing-work",
+      "id": "application",
       "title": "Writing",
       "blocks": [
         {
-          "id": "guide-claim",
+          "id": "app",
           "kind": "claims",
           "claims": [
             "wrote-guide"
@@ -75,13 +75,13 @@
     "overview": {
       "readingTime": "1 minute",
       "blocks": [
-        "guide-claim"
+        "app"
       ]
     },
     "evidence": {
       "readingTime": "2 minutes",
       "blocks": [
-        "guide-claim",
+        "app",
         "writing-match"
       ]
     },

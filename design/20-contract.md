@@ -762,11 +762,11 @@ brief's sibling-content non-goal needs for it, are decided when the first real d
 
 | Id | Guarantee |
 |---|---|
-| AP1 | The full depth is every section and block of the document, as written. A shorter depth is only blocks its view names, in that order, each under its own section, so a claim carries the same words, figures and caveat at every depth. |
-| AP2 | A document is refused on an unknown field or block kind, a repeated or dangling id, an address that is not canonical https, or text over its limit. Text is never read as markup. |
-| AP3 | A claim that is not `proposed` rests on evidence that is not `pending`. Only public evidence has an address. A metric states its scope and date. |
-| AP4 | Every requirement has exactly one mapping and appears on the full page. A mapping that is not `pending` names a claim. |
-| AP5 | Nothing about a particular company, role or person is written in code. A second application is a second document. |
+| AP1 | The full depth contains every section and block as written, with every canonical claim, metric and requirement reachable. A shorter depth is only blocks its view names, in that order, each under its own section, so a claim carries the same words, figures and caveat at every depth. |
+| AP2 | A document is refused on an unknown field or block kind, a repeated or dangling id, an address that is not canonical https, or text over its limit. Text is never read as markup. Rendered anchors are unique and cannot collide with the shell or embedded document, even when a shorter view returns to a section. |
+| AP3 | A claim that is not `proposed` and every metric rest on at least one source that is not `pending`. Only public evidence has an address. A metric states its scope and date. |
+| AP4 | Every requirement has exactly one mapping and appears on the full page. A mapping that is not `pending` names at least one non-proposed claim with non-pending evidence. |
+| AP5 | Nothing about a particular company, role or person is written in code. A second application is a second document. A build refuses duplicate application slugs before emitting pages. Each depth has its own canonical and Open Graph address; the active route owns its title, description and robots metadata on both direct load and SPA navigation. |
 
 A claim's words being true, and a shorter wording staying within what its evidence supports, are the
 owner's review; no check here can establish either.

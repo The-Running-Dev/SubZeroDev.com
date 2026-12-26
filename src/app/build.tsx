@@ -82,6 +82,11 @@ function consultingPages(inventory: Parameters<typeof renderConsulting>[0]) {
 export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }, applications: readonly Application[] = []) {
   const commit = parseCommitId(rawCommit);
   if (!commit) throw new Error("GITHUB_SHA must be a forty-character lowercase commit id.");
+  const slugs = new Set<string>();
+  for (const application of applications) {
+    if (slugs.has(application.slug)) throw new Error(`Duplicate application slug: ${application.slug}`);
+    slugs.add(application.slug);
+  }
   const pin = parsePitchDeckPin(await loadJson("site/pitch-deck.pin.json"));
   if (!pin) throw new Error("Invalid pitch deck pin.");
   const [inventory, testimonials, baseline] = await Promise.all([

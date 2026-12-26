@@ -6,7 +6,7 @@ import { App } from "./app";
 
 const root = document.getElementById("app");
 // Only an application's own pages carry its document, so no other page pays for it.
-const data = document.getElementById("application")?.textContent;
+const data = document.querySelector('script#application[type="application/json"]')?.textContent;
 const application = data ? { application: JSON.parse(data) as Application } : {};
 if (root) {
   const basename = new URL(/* @vite-ignore */ "../", import.meta.url).pathname.replace(/\/$/, "") || "/";

@@ -180,23 +180,24 @@ export function readApplication(json: string): ApplicationResult {
   // The shape holds, so what is left is what one part of the document says about another.
   const document = raw as Application;
 
-  // Sections and blocks are both anchors on the full page, so they share one set of names.
-  const named = (entries: readonly (readonly [string, string])[]): Set<string> => {
+  // Stable ids are unique across the document, not only within their own collections.
+  const named = (entries: readonly (readonly [string, string])[]): void => {
     const seen = new Set<string>();
     for (const [name, path] of entries) {
       if (seen.has(name)) fault(path, `repeats the id "${name}"`);
       seen.add(name);
     }
-    return seen;
   };
-  const collection = (key: "evidence" | "claims" | "metrics" | "requirements") =>
-    named(document[key].map((entry, index) => [entry.id, `${key}[${index}].id`] as const));
+  const collections = ["evidence", "claims", "metrics", "requirements"] as const;
+  const collection = (key: (typeof collections)[number]) => new Set(document[key].map((entry) => entry.id));
   const evidence = collection("evidence");
   const claims = collection("claims");
   const metrics = collection("metrics");
   const requirements = collection("requirements");
   const blocks = document.sections.flatMap((section, s) => section.blocks.map((entry, b) => ({ entry, path: `sections[${s}].blocks[${b}]` })));
   named([
+    [document.id, "id"],
+    ...collections.flatMap((key) => document[key].map((entry, index) => [entry.id, `${key}[${index}].id`] as const)),
     ...document.sections.map((section, index) => [section.id, `sections[${index}].id`] as const),
     ...blocks.map(({ entry, path }) => [entry.id, `${path}.id`] as const),
   ]);
@@ -210,32 +211,47 @@ export function readApplication(json: string): ApplicationResult {
   document.evidence.forEach((entry, index) => {
     if ((entry.access === "public") !== (entry.href !== undefined)) fault(`evidence[${index}].href`, "is required for public evidence and forbidden otherwise");
   });
+  const supportedEvidence = new Set(document.evidence.filter((entry) => entry.access !== "pending").map((entry) => entry.id));
+  const hasSupport = (refs: readonly string[]) => refs.some((ref) => supportedEvidence.has(ref));
   document.claims.forEach((claim, index) => {
     refer(claim.evidence, evidence, `claims[${index}].evidence`);
-    const support = claim.evidence.some((ref) => document.evidence.find((entry) => entry.id === ref)?.access !== "pending");
-    if (claim.kind !== "proposed" && !support) fault(`claims[${index}].evidence`, "needs evidence that is not pending, unless the claim is proposed");
+    if (claim.kind !== "proposed" && !hasSupport(claim.evidence)) fault(`claims[${index}].evidence`, "needs evidence that is not pending, unless the claim is proposed");
   });
-  document.metrics.forEach((metric, index) => refer(metric.evidence, evidence, `metrics[${index}].evidence`));
+  document.metrics.forEach((metric, index) => {
+    refer(metric.evidence, evidence, `metrics[${index}].evidence`);
+    if (!hasSupport(metric.evidence)) fault(`metrics[${index}].evidence`, "needs evidence that is not pending");
+  });
 
+  const supportedClaims = new Set(document.claims.filter((claim) => claim.kind !== "proposed" && hasSupport(claim.evidence)).map((claim) => claim.id));
   const mapped = new Set<string>();
   document.mappings.forEach((mapping, index) => {
     refer([mapping.requirement], requirements, `mappings[${index}].requirement`);
     refer(mapping.claims, claims, `mappings[${index}].claims`);
     if (mapped.has(mapping.requirement)) fault(`mappings[${index}].requirement`, `maps "${mapping.requirement}" twice`);
     mapped.add(mapping.requirement);
-    if (mapping.status !== "pending" && !mapping.claims.length) fault(`mappings[${index}].claims`, "needs a claim unless the mapping is pending");
+    if (mapping.status !== "pending" && !mapping.claims.some((ref) => supportedClaims.has(ref))) {
+      fault(`mappings[${index}].claims`, "needs a non-proposed claim with non-pending evidence unless the mapping is pending");
+    }
   });
   document.requirements.forEach((requirement, index) => {
     if (!mapped.has(requirement.id)) fault(`requirements[${index}]`, "has no mapping");
   });
 
-  const shown = new Set<string>();
+  const shownRequirements = new Set<string>();
+  const shownClaims = new Set<string>();
+  const shownMetrics = new Set<string>();
   for (const { entry, path } of blocks) {
-    if (entry.kind === "claims") refer(entry.claims, claims, `${path}.claims`);
-    if (entry.kind === "metrics") refer(entry.metrics, metrics, `${path}.metrics`);
+    if (entry.kind === "claims") {
+      refer(entry.claims, claims, `${path}.claims`);
+      for (const ref of entry.claims) shownClaims.add(ref);
+    }
+    if (entry.kind === "metrics") {
+      refer(entry.metrics, metrics, `${path}.metrics`);
+      for (const ref of entry.metrics) shownMetrics.add(ref);
+    }
     if (entry.kind === "requirements") {
       refer(entry.requirements, requirements, `${path}.requirements`);
-      for (const ref of entry.requirements) shown.add(ref);
+      for (const ref of entry.requirements) shownRequirements.add(ref);
     }
     if (entry.kind === "table") {
       entry.rows.forEach((row, index) => {
@@ -243,9 +259,19 @@ export function readApplication(json: string): ApplicationResult {
       });
     }
   }
-  // The full page shows everything the document holds about the role.
+  // A claim may appear directly or through a requirement's evidence disclosure.
+  // Every canonical claim, metric and requirement must be reachable in the full dossier.
+  for (const mapping of document.mappings) {
+    if (shownRequirements.has(mapping.requirement)) for (const ref of mapping.claims) shownClaims.add(ref);
+  }
   document.requirements.forEach((requirement, index) => {
-    if (!shown.has(requirement.id)) fault(`requirements[${index}]`, "appears in no block");
+    if (!shownRequirements.has(requirement.id)) fault(`requirements[${index}]`, "appears in no block");
+  });
+  document.claims.forEach((claim, index) => {
+    if (!shownClaims.has(claim.id)) fault(`claims[${index}]`, "appears in no block or shown requirement mapping");
+  });
+  document.metrics.forEach((metric, index) => {
+    if (!shownMetrics.has(metric.id)) fault(`metrics[${index}]`, "appears in no block");
   });
 
   const blockIds = new Set(blocks.map(({ entry }) => entry.id));

@@ -26,11 +26,12 @@ function Link({ to, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href" | "on
   return <a {...props} href={`${from}${to}`} onClick={onClick} />;
 }
 
-function Shell({ site }: { site: SiteData }) {
+function Shell({ site, application }: { site: SiteData; application?: Application }) {
   const location = useLocation();
   const navigate = useNavigate();
   const firstPath = useRef(location.pathname);
   const active: SiteRoute | undefined = (routes as readonly SiteRoute[]).find(({ path }) => normalized(path) === normalized(location.pathname));
+  const applicationDepth = application && applicationDepths.find((depth) => normalized(applicationPath(application, depth)) === normalized(location.pathname));
 
   const mastheadLink: LinkComponent = useCallback(({ href, ...props }) => {
     if (href.startsWith("/") || href === `${site.origin}/`) {
@@ -57,16 +58,27 @@ function Shell({ site }: { site: SiteData }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!active) return;
-    const { title, description } = site.pages[active.id];
-    const canonical = `${site.origin}${active.path}`;
+    const applicationPage = application && applicationDepth ? { title: application.title, description: application.description, path: applicationPath(application, applicationDepth) } : undefined;
+    const page = applicationPage ?? (active && { title: site.pages[active.id].title, description: site.pages[active.id].description, path: active.path });
+    if (!page) return;
+    const { title, description } = page;
+    const canonical = `${site.origin}${page.path}`;
+    const robots = document.head.querySelector('meta[name="robots"]');
+    if (applicationPage) {
+      const tag = robots ?? document.createElement("meta");
+      tag.setAttribute("name", "robots");
+      tag.setAttribute("content", "noindex, nofollow");
+      if (!robots) document.head.append(tag);
+    } else {
+      robots?.remove();
+    }
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
     for (const [property, value] of Object.entries({ title, description, url: canonical })) {
       document.querySelector(`meta[property="og:${property}"]`)?.setAttribute("content", value);
     }
-  }, [active, site]);
+  }, [active, site, application, applicationDepth]);
 
   return (
     <div className="page">
@@ -158,7 +170,7 @@ function PageBody({ id, html, enhance, contact }: { id: PageId; html: string; en
 export function App({ site, enhancements, application }: { site: SiteData; enhancements?: Enhancements; application?: Application }) {
   return (
     <Routes>
-      <Route element={<Shell site={site} />}>
+      <Route element={<Shell site={site} {...(application ? { application } : {})} />}>
         {routes.map(({ id, path }) => (
           <Route key={id} path={path} element={<PageBody key={id} id={id} html={site.pages[id].html} contact={site.contact}
             enhance={id === "investors" ? enhancements?.investors : id === "contact" ? undefined : enhancements?.apex} />} />
