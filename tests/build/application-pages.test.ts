@@ -184,10 +184,12 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toBe("noindex, nofollow");
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Evidence/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "evidence"));
+      await page.getByRole("heading", { level: 2, name: "Written evidence", exact: true }).waitFor();
       expect(await page.locator("main h2").textContent()).toBe("Written evidence");
       expect(await page.locator("table a").getAttribute("href")).toBe("https://example.com/project");
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Full dossier/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "full"));
+      await page.locator("#application-section_fit").waitFor();
       expect(await page.locator("main").textContent()).not.toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
       expect(pageErrors).toEqual([]);
 
