@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { menu, routes, sectionNav } from "../../src/app/routes";
 import { renderConsulting } from "../../src/composition/consulting";
 import type { BuildContext, CommitId, Inventory, Year } from "../../src/content";
-import { checkedLinks, patentUrl, pipelineTemplatesUrl, validateInventory } from "../../src/content";
+import { checkedLinks, patentUrl, pipelineTemplatesUrl, resolvedHomes, validateInventory } from "../../src/content";
 import { fixtureDeck } from "../content/pitch-deck-fixture";
 import { projects } from "../helpers/site-data";
 
@@ -73,9 +73,53 @@ describe("S41 — the pages under /consulting/", () => {
       expect(html("/consulting/case-studies/")).toContain(`data-route="/consulting/case-studies/${slug}/"`);
       expect(html(`/consulting/case-studies/${slug}/`)).toContain("not client engagements undertaken by SubZeroDev");
     }
-    for (const text of ["430 projects, eight teams and approximately 60 engineers", "initiated and championed"]) expect(html("/consulting/case-studies/derivco/")).toContain(text);
+    for (const text of ["approximately 430 projects, eight teams and approximately 60 engineers", "initiated and championed", "Working alongside other engineers"]) expect(html("/consulting/case-studies/derivco/")).toContain(text);
     for (const text of ["Syracuse University", "around 30 minutes", "one-click updater", patentUrl]) expect(html("/consulting/case-studies/ensemble-video/")).toContain(text);
     for (const text of ["Zabbix", "Salesforce", "TypeORM", "AWS Lambda", "Octopus Deploy"]) expect(html("/consulting/case-studies/netassure/")).toContain(text);
+  });
+
+  it("S41.5 ties Ensemble Video's years to the Symphony Video position, wherever they are shown", () => {
+    for (const path of ["/consulting/case-studies/", "/consulting/case-studies/ensemble-video/"]) {
+      expect(html(path)).toContain("Director of Software Engineering, 2007–2013");
+      expect(html(path).split("2007–2013")).toHaveLength(2);
+    }
+  });
+
+  it("S41.3 lists the plan's representative work", () => {
+    for (const [slug, items] of [
+      ["devops", ["Engineering environment provisioning", "Build infrastructure assessment and optimization"]],
+      ["ai-engineering", ["Local and hosted inference evaluation"]],
+      ["desktop", ["Package management"]],
+      ["technical-leadership", ["Technical decision facilitation"]],
+      ["integration", ["Developer and operations automation"]],
+    ] as const) {
+      for (const item of items) expect(html(`/consulting/services/${slug}/`), slug).toContain(`<li>${item}</li>`);
+    }
+  });
+
+  it("S41.2/S41.4 promises direct work only where implementation is in scope", () => {
+    expect(html("/consulting/")).toContain("When implementation is in scope, we work directly on the software rather than stopping at recommendations.");
+    expect(all).not.toContain("do not stop at recommendations");
+    expect(html("/consulting/engagements/")).toContain("Implementation can be scoped separately.");
+  });
+
+  it("S41.6 says licensing is not yet enforced wherever licensing is evidence", () => {
+    for (const path of ["/consulting/services/desktop/", "/consulting/engineering/"]) {
+      expect(html(path), path).toContain("Licensing is not yet enforced in first-party applications.");
+    }
+  });
+
+  it("S41.6 claims no more maturity, and no less caution, than the inventory's line for a cited project", () => {
+    const lines = new Map(resolvedHomes(inventory).map((home) => [home.url as string, inventory.find((project) => project.id === home.projectId)!.line]));
+    const entries = html("/consulting/engineering/").split("<h2>").slice(1);
+    for (const entry of entries) {
+      const name = entry.slice(0, entry.indexOf("</h2>"));
+      const maturity = /Maturity:<\/strong> (.*?)<\/p>/.exec(entry)![1]!;
+      const cited = [...(/Inspect:<\/strong>(.*?)<\/p>/.exec(entry)![1]!).matchAll(/href="([^"]*)"/g)].flatMap((match) => lines.get(match[1]!) ?? []);
+      if (cited.some((line) => /\bpreview\b/i.test(line))) expect(maturity, name).toMatch(/preview/i);
+      if (/preview/i.test(maturity)) expect(cited.some((line) => /\bpreview\b/i.test(line)), name).toBe(true);
+      if (/\breleas/i.test(maturity)) expect(cited.some((line) => /\breleas/i.test(line)), name).toBe(true);
+    }
   });
 
   it("S41.6 says for each example what was built, what it shows, its maturity and where to inspect it", () => {

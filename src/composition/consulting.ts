@@ -26,6 +26,9 @@ type Service = {
   readonly independent: readonly Cited[];
 };
 
+// Recorded in the consultancy plan. Said wherever licensing is offered as evidence.
+const licensingNote = "Licensing is not yet enforced in first-party applications.";
+
 const services: readonly Service[] = [
   {
     slug: "architecture",
@@ -50,7 +53,7 @@ const services: readonly Service[] = [
     name: "DevOps and platform engineering",
     cases: ["derivco"],
     problem: "For releases that are slow, manual or different in every repository.",
-    work: ["CI/CD architecture and modernization", "Azure DevOps and GitHub Actions", "reusable pipeline frameworks", "infrastructure as code", "repository governance", "containers and deployment", "build infrastructure and release engineering"],
+    work: ["CI/CD architecture and modernization", "Azure DevOps and GitHub Actions", "reusable pipeline frameworks", "infrastructure as code", "repository governance", "containers and deployment", "build infrastructure and release engineering", "engineering environment provisioning", "build infrastructure assessment and optimization"],
     commercial: "The pipeline standardization work at Derivco Sports.",
     independent: [{ id: "build-agent", label: "BuildAgent" }, { id: "runners", label: "Runners" }, { id: "automation", label: "Automation" }],
   },
@@ -59,7 +62,7 @@ const services: readonly Service[] = [
     name: "Technical leadership and fractional architecture",
     cases: ["derivco", "ensemble-video"],
     problem: "For a team that needs technical direction without a full-time architect.",
-    work: ["hands-on architecture", "embedded technical leadership", "fractional architecture", "technical roadmaps", "architecture and code review", "engineering standards", "coaching and mentoring"],
+    work: ["hands-on architecture", "embedded technical leadership", "fractional architecture", "technical roadmaps", "architecture and code review", "engineering standards", "coaching and mentoring", "technical decision facilitation"],
     commercial: "Architect, team lead and director of software engineering roles.",
     independent: [],
   },
@@ -68,7 +71,7 @@ const services: readonly Service[] = [
     name: "AI-assisted and agentic engineering",
     cases: [],
     problem: "For a team that wants to use coding agents without losing track of what was agreed, built and checked. We offer it as a service and use it in our own work.",
-    work: ["contract-driven AI-assisted development", "agent task decomposition", "implementation and acceptance workflows", "independent review and verification", "MCP integrations", "persistent context and agent memory", "controlled agent access and workflow governance"],
+    work: ["contract-driven AI-assisted development", "agent task decomposition", "implementation and acceptance workflows", "independent review and verification", "MCP integrations", "persistent context and agent memory", "controlled agent access and workflow governance", "local and hosted inference evaluation"],
     independent: [{ id: "agentkit", label: "AgentKit" }, { id: "memorykit", label: "MemoryKit" }],
   },
   {
@@ -76,7 +79,7 @@ const services: readonly Service[] = [
     name: "Desktop applications and software distribution",
     cases: ["ensemble-video"],
     problem: "For desktop software that is difficult to install, update or license.",
-    work: ["Windows development and modernization", "shared desktop and web architectures", "plugin and extension systems", "installation and upgrade engineering", "licensing and offline activation", "signed distribution", "repeatable virtual-machine acceptance testing"],
+    work: ["Windows development and modernization", "shared desktop and web architectures", "plugin and extension systems", "installation and upgrade engineering", "licensing and offline activation", "signed distribution", "repeatable virtual-machine acceptance testing", "package management"],
     commercial: "Installation and upgrade packages for Ensemble Video.",
     independent: [{ id: "filemanager", label: "FileManager" }, { id: "platform-updater", label: "Platform Updater" }, { id: "licensing", label: "Licensing" }],
   },
@@ -85,7 +88,7 @@ const services: readonly Service[] = [
     name: "Systems integration and business automation",
     cases: ["netassure"],
     problem: "For work that is copied between systems by hand, or problems nobody hears about until a customer does.",
-    work: ["third-party integrations", "internal operational applications", "API integration and data synchronization", "event-driven processing", "workflow automation", "monitoring and notifications", "operational dashboards"],
+    work: ["third-party integrations", "internal operational applications", "API integration and data synchronization", "event-driven processing", "workflow automation", "monitoring and notifications", "operational dashboards", "developer and operations automation"],
     commercial: "NetAssure and other integration work.",
     independent: [{ id: "automation", label: "Automation" }, { id: "docker-watchdog", label: "DockerWatchDog" }],
   },
@@ -195,7 +198,7 @@ const examples: readonly Example[] = [
     built: "A Windows-first file manager with desktop and browser clients on one .NET host, with update and licensing components.",
     capability: "Desktop delivery and architectures shared with the web.",
     relevance: "Desktop software has to install, update and be licensed, not only run.",
-    maturity: "Preview: installers are available, and the update and licensing parts are previews too.",
+    maturity: `Preview: installers are available, and the update and licensing parts are previews too. ${licensingNote}`,
     projects: [{ id: "filemanager", label: "FileManager" }, { id: "platform-updater", label: "Platform Updater" }, { id: "licensing", label: "Licensing" }],
   },
   {
@@ -271,7 +274,7 @@ export function renderConsulting(inventory: Inventory): Readonly<Record<string, 
   add(root, "Consulting", "Software architecture, engineering and technical leadership from a founder-led consultancy.", "Architecture. Engineering. Delivery.", [
     paragraph("SubZeroDev is an independent software engineering and technology consultancy providing hands-on software architecture, product development, modernization, platform engineering and technical leadership."),
     paragraph("From technical discovery through implementation, verification, deployment and ongoing improvement, we help teams build maintainable software and improve how they deliver it."),
-    paragraph("It is founder-led, with more than 20 years of commercial software engineering and technical leadership, and a set of independent software built and operated today. We take part in the implementation and do not stop at recommendations."),
+    paragraph("It is founder-led, with more than 20 years of commercial software engineering and technical leadership, and a set of independent software built and operated today. When implementation is in scope, we work directly on the software rather than stopping at recommendations."),
     discuss,
     section("Who we work with", [
       paragraph("Organizations that need engineering help: work with us directly on a system, a product or the way your team delivers software."),
@@ -306,6 +309,7 @@ export function renderConsulting(inventory: Inventory): Readonly<Record<string, 
       ...(independent.length ? [section("Independent engineering", [
         paragraph("SubZeroDev's own software, which shows how we build."),
         list(independent.map((cited) => `${cite(cited)}: ${escapeHtml(inventory.find((project) => project.id === cited.id)!.line)}`)),
+        ...(independent.some((cited) => cited.id === "licensing") ? [paragraph(licensingNote)] : []),
       ])] : []),
       discuss,
       paragraph(pageLink(servicesRoot, "All services")),
