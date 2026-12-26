@@ -4759,3 +4759,9 @@ Context: the owner asked for the application page platform in the 2026-12-23 han
 Chosen: one closed JSON document per application, validated by `src/content/application.ts`; shorter depths select its blocks by id. This first pass is the content rules alone, exercised by made-up samples, because the real content is private until approved and this repository is public.
 Rejected: a static article per role, which keeps three copies of each figure in step by hand. Extending the pitch-deck schema, which is shaped for slides and would change the deck's contract. A new shared package, which has no second consumer yet. Diagrams, demonstrations, project references and source snapshots in version 1, which nothing draws yet.
 Reversibility: cheap
+
+### 2026-12-26 — A shorter reading depth may have its own written text
+Context: the first real application writes its overview and evidence versions separately from the full dossier.
+Chosen: the owner's choice, "as written": a view holds either picked block ids or its own sections.
+Rejected: cutting the shorter depths from the full one, which drops the owner's two shorter drafts.
+Reversibility: cheap

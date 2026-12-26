@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { replacePreview } from "./preview-output.mjs";
 
 if (!process.env.GITHUB_SHA) {
   process.env.GITHUB_SHA = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -14,6 +15,11 @@ const preview = process.argv.includes("--preview");
 // approved document to publish yet.
 const samples = process.argv.includes("--sample-applications");
 if (samples && !preview) throw new Error("--sample-applications needs --preview.");
+// `--applications <directory>` draws private documents kept outside this repository, in a preview only.
+const from = process.argv.indexOf("--applications");
+if (from >= 0 && !preview) throw new Error("--applications needs --preview.");
+const directory = from >= 0 ? process.argv[from + 1] : undefined;
+if (from >= 0 && (!directory || directory.startsWith("--"))) throw new Error("--applications needs a directory.");
 const localContact = preview && process.argv.includes("--contact-preview");
 const contact = localContact ? { mode: "local" } : preview
   ? { mode: "demo" }
@@ -31,20 +37,24 @@ const vite = await createServer({
 try {
   const { buildApp } = await vite.ssrLoadModule("/src/app/build.tsx");
   const applications = [];
-  if (samples) {
+  const files = samples
+    ? ["platform", "docs"].map((name) => fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))
+    : [];
+  if (directory !== undefined) {
+    files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).sort().map((name) => join(directory, name)));
+  }
+  if (files.length) {
     const { readApplication } = await vite.ssrLoadModule("/src/content/application.ts");
-    for (const name of ["platform", "docs"]) {
-      const file = new URL(`../tests/fixtures/application-${name}.json`, import.meta.url);
+    for (const file of files) {
       const result = readApplication(await readFile(file, "utf8"));
-      if (!result.ok) throw new Error(`${fileURLToPath(file)}: ${JSON.stringify(result.errors)}`);
+      if (!result.ok) throw new Error(`${file}: ${JSON.stringify(result.errors)}`);
       applications.push(result.value);
     }
   }
   await buildApp(staging, process.env.GITHUB_SHA, contact, applications);
   if (preview) {
-    const output = join(generated, "app-preview");
-    await cp(staging, output, { recursive: true });
-    console.log(`React preview and Docker build context: ${output}`);
+    const output = await replacePreview(generated, staging, from >= 0);
+    console.log(from >= 0 ? `Private application preview (local review only): ${output}` : `React preview and Docker build context: ${output}`);
   } else {
     const dist = join(site, "dist");
     const existing = await lstat(dist).catch((error) => {
@@ -59,7 +69,12 @@ try {
   }
 } finally {
   await vite.close();
-  if (dirname(await realpath(staging)) === generated) {
+  // A successful preview promotion moves staging away; a failed build leaves it to clean up.
+  const remaining = await lstat(staging).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (remaining) {
+    if (!remaining.isDirectory() || await realpath(staging) !== staging || dirname(staging) !== generated) throw new Error(`Unexpected staging output: ${staging}`);
     await rm(staging, { recursive: true, force: true, maxRetries: 5 });
   }
 }

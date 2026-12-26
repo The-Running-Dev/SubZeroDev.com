@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { useLocation } from "react-router";
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
-import { applicationDepths, projectApplication } from "../content/application";
+import { applicationDepths, parseApplicationInline, projectApplication } from "../content/application";
 import type { Application, ApplicationBlock, ApplicationClaim, ApplicationDepth, ApplicationEvidence } from "../content/application";
 
 export function applicationPath(application: Application, depth: ApplicationDepth): string {
@@ -72,7 +72,7 @@ export function ApplicationPage({ application, depth, Link }: Props) {
         <section key={anchor} id={anchor}>
           <div className="application-section-head">
             <h2>{section.title}</h2>
-            {depth !== "full" && <Link className="link" to={`${full}#${sectionAnchor(section.id)}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
+            {depth !== "full" && !application.views[depth].sections && <Link className="link" to={`${full}#${sectionAnchor(section.id)}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
           </div>
           {section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />)}
         </section>
@@ -87,6 +87,16 @@ export function ApplicationPage({ application, depth, Link }: Props) {
       )}
     </main>
   );
+}
+
+// The only marks text may carry are a link to a https address and bold. Everything else stays text,
+// and nothing is read as HTML.
+function Inline({ text }: { text: string }): ReactNode {
+  return parseApplicationInline(text).map((mark, index) => {
+    if (mark.kind === "link" && mark.canonical) return <a key={index} className="link" href={mark.href}><Inline text={mark.label} /></a>;
+    if (mark.kind === "bold") return <strong key={index}>{mark.text}</strong>;
+    return mark.text;
+  });
 }
 
 function Source({ entry, detailed }: { entry: ApplicationEvidence; detailed?: boolean }) {
@@ -121,7 +131,14 @@ function Block({ application, depth, block }: { application: Application; depth:
   return (
     <div className="application-block" id={blockAnchor(block.id)}>
       {block.heading && <h3>{block.heading}</h3>}
-      {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}><Inline text={paragraph} /></p>)}
+      {block.kind === "list" && <ul className="application-bullets">{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ul>}
+      {block.kind === "diagram" && (
+        <details className="application-diagram">
+          <summary>{block.caption} (diagram not drawn yet)</summary>
+          <pre>{block.source.replace(/\r\n?/g, "\n")}</pre>
+        </details>
+      )}
       {block.kind === "claims" && (
         <ul className="application-list">
           {block.claims.map((id) => <li key={id}><Claim application={application} claim={claim(id)} short={depth === "overview"} /></li>)}
@@ -166,7 +183,7 @@ function Block({ application, depth, block }: { application: Application; depth:
         <table className="application-table">
           <caption>{block.caption}</caption>
           <thead><tr>{block.columns.map((column, index) => <th key={index} scope="col">{column}</th>)}</tr></thead>
-          <tbody>{block.rows.map((row, index) => <tr key={index}>{row.map((cell, at) => <td key={at}>{cell}</td>)}</tr>)}</tbody>
+          <tbody>{block.rows.map((row, index) => <tr key={index}>{row.map((cell, at) => <td key={at}><Inline text={cell} /></td>)}</tr>)}</tbody>
         </table>
       )}
     </div>

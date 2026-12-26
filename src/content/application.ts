@@ -48,9 +48,13 @@ export type ApplicationBlock =
   | { readonly id: string; readonly kind: "claims"; readonly heading?: string; readonly claims: readonly string[] }
   | { readonly id: string; readonly kind: "metrics"; readonly heading?: string; readonly metrics: readonly string[] }
   | { readonly id: string; readonly kind: "requirements"; readonly heading?: string; readonly requirements: readonly string[] }
+  | { readonly id: string; readonly kind: "list"; readonly heading?: string; readonly items: readonly string[] }
+  // Diagram source in Mermaid's language. Nothing draws it yet; the page shows the source.
+  | { readonly id: string; readonly kind: "diagram"; readonly heading?: string; readonly caption: string; readonly source: string }
   | { readonly id: string; readonly kind: "table"; readonly heading?: string; readonly caption: string; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] };
 export type ApplicationSection = { readonly id: string; readonly title: string; readonly blocks: readonly ApplicationBlock[] };
-export type ApplicationView = { readonly readingTime: string; readonly blocks: readonly string[] };
+// A shorter depth either picks blocks of the full one, or has sections written for it.
+export type ApplicationView = { readonly readingTime: string; readonly blocks?: readonly string[]; readonly sections?: readonly ApplicationSection[] };
 
 export type Application = {
   readonly schemaVersion: 1;
@@ -74,6 +78,34 @@ export type ApplicationFault = { readonly path: string; readonly message: string
 export type ApplicationResult =
   | { readonly ok: true; readonly value: Application }
   | { readonly ok: false; readonly errors: readonly [ApplicationFault, ...ApplicationFault[]] };
+
+function isCanonicalHttps(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password && parsed.href === value;
+  } catch {
+    return false;
+  }
+}
+
+type ApplicationInline =
+  | { readonly kind: "text" | "bold"; readonly text: string }
+  | { readonly kind: "link"; readonly text: string; readonly label: string; readonly href: string; readonly canonical: boolean };
+
+// Validation and rendering must recognize exactly the same marks. Unsupported syntax stays text;
+// a recognized https link must pass the same URL rule as an explicit evidence or application link.
+export function parseApplicationInline(text: string): readonly ApplicationInline[] {
+  return text.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\)|\*\*[^*]+\*\*)/).map<ApplicationInline>((part) => {
+    const link = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(part);
+    if (link) {
+      const href = link[2]!;
+      return { kind: "link", text: part, label: link[1]!, href, canonical: isCanonicalHttps(href) };
+    }
+    if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) return { kind: "bold", text: part.slice(2, -2) };
+    return { kind: "text", text: part };
+  });
+}
 
 export function readApplication(json: string): ApplicationResult {
   const errors: ApplicationFault[] = [];
@@ -111,14 +143,13 @@ export function readApplication(json: string): ApplicationResult {
     if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== value) fault(path, "must be a YYYY-MM-DD date");
   };
   const url: Shape = (value, path) => {
-    let parsed: URL | undefined;
-    try {
-      parsed = typeof value === "string" ? new URL(value) : undefined;
-    } catch {
-      parsed = undefined;
-    }
-    if (!parsed || parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.href !== value) {
-      fault(path, "must be a canonical https address without credentials");
+    if (!isCanonicalHttps(value)) fault(path, "must be a canonical https address without credentials");
+  };
+  const inlineText: Shape = (value, path) => {
+    text(value, path);
+    if (typeof value !== "string" || value.length > 4000) return;
+    for (const mark of parseApplicationInline(value)) {
+      if (mark.kind === "link" && !mark.canonical) fault(path, "inline link must be a canonical https address without credentials");
     }
   };
   const oneOf = (...allowed: readonly (string | number)[]): Shape => (value, path) => {
@@ -142,21 +173,29 @@ export function readApplication(json: string): ApplicationResult {
     }
   };
 
+  // Diagram source may contain tabs and line breaks (including Windows line endings).
+  const source: Shape = (value, path) => {
+    if (typeof value !== "string" || value.trim() === "" || value.length > 8000) fault(path, "must be 1 to 8000 characters");
+    else if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(value)) fault(path, "must have no control characters except tabs and line breaks");
+  };
   const ids = list(id);
   const heading = { optional: text };
   const blockShapes: Readonly<Record<string, Shape>> = {
-    text: object({ id, kind: text, heading, paragraphs: list(text, 1) }),
+    text: object({ id, kind: text, heading, paragraphs: list(inlineText, 1) }),
     claims: object({ id, kind: text, heading, claims: list(id, 1) }),
     metrics: object({ id, kind: text, heading, metrics: list(id, 1) }),
     requirements: object({ id, kind: text, heading, requirements: list(id, 1) }),
-    table: object({ id, kind: text, heading, caption: text, columns: list(text, 1, 12), rows: list(list(text, 1, 12), 1) }),
+    list: object({ id, kind: text, heading, items: list(inlineText, 1) }),
+    diagram: object({ id, kind: text, heading, caption: text, source }),
+    table: object({ id, kind: text, heading, caption: text, columns: list(text, 1, 12), rows: list(list(inlineText, 1, 12), 1) }),
   };
   const block: Shape = (value, path) => {
     const kind = isObject(value) && typeof value["kind"] === "string" ? value["kind"] : "";
     if (!Object.hasOwn(blockShapes, kind)) return fault(`${path}.kind`, `must be one of: ${Object.keys(blockShapes).join(", ")}`);
     blockShapes[kind]!(value, path);
   };
-  const view = object({ readingTime: text, blocks: list(id, 1) });
+  const section = object({ id, title: text, blocks: list(block, 1) });
+  const view = object({ readingTime: text, blocks: { optional: list(id, 1) }, sections: { optional: list(section, 1, 64) } });
 
   object({
     schemaVersion: oneOf(applicationSchemaVersion),
@@ -172,7 +211,7 @@ export function readApplication(json: string): ApplicationResult {
     metrics: list(object({ id, value: text, label: text, scope: text, asOf: date, evidence: list(id, 1) })),
     requirements: list(object({ id, group: text, text })),
     mappings: list(object({ requirement: id, status: oneOf("direct", "transferable", "partial", "pending"), summary: text, claims: ids, boundary: { optional: text } })),
-    sections: list(object({ id, title: text, blocks: list(block, 1) }), 1, 64),
+    sections: list(section, 1, 128),
     views: object({ overview: view, evidence: view, full: object({ readingTime: text }) }),
   })(raw, "");
   if (errors.length) return failed();
@@ -195,7 +234,12 @@ export function readApplication(json: string): ApplicationResult {
   const metrics = collection("metrics");
   const requirements = collection("requirements");
   const blocks = document.sections.flatMap((section, s) => section.blocks.map((entry, b) => ({ entry, path: `sections[${s}].blocks[${b}]` })));
+  const views = ["overview", "evidence"] as const;
+  const viewSections = views.flatMap((key) => (document.views[key].sections ?? []).map((entry, s) => ({ entry, path: `views.${key}.sections[${s}]` })));
+  const viewBlocks = viewSections.flatMap(({ entry, path }) => entry.blocks.map((block, b) => ({ entry: block, path: `${path}.blocks[${b}]` })));
   named([
+    ...viewSections.map(({ entry, path }) => [entry.id, `${path}.id`] as const),
+    ...viewBlocks.map(({ entry, path }) => [entry.id, `${path}.id`] as const),
     [document.id, "id"],
     ...collections.flatMap((key) => document[key].map((entry, index) => [entry.id, `${key}[${index}].id`] as const)),
     ...document.sections.map((section, index) => [section.id, `sections[${index}].id`] as const),
@@ -240,24 +284,22 @@ export function readApplication(json: string): ApplicationResult {
   const shownRequirements = new Set<string>();
   const shownClaims = new Set<string>();
   const shownMetrics = new Set<string>();
-  for (const { entry, path } of blocks) {
-    if (entry.kind === "claims") {
-      refer(entry.claims, claims, `${path}.claims`);
-      for (const ref of entry.claims) shownClaims.add(ref);
-    }
-    if (entry.kind === "metrics") {
-      refer(entry.metrics, metrics, `${path}.metrics`);
-      for (const ref of entry.metrics) shownMetrics.add(ref);
-    }
-    if (entry.kind === "requirements") {
-      refer(entry.requirements, requirements, `${path}.requirements`);
-      for (const ref of entry.requirements) shownRequirements.add(ref);
-    }
+  // Every block follows the same semantic rules, regardless of its reading depth.
+  for (const { entry, path } of [...blocks, ...viewBlocks]) {
+    if (entry.kind === "claims") refer(entry.claims, claims, `${path}.claims`);
+    if (entry.kind === "metrics") refer(entry.metrics, metrics, `${path}.metrics`);
+    if (entry.kind === "requirements") refer(entry.requirements, requirements, `${path}.requirements`);
     if (entry.kind === "table") {
       entry.rows.forEach((row, index) => {
         if (row.length !== entry.columns.length) fault(`${path}.rows[${index}]`, "must have one cell for each column");
       });
     }
+  }
+  // Showing evidence in an independently written view cannot satisfy full-dossier coverage.
+  for (const { entry } of blocks) {
+    if (entry.kind === "claims") for (const ref of entry.claims) shownClaims.add(ref);
+    if (entry.kind === "metrics") for (const ref of entry.metrics) shownMetrics.add(ref);
+    if (entry.kind === "requirements") for (const ref of entry.requirements) shownRequirements.add(ref);
   }
   // A claim may appear directly or through a requirement's evidence disclosure.
   // Every canonical claim, metric and requirement must be reachable in the full dossier.
@@ -275,8 +317,11 @@ export function readApplication(json: string): ApplicationResult {
   });
 
   const blockIds = new Set(blocks.map(({ entry }) => entry.id));
-  refer(document.views.overview.blocks, blockIds, "views.overview.blocks");
-  refer(document.views.evidence.blocks, blockIds, "views.evidence.blocks");
+  for (const key of views) {
+    const { blocks: picked, sections: own } = document.views[key];
+    if ((picked === undefined) === (own === undefined)) fault(`views.${key}`, "needs either blocks or sections");
+    if (picked) refer(picked, blockIds, `views.${key}.blocks`);
+  }
 
   return errors.length ? failed() : { ok: true, value: document };
 }
@@ -287,9 +332,11 @@ export type ProjectedSection = { readonly id: string; readonly title: string; re
 // blocks its view names, in the view's order, each under the section it belongs to in the full one.
 export function projectApplication(application: Application, depth: ApplicationDepth): readonly ProjectedSection[] {
   if (depth === "full") return application.sections;
+  const own = application.views[depth].sections;
+  if (own) return own;
   const owners = new Map(application.sections.flatMap((section) => section.blocks.map((block) => [block.id, { section, block }] as const)));
   const projected: { id: string; title: string; blocks: ApplicationBlock[] }[] = [];
-  for (const ref of application.views[depth].blocks) {
+  for (const ref of application.views[depth].blocks ?? []) {
     const { section, block } = owners.get(ref)!;
     const last = projected.at(-1);
     if (last?.id === section.id) last.blocks.push(block);
