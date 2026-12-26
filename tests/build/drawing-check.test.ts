@@ -12,6 +12,9 @@ const cases = {
   "a changed slice": ['pie showData\ntitle P\n"x" : 3\n"y" : 1', '"x" : 3', '"x" : 2'],
   "a reversed arrow": ['flowchart TD\nA["one"] --> B["two"]\nB --> C["three"]', "B --> C[\"three\"]", "C[\"three\"] --> B"],
   "a dotted arrow drawn solid": ['flowchart LR\nA["one"] -.->|maybe| B["two"]', "-.->", "-->"],
+  "edge labels swapped between directed relationships": ['flowchart TD\nA["one"] -->|alpha| B["two"]\nB -->|bravo| C["three"]', "|alpha| B[\"two\"]\nB -->|bravo|", "|bravo| B[\"two\"]\nB -->|alpha|"],
+  "axis categories swapped over the same bar values": ['xychart-beta\ntitle "T"\nx-axis ["left", "right"]\ny-axis "n" 0 --> 10\nbar [3, 7]', '["left", "right"]', '["right", "left"]'],
+  "axis categories swapped over the same line values": ['xychart-beta\ntitle "T"\nx-axis ["left", "right"]\ny-axis "n" 0 --> 10\nline [3, 7]', '["left", "right"]', '["right", "left"]'],
   "a changed word": ['flowchart TD\nA["one"] --> B["two"]', '"two"', '"ten"'],
 } as const;
 
@@ -39,5 +42,19 @@ describe("drawingErrors", () => {
     const { diagram, own, other } = drawn.get(name)!;
     expect(await drawingErrors(page, own, diagram)).toEqual([]);
     expect(await drawingErrors(page, other, diagram)).not.toEqual([]);
+  });
+
+  it("refuses a bar placed under another category even when values and labels are unchanged", async () => {
+    const { diagram, own } = drawn.get("a changed bar")!;
+    const shifted = await page.evaluate((src) => {
+      const doc = new DOMParser().parseFromString(decodeURIComponent(src.slice(src.indexOf(",") + 1)), "image/svg+xml");
+      const bars = doc.querySelectorAll("g.bar-plot-0 > rect");
+      const first = bars[0]!, second = bars[1]!;
+      const left = Number(first.getAttribute("x")), right = Number(second.getAttribute("x"));
+      // The first bar is still before the second; only its horizontal association changed.
+      first.setAttribute("x", String(left + (right - left) * 0.9));
+      return "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(doc.documentElement));
+    }, own);
+    expect(await drawingErrors(page, shifted, diagram)).toContain('the bar for "a" is outside its category');
   });
 });

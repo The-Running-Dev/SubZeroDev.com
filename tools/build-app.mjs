@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { drawDiagrams } from "./draw-diagrams.mjs";
-import { pinnedApplicationFiles } from "./lib/applications.mjs";
+import { pinnedApplicationDocuments } from "./lib/applications.mjs";
 import { replacePreview } from "./preview-output.mjs";
 
 if (!process.env.GITHUB_SHA) {
@@ -45,18 +45,20 @@ const vite = await createServer({
 try {
   const { buildApp } = await vite.ssrLoadModule("/src/app/build.tsx");
   const applications = [];
-  const files = samples
-    ? ["platform", "docs"].map((name) => fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))
-    : directory === undefined ? await pinnedApplicationFiles() : [];
+  const readDocument = async (file) => ({ file, text: await readFile(file, "utf8") });
+  const documents = samples
+    ? await Promise.all(["platform", "docs"].map((name) => readDocument(fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))))
+    : directory === undefined ? await pinnedApplicationDocuments() : [];
   if (pin !== undefined) {
-    files.push(...await pinnedApplicationFiles({ pin, directory }));
+    documents.push(...await pinnedApplicationDocuments({ pin, directory }));
   } else if (directory !== undefined) {
-    files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).sort().map((name) => join(directory, name)));
+    documents.push(...await Promise.all((await readdir(directory)).filter((name) => name.endsWith(".json")).sort().map((name) => readDocument(join(directory, name)))));
   }
-  if (files.length) {
+  if (documents.length) {
     const { readApplication } = await vite.ssrLoadModule("/src/content/application.ts");
-    for (const file of files) {
-      const result = readApplication(await readFile(file, "utf8"));
+    // A pinned document's text is the exact snapshot whose digest and slug passed the pin reader.
+    for (const { file, text } of documents) {
+      const result = readApplication(text);
       if (!result.ok) throw new Error(`${file}: ${JSON.stringify(result.errors)}`);
       applications.push(result.value);
     }

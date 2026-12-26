@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { fetchApplications, pinnedApplicationFiles, readApplicationPins } from "../../tools/lib/applications.mjs";
+import { fetchApplications, pinnedApplicationDocuments, readApplicationPins } from "../../tools/lib/applications.mjs";
 
 const body = '{"slug":"sample","made":"up"}\n';
 const sha256 = createHash("sha256").update(body).digest("hex");
@@ -40,10 +40,10 @@ describe("pinned application documents", () => {
     const pin = await pinFile({ sample: { commit, sha256 } });
     const out = join(scratch, "out");
     expect(await fetchApplications({ pin, out, rawBase: base })).toBe(1);
-    expect(await pinnedApplicationFiles({ pin, directory: out })).toEqual([join(out, "sample.json")]);
+    expect(await pinnedApplicationDocuments({ pin, directory: out })).toEqual([{ file: join(out, "sample.json"), text: body }]);
     expect(await readFile(join(out, "sample.json"), "utf8")).toBe(body);
     await writeFile(join(out, "sample.json"), "{}");
-    await expect(pinnedApplicationFiles({ pin, directory: out })).rejects.toThrow("npm run fetch-applications");
+    await expect(pinnedApplicationDocuments({ pin, directory: out })).rejects.toThrow("npm run fetch-applications");
   });
 
   it("refuses another digest, a missing document and a malformed pin", async () => {
@@ -60,11 +60,27 @@ describe("pinned application documents", () => {
     const other = '{"slug":"other"}\n';
     await writeFile(join(directory, "sample.json"), other);
     const pin = await pinFile({ sample: { commit, sha256: createHash("sha256").update(other).digest("hex") } });
-    await expect(pinnedApplicationFiles({ pin, directory })).rejects.toThrow('not "sample"');
+    await expect(pinnedApplicationDocuments({ pin, directory })).rejects.toThrow('not "sample"');
     await writeFile(join(directory, "elsewhere"), body);
     await rm(join(directory, "sample.json"));
     await symlink(join(directory, "elsewhere"), join(directory, "sample.json"));
-    await expect(pinnedApplicationFiles({ pin: await pinFile({ sample: { commit, sha256 } }), directory })).rejects.toThrow("npm run fetch-applications");
+    await expect(pinnedApplicationDocuments({ pin: await pinFile({ sample: { commit, sha256 } }), directory })).rejects.toThrow("npm run fetch-applications");
+  });
+
+  it("uses the checked document snapshot even if the file is replaced before parsing", async () => {
+    const directory = await mkdtemp(join(scratch, "snapshot-"));
+    const file = join(directory, "sample.json");
+    await writeFile(file, body);
+    const pin = await pinFile({ sample: { commit, sha256 } });
+    const [checked] = await pinnedApplicationDocuments({ pin, directory });
+    // This is a different, valid JSON document with the same slug; only the bytes differ.
+    const replacement = '{"slug":"sample","made":"changed after check"}';
+    await writeFile(file, replacement);
+    expect(await readFile(file, "utf8")).toBe(replacement);
+    expect(checked).toEqual({ file, text: body });
+    expect(JSON.parse(checked!.text)).toEqual({ slug: "sample", made: "up" });
+    expect(Object.isFrozen(checked)).toBe(true);
+    await expect(pinnedApplicationDocuments({ pin, directory })).rejects.toThrow("npm run fetch-applications");
   });
 
   it("admits an empty pin", async () => {

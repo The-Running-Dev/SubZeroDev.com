@@ -15,8 +15,20 @@ export async function drawingErrors(page: Page, src: string, diagram: Diagram): 
     const texts = [...svg.querySelectorAll("text")].map((element) => squash(element.textContent ?? ""));
     const shows = (text: string) => texts.includes(squash(text));
     const near = (a: number, b: number, within: number) => Math.abs(a - b) <= within;
+    // Compare actual SVG positions in one coordinate system, including ancestor transforms.
+    const screen = (element: SVGGraphicsElement, point: DOMPoint) => point.matrixTransform(element.getScreenCTM()!);
     if (drawn.kind === "xy") {
-      for (const word of [drawn.title, drawn.axis, ...drawn.labels]) if (!shows(word)) errors.push(`"${word}" is not shown`);
+      for (const word of [drawn.title, drawn.axis]) if (!shows(word)) errors.push(`"${word}" is not shown`);
+      // Mermaid 13 uses g.bottom-axis > g.label for category ticks. Match actual text
+      // at each left-to-right tick, not words found anywhere in the picture.
+      const categories = [...svg.querySelectorAll<SVGTextElement>("g.bottom-axis g.label text")].map((element) => ({
+        label: squash(element.textContent ?? ""),
+        x: screen(element, new DOMPoint(Number(element.getAttribute("x") ?? 0), Number(element.getAttribute("y") ?? 0))).x,
+      })).sort((a, b) => a.x - b.x);
+      if (categories.length !== drawn.labels.length || categories.some((tick, index) =>
+        !Number.isFinite(tick.x) || tick.label !== squash(drawn.labels[index]!) || (index > 0 && tick.x <= categories[index - 1]!.x))) {
+        return [...errors, "category labels do not match their x-axis positions"];
+      }
       // The axis's own tick labels say which height means which value.
       const ticks = [...svg.querySelectorAll("g.left-axis g.label text")].map((element) => ({
         value: Number(element.textContent), y: Number(/translate\([^,\s]+[,\s]+([-\d.]+)/.exec(element.getAttribute("transform") ?? "")?.[1]),
@@ -25,16 +37,33 @@ export async function drawingErrors(page: Page, src: string, diagram: Diagram): 
       if (ticks.length < 2 || low!.value === high!.value || Number.isNaN(low!.y + high!.y)) return [...errors, "the value axis cannot be read"];
       const valueAt = (y: number) => low!.value + ((y - low!.y) / (high!.y - low!.y)) * (high!.value - low!.value);
       const within = Math.abs((high!.value - low!.value) / (high!.y - low!.y)) * 1.5;
-      const count = { bar: 0, line: 0 };
       // Mermaid numbers each series' group by its place among all of them.
+      // Assign the actual bar centre or line vertex to the tick's horizontal band.
+      // Grouped bars may be offset within a band, but may not occupy a different one.
+      const inCategory = (x: number, index: number) => {
+        if (!Number.isFinite(x)) return false;
+        if (categories.length === 1) return true;
+        const centre = categories[index]!.x;
+        const before = index > 0 ? categories[index - 1]!.x : centre - (categories[1]!.x - centre);
+        const after = index + 1 < categories.length ? categories[index + 1]!.x : centre + (centre - categories[index - 1]!.x);
+        return x > (before + centre) / 2 && x < (after + centre) / 2;
+      };
       drawn.series.forEach((series, at) => {
-        count[series.kind] += 1;
+        const path = svg.querySelector<SVGPathElement>(`g.line-plot-${at} > path`);
         const points = series.kind === "bar"
-          ? [...svg.querySelectorAll(`g.bar-plot-${at} > rect`)].map((rect) => ({ x: Number(rect.getAttribute("x")), y: Number(rect.getAttribute("y")) }))
-          : [...(svg.querySelector(`g.line-plot-${at} > path`)?.getAttribute("d") ?? "").matchAll(/[ML]([-\d.]+),([-\d.]+)/g)].map((found) => ({ x: Number(found[1]), y: Number(found[2]) }));
+          ? [...svg.querySelectorAll<SVGRectElement>(`g.bar-plot-${at} > rect`)].map((rect) => {
+            const x = Number(rect.getAttribute("x")) + Number(rect.getAttribute("width")) / 2;
+            const y = Number(rect.getAttribute("y"));
+            return { x: screen(rect, new DOMPoint(x, y)).x, y };
+          })
+          : path ? [...(path.getAttribute("d") ?? "").matchAll(/[ML]([-\d.]+),([-\d.]+)/g)].map((found) => {
+            const x = Number(found[1]), y = Number(found[2]);
+            return { x: screen(path, new DOMPoint(x, y)).x, y };
+          }) : [];
         points.sort((a, b) => a.x - b.x);
         if (points.length !== series.values.length) return void errors.push(`${points.length} ${series.kind} points for ${series.values.length} values`);
         points.forEach((point, index) => {
+          if (!inCategory(point.x, index)) errors.push(`the ${series.kind} for "${drawn.labels[index]}" is outside its category`);
           if (!near(valueAt(point.y), Number(series.values[index]), within)) errors.push(`the ${series.kind} at "${drawn.labels[index]}" does not measure ${series.values[index]}`);
         });
       });
@@ -57,13 +86,24 @@ export async function drawingErrors(page: Page, src: string, diagram: Diagram): 
       }));
       if (nodes.length !== drawn.nodes.length) errors.push(`${nodes.length} boxes for ${drawn.nodes.length} nodes`);
       for (const node of drawn.nodes) if (!nodes.some((box) => box.text === squash(node.label))) errors.push(`no box reads "${node.label}"`);
-      const labelled = [...svg.querySelectorAll("g.edgeLabel")].map((element) => squash(element.textContent ?? "")).filter(Boolean).sort();
-      const wanted = drawn.edges.map((edge) => squash(edge.label)).filter(Boolean).sort();
-      if (labelled.join("|") !== wanted.join("|")) errors.push(`arrow labels read ${labelled.join(", ")}`);
+      // Mermaid 13 assigns the same data-id to each edge group and its label group.
+      // Use that identity on the actual drawn edge, whose direction and endpoints
+      // are checked below; the same set of words alone cannot prove association.
       const paths = [...svg.querySelectorAll<SVGPathElement>("g.edgePaths path:not(.marker)")].filter((path) => !path.closest("marker"));
       if (paths.length !== drawn.edges.length) errors.push(`${paths.length} arrows for ${drawn.edges.length} edges`);
-      // Where a point of an element falls on the screen, whatever transforms stand above it.
-      const screen = (element: SVGGraphicsElement, point: DOMPoint) => point.matrixTransform(element.getScreenCTM()!);
+      const edgeId = (path: SVGPathElement) => path.closest("g[data-id]")?.getAttribute("data-id") ?? path.getAttribute("data-id");
+      const pathIds = new Set<string>();
+      for (const path of paths) {
+        const id = edgeId(path);
+        if (!id || pathIds.has(id)) errors.push("missing or ambiguous drawn edge identity");
+        else pathIds.add(id);
+      }
+      const edgeLabels = new Map<string, string>();
+      for (const element of svg.querySelectorAll("g.edgeLabel")) {
+        const id = element.getAttribute("data-id");
+        if (!id || !pathIds.has(id) || edgeLabels.has(id)) errors.push("unbound or duplicate arrow label");
+        else edgeLabels.set(id, squash(element.textContent ?? ""));
+      }
       const touches = (path: SVGPathElement, at: number, label: string) => {
         const point = screen(path, path.getPointAtLength(at));
         return nodes.some((box) => {
@@ -76,9 +116,10 @@ export async function drawingErrors(page: Page, src: string, diagram: Diagram): 
       const unused = new Set(paths);
       for (const edge of drawn.edges) {
         const found = [...unused].find((path) => touches(path, 0, label(edge.from)) && touches(path, path.getTotalLength(), label(edge.to))
-          && (path.closest(".edge-pattern-dotted, .edge-pattern-dashed") !== null || path.classList.contains("edge-pattern-dotted")) === edge.dotted);
+          && (path.closest(".edge-pattern-dotted, .edge-pattern-dashed") !== null || path.classList.contains("edge-pattern-dotted")) === edge.dotted
+          && (edgeLabels.get(edgeId(path) ?? "") ?? "") === squash(edge.label));
         if (found) unused.delete(found);
-        else errors.push(`no ${edge.dotted ? "dotted" : "solid"} arrow from "${label(edge.from)}" to "${label(edge.to)}"`);
+        else errors.push(`no ${edge.dotted ? "dotted" : "solid"} arrow from "${label(edge.from)}" to "${label(edge.to)}" labelled "${edge.label}"`);
       }
     }
     return errors;

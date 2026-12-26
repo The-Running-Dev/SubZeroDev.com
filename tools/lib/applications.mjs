@@ -48,8 +48,9 @@ export function assertNamedForSlug(file, name, text) {
   if (slug !== name) throw new Error(`${file} holds the slug ${JSON.stringify(slug)}, not "${name}".`);
 }
 
-// The fetched files the pin names, each checked against the pin again.
-export async function pinnedApplicationFiles({ pin = applicationsPinPath, directory = applicationsDirectory } = {}) {
+// The fetched documents the pin names. Return the checked immutable text, never a pathname
+// for the build to reopen after validation (the on-disk file can change in between).
+export async function pinnedApplicationDocuments({ pin = applicationsPinPath, directory = applicationsDirectory } = {}) {
   return Promise.all((await readApplicationPins(pin)).map(async ({ name, sha256 }) => {
     const file = join(directory, `${name}.json`);
     const regular = await lstat(file).then((found) => found.isFile(), () => false);
@@ -57,7 +58,8 @@ export async function pinnedApplicationFiles({ pin = applicationsPinPath, direct
     if (bytes === null || digest(bytes) !== sha256) {
       throw new Error(`${file} is missing or is not the pinned document. Run \`npm run fetch-applications\`.`);
     }
-    assertNamedForSlug(file, name, bytes.toString("utf8"));
-    return file;
+    const text = bytes.toString("utf8");
+    assertNamedForSlug(file, name, text);
+    return Object.freeze({ file, text });
   }));
 }
