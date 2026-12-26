@@ -121,14 +121,13 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   }));
   const coreCss = stylesheetFor(prerendered.map(({ body }) => body).join("") as BodyHtml);
   const routeCss = `.app-content > .view { display: flex; }
-.app-content > .view > h1.mh-page-heading {
+.app-content > .view > h1.mh-page-heading, .page p.mh-page-heading {
   max-width: 56ch;
   font-size: var(--mh-size-page-heading);
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
-.section-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: var(--step--1); }
-.section-nav a[aria-current] { font-weight: 700; text-decoration: none; }
+.page p.mh-page-heading { font-weight: 800; }
 .mh-masthead .mh-local .mh-link[aria-current="true"] { color: var(--mh-color-text); font-weight: 700; text-decoration: none; }
 [data-live-grid] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 3.5rem 1.5rem; }
 #live-projects [data-ecosystem-stage]:not([hidden]) ~ [data-ecosystem-stage] { margin-top: 2rem; }

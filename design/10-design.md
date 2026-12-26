@@ -638,7 +638,7 @@ validated content cannot be malformed and none performs I/O.
 The Consulting section (2026-12-25) is Composition's too. Its words are written there, since this
 repository owns them and reads nothing from another to get them; the projects it cites come from the
 inventory. It is the one menu entry with pages of its own beneath it: App holds their routes and draws
-the second row of links, and Composition returns a page for each route.
+the section's title and tabs, and Composition returns a page for each route.
 
 The apex composition carries all four of the apex's sections, testimonials included. Which one is
 visible is Presentation's, through the `view` primitive's `:target` rules — Composition writes the

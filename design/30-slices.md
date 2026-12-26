@@ -1673,6 +1673,29 @@ masthead package or the Contact service.
 
 ---
 
+## S42 — The four sections share one tab design
+
+Delivers: The Echo System, In the Wild, Contamination and Consulting choose between their subdivisions
+with the same large tabs, under the section's title, and the two project pages keep search and count
+beneath them.
+
+Touches: Presentation — the `section-tabs` primitive and the toolbar. Composition — the two project
+pages and the stories. The enhancement script. App — Consulting's title and tabs. Tests.
+
+Depends on: S41.
+
+Acceptance:
+  - S42.1 The four sections' tabs have the same computed style, selected and not, in both themes, with equal widths in one row at 1440px and a visible keyboard focus, and their titles look the same (`N12`).
+  - S42.2 At 320, 390, 759, 760 and 1440px and at each text size, every tab is at least 44px tall, no word is broken and no page scrolls sideways. At 390px there are two columns at the small and default sizes.
+  - S42.3 The order is title, introduction, tabs, then search and count, then content, with one `h1` per page. Search and count are on the two project pages only, beside one another where they fit. Without scripting no tab that needs it is shown (`N12`).
+  - S42.4 With scripting at 390px the story tabs are the only controls; fragments, related links, Back, Forward (the fragmentless first story included) and resizing all show the selected story.
+  - S42.5 Leaving a section and coming back repeats no control and starts no request.
+  - S42.6 `S12.7`–`S12.10`, `S40.4` and `S41.1` still hold.
+
+Out of scope: the masthead, project data, Consulting's words, routes, and any other page.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

@@ -1,4 +1,4 @@
-// Presentation — the fourteen layout primitives (contract's `primitives`).
+// Presentation — the fifteen layout primitives (contract's `primitives`).
 //
 // Every selector in a primitive's `rules` is rooted at that primitive's own
 // `className` (P6/S4.4): a selector that could match without the class
@@ -347,8 +347,24 @@ export const primitives: PrimitiveSet = {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 0.45rem 1rem;
+}
+
+.view [data-ecosystem-toolbar] > input {
+  box-sizing: border-box;
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+  padding: 0.55rem 0.8rem;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+
+.view [data-ecosystem-toolbar] > [data-ecosystem-count] {
+  color: var(--fg-muted);
 }
 
 .view [data-ecosystem-grid] {
@@ -478,10 +494,6 @@ export const primitives: PrimitiveSet = {
   color: var(--link);
 }
 
-.view [data-contamination-choices] {
-  display: none;
-}
-
 .view [data-contamination-panel] {
   padding: clamp(0.9rem, 2vw, 1.5rem);
   border-top: 1px solid var(--rule);
@@ -509,6 +521,7 @@ export const primitives: PrimitiveSet = {
   gap: clamp(0.65rem, 1.25vw, 1rem);
   align-content: start;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .view [data-contamination-map] {
@@ -560,54 +573,26 @@ export const primitives: PrimitiveSet = {
   font-size: var(--step--1);
 }
 
+.view [data-contamination-enhanced] > details:not([open]),
+.view [data-contamination-enhanced] > details > summary {
+  display: none;
+}
+
+.view [data-contamination-enhanced] [data-contamination-panel] {
+  border-top: 0;
+}
+
+.view [data-contamination-enhanced] [data-contamination-panel] > h2 {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  margin-bottom: 0.9rem;
+}
+
 @media (min-width: 760px) {
-  .view [data-contamination-enhanced] > details:not([open]),
-  .view [data-contamination-enhanced] > details > summary {
-    display: none;
-  }
-
-  .view [data-contamination-enhanced] [data-contamination-choices]:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.45rem;
-  }
-
-  .view [data-contamination-enhanced] [data-contamination-panel] {
-    border-top: 0;
-  }
-
-  .view [data-contamination-enhanced] [data-contamination-panel] > h2 {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    margin-bottom: 0.9rem;
-  }
-
-  .view [data-contamination-choices] > a {
-    border: 1px solid var(--rule);
-    border-radius: 0.4rem;
-    padding: 0.65rem 0.8rem;
-    text-decoration: none;
-    text-align: center;
-    align-content: center;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--fg);
-  }
-
-  .view [data-contamination-choices] > a:hover {
-    border-color: var(--link);
-  }
-
-  .view [data-contamination-choices] > a[aria-current] {
-    border-color: var(--link);
-    background: color-mix(in srgb, var(--link) 12%, var(--bg));
-    color: var(--link);
-  }
-
   .view [data-contamination-map] li {
     grid-template-columns: 1fr 0.85fr 1.15fr;
     align-items: center;
@@ -1920,6 +1905,64 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"][data-fit] > section[data-current] [data-part="items"] > li {
   padding-top: calc(var(--u) * 0.9);
   padding-bottom: calc(var(--u) * 0.9);
+}`,
+  },
+  "section-tabs": {
+    className: className("section-tabs"),
+    // The one selector of a section's subdivisions (N12): filter buttons on The Echo System and In
+    // the Wild, fragment links on Contamination, route links on Consulting. Columns are equal and as
+    // many as fit; 8.9em holds the longest one-word label, so two fit a 390px screen at the default
+    // text size and one at the largest.
+    rules: `.section-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9em), 1fr));
+  gap: 0.45rem;
+}
+
+.section-tabs[hidden] {
+  display: none;
+}
+
+.section-tabs > a,
+.section-tabs > button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+  padding: 0.65rem 0.4rem;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.section-tabs > a:hover,
+.section-tabs > button:hover {
+  border-color: var(--link);
+}
+
+.section-tabs > a:focus-visible,
+.section-tabs > button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.section-tabs > a[aria-current],
+.section-tabs > button[aria-pressed="true"] {
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 12%, var(--bg));
+  color: var(--link);
 }`,
   },
 };

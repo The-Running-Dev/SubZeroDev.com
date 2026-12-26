@@ -105,7 +105,7 @@ try {
         for (const section of routes.filter((route) => route.parent === id && !route.under)) {
           await row.getByRole("link", { name: section.label, exact: true }).click();
           await page.waitForURL(`${server.url}${section.path}`);
-          await page.waitForFunction((name) => document.querySelector('.section-nav [aria-current="page"]')?.textContent === name, section.label);
+          await page.waitForFunction((name) => document.querySelector('nav[aria-label="Consulting sections"] [aria-current="page"]')?.textContent === name, section.label);
           assert.equal(await page.locator(".mh-local [aria-current]").textContent(), label);
         }
         await row.getByRole("link", { name: "Overview", exact: true }).click();
