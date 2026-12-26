@@ -4777,3 +4777,9 @@ Context: the first real document had to reach the release build without entering
 Chosen: `Data` publishes it; this repository pins a commit and a digest, fetched before the build, as for the pitch deck.
 Rejected: committing the document here, which puts candidate text in this repository's history; fetching the latest at build or view time, which publishes whatever `Data` holds without a review here.
 Reversibility: cheap
+
+### 2026-12-26 — One diagram renderer, with exact data under it
+Context: pull requests 204 and 205 each drew application diagrams, one with Mermaid at build time and one with its own SVG layout over a bounded subset.
+Chosen: Mermaid draws the picture; the bounded reader from 205 supplies the data tables, the importer's refusals and the read-back checks. The private Markdown importer, with its separate private audit, and the read-back tool are kept from 205.
+Rejected: the hand-written SVG layout, a second renderer to maintain that covers only part of the syntax. Mermaid pictures with source as their only text, which leaves a chart's values unreadable.
+Reversibility: cheap

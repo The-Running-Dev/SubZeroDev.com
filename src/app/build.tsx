@@ -183,7 +183,11 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .application-diagram pre { overflow-x: auto; max-width: 100%; font-size: var(--step--1); }
 .application-block, .application section { min-width: 0; }
 .application-table { display: block; overflow-x: auto; }
-.application-block p, .application-block li, .application-block td { overflow-wrap: anywhere; }`;
+.application-block p, .application-block li, .application-block td { overflow-wrap: anywhere; }
+.application h4, .application h5, .application h6 { margin: 0; font-size: var(--step-0); line-height: 1.4; }
+.application-optional { min-width: 0; }
+.application-optional summary > h2, .application-optional summary > h3, .application-optional summary > h4, .application-optional summary > h5, .application-optional summary > h6 { display: inline; }
+.application-optional-content { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); min-width: 0; }`;
   const virtualModule = "virtual:subzerodev-site";
   const moduleId = `\0${virtualModule}`;
 

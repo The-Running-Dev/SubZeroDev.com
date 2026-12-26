@@ -1987,5 +1987,7 @@ Depends on: S48.
 Acceptance:
   - S49.1 The build draws exactly the documents the pin names, and fails on a missing or different one. (`tests/tooling/applications-pin.test.ts`)
   - S49.2 The fetch is the only networked step, and refuses another digest, a missing file or a malformed pin.
+  - S49.3 A released application page is marked `noindex, nofollow`, and no other page or file of the release names it. (`tests/build/application-unlisted.test.ts`)
+  - S49.4 Every diagram has its picture and its text, and the built pages read back against the document. (`tools/verify-application-preview.ts`)
 
 Out of scope: a menu link or listing; a PDF of a page.
