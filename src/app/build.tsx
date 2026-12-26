@@ -178,7 +178,31 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .application-diagram pre { overflow-x: auto; max-width: 100%; font-size: var(--step--1); }
 .application-block, .application section { min-width: 0; }
 .application-table { display: block; overflow-x: auto; }
-.application-block p, .application-block li, .application-block td { overflow-wrap: anywhere; }`;
+.application-block p, .application-block li, .application-block td { overflow-wrap: anywhere; }
+.application h4, .application h5, .application h6 { margin: 0; font-size: var(--step-0); line-height: 1.4; }
+.application-optional { min-width: 0; }
+.application-optional summary > h2, .application-optional summary > h3, .application-optional summary > h4, .application-optional summary > h5, .application-optional summary > h6 { display: inline; }
+.application-optional-content { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); min-width: 0; }
+.application-graphic { display: flex; flex-direction: column; gap: .75rem; margin: 0; min-width: 0; max-width: 100%; }
+.application-graphic figcaption { font-weight: 700; }
+.application-graphic-scroll { overflow: auto; max-width: 100%; border: 1px solid var(--rule); border-radius: .4rem; }
+.application-graphic-scroll svg { display: block; max-width: none; font-family: var(--font-sans); color: var(--fg); }
+.application-graphic-node { fill: var(--bg); stroke: var(--fg-muted); stroke-width: 1.5; }
+.application-graphic-label { fill: var(--bg); fill-opacity: .95; }
+.application-graphic-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; }
+.application-graphic-legend li { display: flex; gap: .5rem; align-items: center; }
+.application-legend-mark { width: .9rem; height: .9rem; display: inline-block; flex: none; border-radius: .15rem; }
+.application-legend-0 { background: #2563eb; }
+.application-legend-1 { background: #b45309; }
+.application-legend-2 { background: #047857; }
+.application-legend-3 { background: #9333ea; }
+.application-legend-4 { background: #be123c; }
+.application-legend-5 { background: #0369a1; }
+.application-legend-6 { background: #475569; }
+.application-legend-7 { background: #a16207; }
+.application-graphic-transcript { max-width: 100%; }
+.application-graphic-data { max-width: 100%; }
+.application-graphic-data td { overflow-wrap: anywhere; }`;
   const virtualModule = "virtual:subzerodev-site";
   const moduleId = `\0${virtualModule}`;
 

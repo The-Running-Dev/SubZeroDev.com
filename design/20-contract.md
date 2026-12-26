@@ -772,9 +772,7 @@ brief's sibling-content non-goal needs for it, are decided when the first real d
 version separately; `AP1`'s rule about picked blocks then does not apply to it, and keeping its figures in
 step with the full one is the owner's review. All block validation applies equally to these sections and
 the full dossier. Inline links obey the same canonical credential-free HTTPS rule as structured links;
-bold and links are drawn as elements and never as HTML. A diagram block holds Mermaid source, allowing
-tabs and line breaks but not other control characters; the page shows it with normalized line endings
-and does not yet draw it.
+bold, emphasis, code and links are drawn as elements and never as HTML. Lists may preserve ordered numbering. Sections may carry a heading level and optional disclosure, and heading-only sections preserve chapter hierarchy. A diagram block retains its Mermaid source (normalized line endings only); the renderer draws the checked static flowchart/graph, xychart-beta bar/line and pie subsets using native SVG elements without executing Mermaid or raw markup, with accessible exact-data/relationship tables and original source. Unsupported syntax is explicitly reported; the Markdown importer refuses it rather than silently discarding it.
 
 External application documents are accepted only in preview mode. The private application preview
 and ordinary preview are separate trees: a successful build promotes its complete staging tree rather
@@ -784,8 +782,7 @@ for local review, not a publication or Docker build context. `npm run preview --
 serves it on loopback; the ordinary preview never serves that tree. A failed initial build must not
 start a server on an earlier tree of unknown provenance.
 
-A claim's words being true, and a shorter wording staying within what its evidence supports, are the
-owner's review; no check here can establish either.
+The private Markdown importer accepts an explicit owner-specific projection specification outside this repository. It classifies every source line, validates table widths, exact depth sections and source-reference IDs, and keeps the private source register, row-level requirement mappings, exclusions and normalization receipts in a separate private audit. Only the application JSON enters the private preview. The audit is not published or embedded; imported candidate copy does not invent AP3/AP4 approvals or classified public claims. The importer refuses missing/duplicate markers, unsupported blocks, malformed tables, dangling source references and mismatched expected counts. A claim's words being true, and a shorter wording staying within what its evidence supports, are the owner's review; no check here can establish either.
 
 ## Persisted schemas
 

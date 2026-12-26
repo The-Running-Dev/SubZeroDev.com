@@ -4765,3 +4765,9 @@ Context: the first real application writes its overview and evidence versions se
 Chosen: the owner's choice, "as written": a view holds either picked block ids or its own sections.
 Rejected: cutting the shorter depths from the full one, which drops the owner's two shorter drafts.
 Reversibility: cheap
+
+### 2026-12-26 — Private Markdown parity and static application graphics
+Context: S47 merged before the owner's real private dossier was rendered. The private document uses authored reading depths, optional proof, flowcharts, bar/line and pie charts, requirement rows and a private source register. The owner requested a successor PR and private proof of complete rendering.
+Chosen: render a bounded Mermaid subset as deterministic React/SVG with exact data and relationship tables, original source, and explicit unsupported-state feedback; no dynamic Mermaid execution or new package. Import Markdown using explicit source boundaries, optional/excluded content, a closed JSON document and separate private audit. Unapproved register entries and row-to-source links stay in the audit rather than being misclassified as approved claims. The importer refuses missing source markers, malformed rows, invalid diagram inputs, dangling source references and declared count mismatches. Private candidate-content input/output remains outside the checkout; only synthetic fixtures enter CI. See the contract amendment in the same successor PR.
+Rejected: executable raw SVG/HTML, third-party live rendering, embedding the private source register in the application/public build, treating a passed renderer as evidence approval, or dropping content to fit reading-time targets.
+Reversibility: cheap

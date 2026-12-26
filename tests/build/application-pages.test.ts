@@ -149,6 +149,9 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       id: "synthetic-private",
       slug: "synthetic-private",
       title: "Synthetic private application only",
+      sections: [...platform.sections, { id: "private-pie-section", title: "Synthetic outcomes", blocks: [
+        { id: "private-pie", kind: "diagram", caption: "Synthetic outcomes", source: 'pie showData\n title Outcomes\n "Passed" : 8\n "Failed" : 0\n "Other" : 2' },
+      ] }],
       views: {
         ...platform.views,
         overview: { readingTime: "30 seconds", sections: [{ id: "private-overview", title: "Written overview", blocks: [
@@ -158,6 +161,7 @@ describe("S47 — the external application preview owns a replaceable, isolated 
         ] }] },
         evidence: { readingTime: "2 minutes", sections: [{ id: "private-evidence", title: "Written evidence", blocks: [
           { id: "private-table", kind: "table", caption: "Evidence", columns: ["Source"], rows: [["[project](https://example.com/project)"]] },
+          { id: "private-chart", kind: "diagram", caption: "Synthetic measurements", source: 'xychart-beta\n title "Measurements"\n x-axis ["First","Second"]\n y-axis "Seconds" 0 --> 20\n bar [12.10,4.5]\n line [10,10]' },
         ] }] },
       },
     };
@@ -181,15 +185,21 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(await page.locator("main").textContent()).toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
       expect(await page.locator(".application-bullets li").count()).toBe(2);
       expect(await page.locator("pre").textContent()).toBe("graph TD\n\tA-->B");
+      expect(await page.locator('[data-diagram-kind="flow"] .application-graphic-scroll > svg').count()).toBe(1);
+      expect(await page.locator("[data-edge-from]").count()).toBe(1);
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toBe("noindex, nofollow");
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Evidence/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "evidence"));
       await page.getByRole("heading", { level: 2, name: "Written evidence", exact: true }).waitFor();
       expect(await page.locator("main h2").textContent()).toBe("Written evidence");
       expect(await page.locator("table a").getAttribute("href")).toBe("https://example.com/project");
+      expect(await page.locator('[data-diagram-kind="xy"] .application-graphic-scroll > svg').count()).toBe(1);
+      expect(await page.locator('[data-chart-value="12.10"]').count()).toBe(1);
       await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Full dossier/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "full"));
       await page.locator("#application-section_fit").waitFor();
+      expect(await page.locator('[data-diagram-kind="pie"] .application-graphic-scroll > svg').count()).toBe(1);
+      expect(await page.locator('[data-chart-value="0"]').count()).toBe(1);
       expect(await page.locator("main").textContent()).not.toContain("SYNTHETIC PRIVATE PREVIEW SENTINEL");
       expect(pageErrors).toEqual([]);
 

@@ -2,6 +2,7 @@
 // or a person (AP5); every word of content comes from the document.
 
 import { useEffect } from "react";
+import { ApplicationDiagram } from "./application-diagram";
 import type { ComponentType, ReactNode } from "react";
 import { useLocation } from "react-router";
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
@@ -30,7 +31,10 @@ type Props = { application: Application; depth: ApplicationDepth; Link: LinkType
 export function ApplicationPage({ application, depth, Link }: Props) {
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) { for (let parent = target.parentElement; parent; parent = parent.parentElement) if (parent instanceof HTMLDetailsElement) parent.open = true; target.scrollIntoView(); }
+    }
   }, [hash, depth]);
 
   const sections = projectApplication(application, depth);
@@ -64,20 +68,26 @@ export function ApplicationPage({ application, depth, Link }: Props) {
           <summary>Contents</summary>
           <ol>
             {sections.map((section) => <li key={section.id}><a className="link" href={`#${sectionAnchor(section.id)}`}>{section.title}</a></li>)}
-            <li><a className="link" href={`#${sourcesId}`}>Sources</a></li>
+            {application.evidence.length > 0 && <li><a className="link" href={`#${sourcesId}`}>Sources</a></li>}
           </ol>
         </details>
       )}
-      {sectionRuns.map(({ section, anchor }) => (
-        <section key={anchor} id={anchor}>
-          <div className="application-section-head">
-            <h2>{section.title}</h2>
-            {depth !== "full" && !application.views[depth].sections && <Link className="link" to={`${full}#${sectionAnchor(section.id)}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
-          </div>
-          {section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />)}
-        </section>
-      ))}
-      {depth === "full" && (
+      {sectionRuns.map(({ section, anchor }) => {
+        const Heading = (`h${section.level ?? 2}`) as "h2" | "h3" | "h4" | "h5" | "h6";
+        const content = section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />);
+        return (
+          <section key={anchor} id={anchor}>
+            {section.optional ? <details className="application-optional"><summary><Heading>{section.title}</Heading></summary><div className="application-optional-content">{content}</div></details> : <>
+              <div className="application-section-head">
+                <Heading>{section.title}</Heading>
+                {depth !== "full" && !application.views[depth].sections && <Link className="link" to={`${full}#${sectionAnchor(section.id)}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
+              </div>
+              {content}
+            </>}
+          </section>
+        );
+      })}
+      {depth === "full" && application.evidence.length > 0 && (
         <section id={sourcesId}>
           <h2>Sources</h2>
           <ul className="application-list">
@@ -95,6 +105,8 @@ function Inline({ text }: { text: string }): ReactNode {
   return parseApplicationInline(text).map((mark, index) => {
     if (mark.kind === "link" && mark.canonical) return <a key={index} className="link" href={mark.href}><Inline text={mark.label} /></a>;
     if (mark.kind === "bold") return <strong key={index}>{mark.text}</strong>;
+    if (mark.kind === "emphasis") return <em key={index}>{mark.text}</em>;
+    if (mark.kind === "code") return <code key={index}>{mark.text}</code>;
     return mark.text;
   });
 }
@@ -132,13 +144,8 @@ function Block({ application, depth, block }: { application: Application; depth:
     <div className="application-block" id={blockAnchor(block.id)}>
       {block.heading && <h3>{block.heading}</h3>}
       {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}><Inline text={paragraph} /></p>)}
-      {block.kind === "list" && <ul className="application-bullets">{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ul>}
-      {block.kind === "diagram" && (
-        <details className="application-diagram">
-          <summary>{block.caption} (diagram not drawn yet)</summary>
-          <pre>{block.source.replace(/\r\n?/g, "\n")}</pre>
-        </details>
-      )}
+      {block.kind === "list" && (block.ordered ? <ol className="application-bullets" start={block.start}>{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ol> : <ul className="application-bullets">{block.items.map((item, index) => <li key={index}><Inline text={item} /></li>)}</ul>)}
+      {block.kind === "diagram" && <ApplicationDiagram id={block.id} caption={block.caption} source={block.source} />}
       {block.kind === "claims" && (
         <ul className="application-list">
           {block.claims.map((id) => <li key={id}><Claim application={application} claim={claim(id)} short={depth === "overview"} /></li>)}
