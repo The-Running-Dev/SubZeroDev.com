@@ -4,6 +4,9 @@ import { Outlet, Route, Routes, useLinkClickHandler, useLocation, useNavigate } 
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 import { Masthead } from "subzerodev-platform-ui-masthead/react";
 import type { LinkComponent } from "subzerodev-platform-ui-masthead/react";
+import type { Application } from "../content/application";
+import { applicationDepths } from "../content/application";
+import { ApplicationPage, applicationPath } from "./application";
 import { ContactForm } from "./contact-form";
 import { ReadingControls } from "./reading-controls";
 import { legacyRoute, menu, routes, sectionNav } from "./routes";
@@ -152,13 +155,16 @@ function PageBody({ id, html, enhance, contact }: { id: PageId; html: string; en
   return <main className="app-content" ref={container} onClick={onClick} dangerouslySetInnerHTML={markup} />;
 }
 
-export function App({ site, enhancements }: { site: SiteData; enhancements?: Enhancements }) {
+export function App({ site, enhancements, application }: { site: SiteData; enhancements?: Enhancements; application?: Application }) {
   return (
     <Routes>
       <Route element={<Shell site={site} />}>
         {routes.map(({ id, path }) => (
           <Route key={id} path={path} element={<PageBody key={id} id={id} html={site.pages[id].html} contact={site.contact}
             enhance={id === "investors" ? enhancements?.investors : id === "contact" ? undefined : enhancements?.apex} />} />
+        ))}
+        {application && applicationDepths.map((depth) => (
+          <Route key={depth} path={applicationPath(application, depth)} element={<ApplicationPage application={application} depth={depth} Link={Link} />} />
         ))}
         <Route path="*" element={<main className="app-content"><h1>This page does not exist.</h1><Link to="/">Back to SubZeroDev</Link></main>} />
       </Route>

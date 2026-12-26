@@ -1748,6 +1748,24 @@ Out of scope: any page or route; real candidate content; the `Data` producer and
 
 ---
 
+## S46 — An application reads at three depths
+
+Delivers: an overview, an evidence view and a full dossier for one application, each with its own
+address, inside the site's masthead and theme.
+
+Touches: App — the three routes and their build. Tools — the sample preview. Tests.
+
+Depends on: S45.
+
+Acceptance:
+  - S46.1 Each depth has one `h1`, marks itself current, and draws the blocks `AP1` gives it with their caveats. (`tests/content/application-page.test.tsx`)
+  - S46.2 A release build with no document publishes no application page.
+  - S46.3 Both themes at 390px and 1280px have no sideways scroll and no axe violation. (checked by hand on 2026-12-26)
+
+Out of scope: real candidate content, the `Data` fetch, diagrams and screenshots.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice

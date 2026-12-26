@@ -751,7 +751,13 @@ acceptable document**: its types, its limits and `readApplication`, which takes 
 returns the document or every fault found in the first stage that fails (size, JSON, shape, then what
 one part says about another). The file imports nothing, so `Data` can fetch it at a pinned commit.
 
-No page is published from one yet. Where documents come from on the release site, and the exception the
+[`src/app/application.tsx`](../src/app/application.tsx) draws a document at
+`/applications/<slug>/`, `/applications/<slug>/evidence/` and `/applications/<slug>/full/`
+([`S46`](30-slices.md#s46--an-application-reads-at-three-depths)). These addresses are not in `N1`'s list
+or the menu, are marked `noindex`, and only their own pages carry the document. Unlisted is not private:
+anyone with the address can read them.
+
+No page is published from one yet; `npm run applications:preview` draws the made-up samples. Where documents come from on the release site, and the exception the
 brief's sibling-content non-goal needs for it, are decided when the first real document is.
 
 | Id | Guarantee |

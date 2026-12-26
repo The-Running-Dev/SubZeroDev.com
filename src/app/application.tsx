@@ -1,0 +1,167 @@
+// An application page: one document, read at three depths (AP1). Nothing here names a company, a role
+// or a person (AP5); every word of content comes from the document.
+
+import { useEffect } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { useLocation } from "react-router";
+import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
+import { applicationDepths, projectApplication } from "../content/application";
+import type { Application, ApplicationBlock, ApplicationClaim, ApplicationDepth, ApplicationEvidence } from "../content/application";
+
+export function applicationPath(application: Application, depth: ApplicationDepth): string {
+  return `/applications/${application.slug}/${depth === "overview" ? "" : `${depth}/`}`;
+}
+
+const depthLabels = { overview: "Overview", evidence: "Evidence", full: "Full dossier" } as const;
+const claimKinds = {
+  "verified-count": "Counted", documented: "Documented", measured: "Measured", recollection: "Recollection",
+  "candidate-report": "My own report", inference: "Inference", proposed: "Proposed, not built",
+} as const;
+const matches = { direct: "Direct evidence", transferable: "Transferable evidence", partial: "Partial", pending: "Pending" } as const;
+// Not a possible document id, so no section can collide with it.
+const sourcesId = "sources_";
+
+type LinkType = ComponentType<{ to: string; className?: string; "aria-current"?: "page"; children: ReactNode }>;
+type Props = { application: Application; depth: ApplicationDepth; Link: LinkType };
+
+export function ApplicationPage({ application, depth, Link }: Props) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    document.title = application.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", application.description);
+  }, [application]);
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, depth]);
+
+  const sections = projectApplication(application, depth);
+  const full = applicationPath(application, "full");
+  return (
+    <main className="app-content application">
+      <header>
+        <h1 className={pageHeadingClass}>{application.title}</h1>
+        <p className="meta">{application.role.company} · {application.role.title}</p>
+        <p className="application-links">
+          {application.links.map(({ href, label }) => <a key={href} className="link" href={href}>{label}</a>)}
+        </p>
+      </header>
+      <nav className="section-tabs" aria-label="Reading depth">
+        {applicationDepths.map((entry) => (
+          <Link key={entry} to={applicationPath(application, entry)} {...(entry === depth ? { "aria-current": "page" as const } : {})}>
+            <span>{depthLabels[entry]}<small>{application.views[entry].readingTime}</small></span>
+          </Link>
+        ))}
+      </nav>
+      {depth === "full" && (
+        <details className="application-contents">
+          <summary>Contents</summary>
+          <ol>
+            {sections.map((section) => <li key={section.id}><a className="link" href={`#${section.id}`}>{section.title}</a></li>)}
+            <li><a className="link" href={`#${sourcesId}`}>Sources</a></li>
+          </ol>
+        </details>
+      )}
+      {sections.map((section) => (
+        <section key={section.id} id={section.id}>
+          <div className="application-section-head">
+            <h2>{section.title}</h2>
+            {depth !== "full" && <Link className="link" to={`${full}#${section.id}`}>Read in full<span className="visually-hidden">: {section.title}</span></Link>}
+          </div>
+          {section.blocks.map((block) => <Block key={block.id} application={application} depth={depth} block={block} />)}
+        </section>
+      ))}
+      {depth === "full" && (
+        <section id={sourcesId}>
+          <h2>Sources</h2>
+          <ul className="application-list">
+            {application.evidence.map((entry) => <li key={entry.id}><Source entry={entry} detailed /></li>)}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}
+
+function Source({ entry, detailed }: { entry: ApplicationEvidence; detailed?: boolean }) {
+  const name = entry.href
+    ? <a className="link" href={entry.href}>{entry.title}</a>
+    : <span>{entry.title} ({entry.access === "pending" ? "pending" : "no public address"})</span>;
+  if (!detailed) return name;
+  return (
+    <>
+      <p>{name}</p>
+      <p>{entry.summary}</p>
+      <p className="application-note">{entry.observedOn}{entry.limitation ? ` · ${entry.limitation}` : ""}</p>
+    </>
+  );
+}
+
+function Claim({ application, claim, short }: { application: Application; claim: ApplicationClaim; short: boolean }) {
+  return (
+    <>
+      <p>{short ? claim.summary ?? claim.statement : claim.statement}</p>
+      {claim.caveat && <p className="application-caveat">{claim.caveat}</p>}
+      <p className="application-note">
+        {claimKinds[claim.kind]}
+        {claim.evidence.map((id) => <span key={id}> · <Source entry={application.evidence.find((entry) => entry.id === id)!} /></span>)}
+      </p>
+    </>
+  );
+}
+
+function Block({ application, depth, block }: { application: Application; depth: ApplicationDepth; block: ApplicationBlock }) {
+  const claim = (id: string) => application.claims.find((entry) => entry.id === id)!;
+  return (
+    <div className="application-block" id={block.id}>
+      {block.heading && <h3>{block.heading}</h3>}
+      {block.kind === "text" && block.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      {block.kind === "claims" && (
+        <ul className="application-list">
+          {block.claims.map((id) => <li key={id}><Claim application={application} claim={claim(id)} short={depth === "overview"} /></li>)}
+        </ul>
+      )}
+      {block.kind === "metrics" && (
+        <dl className="application-metrics">
+          {block.metrics.map((id) => application.metrics.find((entry) => entry.id === id)!).map((metric) => (
+            <div key={metric.id} className="card">
+              <dt>{metric.label}</dt>
+              <dd className="application-value">{metric.value}</dd>
+              <dd className="application-note">{metric.scope} · <time>{metric.asOf}</time></dd>
+              <dd className="application-note">
+                {metric.evidence.map((ref) => <span key={ref}><Source entry={application.evidence.find((entry) => entry.id === ref)!} /> </span>)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {block.kind === "requirements" && (
+        <ul className="application-list">
+          {block.requirements.map((id) => {
+            const requirement = application.requirements.find((entry) => entry.id === id)!;
+            const mapping = application.mappings.find((entry) => entry.requirement === id)!;
+            return (
+              <li key={id}>
+                <p><strong>{requirement.text}</strong></p>
+                <p>{matches[mapping.status]}. {mapping.summary}</p>
+                {mapping.boundary && <p className="application-caveat">{mapping.boundary}</p>}
+                {mapping.claims.length > 0 && (
+                  <details>
+                    <summary>Evidence</summary>
+                    {mapping.claims.map((ref) => <Claim key={ref} application={application} claim={claim(ref)} short={false} />)}
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {block.kind === "table" && (
+        <table className="application-table">
+          <caption>{block.caption}</caption>
+          <thead><tr>{block.columns.map((column, index) => <th key={index} scope="col">{column}</th>)}</tr></thead>
+          <tbody>{block.rows.map((row, index) => <tr key={index}>{row.map((cell, at) => <td key={at}>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      )}
+    </div>
+  );
+}

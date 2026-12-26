@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cp, lstat, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -10,6 +10,10 @@ if (!process.env.GITHUB_SHA) {
 process.env.NODE_ENV = "production";
 
 const preview = process.argv.includes("--preview");
+// Application pages are drawn from the made-up samples, in a preview only: the release site has no
+// approved document to publish yet.
+const samples = process.argv.includes("--sample-applications");
+if (samples && !preview) throw new Error("--sample-applications needs --preview.");
 const localContact = preview && process.argv.includes("--contact-preview");
 const contact = localContact ? { mode: "local" } : preview
   ? { mode: "demo" }
@@ -26,7 +30,17 @@ const vite = await createServer({
 });
 try {
   const { buildApp } = await vite.ssrLoadModule("/src/app/build.tsx");
-  await buildApp(staging, process.env.GITHUB_SHA, contact);
+  const applications = [];
+  if (samples) {
+    const { readApplication } = await vite.ssrLoadModule("/src/content/application.ts");
+    for (const name of ["platform", "docs"]) {
+      const file = new URL(`../tests/fixtures/application-${name}.json`, import.meta.url);
+      const result = readApplication(await readFile(file, "utf8"));
+      if (!result.ok) throw new Error(`${fileURLToPath(file)}: ${JSON.stringify(result.errors)}`);
+      applications.push(result.value);
+    }
+  }
+  await buildApp(staging, process.env.GITHUB_SHA, contact, applications);
   if (preview) {
     const output = join(generated, "app-preview");
     await cp(staging, output, { recursive: true });

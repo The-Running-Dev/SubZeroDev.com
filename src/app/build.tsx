@@ -27,6 +27,9 @@ import {
   testimonialsDocumentValidator,
 } from "../content";
 import type { Year } from "../content";
+import { applicationDepths } from "../content/application";
+import type { Application } from "../content/application";
+import { applicationPath } from "./application";
 import { iconDataUri, stylesheetFor, themeColor } from "../presentation";
 import { contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
@@ -46,7 +49,7 @@ async function loadDocument<T>(path: string, validate: Validator<T>): Promise<T>
   return result.value;
 }
 
-function renderDocument(page: SitePage, canonical: string, css: string, body: string, script?: string) {
+function renderDocument(page: SitePage, canonical: string, css: string, body: string, script?: string, head = "") {
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   const url = escapeHtml(canonical);
@@ -59,6 +62,7 @@ function renderDocument(page: SitePage, canonical: string, css: string, body: st
     `<meta property="og:description" content="${description}"><meta property="og:url" content="${url}">` +
     `<meta name="theme-color" content="${themeColor}"><link rel="icon" href="${iconDataUri}">` +
     preferences +
+    head +
     `<style>${css}</style></head><body>${body}${runtime}</body></html>`;
 }
 
@@ -75,7 +79,7 @@ function consultingPages(inventory: Parameters<typeof renderConsulting>[0]) {
   })) as Record<Extract<PageId, "consulting" | `consulting-${string}` | `service-${string}` | `case-${string}`>, SitePage>;
 }
 
-export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }) {
+export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }, applications: readonly Application[] = []) {
   const commit = parseCommitId(rawCommit);
   if (!commit) throw new Error("GITHUB_SHA must be a forty-character lowercase commit id.");
   const pin = parsePitchDeckPin(await loadJson("site/pitch-deck.pin.json"));
@@ -119,7 +123,11 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     route,
     body: renderToString(<StaticRouter location={route.path}><App site={site} /></StaticRouter>),
   }));
-  const coreCss = stylesheetFor(prerendered.map(({ body }) => body).join("") as BodyHtml);
+  const applicationPages = applications.flatMap((application) => applicationDepths.map((depth) => {
+    const path = applicationPath(application, depth);
+    return { application, path, body: renderToString(<StaticRouter location={path}><App site={site} application={application} /></StaticRouter>) };
+  }));
+  const coreCss = stylesheetFor([...prerendered, ...applicationPages].map(({ body }) => body).join("") as BodyHtml);
   const routeCss = `.app-content > .view { display: flex; }
 .app-content > .view > h1.mh-page-heading, .page p.mh-page-heading {
   max-width: 56ch;
@@ -137,6 +145,30 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 [data-live-project] > * { margin: 0; }
 [data-live-project] > img { width: 100%; height: auto; border: 1px solid var(--rule); }`;
   const css = [coreCss, shell.value.css, footerRuleCss, contactStyles, routeCss].join("\n\n");
+  const applicationCss = `.application { display: flex; flex-direction: column; gap: var(--space-2); }
+.application > * { max-width: 920px; }
+.application p, .application h1, .application h2, .application h3 { margin: 0; }
+.application section, .application-block, .application-list > li { display: flex; flex-direction: column; gap: 0.6rem; }
+.application section { gap: var(--space-1); border-top: 1px solid var(--rule); padding-top: var(--space-2); }
+.application p { max-width: 42rem; line-height: 1.6; }
+.application h2 { font-size: var(--step-2); line-height: 1.25; }
+.application h3 { font-size: var(--step-1); }
+.application header { display: flex; flex-direction: column; gap: 0.75rem; }
+.application-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.application .section-tabs > a { padding-block: 0.5rem; }
+.application .section-tabs small { display: block; font-size: var(--step--1); font-weight: 400; }
+.application-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; }
+.application-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.application-note { font-size: var(--step--1); color: var(--fg-muted); }
+.application .application-caveat { color: var(--fg-muted); }
+.application-note time { white-space: nowrap; }
+.application-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin: 0; }
+.application-metrics dd { margin: 0; }
+.application-value { font-size: var(--step-3); font-weight: 800; order: -1; }
+.application-table { border-collapse: collapse; width: 100%; max-width: 42rem; }
+.application-table caption { text-align: left; font-weight: 700; padding-bottom: 0.5rem; }
+.application-table th, .application-table td { text-align: left; border-bottom: 1px solid var(--rule); padding: 0.4rem 0.5rem 0.4rem 0; }
+.application summary { cursor: pointer; }`;
   const virtualModule = "virtual:subzerodev-site";
   const moduleId = `\0${virtualModule}`;
 
@@ -183,6 +215,16 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     await write(`${route.path.slice(1)}index.html`, renderDocument(
       site.pages[route.id], `${origin}${route.path}`, css, `<div id="app">${body}</div>${organization}`,
       `${route.path === "/" ? "." : route.path.split("/").filter(Boolean).map(() => "..").join("/")}/${entry.fileName}`,
+    ));
+  }
+  for (const { application, path, body } of applicationPages) {
+    // Unlisted, not private: anyone with the address can read it.
+    const data = `<script type="application/json" id="application">${JSON.stringify(application).replace(/</g, "\\u003c")}</script>`;
+    await write(`${path.slice(1)}index.html`, renderDocument(
+      { title: application.title, description: application.description, html: "" }, `${origin}${path}`,
+      `${css}\n\n${applicationCss}`, `<div id="app">${body}</div>${data}`,
+      `${path.split("/").filter(Boolean).map(() => "..").join("/")}/${entry.fileName}`,
+      `<meta name="robots" content="noindex, nofollow">`,
     ));
   }
   const miss = composeMiss();
