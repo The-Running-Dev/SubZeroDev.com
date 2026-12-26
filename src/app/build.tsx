@@ -128,6 +128,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   letter-spacing: -0.025em;
 }
 .page p.mh-page-heading { font-weight: 800; }
+.app-content > .view :is(h2, h3) { font-size: 1.1rem; }
 .mh-masthead .mh-local .mh-link[aria-current="true"] { color: var(--mh-color-text); font-weight: 700; text-decoration: none; }
 [data-live-grid] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 3.5rem 1.5rem; }
 #live-projects [data-ecosystem-stage]:not([hidden]) ~ [data-ecosystem-stage] { margin-top: 2rem; }

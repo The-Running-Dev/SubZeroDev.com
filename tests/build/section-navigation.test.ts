@@ -148,6 +148,11 @@ describe("S44 — every page uses the same few text sizes", () => {
             .filter((node) => !sizes.includes(parseFloat(getComputedStyle(node).fontSize).toFixed(1)))
             .map((node) => `${node.tagName} ${getComputedStyle(node).fontSize} ${node.textContent!.slice(0, 30)}`), allowed);
           expect(stray, path).toEqual([]);
+          // A subheading never competes with the page heading.
+          const subheadings = await page.locator("main :is(h2, h3)").evaluateAll((nodes) => nodes
+            .filter((node) => node.getClientRects().length)
+            .map((node) => parseFloat(getComputedStyle(node).fontSize).toFixed(1)));
+          expect(new Set(subheadings), path).toEqual(new Set(subheadings.length ? [(1.1 * root).toFixed(1)] : []));
         }
       } finally {
         await page.close();
