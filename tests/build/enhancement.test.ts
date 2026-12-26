@@ -125,7 +125,7 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
       expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
       expect(await pressed.allTextContents()).toEqual(["All"]);
       expect(await visibleEntries.count()).toBe(total);
-      expect(await count.innerText()).toBe(`${total} PROJECTS`);
+      expect(await count.innerText()).toBe(`${total} projects`);
       for (const name of ["Previous", "Next"]) {
         expect(await page.getByRole("button", { name, exact: true }).count()).toBe(0);
       }
@@ -135,7 +135,7 @@ describe("S12.7 — the search box and stage chips only ever hide or reveal ecos
       await search.fill("AgentKit");
       expect(await visibleEntries.count()).toBe(1);
       expect(await visibleEntries.first().innerText()).toContain("AgentKit");
-      expect(await count.innerText()).toBe("1 PROJECT");
+      expect(await count.innerText()).toBe("1 project");
       expect(await page.locator("#echo-system .stack:visible > h2").allTextContents()).toEqual([
         expect.stringMatching(/^Reusable \(\d+\)$/),
       ]);

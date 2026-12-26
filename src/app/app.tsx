@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
 import type { ComponentPropsWithoutRef, MouseEvent } from "react";
 import { Outlet, Route, Routes, useLinkClickHandler, useLocation, useNavigate } from "react-router";
+import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 import { Masthead } from "subzerodev-platform-ui-masthead/react";
 import type { LinkComponent } from "subzerodev-platform-ui-masthead/react";
 import { ContactForm } from "./contact-form";
@@ -78,17 +79,23 @@ function Shell({ site }: { site: SiteData }) {
   );
 }
 
+// A section's title and tabs (N12). The title is not a heading: each page's own `h1` follows.
 function SectionNav({ active }: { active: SiteRoute }) {
-  const entries = sectionNav(active.parent ?? active.id);
+  const section = active.parent ?? active.id;
+  const entries = sectionNav(section);
   if (!entries.length) return null;
+  const { label: title } = routes.find(({ id }) => id === section)!;
   return (
-    <nav className="section-nav" aria-label="Consulting sections">
-      {entries.map(({ id, path, label }) => {
-        // `page` for the page shown; `true` for the subsection a detail page belongs to.
-        const current = id === active.id ? "page" : id === active.under ? "true" : undefined;
-        return <Link key={id} to={path} className={current ? "link link-current" : "link"} aria-current={current}>{label}</Link>;
-      })}
-    </nav>
+    <>
+      <p className={pageHeadingClass}>{title}</p>
+      <nav className="section-tabs" aria-label={`${title} sections`}>
+        {entries.map(({ id, path, label }) => {
+          // `page` for the page shown; `true` for the subsection a detail page belongs to.
+          const current = id === active.id ? "page" : id === active.under ? "true" : undefined;
+          return <Link key={id} to={path} aria-current={current}>{label}</Link>;
+        })}
+      </nav>
+    </>
   );
 }
 

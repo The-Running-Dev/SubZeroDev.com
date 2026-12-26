@@ -102,12 +102,12 @@ describe("S4.7 — no StylesheetText contains </style in any case", () => {
     expect(composeMiss().stylesheet.toLowerCase()).not.toContain("</style");
   });
 
-  it("a fixture body referencing all fourteen primitives carries none", () => {
+  it("a fixture body referencing all fifteen primitives carries none", () => {
     expect(stylesheetFor(ALL_PRIMITIVES).toLowerCase()).not.toContain("</style");
   });
 });
 
-describe("S4.8 — the stylesheet for a body referencing all fourteen primitives carries no forbidden construct", () => {
+describe("S4.8 — the stylesheet for a body referencing all fifteen primitives carries no forbidden construct", () => {
   const sheet = stylesheetFor(ALL_PRIMITIVES);
 
   it("no @font-face", () => {

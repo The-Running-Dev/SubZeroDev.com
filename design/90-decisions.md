@@ -4723,3 +4723,9 @@ Context: the owner found the single long Consulting page unreadable and asked fo
 Chosen: one menu entry; a second row for Overview, Services, Engagement Models, Case Studies and Engineering in Practice; a page for each service and each case study; the three case studies in the owner's first-person drafts. The route list holds every page and marks which belong to a section.
 Rejected: tabs that switch content within one document (no address, no history, nothing without scripting); adding the subsections to the menu; expanding sections in place on one page; a second route list for subordinate pages (two lists could disagree about what is published).
 Reversibility: cheap
+
+### 2026-12-26 — One tab design for the four sections with subdivisions
+Context: The Echo System and In the Wild had small pills, Contamination large boxes and Consulting small links above its heading. The owner chose Contamination's boxes and asked for one design, keeping the search and project count (handoff in the owner's Notes, approved 2026-12-26).
+Chosen: a fifteenth primitive, `section-tabs`, drawn by anchors and buttons alike; title, introduction, tabs, search and count, content; a "Consulting" title above that section's tabs that is not a heading; the story tabs at every width when scripting runs, with the disclosures kept for when it does not (owner's choices). Columns are at least 8.9em so two fit a 390px screen and one takes over at the largest text size (implementation choice).
+Rejected: tabs sized to their text, and keeping pills for the filters (both offered to the owner). One controller or routing abstraction for the three behaviours: only the look is shared. A second `h1` for Consulting.
+Reversibility: cheap

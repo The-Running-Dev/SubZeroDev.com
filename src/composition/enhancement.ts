@@ -318,14 +318,13 @@ export function enhancementScript(): string {
       makeOpener(ecosystemEntries[e], ecosystemEntries[e]);
     }
 
-    // Both the desktop navigation and narrow-screen accordion use the same panels.
+    // The tabs and the accordion shown without this script use the same panels.
     (function initContamination() {
       var stories = doc.querySelector("[data-contamination-stories]");
       if (!stories) return;
       var choices = stories.querySelector("[data-contamination-choices]");
       var panels = stories.querySelectorAll("[data-contamination-panel]");
       if (!choices || !panels.length) return;
-      var wide = window.matchMedia("(min-width: 760px)");
       var links = choices.querySelectorAll("a");
 
       function openStory(hash) {
@@ -341,7 +340,7 @@ export function enhancementScript(): string {
 
       function syncStory() {
         var hash = window.location.hash;
-        if (hash === "#contamination") openStory("#" + panels[0].id);
+        if (hash === "" || hash === "#contamination") openStory("#" + panels[0].id);
         else openStory(hash);
       }
 
@@ -355,9 +354,7 @@ export function enhancementScript(): string {
         }
         var panel = openStory(link.hash);
         if (!panel || !link.hasAttribute("data-contamination-related")) return;
-        var focusTarget = wide.matches
-          ? panel.querySelector("h2")
-          : panel.parentElement.querySelector("summary");
+        var focusTarget = panel.querySelector("h2");
         if (focusTarget) focusTarget.focus();
       });
 
@@ -366,11 +363,6 @@ export function enhancementScript(): string {
           if (panel.parentElement.open) openStory("#" + panel.id);
         });
       });
-      wide.addEventListener("change", function () {
-        if (wide.matches && !stories.querySelector("details[open]")) {
-          openStory("#" + panels[0].id);
-        }
-      }, lifecycle ? { signal: lifecycle.signal } : undefined);
       if (scope) scope.addEventListener("routefragment", syncStory);
       window.addEventListener("hashchange", syncStory, lifecycle ? { signal: lifecycle.signal } : undefined);
       openStory(window.location.hash) || openStory("#" + panels[0].id);
@@ -378,7 +370,7 @@ export function enhancementScript(): string {
       stories.setAttribute("data-contamination-enhanced", "");
     })();
 
-    // ---- the search box and chips of the ecosystem and In the Wild --------
+    // ---- the search box and tabs of the ecosystem and In the Wild --------
 
     var ecosystem = doc.getElementById("echo-system");
     if (ecosystem) initFilter(ecosystem, ".entry", "stage");
@@ -388,9 +380,10 @@ export function enhancementScript(): string {
     function initFilter(root, itemSelector, chipKind) {
       var listen = lifecycle ? { signal: lifecycle.signal } : undefined;
       var groups = root.querySelectorAll("[data-ecosystem-stage]");
+      var tabs = root.querySelector("[data-ecosystem-tabs]");
       var toolbar = root.querySelector("[data-ecosystem-toolbar]");
       var countLine = root.querySelector("[data-ecosystem-count]");
-      if (groups.length === 0 || !toolbar || !countLine) return;
+      if (groups.length === 0 || !tabs || !toolbar || !countLine) return;
 
       var entries = [];
       var stages = [];
@@ -405,59 +398,34 @@ export function enhancementScript(): string {
 
       countLine.setAttribute("role", "status");
 
-      var controls = doc.createElement("div");
-      controls.style.cssText =
-        "display:flex;flex-direction:column;gap:0.6rem;margin:0.5rem 0 0.2rem;";
-
       var searchInput = doc.createElement("input");
       searchInput.type = "search";
       searchInput.placeholder = "Filter projects\\u2026";
       searchInput.setAttribute("aria-label", "Filter projects");
-      searchInput.style.cssText =
-        "width:100%;background:transparent;border:1px solid var(--rule);" +
-        "border-radius:0.4rem;padding:0.55rem 0.7rem;color:var(--fg);" +
-        "font-family:var(--font-sans);font-size:0.85rem;";
-      controls.appendChild(searchInput);
 
-      var chipsWrap = doc.createElement("div");
-      chipsWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:0.4rem;";
-      controls.appendChild(chipsWrap);
-
-      // One chip at a time, like tabs, and "All" to start with (owner,
-      // 2026-12-25). Nothing is paged: a chip shows its whole group.
+      // One tab at a time, and "All" to start with (owner, 2026-12-25). Nothing is paged: a tab
+      // shows its whole group.
       var activeStage = null;
       var chips = [];
-
-      function styleChip(chip, active) {
-        chip.style.cssText =
-          "appearance:none;cursor:pointer;border-radius:999px;padding:0.25rem 0.7rem;" +
-          "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;" +
-          (active
-            ? "border:1px solid var(--link);background:var(--link);color:var(--bg);"
-            : "border:1px solid var(--rule);background:transparent;color:var(--fg-muted);");
-      }
 
       [null].concat(stages).forEach(function (stage) {
         var chip = doc.createElement("button");
         chip.type = "button";
         chip.textContent = stage === null ? "All" : stage;
         chip.setAttribute("aria-pressed", stage === null ? "true" : "false");
-        styleChip(chip, stage === null);
         chip.addEventListener("click", function () {
           activeStage = stage;
           chips.forEach(function (item) {
-            var pressed = item.stage === activeStage;
-            item.chip.setAttribute("aria-pressed", pressed ? "true" : "false");
-            styleChip(item.chip, pressed);
+            item.chip.setAttribute("aria-pressed", item.stage === activeStage ? "true" : "false");
           });
           render();
         }, listen);
         chips.push({ stage: stage, chip: chip });
-        chipsWrap.appendChild(chip);
+        tabs.appendChild(chip);
       });
 
-      root.insertBefore(controls, toolbar);
+      tabs.hidden = false;
+      toolbar.insertBefore(searchInput, countLine);
 
       var emptyMessage = doc.createElement("p");
       emptyMessage.textContent = "No projects match. Try a different search or " + chipKind + ".";

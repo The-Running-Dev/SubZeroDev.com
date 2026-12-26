@@ -28,7 +28,7 @@ afterAll(async () => {
 
 const section = routes.filter((route) => route.path.startsWith("/consulting/"));
 const primary = (page: Page) => page.locator(".mh-local [aria-current]").allTextContents();
-const secondary = (page: Page) => page.locator(".section-nav [aria-current]").allTextContents();
+const secondary = (page: Page) => page.locator('nav[aria-label="Consulting sections"] [aria-current]').allTextContents();
 const subsection = (path: string): string =>
   ({ services: "Services", engagements: "Engagement Models", "case-studies": "Case Studies", engineering: "Engineering in Practice" })[path.split("/")[2]!] ?? "Overview";
 
@@ -47,7 +47,7 @@ describe("S41.1 — every page of the section loads directly and says where it i
           await page.locator('[data-control="theme"]').waitFor({ state: "visible" });
           expect(await primary(page), path).toEqual(["Consulting"]);
           expect(await secondary(page), path).toEqual([subsection(path)]);
-          expect(await page.locator(".section-nav [aria-current]").getAttribute("aria-current")).toBe(path.split("/").filter(Boolean).length > 2 ? "true" : "page");
+          expect(await page.locator('nav[aria-label="Consulting sections"] [aria-current]').getAttribute("aria-current")).toBe(path.split("/").filter(Boolean).length > 2 ? "true" : "page");
           expect(await page.locator("main h1").count(), path).toBe(1);
         }
         expect(failures).toEqual([]);
