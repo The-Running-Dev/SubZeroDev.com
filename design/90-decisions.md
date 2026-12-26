@@ -4693,3 +4693,27 @@ Context: the owner found Previous and Next confusing beside the group chips.
 Chosen: an All chip, first and pressed on arrival, showing every project under its headings; each other chip shows its whole group; no paging on In the Wild or The Echo System (owner, 2026-12-25). Replaces the six-to-a-page rule and pressing a chip again to clear it.
 Rejected: paging All, which keeps two ways to move through one list; a compact one-line-per-project All, held back until the long page proves a problem.
 Reversibility: cheap
+
+### 2026-12-25 — Consulting is a page of this site
+Context: the consultancy needs a public page. A separate consulting subdomain had been proposed.
+Chosen: an eighth menu page, `/consulting/`, before For Investors (owner: a top-level page of this site). Its words are written in this repository. It features the Derivco and Ensemble Video cases, worded from statements already published on `/investors/` and the Portfolio site.
+Rejected: a consulting subdomain (the owner chose this site). Several pages under `/consulting/` (one page keeps the menu and the routes flat). Reading the words or cases from `Data` (a new cross-repository contract). Publishing case detail not yet approved.
+Reversibility: cheap
+
+### 2026-12-25 — Consulting may share short strings with the deck
+Context: the headline, three service names, an employer's name and a job title on `/consulting/` are also strings in the published deck, which `C22` keeps out of this repository.
+Chosen: the test lists each shared string and exempts it only in the Consulting page's own files.
+Rejected: rewording the page to avoid them (the headline and the service names are the owner's settled wording). Exempting whole files (would let a copied deck paragraph pass unseen).
+Reversibility: cheap
+
+### 2026-12-25 — Links inside a page's content navigate like the menu
+Context: a page's content is inserted as HTML, so a plain link to another page of this site would load a new document.
+Chosen: such a link carries `data-route`, and App navigates on a plain click (`N10`).
+Rejected: building the Consulting page as React components (a second way to write content, and Composition would no longer own the words). Handling it in the page's enhancement script (`N6` lets that script change only the fragment).
+Reversibility: cheap
+
+### 2026-12-25 — Consulting is one menu entry with a section of pages under it
+Context: the owner found the single long Consulting page unreadable and asked for the same material organized (owner, 2026-12-25). This replaces "one page keeps the menu and the routes flat" in the entry above.
+Chosen: one menu entry; a second row for Overview, Services, Engagement Models, Case Studies and Engineering in Practice; a page for each service and each case study; the three case studies in the owner's first-person drafts. The route list holds every page and marks which belong to a section.
+Rejected: tabs that switch content within one document (no address, no history, nothing without scripting); adding the subsections to the menu; expanding sections in place on one page; a second route list for subordinate pages (two lists could disagree about what is published).
+Reversibility: cheap

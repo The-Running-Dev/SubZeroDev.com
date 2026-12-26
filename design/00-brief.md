@@ -32,6 +32,9 @@
 > lists the projects that have a site of their own with a picture of each. The wording is a model's, as
 > above.
 
+> **Amended 2026-12-25**, on decisions I gave in session: this site gains a Consulting page at
+> `/consulting/`, on this site and not on a subdomain of its own. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -190,15 +193,22 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 - **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
   rendered by the shared masthead package at the exact pinned version, with its SubZeroDev preset's
   ecosystem row and theme (amended 2026-12-20), carries the brand
-  `SubZeroDev`, and uses this site's seven pages as its local navigation row (amended 2026-12-25). The page-level
+  `SubZeroDev`, and uses this site's eight menu pages as its local navigation row (amended 2026-12-25). The page-level
   headings follow the same shared style. The legibility, motion and keyboard requirements below
   apply to the masthead as they apply to the rest of the page.
-- **The site is seven pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
-  System at `/ecosystem/`, In the Wild at `/in-the-wild/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, For
-  Investors at `/investors/` and Contact at `/contact/`. Each has its own address that can be opened,
+- **The site is eight menu pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
+  System at `/ecosystem/`, In the Wild at `/in-the-wild/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, Consulting
+  at `/consulting/`, For Investors at `/investors/` and Contact at `/contact/`. Each has its own address that can be opened,
   shared, bookmarked and indexed directly, and each arrives with its content already in the HTML. Going
   from one to another keeps the masthead in place and loads no new document. A bookmark to one of the
   old sections of the single apex document (`/#echo-system` and the like) still arrives at its page.
+- **`/consulting/` says what the consultancy offers** (amended 2026-12-25): a short overview, and
+  under it pages for the services, the engagement models, the case studies and the engineering in
+  practice, reached from a second row of links. It is one entry in the menu, and every page under it has
+  its own address. It covers both the direct and the agency route and where to get in touch. Previous
+  employment is kept apart from independent SubZeroDev work, and neither is presented as a SubZeroDev
+  client engagement or as adoption by anyone else. It publishes no price. A statement about my past work
+  appears only once I have approved it. Its words are written in this repository.
 - **`/in-the-wild/` lists every project that has a site of its own** (amended 2026-12-25), grouped by
   kind: each under its own subheading, with a short line, a link to its site and a picture of that
   site. It also lists other published sites I name, whether or not the project list holds them.

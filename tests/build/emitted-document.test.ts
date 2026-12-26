@@ -106,7 +106,8 @@ describe("V13 / N4 — each page carries exactly its scripts and loads nothing e
     const ownPicture = /^\.\.\/live-projects\/[\w-]+\.jpg$/;
     const isOwnPicture = (observed: unknown): boolean => path === "/in-the-wild/" && ownPicture.test(String(observed));
     expect(faults.filter((fault) => !isOwnPicture(fault.observed))).toEqual([]);
-    const module = `type="module" src="${path === "/" ? "." : ".."}/${appScript()}"`;
+    const up = path === "/" ? "." : path.split("/").filter(Boolean).map(() => "..").join("/");
+    const module = `type="module" src="${up}/${appScript()}"`;
     expect(scriptsOf(document)).toEqual(path === "/" ? ["", 'type="application/ld+json"', module] : ["", module]);
   });
 
@@ -176,6 +177,10 @@ describe("S23.4 / S23.8 — the masthead and footer mark this site once and link
   it.each(pages.map((p) => [p.path, p.html] as const))("%s", (path, document) => {
     const { masthead, footer } = rows(document);
     expect([...masthead.matchAll(/aria-current="page"/g)]).toHaveLength(1);
+    // Its own row marks the section once, as the page itself only on the section's own page.
+    const local = /<nav class="mh-local".*?<\/nav>/s.exec(document)![0];
+    const below = path.split("/").filter(Boolean).length > 1;
+    expect([...local.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1])).toEqual([below ? "true" : "page"]);
     if (path === "/investors/" || path === "/contact/") {
       expect(footer).toBeUndefined();
       return;

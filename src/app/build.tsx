@@ -7,6 +7,7 @@ import type { Validator } from "subzerodev-data-json";
 import { build } from "vite";
 import { finalizeArtifact } from "../artifact";
 import { apexMastheadInput, renderApexSections } from "../composition/apex";
+import { renderConsulting } from "../composition/consulting";
 import { enhancementScript } from "../composition/enhancement";
 import { escapeHtml } from "../composition/escape-html";
 import { investorsContent } from "../composition/investors";
@@ -32,6 +33,7 @@ import type { BodyHtml } from "../presentation";
 import { App } from "./app";
 import { origin } from "./origin";
 import { routes } from "./routes";
+import type { PageId } from "./routes";
 import type { ContactConfig, SiteData, SitePage } from "./site-data";
 
 async function loadJson(path: string): Promise<unknown> {
@@ -58,6 +60,19 @@ function renderDocument(page: SitePage, canonical: string, css: string, body: st
     `<meta name="theme-color" content="${themeColor}"><link rel="icon" href="${iconDataUri}">` +
     preferences +
     `<style>${css}</style></head><body>${body}${runtime}</body></html>`;
+}
+
+// Composition writes the pages under `/consulting/`; each must have a route and each route a page.
+function consultingPages(inventory: Parameters<typeof renderConsulting>[0]) {
+  const pages = renderConsulting(inventory);
+  const section = routes.filter((route) => route.path.startsWith("/consulting/"));
+  const unmatched = Object.keys(pages).find((path) => !section.some((route) => route.path === path));
+  if (unmatched) throw new Error(`consulting: no route for ${unmatched}.`);
+  return Object.fromEntries(section.map(({ id, path }) => {
+    const page = pages[path];
+    if (!page) throw new Error(`consulting: no page for ${path}.`);
+    return [id, page];
+  })) as Record<Extract<PageId, "consulting" | `consulting-${string}` | `service-${string}` | `case-${string}`>, SitePage>;
 }
 
 export async function buildApp(output: string, rawCommit: string, contact: ContactConfig = { mode: "demo" }) {
@@ -94,6 +109,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
       "live-projects": { title: "SubZeroDev | In the Wild", description: "The SubZeroDev projects that have a site of their own.", html: liveProjectsHtml },
       contamination: { title: "SubZeroDev | Contamination", description: "Follow the crossovers between SubZeroDev projects.", html: sections.contamination },
       testimonials: { title: "SubZeroDev | Testimonials", description: "An entirely absurd collection of SubZeroDev testimonials.", html: sections.testimonials },
+      ...consultingPages(inventory),
       investors: { title: baseline.deck.title, description: baseline.deck.description, html: deck.region },
       contact: { title: "Get in Touch | SubZeroDev", description: "Get in touch about consulting, a job opportunity, or a personal message.", html: "" },
     },
@@ -111,6 +127,9 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
+.section-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: var(--step--1); }
+.section-nav a[aria-current] { font-weight: 700; text-decoration: none; }
+.mh-masthead .mh-local .mh-link[aria-current="true"] { color: var(--mh-color-text); font-weight: 700; text-decoration: none; }
 [data-live-grid] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 3.5rem 1.5rem; }
 #live-projects [data-ecosystem-stage]:not([hidden]) ~ [data-ecosystem-stage] { margin-top: 2rem; }
 [data-live-project] { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; overflow-wrap: anywhere; }
@@ -163,7 +182,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
       ? `<script type="application/ld+json">${organizationJsonLd("SubZeroDev", site.pages[route.id].description, origin)}</script>` : "";
     await write(`${route.path.slice(1)}index.html`, renderDocument(
       site.pages[route.id], `${origin}${route.path}`, css, `<div id="app">${body}</div>${organization}`,
-      `${route.path === "/" ? "." : ".."}/${entry.fileName}`,
+      `${route.path === "/" ? "." : route.path.split("/").filter(Boolean).map(() => "..").join("/")}/${entry.fileName}`,
     ));
   }
   const miss = composeMiss();
