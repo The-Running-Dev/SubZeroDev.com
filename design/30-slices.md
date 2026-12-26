@@ -1975,3 +1975,17 @@ was published on 2026-12-21, and `S23` adopts it.
 **What remains under [`## Blocked`](#blocked):** `U9`'s Verification surface for `P2`–`P4` over the
 page body (`S25` covered the masthead),
 the scheduled post-deploy link re-check (*Open question* 6), and the foreclosed TLS question.
+
+## S49 — An application is published from `Data`
+
+Delivers: a real application page on the release site, from a document `Data` publishes.
+
+Touches: Tools — the fetch and the build's input. CI. Brief — the named exception.
+
+Depends on: S48.
+
+Acceptance:
+  - S49.1 The build draws exactly the documents the pin names, and fails on a missing or different one. (`tests/tooling/applications-pin.test.ts`)
+  - S49.2 The fetch is the only networked step, and refuses another digest, a missing file or a malformed pin.
+
+Out of scope: a menu link or listing; a PDF of a page.

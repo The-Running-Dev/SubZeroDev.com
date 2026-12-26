@@ -54,6 +54,8 @@ const expected = (title: string, description: string, path: string, unlisted: bo
   robots: unlisted ? ["noindex, nofollow"] : [],
 });
 
+const samplesInRelease = () => [platform, docs].some(({ slug }) => existsSync(join(distDir, "applications", slug)));
+
 describe("S45/S46 — generated application documents", () => {
   it("refuses duplicate slugs before writing an artifact", async () => {
     const { buildApp } = await import("../../src/app/build");
@@ -68,7 +70,7 @@ describe("S45/S46 — generated application documents", () => {
   });
 
   it("keeps sample applications out of the release and serves each preview depth directly", async () => {
-    expect(existsSync(join(distDir, "applications"))).toBe(false);
+    expect(samplesInRelease()).toBe(false);
     const page = await browser!.newPage({ javaScriptEnabled: false });
     try {
       for (const application of [platform, docs]) {
@@ -200,7 +202,7 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       // The private document is never part of the ordinary preview or production artifact.
       expect((await page.goto(server!.url + path))?.status()).toBe(404);
       expect((await page.goto(server!.url + applicationPath(platform, "overview")))?.status()).toBe(200);
-      expect(existsSync(join(distDir, "applications"))).toBe(false);
+      expect(samplesInRelease()).toBe(false);
 
       // Invalid replacement must not disturb a previously successful build.
       writeFileSync(file, JSON.stringify({ ...privateDocument, slug: "../invalid" }), "utf8");

@@ -4771,3 +4771,9 @@ Context: the first real application holds its charts and dependency diagrams as 
 Chosen: `mermaid`, pinned, as a development dependency. The build draws SVG in the Playwright browser the repository already uses and inlines it as an image, on a white panel in both themes.
 Rejected: Mermaid in the visitor's browser, which puts a large library in the one bundle every page loads. Image files beside the page, which are new load-time requests. The site's own chart components, which would mean redrawing every dependency diagram by hand. `@mermaid-js/mermaid-cli`, a second browser-driving package for the same work.
 Reversibility: cheap
+
+### 2026-12-26 — Application documents are pinned from `Data`
+Context: the first real document had to reach the release build without entering this repository.
+Chosen: `Data` publishes it; this repository pins a commit and a digest, fetched before the build, as for the pitch deck.
+Rejected: committing the document here, which puts candidate text in this repository's history; fetching the latest at build or view time, which publishes whatever `Data` holds without a review here.
+Reversibility: cheap

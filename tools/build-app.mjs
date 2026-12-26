@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { drawDiagrams } from "./draw-diagrams.mjs";
+import { pinnedApplicationFiles } from "./lib/applications.mjs";
 import { replacePreview } from "./preview-output.mjs";
 
 if (!process.env.GITHUB_SHA) {
@@ -12,8 +13,8 @@ if (!process.env.GITHUB_SHA) {
 process.env.NODE_ENV = "production";
 
 const preview = process.argv.includes("--preview");
-// Application pages are drawn from the made-up samples, in a preview only: the release site has no
-// approved document to publish yet.
+// Application pages come from the documents `site/applications.pin.json` names. A preview may draw the
+// made-up samples in their place.
 const samples = process.argv.includes("--sample-applications");
 if (samples && !preview) throw new Error("--sample-applications needs --preview.");
 // `--applications <directory>` draws private documents kept outside this repository, in a preview only.
@@ -40,7 +41,7 @@ try {
   const applications = [];
   const files = samples
     ? ["platform", "docs"].map((name) => fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))
-    : [];
+    : directory === undefined ? await pinnedApplicationFiles() : [];
   if (directory !== undefined) {
     files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).sort().map((name) => join(directory, name)));
   }

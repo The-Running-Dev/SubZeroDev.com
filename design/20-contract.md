@@ -757,8 +757,10 @@ one part says about another). The file imports nothing, so `Data` can fetch it a
 or the menu, are marked `noindex`, and only their own pages carry the document. Unlisted is not private:
 anyone with the address can read them.
 
-No page is published from one yet; `npm run applications:preview` draws the made-up samples. Where documents come from on the release site, and the exception the
-brief's sibling-content non-goal needs for it, are decided when the first real document is.
+The release site's documents are the ones [`site/applications.pin.json`](../site/applications.pin.json)
+names, each by a `Data` commit and a SHA-256 ([`S49`](30-slices.md#s49--an-application-is-published-from-data)).
+`npm run fetch-applications` is the only step that fetches them; the build reads the fetched files, and
+refuses one that is missing or is not the pinned bytes.
 
 | Id | Guarantee |
 |---|---|

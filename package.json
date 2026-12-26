@@ -10,6 +10,7 @@
     "check-links": "vitest run --config vitest.link-check.config.ts",
     "check-design-counts": "node tools/check-design-counts.mjs",
     "fetch-pitch-deck": "node tools/fetch-pitch-deck.mjs",
+    "fetch-applications": "node tools/fetch-applications.mjs",
     "check-live-deck": "node tools/check-live-deck.mjs",
     "build": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs",
     "build:app": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview",

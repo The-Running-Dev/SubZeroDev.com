@@ -130,6 +130,10 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   PowerPoint file. Like the masthead package it is versioned, pinned to an exact version and consumed at
   build time; its stylesheet and slide controller are inlined into the page, and it holds no content of
   its own. The deck's words still come only from `Data`.
+
+  **A third exception, also named** (amended 2026-12-26): application documents. `Data` publishes them
+  for the pages at `/applications/`, and `site/applications.pin.json` names each one's exact commit and
+  digest. They are fetched in a step before the build and checked again by it, as the pitch deck is.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
   That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
   2026-12-19; they were routes of this site from 2026-08-21).
