@@ -225,7 +225,8 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   the single apex document from 2026-08-10). The quotes are
   fabricated, save where one is genuinely citable and carries its citation. The section is presented
   with the same corporate seriousness as the rest of the site and names nothing on it as fictional,
-  satirical or fake.
+  satirical or fake. Its quotes are grouped by who is speaking, with the same tabs, search and count as
+  the project pages (amended 2026-12-26).
 - **`/investors/` serves the investor introduction** (amended 2026-12-21). Its content is owned by the
   `Data` repository and none of it is written in this one. **It is a deck first** (amended 2026-12-21,
   on the owner's clarification that the scrolling document was only the fallback): with scripting on it

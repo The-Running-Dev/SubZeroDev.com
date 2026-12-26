@@ -70,11 +70,12 @@ export const primitives: PrimitiveSet = {
 .page h2 {
   max-width: 56ch;
   font-weight: 800;
+  font-size: 1.1rem;
   letter-spacing: -0.025em;
 }
 
 .page h3 {
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: 1.1rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
@@ -337,7 +338,7 @@ export const primitives: PrimitiveSet = {
 
 .view [data-ecosystem-stage] > h2 {
   max-width: none;
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -354,16 +355,24 @@ export const primitives: PrimitiveSet = {
   box-sizing: border-box;
   flex: 1 1 16rem;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   border: 1px solid var(--rule);
-  border-radius: 0.4rem;
-  padding: 0.55rem 0.8rem;
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.7rem;
   background: transparent;
   color: var(--fg);
   font: inherit;
+  font-size: var(--step--1);
+}
+
+@media (pointer: coarse) {
+  .view [data-ecosystem-toolbar] > input {
+    min-height: 2.75rem;
+  }
 }
 
 .view [data-ecosystem-toolbar] > [data-ecosystem-count] {
+  font-size: var(--step--1);
   color: var(--fg-muted);
 }
 
@@ -408,25 +417,6 @@ export const primitives: PrimitiveSet = {
   }
 }
 
-.view [data-testimonials-lead] {
-  margin: 0;
-  border-inline-start: 3px solid var(--link);
-  padding: clamp(1.15rem, 3vw, 2.15rem);
-  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
-}
-
-.view [data-testimonials-lead] blockquote {
-  max-width: 39ch;
-  font-size: clamp(1.35rem, 3.2vw, 2.65rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.view [data-testimonials-lead] figcaption {
-  margin-top: 0.6rem;
-}
-
 .view [data-testimonials-grid] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -450,15 +440,8 @@ export const primitives: PrimitiveSet = {
   justify-content: space-between;
 }
 
-.view [data-testimonials-rest] {
-  border-block-start: 1px solid var(--rule);
-}
-
-.view [data-testimonials-rest] summary {
-  cursor: pointer;
-  color: var(--link);
-  font-weight: 700;
-  padding: 0.65rem 0;
+.view [data-testimonials-grid] > .card[hidden] {
+  display: none;
 }
 
 .view [data-contamination-intro] {
@@ -468,7 +451,7 @@ export const primitives: PrimitiveSet = {
 }
 
 .view [data-contamination-intro] strong {
-  font-size: var(--step-1);
+  font-size: var(--step-0);
 }
 
 .view [data-contamination-stories] {
@@ -508,7 +491,7 @@ export const primitives: PrimitiveSet = {
   clip-path: inset(50%);
   white-space: nowrap;
   max-width: 36ch;
-  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -1916,7 +1899,8 @@ export const primitives: PrimitiveSet = {
     rules: `.section-tabs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9em), 1fr));
-  gap: 0.45rem;
+  gap: 0.4rem;
+  font-size: var(--step--1);
 }
 
 .section-tabs[hidden] {
@@ -1930,18 +1914,18 @@ export const primitives: PrimitiveSet = {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   margin: 0;
   border: 1px solid var(--rule);
-  border-radius: 0.4rem;
-  padding: 0.65rem 0.4rem;
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.4rem;
   background: transparent;
   color: var(--fg);
   cursor: pointer;
   font-family: var(--font-sans);
-  font-size: var(--step-0);
+  font-size: inherit;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: center;
   text-decoration: none;
   overflow-wrap: break-word;
@@ -1963,6 +1947,13 @@ export const primitives: PrimitiveSet = {
   border-color: var(--link);
   background: color-mix(in srgb, var(--link) 12%, var(--bg));
   color: var(--link);
+}
+
+@media (pointer: coarse) {
+  .section-tabs > a,
+  .section-tabs > button {
+    min-height: 2.75rem;
+  }
 }`,
   },
 };
