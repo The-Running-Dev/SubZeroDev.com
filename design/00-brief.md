@@ -35,6 +35,9 @@
 > **Amended 2026-12-25**, on decisions I gave in session: this site gains a Consulting page at
 > `/consulting/`, on this site and not on a subdomain of its own. The wording is a model's, as above.
 
+> **Amended 2026-12-26**, on decisions I gave in session: this site's container also serves my podcast, a
+> feed and MP3 files, on a hostname of its own. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -156,6 +159,11 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   it. The zone, its DNS, its TLS, the Turnstile widget and the verified mail addresses are set up by me
   and stay out of scope.
 
+  **The podcast's files are served by this site's container** (amended 2026-12-26), on
+  `podcast-test.subzerodev.com` and on no other address. This repository owns that nginx server, the
+  read-only mount of the folder it serves and the tunnel route to it. It does not own the files: they are
+  published into the folder from `SubZeroDev.Workflows`, which also owns the account that may write them.
+
   Observable behaviour of a deployed target may still be verified, including its response to an
   unknown path.
 
@@ -251,7 +259,8 @@ Static pages, and one small service beside them (amended 2026-12-25). The pages 
 runtime, no persisted state and no application concurrency. The release is
 delivered by a container, and that container is a **delivery wrapper, not a runtime**: it serves a
 read-only tree, executes nothing per request, holds no state, and adds nothing to the bytes it serves.
-A static file server inside it is not an application. **The Contact Worker is the only thing that
+A static file server inside it is not an application. It serves one folder that is not in the image,
+the podcast's, read-only and on the podcast's own hostname (amended 2026-12-26). **The Contact Worker is the only thing that
 computes a response**, for `/api/contact` alone, and it holds no state either.
 CI workflow runs may overlap and must be ordered around publication.
 

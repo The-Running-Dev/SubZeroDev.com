@@ -73,9 +73,11 @@ module "app" {
   compose_files = ["docker-compose.yml", "compose.tunnel.yaml"]
 
   # The apex and www both serve the site. The apex was reached through Nginx Proxy Manager on the host.
+  # podcast-test is the same container's second server (config/podcast.conf), an unlisted test address.
   routes = {
-    "@" = "http://subzerodev-com:80" # subzerodev.com
-    www = "http://subzerodev-com:80" # www.subzerodev.com
+    "@"          = "http://subzerodev-com:80" # subzerodev.com
+    www          = "http://subzerodev-com:80" # www.subzerodev.com
+    podcast-test = "http://subzerodev-com:80" # podcast-test.subzerodev.com
   }
 
   public_route = "www" # the deploy health check keeps polling www
