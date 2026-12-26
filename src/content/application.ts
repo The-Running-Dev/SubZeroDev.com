@@ -48,11 +48,11 @@ export type ApplicationBlock =
   | { readonly id: string; readonly kind: "claims"; readonly heading?: string; readonly claims: readonly string[] }
   | { readonly id: string; readonly kind: "metrics"; readonly heading?: string; readonly metrics: readonly string[] }
   | { readonly id: string; readonly kind: "requirements"; readonly heading?: string; readonly requirements: readonly string[] }
-  | { readonly id: string; readonly kind: "list"; readonly heading?: string; readonly items: readonly string[] }
-  // Diagram source in Mermaid's language. Nothing draws it yet; the page shows the source.
+  | { readonly id: string; readonly kind: "list"; readonly heading?: string; readonly items: readonly string[]; readonly ordered?: boolean; readonly start?: number }
+  // Mermaid source is kept verbatim; the renderer draws its supported subset and exposes a data/source fallback.
   | { readonly id: string; readonly kind: "diagram"; readonly heading?: string; readonly caption: string; readonly source: string }
   | { readonly id: string; readonly kind: "table"; readonly heading?: string; readonly caption: string; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] };
-export type ApplicationSection = { readonly id: string; readonly title: string; readonly blocks: readonly ApplicationBlock[] };
+export type ApplicationSection = { readonly id: string; readonly title: string; readonly level?: 2 | 3 | 4 | 5 | 6; readonly optional?: boolean; readonly blocks: readonly ApplicationBlock[] };
 // A shorter depth either picks blocks of the full one, or has sections written for it.
 export type ApplicationView = { readonly readingTime: string; readonly blocks?: readonly string[]; readonly sections?: readonly ApplicationSection[] };
 
@@ -90,19 +90,21 @@ function isCanonicalHttps(value: unknown): value is string {
 }
 
 type ApplicationInline =
-  | { readonly kind: "text" | "bold"; readonly text: string }
+  | { readonly kind: "text" | "bold" | "emphasis" | "code"; readonly text: string }
   | { readonly kind: "link"; readonly text: string; readonly label: string; readonly href: string; readonly canonical: boolean };
 
 // Validation and rendering must recognize exactly the same marks. Unsupported syntax stays text;
 // a recognized https link must pass the same URL rule as an explicit evidence or application link.
 export function parseApplicationInline(text: string): readonly ApplicationInline[] {
-  return text.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\)|\*\*[^*]+\*\*)/).map<ApplicationInline>((part) => {
+  return text.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\)|`[^`]+`|\*\*[^*]+\*\*|(?<!\*)\*[^*]+\*(?!\*))/).map<ApplicationInline>((part) => {
     const link = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(part);
     if (link) {
       const href = link[2]!;
       return { kind: "link", text: part, label: link[1]!, href, canonical: isCanonicalHttps(href) };
     }
     if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) return { kind: "bold", text: part.slice(2, -2) };
+    if (/^\*[^*]+\*$/.test(part)) return { kind: "emphasis", text: part.slice(1, -1) };
+    if (/^`[^`]+`$/.test(part)) return { kind: "code", text: part.slice(1, -1) };
     return { kind: "text", text: part };
   });
 }
@@ -180,12 +182,14 @@ export function readApplication(json: string): ApplicationResult {
   };
   const ids = list(id);
   const heading = { optional: text };
+  const boolean: Shape = (value, path) => { if (typeof value !== "boolean") fault(path, "must be boolean"); };
+  const listStart: Shape = (value, path) => { if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 || value > 100000) fault(path, "must be an integer from 1 to 100000"); };
   const blockShapes: Readonly<Record<string, Shape>> = {
     text: object({ id, kind: text, heading, paragraphs: list(inlineText, 1) }),
     claims: object({ id, kind: text, heading, claims: list(id, 1) }),
     metrics: object({ id, kind: text, heading, metrics: list(id, 1) }),
     requirements: object({ id, kind: text, heading, requirements: list(id, 1) }),
-    list: object({ id, kind: text, heading, items: list(inlineText, 1) }),
+    list: object({ id, kind: text, heading, items: list(inlineText, 1), ordered: { optional: boolean }, start: { optional: listStart } }),
     diagram: object({ id, kind: text, heading, caption: text, source }),
     table: object({ id, kind: text, heading, caption: text, columns: list(text, 1, 12), rows: list(list(inlineText, 1, 12), 1) }),
   };
@@ -194,8 +198,8 @@ export function readApplication(json: string): ApplicationResult {
     if (!Object.hasOwn(blockShapes, kind)) return fault(`${path}.kind`, `must be one of: ${Object.keys(blockShapes).join(", ")}`);
     blockShapes[kind]!(value, path);
   };
-  const section = object({ id, title: text, blocks: list(block, 1) });
-  const view = object({ readingTime: text, blocks: { optional: list(id, 1) }, sections: { optional: list(section, 1, 64) } });
+  const section = object({ id, title: text, level: { optional: oneOf(2, 3, 4, 5, 6) }, optional: { optional: boolean }, blocks: list(block) });
+  const view = object({ readingTime: text, blocks: { optional: list(id, 1) }, sections: { optional: list(section, 1, 128) } });
 
   object({
     schemaVersion: oneOf(applicationSchemaVersion),
@@ -211,7 +215,7 @@ export function readApplication(json: string): ApplicationResult {
     metrics: list(object({ id, value: text, label: text, scope: text, asOf: date, evidence: list(id, 1) })),
     requirements: list(object({ id, group: text, text })),
     mappings: list(object({ requirement: id, status: oneOf("direct", "transferable", "partial", "pending"), summary: text, claims: ids, boundary: { optional: text } })),
-    sections: list(section, 1, 128),
+    sections: list(section, 1, 256),
     views: object({ overview: view, evidence: view, full: object({ readingTime: text }) }),
   })(raw, "");
   if (errors.length) return failed();
@@ -286,6 +290,7 @@ export function readApplication(json: string): ApplicationResult {
   const shownMetrics = new Set<string>();
   // Every block follows the same semantic rules, regardless of its reading depth.
   for (const { entry, path } of [...blocks, ...viewBlocks]) {
+    if (entry.kind === "list" && entry.start !== undefined && !entry.ordered) fault(`${path}.start`, "requires an ordered list");
     if (entry.kind === "claims") refer(entry.claims, claims, `${path}.claims`);
     if (entry.kind === "metrics") refer(entry.metrics, metrics, `${path}.metrics`);
     if (entry.kind === "requirements") refer(entry.requirements, requirements, `${path}.requirements`);
@@ -326,7 +331,7 @@ export function readApplication(json: string): ApplicationResult {
   return errors.length ? failed() : { ok: true, value: document };
 }
 
-export type ProjectedSection = { readonly id: string; readonly title: string; readonly blocks: readonly ApplicationBlock[] };
+export type ProjectedSection = ApplicationSection;
 
 // What one reading depth shows. The full depth is every section as written. A shorter depth is the
 // blocks its view names, in the view's order, each under the section it belongs to in the full one.
@@ -335,12 +340,12 @@ export function projectApplication(application: Application, depth: ApplicationD
   const own = application.views[depth].sections;
   if (own) return own;
   const owners = new Map(application.sections.flatMap((section) => section.blocks.map((block) => [block.id, { section, block }] as const)));
-  const projected: { id: string; title: string; blocks: ApplicationBlock[] }[] = [];
+  const projected: { id: string; title: string; level?: 2 | 3 | 4 | 5 | 6; optional?: boolean; blocks: ApplicationBlock[] }[] = [];
   for (const ref of application.views[depth].blocks ?? []) {
     const { section, block } = owners.get(ref)!;
     const last = projected.at(-1);
     if (last?.id === section.id) last.blocks.push(block);
-    else projected.push({ id: section.id, title: section.title, blocks: [block] });
+    else projected.push({ id: section.id, title: section.title, ...(section.level === undefined ? {} : { level: section.level }), ...(section.optional === undefined ? {} : { optional: section.optional }), blocks: [block] });
   }
   return projected;
 }

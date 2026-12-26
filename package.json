@@ -20,7 +20,9 @@
     "preview": "node tools/preview.mjs",
     "image-gate": "vitest run --config vitest.image-gate.config.ts",
     "publish-preview-gate": "vitest run --config vitest.publish.config.ts tests/publish/preview-read-back.test.ts",
-    "publish-release-gate": "vitest run --config vitest.publish.config.ts tests/publish/release-read-back.test.ts"
+    "publish-release-gate": "vitest run --config vitest.publish.config.ts tests/publish/release-read-back.test.ts",
+    "applications:import": "tsx tools/import-application.ts",
+    "applications:verify": "tsx tools/verify-application-preview.ts"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
@@ -42,6 +44,8 @@
     "react-router": "8.4.0"
   },
   "overrides": {
-    "subzerodev-data-json": { "react": "$react" }
+    "subzerodev-data-json": {
+      "react": "$react"
+    }
   }
 }
