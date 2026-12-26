@@ -72,9 +72,15 @@ export type BuildContext = {
   readonly utcYear: Year;
 };
 
+// Who is speaking, which is what `/testimonials/` filters by. The order is the order of its tabs.
+export const testimonialGroups = ["Clients", "Colleagues", "Famous Names", "Things and Creatures"] as const;
+
+export type TestimonialGroup = (typeof testimonialGroups)[number];
+
 export type Testimonial = {
   readonly quote: string;
   readonly author: string;
+  readonly group: TestimonialGroup;
   readonly role?: string;
   readonly organization?: string;
   readonly url?: string;

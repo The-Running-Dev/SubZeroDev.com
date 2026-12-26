@@ -1,4 +1,4 @@
-// S42 — one tab design for the four sections that have subdivisions (N12), measured on the published
+// S42 — one tab design for the sections that have subdivisions (N12), measured on the published
 // pages. Set `SECTION_SHOTS` to a directory to keep pictures.
 
 import { chromium } from "playwright";
@@ -20,7 +20,7 @@ afterAll(async () => {
   await server.close();
 });
 
-const sections = ["/ecosystem/", "/in-the-wild/", "/contamination/", "/consulting/"] as const;
+const sections = ["/ecosystem/", "/in-the-wild/", "/contamination/", "/testimonials/", "/consulting/"] as const;
 const tabs = ".section-tabs > *";
 
 async function open(page: Page, path: string): Promise<void> {
@@ -38,7 +38,7 @@ const look = (page: Page, selected: boolean) => page.locator(tabs).evaluateAll((
     getComputedStyle(node.parentElement!).columnGap]);
 }, selected);
 
-describe("S42.1 — the four sections draw the same tabs", () => {
+describe("S42.1 — the sections draw the same tabs", () => {
   for (const theme of ["dark", "light"]) {
     it(`in the ${theme} theme, selected and not`, async () => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -86,6 +86,51 @@ describe("S42.1 — the four section titles look the same", () => {
   });
 });
 
+describe("S43 — sizes, and the testimonial tabs", () => {
+  it("keeps titles small and gives a touch screen 44px tabs", async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    try {
+      for (const path of sections) {
+        await open(page, path);
+        expect(await page.locator(tabs).evaluateAll((nodes) => Math.min(...nodes.map((node) => node.getBoundingClientRect().height))), path).toBeGreaterThanOrEqual(44);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      for (const path of sections) {
+        await open(page, path);
+        expect(await page.locator(".page .mh-page-heading").first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize)), path).toBe(27);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("narrows the testimonials by tab and by search", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    try {
+      await open(page, "/testimonials/");
+      const cards = page.locator("#testimonials figure");
+      const shown = page.locator("#testimonials figure:visible");
+      const count = page.locator("[data-ecosystem-count]");
+      const total = await cards.count();
+      expect(await shown.count()).toBe(total);
+      await page.getByRole("button", { name: "Famous Names" }).click();
+      const famous = await shown.count();
+      expect(famous).toBeGreaterThan(0);
+      expect(famous).toBeLessThan(total);
+      expect(await count.textContent()).toBe(`${famous} testimonials`);
+      expect(await page.locator("#testimonials h2:visible").allTextContents()).toEqual([`Famous Names (${famous})`]);
+      await page.getByRole("searchbox", { name: "Filter testimonials" }).fill("Darth Vader");
+      expect(await shown.count()).toBe(1);
+      expect(await count.textContent()).toBe("1 testimonial");
+      await page.getByRole("searchbox", { name: "Filter testimonials" }).fill("no such quote");
+      expect(await shown.count()).toBe(0);
+      expect(await page.getByText("No testimonials match. Try a different search or group.").isVisible()).toBe(true);
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe("S42.2 — the tabs wrap and nothing scrolls sideways", () => {
   for (const width of [320, 390, 759, 760, 1440]) {
     it(`at ${width}px, at each text size`, async () => {
@@ -96,7 +141,7 @@ describe("S42.2 — the tabs wrap and nothing scrolls sideways", () => {
           for (const path of sections) {
             await open(page, path);
             const found = await page.locator(tabs).evaluateAll((nodes) => ({
-              short: nodes.filter((node) => node.getBoundingClientRect().height < 44).map((node) => node.textContent),
+              short: nodes.filter((node) => node.getBoundingClientRect().height < 36).map((node) => node.textContent),
               // A word wider than its tab would be broken in two.
               clipped: nodes.filter((node) => node.scrollWidth > node.clientWidth).map((node) => node.textContent),
               columns: new Set(nodes.map((node) => node.getBoundingClientRect().x)).size,
@@ -122,7 +167,7 @@ describe("S42.3 — title, introduction, tabs, search and count, content", () =>
       for (const path of sections) {
         await open(page, path);
         expect(await page.locator("main h1").count(), path).toBe(1);
-        const filtered = path === "/ecosystem/" || path === "/in-the-wild/";
+        const filtered = ["/ecosystem/", "/in-the-wild/", "/testimonials/"].includes(path);
         expect(await page.getByRole("searchbox").count(), path).toBe(filtered ? 1 : 0);
         expect(await page.locator("[data-ecosystem-count]").count(), path).toBe(filtered ? 1 : 0);
         const top = async (selector: string) => (await page.locator(selector).first().boundingBox())!.y;
@@ -149,7 +194,7 @@ describe("S42.3 — title, introduction, tabs, search and count, content", () =>
   it("offers no tab that needs scripting when there is none", async () => {
     const page = await browser.newPage({ javaScriptEnabled: false });
     try {
-      for (const path of ["/ecosystem/", "/in-the-wild/", "/contamination/"]) {
+      for (const path of ["/ecosystem/", "/in-the-wild/", "/contamination/", "/testimonials/"]) {
         await page.goto(server.url + path);
         expect(await page.locator(".section-tabs:visible").count(), path).toBe(0);
         expect(await page.getByRole("searchbox").count(), path).toBe(0);
@@ -219,14 +264,14 @@ describe("S42.5 — leaving a section and coming back repeats nothing", () => {
       };
       const counts: number[] = [];
       for (let round = 0; round < 2; round++) {
-        for (const [label, path] of [["In the Wild", "/in-the-wild/"], ["Contamination", "/contamination/"], ["Consulting", "/consulting/"], ["The Echo System", "/ecosystem/"]] as const) {
+        for (const [label, path] of [["In the Wild", "/in-the-wild/"], ["Contamination", "/contamination/"], ["Testimonials", "/testimonials/"], ["Consulting", "/consulting/"], ["The Echo System", "/ecosystem/"]] as const) {
           await visit(label, path);
           await expect.poll(() => page.locator(".section-tabs").count(), { message: label }).toBe(1);
           expect(await page.getByRole("searchbox").count(), label).toBeLessThanOrEqual(1);
           counts.push(await page.locator(tabs).count());
         }
       }
-      expect(counts.slice(4)).toEqual(counts.slice(0, 4));
+      expect(counts.slice(5)).toEqual(counts.slice(0, 5));
       expect(fetched).toEqual([]);
     } finally {
       await page.close();

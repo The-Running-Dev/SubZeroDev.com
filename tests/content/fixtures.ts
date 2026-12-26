@@ -42,6 +42,7 @@ export function makeTestimonial(overrides: Partial<Testimonial> = {}): Testimoni
   const base: Testimonial = {
     quote: "A base testimonial, valid in every field.",
     author: "Base Author",
+    group: "Clients",
   };
   return { ...base, ...overrides };
 }

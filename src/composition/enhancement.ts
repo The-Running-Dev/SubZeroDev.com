@@ -370,14 +370,17 @@ export function enhancementScript(): string {
       stories.setAttribute("data-contamination-enhanced", "");
     })();
 
-    // ---- the search box and tabs of the ecosystem and In the Wild --------
+    // ---- the search box and tabs of the ecosystem, In the Wild and the testimonials --------
 
     var ecosystem = doc.getElementById("echo-system");
     if (ecosystem) initFilter(ecosystem, ".entry", "stage");
     var inTheWild = doc.getElementById("live-projects");
     if (inTheWild) initFilter(inTheWild, "[data-live-project]", "group");
+    var testimonials = doc.getElementById("testimonials");
+    if (testimonials) initFilter(testimonials, "figure", "group", "testimonial");
 
-    function initFilter(root, itemSelector, chipKind) {
+    function initFilter(root, itemSelector, chipKind, noun) {
+      noun = noun || "project";
       var listen = lifecycle ? { signal: lifecycle.signal } : undefined;
       var groups = root.querySelectorAll("[data-ecosystem-stage]");
       var tabs = root.querySelector("[data-ecosystem-tabs]");
@@ -400,8 +403,8 @@ export function enhancementScript(): string {
 
       var searchInput = doc.createElement("input");
       searchInput.type = "search";
-      searchInput.placeholder = "Filter projects\\u2026";
-      searchInput.setAttribute("aria-label", "Filter projects");
+      searchInput.placeholder = "Filter " + noun + "s\\u2026";
+      searchInput.setAttribute("aria-label", "Filter " + noun + "s");
 
       // One tab at a time, and "All" to start with (owner, 2026-12-25). Nothing is paged: a tab
       // shows its whole group.
@@ -428,7 +431,7 @@ export function enhancementScript(): string {
       toolbar.insertBefore(searchInput, countLine);
 
       var emptyMessage = doc.createElement("p");
-      emptyMessage.textContent = "No projects match. Try a different search or " + chipKind + ".";
+      emptyMessage.textContent = "No " + noun + "s match. Try a different search or " + chipKind + ".";
       emptyMessage.hidden = true;
       emptyMessage.style.cssText = "margin:1rem 0 0;color:var(--fg-muted);";
       root.insertBefore(emptyMessage, groups[0]);
@@ -451,7 +454,7 @@ export function enhancementScript(): string {
           group.hidden = !visibleGroups.has(group);
         });
         emptyMessage.hidden = matches.length > 0;
-        countLine.textContent = matches.length + (matches.length === 1 ? " project" : " projects");
+        countLine.textContent = matches.length + " " + noun + (matches.length === 1 ? "" : "s");
       }
 
       searchInput.addEventListener("input", render, listen);

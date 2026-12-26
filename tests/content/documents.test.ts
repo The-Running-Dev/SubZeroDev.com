@@ -100,7 +100,7 @@ describe("semantic validation after structural decoding", () => {
   });
 
   it("preserves every testimonial ContentError", () => {
-    const result = testimonialsDocumentValidator({ version: 1, testimonials: [{ quote: "", author: "", role: "" }] });
+    const result = testimonialsDocumentValidator({ version: 1, testimonials: [{ quote: "", author: "", group: "Clients", role: "" }] });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.message).toContain("TestimonialQuoteEmpty");
