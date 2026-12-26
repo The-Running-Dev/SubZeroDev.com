@@ -768,6 +768,12 @@ brief's sibling-content non-goal needs for it, are decided when the first real d
 | AP4 | Every requirement has exactly one mapping and appears on the full page. A mapping that is not `pending` names at least one non-proposed claim with non-pending evidence. |
 | AP5 | Nothing about a particular company, role or person is written in code. A second application is a second document. A build refuses duplicate application slugs before emitting pages. Each depth has its own canonical and Open Graph address; the active route owns its title, description and robots metadata on both direct load and SPA navigation. |
 
+**A shorter depth may instead have sections written for it** (2026-12-26), where the owner wrote that
+version separately; `AP1`'s rule about picked blocks then does not apply to it, and keeping its figures in
+step with the full one is the owner's review. Text may carry a link to an `https` address and bold, drawn
+as elements and never as HTML. A diagram block holds Mermaid source, which the page shows and does not yet
+draw.
+
 A claim's words being true, and a shorter wording staying within what its evidence supports, are the
 owner's review; no check here can establish either.
 

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -14,6 +14,9 @@ const preview = process.argv.includes("--preview");
 // approved document to publish yet.
 const samples = process.argv.includes("--sample-applications");
 if (samples && !preview) throw new Error("--sample-applications needs --preview.");
+// `--applications <directory>` draws private documents kept outside this repository, in a preview only.
+const from = process.argv.indexOf("--applications");
+if (from >= 0 && !preview) throw new Error("--applications needs --preview.");
 const localContact = preview && process.argv.includes("--contact-preview");
 const contact = localContact ? { mode: "local" } : preview
   ? { mode: "demo" }
@@ -31,12 +34,18 @@ const vite = await createServer({
 try {
   const { buildApp } = await vite.ssrLoadModule("/src/app/build.tsx");
   const applications = [];
-  if (samples) {
+  const files = samples
+    ? ["platform", "docs"].map((name) => fileURLToPath(new URL(`../tests/fixtures/application-${name}.json`, import.meta.url)))
+    : [];
+  if (from >= 0) {
+    const directory = process.argv[from + 1];
+    files.push(...(await readdir(directory)).filter((name) => name.endsWith(".json")).map((name) => join(directory, name)));
+  }
+  if (files.length) {
     const { readApplication } = await vite.ssrLoadModule("/src/content/application.ts");
-    for (const name of ["platform", "docs"]) {
-      const file = new URL(`../tests/fixtures/application-${name}.json`, import.meta.url);
+    for (const file of files) {
       const result = readApplication(await readFile(file, "utf8"));
-      if (!result.ok) throw new Error(`${fileURLToPath(file)}: ${JSON.stringify(result.errors)}`);
+      if (!result.ok) throw new Error(`${file}: ${JSON.stringify(result.errors)}`);
       applications.push(result.value);
     }
   }

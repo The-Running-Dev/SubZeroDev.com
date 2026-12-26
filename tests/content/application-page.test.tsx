@@ -28,7 +28,7 @@ describe("ApplicationPage", () => {
   it("draws every block at the full depth and only the chosen ones at a shorter one", () => {
     const all = application.sections.flatMap((section) => section.blocks.map(({ id }) => id));
     for (const depth of applicationDepths) {
-      const shown = depth === "full" ? all : application.views[depth].blocks;
+      const shown = depth === "full" ? all : application.views[depth].blocks!;
       for (const id of all) expect(render(depth).includes(`id="application-block_${id}"`)).toBe(shown.includes(id));
     }
   });
@@ -40,8 +40,8 @@ describe("ApplicationPage", () => {
       sections: [{ ...section, id: "application", blocks: [{ ...section.blocks[0]!, id: "app" }, ...section.blocks.slice(1)] }, ...application.sections.slice(1)],
       views: {
         ...application.views,
-        overview: { ...application.views.overview, blocks: ["app", ...application.views.overview.blocks.slice(1)] },
-        evidence: { ...application.views.evidence, blocks: ["app", ...application.views.evidence.blocks.slice(1)] },
+        overview: { ...application.views.overview, blocks: ["app", ...application.views.overview.blocks!.slice(1)] },
+        evidence: { ...application.views.evidence, blocks: ["app", ...application.views.evidence.blocks!.slice(1)] },
       },
     };
     expect(readApplication(JSON.stringify(document)).ok).toBe(true);

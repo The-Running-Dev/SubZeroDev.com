@@ -48,9 +48,13 @@ export type ApplicationBlock =
   | { readonly id: string; readonly kind: "claims"; readonly heading?: string; readonly claims: readonly string[] }
   | { readonly id: string; readonly kind: "metrics"; readonly heading?: string; readonly metrics: readonly string[] }
   | { readonly id: string; readonly kind: "requirements"; readonly heading?: string; readonly requirements: readonly string[] }
+  | { readonly id: string; readonly kind: "list"; readonly heading?: string; readonly items: readonly string[] }
+  // Diagram source in Mermaid's language. Nothing draws it yet; the page shows the source.
+  | { readonly id: string; readonly kind: "diagram"; readonly heading?: string; readonly caption: string; readonly source: string }
   | { readonly id: string; readonly kind: "table"; readonly heading?: string; readonly caption: string; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] };
 export type ApplicationSection = { readonly id: string; readonly title: string; readonly blocks: readonly ApplicationBlock[] };
-export type ApplicationView = { readonly readingTime: string; readonly blocks: readonly string[] };
+// A shorter depth either picks blocks of the full one, or has sections written for it.
+export type ApplicationView = { readonly readingTime: string; readonly blocks?: readonly string[]; readonly sections?: readonly ApplicationSection[] };
 
 export type Application = {
   readonly schemaVersion: 1;
@@ -142,6 +146,10 @@ export function readApplication(json: string): ApplicationResult {
     }
   };
 
+  // Diagram source keeps its line breaks, so it has its own rule.
+  const source: Shape = (value, path) => {
+    if (typeof value !== "string" || value.trim() === "" || value.length > 8000) fault(path, "must be 1 to 8000 characters");
+  };
   const ids = list(id);
   const heading = { optional: text };
   const blockShapes: Readonly<Record<string, Shape>> = {
@@ -149,6 +157,8 @@ export function readApplication(json: string): ApplicationResult {
     claims: object({ id, kind: text, heading, claims: list(id, 1) }),
     metrics: object({ id, kind: text, heading, metrics: list(id, 1) }),
     requirements: object({ id, kind: text, heading, requirements: list(id, 1) }),
+    list: object({ id, kind: text, heading, items: list(text, 1) }),
+    diagram: object({ id, kind: text, heading, caption: text, source }),
     table: object({ id, kind: text, heading, caption: text, columns: list(text, 1, 12), rows: list(list(text, 1, 12), 1) }),
   };
   const block: Shape = (value, path) => {
@@ -156,7 +166,8 @@ export function readApplication(json: string): ApplicationResult {
     if (!Object.hasOwn(blockShapes, kind)) return fault(`${path}.kind`, `must be one of: ${Object.keys(blockShapes).join(", ")}`);
     blockShapes[kind]!(value, path);
   };
-  const view = object({ readingTime: text, blocks: list(id, 1) });
+  const section = object({ id, title: text, blocks: list(block, 1) });
+  const view = object({ readingTime: text, blocks: { optional: list(id, 1) }, sections: { optional: list(section, 1, 64) } });
 
   object({
     schemaVersion: oneOf(applicationSchemaVersion),
@@ -172,7 +183,7 @@ export function readApplication(json: string): ApplicationResult {
     metrics: list(object({ id, value: text, label: text, scope: text, asOf: date, evidence: list(id, 1) })),
     requirements: list(object({ id, group: text, text })),
     mappings: list(object({ requirement: id, status: oneOf("direct", "transferable", "partial", "pending"), summary: text, claims: ids, boundary: { optional: text } })),
-    sections: list(object({ id, title: text, blocks: list(block, 1) }), 1, 64),
+    sections: list(section, 1, 128),
     views: object({ overview: view, evidence: view, full: object({ readingTime: text }) }),
   })(raw, "");
   if (errors.length) return failed();
@@ -195,7 +206,12 @@ export function readApplication(json: string): ApplicationResult {
   const metrics = collection("metrics");
   const requirements = collection("requirements");
   const blocks = document.sections.flatMap((section, s) => section.blocks.map((entry, b) => ({ entry, path: `sections[${s}].blocks[${b}]` })));
+  const views = ["overview", "evidence"] as const;
+  const viewSections = views.flatMap((key) => (document.views[key].sections ?? []).map((entry, s) => ({ entry, path: `views.${key}.sections[${s}]` })));
+  const viewBlocks = viewSections.flatMap(({ entry, path }) => entry.blocks.map((block, b) => ({ entry: block, path: `${path}.blocks[${b}]` })));
   named([
+    ...viewSections.map(({ entry, path }) => [entry.id, `${path}.id`] as const),
+    ...viewBlocks.map(({ entry, path }) => [entry.id, `${path}.id`] as const),
     [document.id, "id"],
     ...collections.flatMap((key) => document[key].map((entry, index) => [entry.id, `${key}[${index}].id`] as const)),
     ...document.sections.map((section, index) => [section.id, `sections[${index}].id`] as const),
@@ -240,6 +256,12 @@ export function readApplication(json: string): ApplicationResult {
   const shownRequirements = new Set<string>();
   const shownClaims = new Set<string>();
   const shownMetrics = new Set<string>();
+  // A view's own sections may only name what exists; being shown there does not count for the full page.
+  for (const { entry, path } of viewBlocks) {
+    if (entry.kind === "claims") refer(entry.claims, claims, `${path}.claims`);
+    if (entry.kind === "metrics") refer(entry.metrics, metrics, `${path}.metrics`);
+    if (entry.kind === "requirements") refer(entry.requirements, requirements, `${path}.requirements`);
+  }
   for (const { entry, path } of blocks) {
     if (entry.kind === "claims") {
       refer(entry.claims, claims, `${path}.claims`);
@@ -275,8 +297,11 @@ export function readApplication(json: string): ApplicationResult {
   });
 
   const blockIds = new Set(blocks.map(({ entry }) => entry.id));
-  refer(document.views.overview.blocks, blockIds, "views.overview.blocks");
-  refer(document.views.evidence.blocks, blockIds, "views.evidence.blocks");
+  for (const key of views) {
+    const { blocks: picked, sections: own } = document.views[key];
+    if ((picked === undefined) === (own === undefined)) fault(`views.${key}`, "needs either blocks or sections");
+    if (picked) refer(picked, blockIds, `views.${key}.blocks`);
+  }
 
   return errors.length ? failed() : { ok: true, value: document };
 }
@@ -287,9 +312,11 @@ export type ProjectedSection = { readonly id: string; readonly title: string; re
 // blocks its view names, in the view's order, each under the section it belongs to in the full one.
 export function projectApplication(application: Application, depth: ApplicationDepth): readonly ProjectedSection[] {
   if (depth === "full") return application.sections;
+  const own = application.views[depth].sections;
+  if (own) return own;
   const owners = new Map(application.sections.flatMap((section) => section.blocks.map((block) => [block.id, { section, block }] as const)));
   const projected: { id: string; title: string; blocks: ApplicationBlock[] }[] = [];
-  for (const ref of application.views[depth].blocks) {
+  for (const ref of application.views[depth].blocks ?? []) {
     const { section, block } = owners.get(ref)!;
     const last = projected.at(-1);
     if (last?.id === section.id) last.blocks.push(block);
