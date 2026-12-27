@@ -4794,3 +4794,12 @@ Context: the owner asked that For Investors stop differing from the other tabs: 
 Chosen: the full masthead while slides show, and the four site text sizes on the slides, with a 14px floor. In a window 480px tall or less the compact masthead stays, because the full one pushes the slide controls out of the window. Headings written in this repository are title case; subheadings share one weight.
 Rejected: keeping the compact masthead everywhere (the 2026-12-25 entry, replaced on this point); the full masthead in short windows too (the controls start off screen at 200% zoom); changing the presentation package (one consumer, and styling it here works).
 Reversibility: cheap; styles, copy and documents.
+
+### 2026-12-27 — Sparse slides open up in SubZeroDev.com, at the same type sizes
+Context: several investor slides left much of the stage empty. The site sets the slide type sizes, so a
+change to the presentation package's type unit would not have fixed it.
+Chosen: the body is centred under a heading that keeps its place, and the page's script gives a slide
+wider spacing only when it still fits with it.
+Rejected: larger type on sparse slides (the package change, closed unmerged), which breaks the site's
+four text sizes; spacing from the stylesheet alone, which overflowed the fuller slides at 1280x720.
+Reversibility: cheap.
