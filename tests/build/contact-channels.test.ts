@@ -218,7 +218,8 @@ describe("S51 — the chat panel (W12)", () => {
     const nav = page.getByRole("navigation", { name: "Site navigation" });
     await nav.getByRole("link", { name: "For Investors" }).click();
     await page.waitForURL(`${origin}/investors/`);
-    expect(await page.locator("[data-chat-launcher]").count()).toBe(0);
+    // The address changes a moment before the page does.
+    await expect.poll(() => page.locator("[data-chat-launcher]").count()).toBe(0);
     await nav.getByRole("link", { name: "Testimonials" }).click();
     await page.getByRole("button", { name: "Open Chat" }).click();
     expect(await panel(page).isVisible()).toBe(true);
