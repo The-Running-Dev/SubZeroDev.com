@@ -1,4 +1,5 @@
 import type { MastheadContent } from "subzerodev-platform-ui-masthead";
+import type { ContactChannels } from "../content/contact-channels";
 import type { PageId } from "./routes";
 
 export type SitePage = {
@@ -15,6 +16,7 @@ export type SiteData = {
   readonly footerQuote: string;
   readonly projectsUrl: string;
   readonly contact: ContactConfig;
+  readonly channels: ContactChannels;
   readonly pages: Readonly<Record<PageId, SitePage>>;
 };
 

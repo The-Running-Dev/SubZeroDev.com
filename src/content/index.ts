@@ -37,6 +37,8 @@ export {
 } from "./documents";
 export { resolvedHomes } from "./resolved-homes";
 export { checkedLinks, linkCheckExemptions } from "./checked-links";
+export { contactChannelsValidator } from "./contact-channels";
+export type { ContactChannels } from "./contact-channels";
 export { primarySlogan, apexFooterQuote } from "./copy";
 export { contaminationStories, projectAtlas } from "./contamination";
 export { patentUrl, pipelineTemplatesUrl, pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";

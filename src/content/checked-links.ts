@@ -3,7 +3,7 @@
 // The single enumeration of `V4`'s target set: the inventory's resolved
 // homes, `sourceUrl`, the redirect documents' targets and the masthead
 // package's preset ecosystem list, the deck's addresses and `pitchDeckUrl` — less the
-// addresses `linkCheckExemptions` names.
+// addresses `linkCheckExemptions` names. An enabled contact channel adds its own.
 //
 // Deliberately does not deduplicate: two records naming the same URL yield
 // two entries, because both are places an author would need to edit.
@@ -14,6 +14,7 @@
 
 import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
 
+import type { ContactChannels } from "./contact-channels";
 import { contaminationStories, projectAtlas } from "./contamination";
 import { deckAbsoluteAddresses } from "./pitch-deck-baseline";
 import type { PitchDeck } from "./pitch-deck";
@@ -29,9 +30,13 @@ export const linkCheckExemptions: readonly LinkCheckExemption[] = [];
 // From S30 the second argument is the pitch deck of the validated baseline (C17): every absolute
 // address in it, and `pitchDeckUrl`. Only the baseline's deck is covered here; a live document's links
 // are checked by `Data`'s own release.
+//
+// The chat is checked by its origin: every request for the widget's own address creates a contact in
+// Chatwoot, so a gate must never make one.
 export function checkedLinks(
   inventory: Inventory,
   deck: PitchDeck,
+  channels: ContactChannels,
 ): readonly [CheckedLink, ...CheckedLink[]] {
   const fromHomes: CheckedLink[] = resolvedHomes(inventory).map((home) => ({
     label: home.projectId,
@@ -52,12 +57,18 @@ export function checkedLinks(
     { label: "pitchDeckUrl", url: pitchDeckUrl },
     ...deckAbsoluteAddresses(deck).map((url) => ({ label: "pitch deck", url })),
   ];
+  const fromChannels: CheckedLink[] = [
+    ...(channels.chat ? [{ label: "chat", url: channels.chat.origin }] : []),
+    ...(channels.whatsapp ? [{ label: "whatsapp", url: channels.whatsapp.url }] : []),
+    ...(channels.booking ? [{ label: "booking", url: channels.booking.url }] : []),
+  ];
   const all = [
     { label: "sourceUrl", url: sourceUrl },
     ...fromHomes,
     ...fromRedirects,
     ...fromEcosystem,
     ...fromDeck,
+    ...fromChannels,
     projectAtlas,
     { label: "pipelineTemplatesUrl", url: pipelineTemplatesUrl },
     { label: "patentUrl", url: patentUrl },
