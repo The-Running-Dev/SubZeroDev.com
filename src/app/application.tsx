@@ -16,7 +16,7 @@ export function applicationPath(application: Application, depth: ApplicationDept
   return `/applications/${application.slug}/${depth === "overview" ? "" : `${depth}/`}`;
 }
 
-const depthLabels = { overview: "Overview", evidence: "Evidence", full: "Full dossier" } as const;
+const depthLabels = { overview: "Overview", evidence: "Evidence", full: "Full Dossier" } as const;
 const claimKinds = {
   "verified-count": "Counted", documented: "Documented", measured: "Measured", recollection: "Recollection",
   "candidate-report": "My own report", inference: "Inference", proposed: "Proposed, not built",

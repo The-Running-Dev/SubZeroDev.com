@@ -168,6 +168,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .application h2 { font-size: var(--step-2); line-height: 1.25; }
 .application h3 { font-size: var(--step-1); }
 .application header { display: flex; flex-direction: column; gap: 0.75rem; }
+.application > header > h1.mh-page-heading { max-width: 100%; overflow-wrap: break-word; }
 .application-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .application .section-tabs > a { padding-block: 0.5rem; }
 .application .section-tabs small { display: block; font-size: var(--step--1); font-weight: 400; }

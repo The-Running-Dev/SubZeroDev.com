@@ -58,6 +58,28 @@ const expected = (title: string, description: string, path: string, unlisted: bo
 const samplesInRelease = () => [platform, docs].some(({ slug }) => existsSync(join(distDir, "applications", slug)));
 
 describe("S45/S46 — generated application documents", () => {
+  it("keeps the application headline on one line when there is room, and wraps on narrow screens", async () => {
+    const page = await browser!.newPage({ viewport: { width: 1440, height: 900 } });
+    try {
+      for (const depth of applicationDepths) {
+        await page.goto(server!.url + applicationPath(platform, depth));
+        const heading = page.locator("main.application h1");
+        await expect.poll(() => heading.evaluate(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getClientRects().length;
+        })).toBe(1);
+        expect(await page.getByRole("navigation", { name: "Reading depth" })
+          .getByRole("link", { name: /^Full Dossier/ }).count()).toBe(1);
+        await page.setViewportSize({ width: 390, height: 844 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await page.setViewportSize({ width: 1440, height: 900 });
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
   it("refuses duplicate slugs before writing an artifact", async () => {
     const { buildApp } = await import("../../src/app/build");
     const output = mkdtempSync(join(tmpdir(), "application-slug-"));
@@ -111,7 +133,7 @@ describe("S45/S46 — generated application documents", () => {
       await nav.getByRole("link", { name: /^Evidence/ }).click();
       await at(evidence);
       await expect.poll(() => metadata(page)).toEqual(applicationMetadata(evidence));
-      await nav.getByRole("link", { name: /^Full dossier/ }).click();
+      await nav.getByRole("link", { name: /^Full Dossier/ }).click();
       await at(full);
       await expect.poll(() => metadata(page)).toEqual(applicationMetadata(full));
       await page.locator(".mh-local").getByRole("link", { name: "Consulting", exact: true }).click();
@@ -201,7 +223,7 @@ describe("S47 — the external application preview owns a replaceable, isolated 
       expect(await page.locator("table a").getAttribute("href")).toBe("https://example.com/project");
       expect(await page.locator('[data-diagram-kind="xy"]  img').count()).toBe(1);
       expect(await page.locator('[data-chart-value="12.10"]').count()).toBe(1);
-      await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Full dossier/ }).click();
+      await page.getByRole("navigation", { name: "Reading depth" }).getByRole("link", { name: /^Full Dossier/ }).click();
       await page.waitForURL(privateServer.url + applicationPath(privateDocument, "full"));
       await page.locator("#application-section_fit").waitFor();
       expect(await page.locator('[data-diagram-kind="pie"]  img').count()).toBe(1);
