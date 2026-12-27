@@ -227,6 +227,29 @@ function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): str
       if (scope) scope.addEventListener("routefragment", function () {
         deck.dispatchEvent(new CustomEvent("deck:navigated"));
       }, listenerOptions);
+      wireSpacing(deck);
+    }
+
+    // The slide shown gets the roomier spacing only if it still fits with it.
+    function wireSpacing(deck) {
+      function space() {
+        var marked = deck.querySelectorAll(":scope > section[data-roomy]");
+        for (var i = 0; i < marked.length; i++) marked[i].removeAttribute("data-roomy");
+        var slide = deck.querySelector(":scope > section[data-current]");
+        if (!slide || !deck.hasAttribute("data-fit")) return;
+        slide.setAttribute("data-roomy", "");
+        if (slide.scrollHeight > slide.clientHeight) slide.removeAttribute("data-roomy");
+      }
+      var changes = new MutationObserver(space);
+      changes.observe(deck, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-current", "data-fit"] });
+      changes.observe(root, { attributes: true, attributeFilter: ["data-text-size"] });
+      var sized = new ResizeObserver(space);
+      sized.observe(deck);
+      if (lifecycle) lifecycle.signal.addEventListener("abort", function () {
+        changes.disconnect();
+        sized.disconnect();
+      });
+      space();
     }
 ${liveReadScript}
     wireStage();
