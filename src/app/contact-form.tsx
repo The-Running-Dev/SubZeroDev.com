@@ -154,7 +154,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
         setFieldErrors(next);
       }}>
         <fieldset {...fieldAttributes("topic")}>
-          <legend>What are you reaching out about?</legend>
+          <legend>What Are You Reaching Out About?</legend>
           <div data-contact-options>
             {Object.entries(contactTopics).map(([id, label]) => (
               <label key={id}><input type="radio" name="topic" value={id} defaultChecked={id === "consulting"} required /> {label}</label>

@@ -1459,11 +1459,11 @@ Acceptance:
   - S33.5 The miss document and both redirect documents are byte-identical before and after. The other five pages change only in the stylesheet and the app script's name, which all six share. (Reworded 2026-12-25: it asked for the apex byte for byte, which one shared stylesheet makes impossible.)
   - S33.6 No section id, deck word or address is in a tracked file of this site or of the package (`C22`, package `R1`).
   - S33.7 The pull request lists what was removed and which tests moved to the package, by name.
-  - S33.8 With slides showing, the compact masthead (`X17`) is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
+  - S33.8 With slides showing, the masthead (`X17`) is above them with the apex's menu row, `For Investors` marked; its links, text-size and theme controls work; the slide controls are Previous, the picker, the position, Next, Full screen and Read as a page, and no Details, Theme or Text size; full screen shows only slides and controls.
   - S33.9 At small, standard and large text each slide keeps the same columns and order, the type is visibly smaller or larger in that order, including headings, and a slide that no longer fits scrolls to its end above the controls.
   - S33.10 Leaving `/investors/` by the menu and coming back shows the deck working, with no control twice, nothing left behind on the other pages, and no listener, observer or request of the first visit still running (`N6`).
   - S33.11 Each change of slide is one entry in the history, made by the app's router: Back and Forward go slide by slide within the deck and then to the page before it, in one document.
-  - S33.12 With slides showing, at 1280x720 and 390x844, the meta line and slogan take no room, the brand, site links, reading controls and menu row are visible and work, and the masthead is shorter than on the apex. *Read as a page*, and going to another page by the menu, restore it. (Added 2026-12-25.)
+  - S33.12 With slides showing, at 1280x720 and 390x844, the meta line and slogan are shown and the masthead is as tall as on the apex, presenting, after *Read as a page* and after going to another page by the menu. (Amended 2026-12-27.)
   - S33.13 The layout corrections of #177, #179, #180 and #181 hold: one top inset for every slide's heading, cards as tall as their content, compact spacing, and the heading sizes the current tests assert (package `R18`). (Added 2026-12-25.)
 
 ## S34 — A PDF of the deck
@@ -1721,7 +1721,7 @@ Touches: Presentation, App and the enhancement script's styles. Tests.
 Depends on: S43.
 
 Acceptance:
-  - S44.1 Outside `/investors/`, every piece of text in a page's body is at one of four sizes: 1.5, 1.1, 1 or 0.85rem, at each text size (`N12`).
+  - S44.1 Every piece of text in a page's body is at one of four sizes: 1.5, 1.1, 1 or 0.85rem, at each text size (`N12`); on `/investors/` nothing goes under 14px. (Amended 2026-12-27.)
 
 Out of scope: the masthead, the footer and the deck.
 

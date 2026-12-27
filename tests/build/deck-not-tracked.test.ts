@@ -41,14 +41,15 @@ const contents = tracked.map((file) => ({ file, text: readFileSync(resolve(root,
 // says (`C22`). Each is listed, and only the files of that page may carry them.
 const sharedWithConsulting = new Set([
   "Architecture. Engineering. Delivery.",
-  "Software architecture and modernization",
-  "Custom software and product development",
+  "Software Architecture and Modernization",
+  "Custom Software and Product Development",
   "Technical leadership",
   "Director of Software Engineering",
   "Derivco Sports",
   "Principal Engineer",
   "Technical Lead",
   "Desktop software",
+  "Software Distribution",
 ]);
 const consultingFiles = new Set([
   "src/composition/consulting.ts",

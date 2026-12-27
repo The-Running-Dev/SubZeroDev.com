@@ -335,8 +335,7 @@ describe("presented slide heading typography follows the text size", () => {
             });
             const where = `${text}: ${section.id}`;
             expect(m.id, where).toBe(section.id);
-            const cover = section.layout === "title" || section.layout === "close";
-            expect(m.heading / m.body, where).toBeCloseTo((cover ? 2.9 : 2.45) / 1.4, 2);
+                        expect(m.heading / m.body, where).toBeCloseTo(1.5, 2);
             const previous = sizes.get(m.id);
             if (previous !== undefined) expect(m.heading, where).toBeGreaterThan(previous);
             sizes.set(m.id, m.heading);
@@ -825,10 +824,10 @@ describe("S33 — each slide is drawn by the template the deck's own data gives 
   });
 });
 
-describe("S33.12 — while slides are showing the masthead is compact", () => {
+describe("S33.12 — while slides are showing the masthead is the one every page has", () => {
   const sizes = [{ width: 1280, height: 720 }, { width: 390, height: 844 }];
   for (const size of sizes) {
-    it(`${size.width}x${size.height}: no meta line or slogan, shorter than the apex's, restored by Read as a page and by leaving`, async () => {
+    it(`${size.width}x${size.height}: meta line and slogan shown and as tall as the apex's, presenting, reading and after leaving`, async () => {
       await withPage(size, async (page) => {
         const height = () => page.evaluate(() => document.querySelector(".mh-masthead").getBoundingClientRect().height);
         const taglines = page.locator(".mh-masthead .mh-meta, .mh-masthead .mh-slogan");
@@ -838,15 +837,15 @@ describe("S33.12 — while slides are showing the masthead is compact", () => {
         const apex = await height();
         await page.goto(url("/investors/"), { waitUntil: "load" });
         await settled(page);
-        expect(await shown()).toBe(0);
-        expect(await height()).toBeLessThan(apex);
+        expect(await shown()).toBe(2);
+        expect(Math.abs((await height()) - apex)).toBeLessThan(1);
         for (const locator of [".mh-brand", ".mh-ecosystem", ".mh-local", '[data-control="size"]', '[data-control="theme"]']) {
           expect(await page.locator(`.mh-masthead ${locator}`).isVisible(), locator).toBe(true);
         }
         await page.getByRole("button", { name: "Read as a page" }).click();
         expect(await shown()).toBe(2);
         await page.getByRole("button", { name: "Present as slides" }).click();
-        expect(await shown()).toBe(0);
+        expect(await shown()).toBe(2);
         await page.locator('.mh-local a', { hasText: "Effortless Action" }).click();
         // The address changes before the next page is drawn.
         await expect.poll(shown).toBe(2);

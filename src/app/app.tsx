@@ -179,7 +179,7 @@ export function App({ site, enhancements, application, diagrams }: { site: SiteD
         {application && applicationDepths.map((depth) => (
           <Route key={depth} path={applicationPath(application, depth)} element={<ApplicationPage application={application} depth={depth} Link={Link} {...(diagrams ? { diagrams } : {})} />} />
         ))}
-        <Route path="*" element={<main className="app-content"><h1>This page does not exist.</h1><Link to="/">Back to SubZeroDev</Link></main>} />
+        <Route path="*" element={<main className="app-content"><h1>This Page Does Not Exist.</h1><Link to="/">Back to SubZeroDev</Link></main>} />
       </Route>
     </Routes>
   );
