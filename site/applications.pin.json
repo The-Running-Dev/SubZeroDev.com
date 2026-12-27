@@ -10,5 +10,9 @@
   "grafana": {
     "commit": "a5b62c3037fc47c6296ead9399a820be312b15a5",
     "sha256": "37dc65d7f9396c5eab2065c9c35158bb12499594e90b8c5b700d335c8cd9db00"
+  },
+  "docplanner": {
+    "commit": "c6233ae5b80aecd1dd58d76e0d54b5d426b0a406",
+    "sha256": "9c23b9a8a31b1780cf4b9e6fbc3053f8f0ce784e5bcc7a7d8fa7c198799fdb7a"
   }
 }
