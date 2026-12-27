@@ -128,16 +128,15 @@ Liveness is the tempting choice — the verified facts are very funny. `portfoli
 returns 200 and says *"No Portfolio Data Found."* `build-agent.subzerodev.com` serves the unmodified
 Docusaurus template. Both are exactly the register the brand asks for, and neither may go on the
 page, because **a hand-authored liveness claim becomes a lie the moment the thing is fixed**, and
-nothing in this design can notice after publication. The brief requires every status to be attested
-as true for the released commit, and the non-goals forbid deriving content from sibling repositories
+nothing in this design can notice after publication. The brief requires every status to be true when the
+owner authors it, and the non-goals forbid deriving content from sibling repositories
 or touching the network at build time. A liveness field satisfies none of that.
 
 A lifecycle stage is a slow, owner-authored fact. It is a claim about the work rather than about a
-host. That makes it maintainable; it does not make it self-verifying. Before release publication, the author
-attests the complete inventory against the current project sites and source material for that exact
-commit. The networked link check verifies reachability separately. Together they satisfy the
-brief's release-time truth requirement without making the build derive content from another
-repository or site. After publication, the static artifact cannot observe a later change.
+host. That makes it maintainable; it does not make it self-verifying. Merging to `main` is the author's statement that the
+inventory is true; no step asks for it again before release. The networked link check verifies
+reachability separately. Neither makes the build derive content from another repository or site, and
+the static artifact cannot observe a later change.
 
 **The accepted cost, stated plainly:** the funniest true sentences available today do not appear on
 the site.
@@ -530,8 +529,8 @@ Two, and they publish the same tree.
 | Identity | the commit's build marker | the image tag, which **is** the full commit id |
 | Unknown paths | served by the host's root-`404.html` convention | served by a **server configuration this repository owns** |
 | Contact form | Sends nothing and says so | Sends, through the Contact Worker |
-| Publication checks | post-publication marker, byte and unknown-path read-back. **No human approval, truth attestation, image gate or link gate precedes the Pages publish** | the image is run in CI and gated before publication, outbound links are checked, then the truth attestation, then the endpoint is read back after redeploy |
-| Cadence | every commit, and genuinely so — nothing human is in front of it | every release |
+| Publication checks | post-publication marker, byte and unknown-path read-back. **No image gate or link gate precedes the Pages publish** | the image is run in CI and gated before publication, outbound links are checked, then the endpoint is read back after redeploy |
+| Cadence | every commit | every release |
 
 **The two targets serve identical bytes.** Both are built from one emitted tree; neither transforms
 it. That is asserted by comparing what **each** serves for each content route against the corresponding emitted file
@@ -713,15 +712,12 @@ import nothing and are imported by nothing.
 
 **Verification** — owns every assertion: content invariants, derived-value correctness, markup and
 stylesheet agreement, accessibility, built-output shape, browser request capture, link resolution,
-the in-CI image gate, byte identity between the two targets, release attestation and deployment
+the in-CI image gate, byte identity between the two targets and deployment
 read-back. It may read any other module and the built output; **no repository module imports
 Verification** — its own tests necessarily do, which is the one reading of that rule an
 implementation can satisfy. Offline checks run against the output *after* Artifact has finished
 with it. Networked checks run as a separate CI stage after the build and do not feed content back
-into it. The truth attestation is a required human CI gate bound to the full commit id, and cannot be
-reused by another commit: the CI provider records the approver, the run and the approval instant,
-while the value this repository reads back from that record carries the commit and the approver — see
-[`20-contract.md`](20-contract.md) § `U3`. Exposes nothing.
+into it. Exposes nothing.
 
 **The pitch deck adds no module** (amended 2026-12-21). Content owns its types, its validator, the live
 address and the pin's validator. Presentation owns one `deck` primitive holding every layout's rules.
@@ -838,16 +834,13 @@ renders the apex, masthead included, the investor introduction from the fetched 
 asserts against the finished output, not intent. The flow then forks. Pages publishes and is read back
 as preview/development output immediately from that finished build. In parallel, the image gate and
 the separate networked outbound-link check — over the inventory's homes, `sourceUrl`, the redirect
-targets and the masthead's ecosystem addresses — prepare the release path; only that path proceeds through
-the author's commit-bound truth attestation and into release publication.
+targets and the masthead's ecosystem addresses — prepare the release path; only that path proceeds to release
+publication.
 
-**The attestation gates the release, not the preview.** Pages exists specifically for preview and
-development publishing, so no human approval, truth attestation, image gate or outbound-link gate is
-placed in front of it. A gate asked for on every stylesheet typo becomes a reflex and makes the
-every-commit preview cadence untrue. The cost is explicit: **the Pages URL is public and may serve
-project statuses no human attested for that commit.** The brief now excludes that development target
-from its release-time truth assertion. Post-publication marker, byte and unknown-path read-back still
-prove what the preview serves; they do not make it a release.
+**No person gates either target** (amended 2026-12-27). The release waited on a required reviewer until
+2026-10-17; it now waits only on its automated gates. The cost is explicit: **a wrong project status
+merged to `main` is published to both targets with nothing to stop it.** Post-publication marker, byte
+and unknown-path read-back prove what a target serves, not that what it says is true.
 
 Publication and read-back share one critical section. Immediately before publishing, the workflow
 confirms that its commit is still the current deployment-branch head; an obsolete run stops. It then
@@ -865,20 +858,16 @@ image gate establishes the release's byte identity on its own and the Pages read
 it. The wait bought a schedule rather than a proof, at the price of stalling every release behind a
 publisher this repository does not run. See [`90-decisions.md`](90-decisions.md), 2026-08-08.
 
-**The cost, stated plainly:** a release can be attested and pushed while the Pages read-back is still
+**The cost, stated plainly:** a release can be pushed while the Pages read-back is still
 running, or after it has failed — a preview left unproven beside a proven release. `V8` is what stops
 that becoming a false claim: each read-back licenses a claim about its own target and about nothing
 else.
 
-**The release checks the head once, after the human gate and immediately before the push.** The
-approval sits between the release checks and the registry push, and a human gate has no bound on how
-long it takes. A branch-head check taken before it proves nothing after it: an approval granted an
-hour later, on a branch that moved in the meantime, would otherwise license a push and a redeploy for
-a superseded commit. The check immediately before the push is what closes that window — the check is
-a comparison at an instant, never a lock, so the only remedy for a long gap is to check at the end of
-it. Until 2026-10-16 the release also checked at the start of a critical section it shared with the
-preview; with no shared section left, that first check guarded nothing. See
-[`90-decisions.md`](90-decisions.md), 2026-10-16.
+**The release checks the head once, immediately before the push.** The release gates take time, and a
+branch can move while they run; without the check a superseded commit would still be pushed and
+redeployed. The check is a comparison at an instant, never a lock. Until 2026-10-16 the release also
+checked at the start of a critical section it shared with the preview; with no shared section left,
+that first check guarded nothing. See [`90-decisions.md`](90-decisions.md), 2026-10-16.
 
 ### 2. A release is cut, and the image is published
 
@@ -1482,8 +1471,7 @@ concurrency group across the branch-head check, the Pages deployment and the exa
 so two runs cannot deploy in one order and read back in the other.
 
 **The release has no critical section, and its read-back pays for that.** Its check is the container
-workflow's, after the environment approval and immediately before the push; no group spans the
-approval, because one held across a human gate would stall every later release behind a reviewer.
+workflow's, immediately before the push; no group spans the push and the redeploy.
 The push is therefore ordered, and the redeploy trigger and endpoint read-back are not: two releases
 pushed close together can trigger redeploys in one order and read back in the other. The cost is a
 false failure, never a false claim — the read-back polls for this run's exact marker, so a run whose
@@ -1494,19 +1482,16 @@ Artifact → offline verification. From there, the **preview branch** performs b
 deploy → Pages read-back (exact marker, bytes, unknown path), without waiting on a release gate. In
 parallel, the **release-preparation branch** runs two independent gates rather than a chain — image
 build → in-CI image gate, and the networked link check **alongside it, not behind it** — and joins
-them at the attestation, continuing on its own from there: truth attestation → branch-head
+them before continuing: branch-head
 check → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live
-claim. **Only one ordering on this branch is load-bearing, and it is the next paragraph's**: the
-image gate precedes the attestation. Nothing requires the link check to sit on either side of the
+claim. **Only one ordering on this branch is load-bearing**: the image gate precedes the push. Nothing requires the link check to sit on either side of the
 image gate, so nothing serialises them; this read as a chain until 2026-08-24, which described a
 workflow that has always run them as a fan-in. The preview branch ends at its own read-back. Nothing orders the two publishing
 steps against each other, nor either against the other's gates. The workflow enforces
 that graph; the prose report merely reflects it.
 
-The image gate sits **before** the attestation rather than after, because it is hermetic and
-deterministic: it costs nothing to run, needs no human and no network, and a failure there means the
-artifact is wrong. Spending a human attestation on an artifact a machine can already prove broken
-wastes the one gate in this pipeline that cannot be re-run cheaply.
+The image gate is hermetic and deterministic: it needs no person and no network, and a failure there
+means the artifact is wrong.
 
 ---
 
@@ -1634,7 +1619,7 @@ prose site from a diff is the thing this whole design is trying to avoid.
 
 **Rejected — Pages as the release, container as an extra distribution.** The original single-target
 design with a container bolted on. Rejected on the owner's ruling that delivery is the compose stack;
-it also leaves the question of which target the attestation and the live claim actually govern, and
+it also leaves the question of which target the live claim actually governs, and
 two answers to that is worse than two targets.
 
 **The cost, stated plainly:** a second publication path, and an identity assertion that exists only
@@ -1674,7 +1659,7 @@ first thing to run the image is the compose stack.
 **Chosen:** GHCR, tagged with the full commit id, plus a moving `latest`.
 
 **Rejected — semantic version tags.** They read better in a compose file, which is a real benefit for
-the person maintaining one. Rejected because this design binds marker, attestation and read-back to
+the person maintaining one. Rejected because this design binds marker and read-back to
 the commit id, and a second identity means two answers to "what is deployed" and a mapping between
 them that nothing maintains. There is also no release process in this repository to produce a version.
 
