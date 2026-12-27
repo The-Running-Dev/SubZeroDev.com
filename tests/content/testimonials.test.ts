@@ -20,7 +20,7 @@ describe("S11.1 — the committed testimonials validate", () => {
   });
 
   it("preserves the canonical campaign sequence exactly", () => {
-    expect(testimonials.slice(-6)).toEqual([
+    expect(testimonials.slice(-6).map(({ group, ...rest }) => rest)).toEqual([
       {
         quote: "Vision doc says \"two kinds ship in v1\"; the repository ships three",
         author: "SubZeroDev.GameEngine — GitHub Issue #212",
@@ -58,7 +58,7 @@ describe("S11.1 — validateTestimonials rejects malformed input", () => {
   });
 
   it("rejects an empty (or whitespace-only) quote with TestimonialQuoteEmpty naming its index", () => {
-    const fixture: Testimonial[] = [{ quote: "   ", author: "Someone" }];
+    const fixture: Testimonial[] = [{ quote: "   ", group: "Clients", author: "Someone" }];
     const result = validateTestimonials(fixture);
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -70,8 +70,8 @@ describe("S11.1 — validateTestimonials rejects malformed input", () => {
 
   it("rejects an empty author with TestimonialAuthorEmpty naming its index", () => {
     const fixture: Testimonial[] = [
-      { quote: "Fine.", author: "Someone" },
-      { quote: "Also fine.", author: "" },
+      { quote: "Fine.", group: "Clients", author: "Someone" },
+      { quote: "Also fine.", group: "Clients", author: "" },
     ];
     const result = validateTestimonials(fixture);
     expect(result.ok).toBe(false);
@@ -84,8 +84,8 @@ describe("S11.1 — validateTestimonials rejects malformed input", () => {
 
   it("rejects a present-but-empty role with TestimonialRoleEmpty naming its index", () => {
     const fixture: Testimonial[] = [
-      { quote: "Fine.", author: "Someone" },
-      { quote: "Also fine.", author: "Someone Else", role: "  " },
+      { quote: "Fine.", group: "Clients", author: "Someone" },
+      { quote: "Also fine.", group: "Clients", author: "Someone Else", role: "  " },
     ];
     const result = validateTestimonials(fixture);
     expect(result.ok).toBe(false);
@@ -97,7 +97,7 @@ describe("S11.1 — validateTestimonials rejects malformed input", () => {
   });
 
   it("rejects a present-but-empty organization with TestimonialOrganizationEmpty naming its index", () => {
-    const fixture: Testimonial[] = [{ quote: "Fine.", author: "Someone", organization: "" }];
+    const fixture: Testimonial[] = [{ quote: "Fine.", group: "Clients", author: "Someone", organization: "" }];
     const result = validateTestimonials(fixture);
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -112,7 +112,7 @@ describe("S11.1 — validateTestimonials rejects malformed input", () => {
 
   it("rejects a present URL that is not an https absolute URL", () => {
     const result = validateTestimonials([
-      { quote: "Fine.", author: "Someone", url: "http://example.test/source" },
+      { quote: "Fine.", group: "Clients", author: "Someone", url: "http://example.test/source" },
     ]);
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -129,16 +129,16 @@ describe("S11.1 — validateTestimonials rejects malformed input", () => {
 
   it("accepts role and organization when absent, and when present and non-empty", () => {
     const fixture: Testimonial[] = [
-      { quote: "Fine.", author: "Someone" },
-      { quote: "Also fine.", author: "Someone Else", role: "Sage", organization: "Dagobah" },
+      { quote: "Fine.", group: "Clients", author: "Someone" },
+      { quote: "Also fine.", group: "Clients", author: "Someone Else", role: "Sage", organization: "Dagobah" },
     ];
     expect(validateTestimonials(fixture).ok).toBe(true);
   });
 
   it("reports all failures in one Result for a fixture carrying two bad records", () => {
     const fixture: Testimonial[] = [
-      { quote: "", author: "Someone" },
-      { quote: "Fine.", author: "" },
+      { quote: "", group: "Clients", author: "Someone" },
+      { quote: "Fine.", group: "Clients", author: "" },
     ];
     const result = validateTestimonials(fixture);
     expect(result.ok).toBe(false);
@@ -159,8 +159,8 @@ describe("S11.2 — testimonialTotal is a Content derivation, not a typed litera
 
   it("changes when a record is removed", () => {
     const fixture: Testimonial[] = [
-      { quote: "One.", author: "A" },
-      { quote: "Two.", author: "B" },
+      { quote: "One.", group: "Clients", author: "A" },
+      { quote: "Two.", group: "Clients", author: "B" },
     ];
     const full = validateTestimonials(fixture);
     const reduced = validateTestimonials(fixture.slice(0, 1));

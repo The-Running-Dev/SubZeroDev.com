@@ -44,7 +44,7 @@ describe("A5 — a document that fails validation stops the build, and writes no
 
   it("reports every fault in the testimonials while the inventory adds none", () => {
     build.write("site/projects.json", { version: 1, projects });
-    build.write("site/testimonials.json", { version: 1, testimonials: [{ quote: "", author: "" }] });
+    build.write("site/testimonials.json", { version: 1, testimonials: [{ quote: "", author: "", group: "Clients" }] });
     const stderr = refused();
     expect(stderr).toContain("site/testimonials.json");
     expect(stderr).toContain("TestimonialQuoteEmpty");

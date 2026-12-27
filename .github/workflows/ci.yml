@@ -45,6 +45,8 @@ jobs:
       # The deck's baseline is fetched from the pinned Data commit before the build and is never
       # committed. The build itself makes no network request and trusts only the pin (A8, V7).
       - run: npm run fetch-pitch-deck
+      # Application documents come from the pinned `Data` commit, the same way.
+      - run: npm run fetch-applications
       - run: npm run build
       # verification: true
       - name: Interrogate the build artifact

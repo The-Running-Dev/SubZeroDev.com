@@ -11,12 +11,18 @@
 
 import { execFileSync } from "node:child_process";
 import { watch } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { startStaticServer } from "../tests/build/static-server.ts";
+import { previewOutputName } from "./preview-output.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const distDir = fileURLToPath(new URL("../site/generated/app-preview/site/dist", import.meta.url));
+const from = process.argv.indexOf("--applications");
+const directory = from >= 0 ? process.argv[from + 1] : undefined;
+if (from >= 0 && (!directory || directory.startsWith("--"))) throw new Error("--applications needs a directory.");
+const input = directory === undefined ? undefined : resolve(directory);
+const distDir = fileURLToPath(new URL(`../site/generated/${previewOutputName(input !== undefined)}/site/dist`, import.meta.url));
 
 if (!process.env.GITHUB_SHA) {
   process.env.GITHUB_SHA = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
@@ -32,22 +38,27 @@ function build() {
       cwd: root,
       stdio: "inherit",
     });
-    execFileSync(process.execPath, [cli, "--preview"], { cwd: root, stdio: "inherit" });
+    execFileSync(process.execPath, [cli, "--preview", ...(input === undefined ? [] : ["--applications", input])], { cwd: root, stdio: "inherit" });
     console.log(`Built in ${Date.now() - startedAt}ms.`);
+    return true;
   } catch {
-    console.error("Build failed — see above. Serving the last successful build.");
+    console.error("Build failed — see above.");
+    return false;
   }
 }
 
-build();
+// Never serve a previous tree of unknown provenance on startup (including a legacy mixed-mode tree).
+if (!build()) throw new Error("Initial preview build failed; not starting the server.");
 const server = await startStaticServer(distDir);
-console.log(`React preview at ${server.url}`);
-console.log("Watching src/ and the landing data inputs — rebuilds on change. Ctrl+C to stop.");
+console.log(`${input === undefined ? "React preview" : "Private application preview"} at ${server.url}`);
+console.log("Watching src/ and data inputs — rebuilds on change. Ctrl+C to stop.");
 
 let pending = null;
 function scheduleRebuild() {
   clearTimeout(pending);
-  pending = setTimeout(build, 150);
+  pending = setTimeout(() => {
+    if (!build()) console.error("Serving the last successful build of this preview mode.");
+  }, 150);
 }
 
 const watchers = [
@@ -55,6 +66,7 @@ const watchers = [
   watch(fileURLToPath(new URL("../site/pitch-deck.pin.json", import.meta.url)), scheduleRebuild),
   watch(fileURLToPath(new URL("../site/projects.json", import.meta.url)), scheduleRebuild),
   watch(fileURLToPath(new URL("../site/testimonials.json", import.meta.url)), scheduleRebuild),
+  ...(input === undefined ? [] : [watch(input, scheduleRebuild)]),
 ];
 
 process.on("SIGINT", async () => {

@@ -31,10 +31,10 @@ describe("S15.1/S22.1 — projects.json and testimonials.json", () => {
     expect(rawTestimonialsDocument.provenance).toBeUndefined();
   });
 
-  it("are the only site documents beside the deck's pin: cv.json, portfolio.json and the source map are gone", () => {
+  it("are the only site documents beside the two pins and In the Wild's list: cv.json, portfolio.json and the source map are gone", () => {
     const siteDir = resolve(import.meta.dirname, "../../site");
     const documents = readdirSync(siteDir).filter((name) => /\.(json|ya?ml|ts)$/.test(name));
-    expect(documents.sort()).toEqual(["pitch-deck.pin.json", "projects.json", "testimonials.json"]);
+    expect(documents.sort()).toEqual(["applications.pin.json", "live-projects.json", "pitch-deck.pin.json", "projects.json", "testimonials.json"]);
   });
 });
 
@@ -100,7 +100,7 @@ describe("semantic validation after structural decoding", () => {
   });
 
   it("preserves every testimonial ContentError", () => {
-    const result = testimonialsDocumentValidator({ version: 1, testimonials: [{ quote: "", author: "", role: "" }] });
+    const result = testimonialsDocumentValidator({ version: 1, testimonials: [{ quote: "", author: "", group: "Clients", role: "" }] });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.message).toContain("TestimonialQuoteEmpty");

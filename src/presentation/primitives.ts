@@ -1,4 +1,4 @@
-// Presentation — the fourteen layout primitives (contract's `primitives`).
+// Presentation — the fifteen layout primitives (contract's `primitives`).
 //
 // Every selector in a primitive's `rules` is rooted at that primitive's own
 // `className` (P6/S4.4): a selector that could match without the class
@@ -70,11 +70,12 @@ export const primitives: PrimitiveSet = {
 .page h2 {
   max-width: 56ch;
   font-weight: 800;
+  font-size: 1.1rem;
   letter-spacing: -0.025em;
 }
 
 .page h3 {
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: 1.1rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
@@ -337,7 +338,7 @@ export const primitives: PrimitiveSet = {
 
 .view [data-ecosystem-stage] > h2 {
   max-width: none;
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -347,29 +348,32 @@ export const primitives: PrimitiveSet = {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 0.45rem 1rem;
 }
 
-.view [data-ecosystem-pages]:not([hidden]) {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.view [data-ecosystem-pages] button {
+.view [data-ecosystem-toolbar] > input {
+  box-sizing: border-box;
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 2.25rem;
   border: 1px solid var(--rule);
-  border-radius: 0.4rem;
-  padding: 0.35rem 0.65rem;
-  color: var(--fg);
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.7rem;
   background: transparent;
+  color: var(--fg);
   font: inherit;
   font-size: var(--step--1);
-  cursor: pointer;
 }
 
-.view [data-ecosystem-pages] button[aria-disabled="true"] {
+@media (pointer: coarse) {
+  .view [data-ecosystem-toolbar] > input {
+    min-height: 2.75rem;
+  }
+}
+
+.view [data-ecosystem-toolbar] > [data-ecosystem-count] {
+  font-size: var(--step--1);
   color: var(--fg-muted);
-  cursor: default;
 }
 
 .view [data-ecosystem-grid] {
@@ -413,25 +417,6 @@ export const primitives: PrimitiveSet = {
   }
 }
 
-.view [data-testimonials-lead] {
-  margin: 0;
-  border-inline-start: 3px solid var(--link);
-  padding: clamp(1.15rem, 3vw, 2.15rem);
-  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
-}
-
-.view [data-testimonials-lead] blockquote {
-  max-width: 39ch;
-  font-size: clamp(1.35rem, 3.2vw, 2.65rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.view [data-testimonials-lead] figcaption {
-  margin-top: 0.6rem;
-}
-
 .view [data-testimonials-grid] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -455,15 +440,8 @@ export const primitives: PrimitiveSet = {
   justify-content: space-between;
 }
 
-.view [data-testimonials-rest] {
-  border-block-start: 1px solid var(--rule);
-}
-
-.view [data-testimonials-rest] summary {
-  cursor: pointer;
-  color: var(--link);
-  font-weight: 700;
-  padding: 0.65rem 0;
+.view [data-testimonials-grid] > .card[hidden] {
+  display: none;
 }
 
 .view [data-contamination-intro] {
@@ -473,7 +451,7 @@ export const primitives: PrimitiveSet = {
 }
 
 .view [data-contamination-intro] strong {
-  font-size: var(--step-1);
+  font-size: var(--step-0);
 }
 
 .view [data-contamination-stories] {
@@ -499,10 +477,6 @@ export const primitives: PrimitiveSet = {
   color: var(--link);
 }
 
-.view [data-contamination-choices] {
-  display: none;
-}
-
 .view [data-contamination-panel] {
   padding: clamp(0.9rem, 2vw, 1.5rem);
   border-top: 1px solid var(--rule);
@@ -517,7 +491,7 @@ export const primitives: PrimitiveSet = {
   clip-path: inset(50%);
   white-space: nowrap;
   max-width: 36ch;
-  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -530,6 +504,7 @@ export const primitives: PrimitiveSet = {
   gap: clamp(0.65rem, 1.25vw, 1rem);
   align-content: start;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .view [data-contamination-map] {
@@ -581,54 +556,26 @@ export const primitives: PrimitiveSet = {
   font-size: var(--step--1);
 }
 
+.view [data-contamination-enhanced] > details:not([open]),
+.view [data-contamination-enhanced] > details > summary {
+  display: none;
+}
+
+.view [data-contamination-enhanced] [data-contamination-panel] {
+  border-top: 0;
+}
+
+.view [data-contamination-enhanced] [data-contamination-panel] > h2 {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  margin-bottom: 0.9rem;
+}
+
 @media (min-width: 760px) {
-  .view [data-contamination-enhanced] > details:not([open]),
-  .view [data-contamination-enhanced] > details > summary {
-    display: none;
-  }
-
-  .view [data-contamination-enhanced] [data-contamination-choices]:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.45rem;
-  }
-
-  .view [data-contamination-enhanced] [data-contamination-panel] {
-    border-top: 0;
-  }
-
-  .view [data-contamination-enhanced] [data-contamination-panel] > h2 {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    margin-bottom: 0.9rem;
-  }
-
-  .view [data-contamination-choices] > a {
-    border: 1px solid var(--rule);
-    border-radius: 0.4rem;
-    padding: 0.65rem 0.8rem;
-    text-decoration: none;
-    text-align: center;
-    align-content: center;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--fg);
-  }
-
-  .view [data-contamination-choices] > a:hover {
-    border-color: var(--link);
-  }
-
-  .view [data-contamination-choices] > a[aria-current] {
-    border-color: var(--link);
-    background: color-mix(in srgb, var(--link) 12%, var(--bg));
-    color: var(--link);
-  }
-
   .view [data-contamination-map] li {
     grid-template-columns: 1fr 0.85fr 1.15fr;
     align-items: center;
@@ -728,6 +675,72 @@ export const primitives: PrimitiveSet = {
 .deck[data-mode="present"] > nav,
 .deck[data-mode="present"] > p {
   display: none;
+}`,
+  },
+  "section-tabs": {
+    className: className("section-tabs"),
+    // The one selector of a section's subdivisions (N12): filter buttons on The Echo System and In
+    // the Wild, fragment links on Contamination, route links on Consulting. Columns are equal and as
+    // many as fit; 8.9em holds the longest one-word label, so two fit a 390px screen at the default
+    // text size and one at the largest.
+    rules: `.section-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9em), 1fr));
+  gap: 0.4rem;
+  font-size: var(--step--1);
+}
+
+.section-tabs[hidden] {
+  display: none;
+}
+
+.section-tabs > a,
+.section-tabs > button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.25rem;
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.4rem;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.section-tabs > a:hover,
+.section-tabs > button:hover {
+  border-color: var(--link);
+}
+
+.section-tabs > a:focus-visible,
+.section-tabs > button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.section-tabs > a[aria-current],
+.section-tabs > button[aria-pressed="true"] {
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 12%, var(--bg));
+  color: var(--link);
+}
+
+@media (pointer: coarse) {
+  .section-tabs > a,
+  .section-tabs > button {
+    min-height: 2.75rem;
+  }
 }`,
   },
 };

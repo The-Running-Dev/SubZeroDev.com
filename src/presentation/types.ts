@@ -32,7 +32,8 @@ export type PrimitiveName =
   | "view"
   | "card"
   | "visually-hidden"
-  | "deck";
+  | "deck"
+  | "section-tabs";
 
 export type Primitive = {
   readonly className: ClassName;

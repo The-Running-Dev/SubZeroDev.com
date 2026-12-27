@@ -2,6 +2,24 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-26 — The podcast server says where the show can be listened to
+Context: the blog should link only to directories where the show is really listed, and that changes without a blog release.
+Chosen: `/blog/listings.json` beside the feed, written by the publisher, never cached without asking, readable from any origin: it holds only public addresses.
+Rejected: links written into the blog (they would go out unverified); a CORS header on the whole server (only this file is read by a page).
+Reversibility: cheap
+
+### 2026-12-26 — The podcast server also serves cover pictures
+Context: podcast apps need the show's and each episode's cover at a public HTTPS address.
+Chosen: `/blog/artwork/` beside the episodes, from the same read-only mount, JPEG and PNG only, cached for a year because the publisher names each file by its content.
+Rejected: the site's own tree (a new cover would need a release); another host or storage (declined with the audio).
+Reversibility: cheap
+
+### 2026-12-26 — The site's container also serves the podcast
+Context: the owner wants podcast files on the VPS, with no new server, no paid storage and no audio in Git.
+Chosen: a second nginx server in this image for `podcasts.subzerodev.com`, serving `/srv/subzerodev/podcast/public` mounted read-only at `/blog/` (one path per show, owner, 2026-12-26), reached through the existing tunnel (owner, 2026-12-26). The site's own server and its headers are unchanged. The feed is revalidated every time; episode files are named by their content and cached for a year.
+Rejected: a separate nginx stack or object storage (the owner declined both); a path under `www`, which would put files that change outside a release into the site's verified tree.
+Reversibility: cheap
+
 ## Open
 <A staging area, not a home. Things noticed mid-slice that were deliberately not acted on. `/track` turns each into a GitHub issue and removes it from here. An item that is a *decision* rather than a *todo* belongs below as an entry, not in an issue.>
 
@@ -4657,4 +4675,117 @@ Reversibility: cheap
 Context: `S38` removes the landing-page package and the tree it built. Some of what the old tests used came with that package, and a page that may request more than itself had no capture assertion.
 Chosen: Add `assertOnlyRequests` to Verification (signature in `20-contract.md`). Declare `tsx` 4.23.9 as a devDependency: `tools/lib/pitch-deck.mjs`, `tools/check-live-deck.mjs` and a content test load TypeScript through it, and it was installed only because the removed package depended on it. Remove `investorsMastheadInput` with `composeInvestors`, its one caller. Build-refusal tests run the real build command in a copy of the repository.
 Rejected: Filtering the known requests out before `assertNoAdditionalRequests` in each test (a second copy of a request would pass unseen). Loading the TypeScript through Vite's loader instead of `tsx` (rewrites a loader the live-deck check depends on, inside a slice about tests). Test fixtures that point the build at other input files (needs a new build parameter).
+
+### 2026-12-25 — Live Projects lists the projects that have their own site, with pictures
+Context: The Echo System's entries had moved from project sites to GitHub, and the owner wanted the projects with a site listed under their own subheadings.
+Chosen: A seventh menu page, `Live Projects` at `/live-projects/`, grouped by kind, each project with its inventory line, a link and a committed picture (owner's choices of this date). The pictures are same-origin image files loaded only on that page, a fourth named exception to the brief's request limit (the coordinator's pick, not the owner's; easy to change).
+Rejected: Subheadings on The Echo System page, or a page per project (owner chose one page). `Sites` or `Escaped` as the name (owner chose `Live Projects`). Pictures inlined as data URIs: no rule change, but every page's script would carry all of them.
+Reversibility: cheap
+
+### 2026-12-25 — The Live Projects page is renamed In the Wild
+Context: The owner found "Live Projects" a poor name after seeing the page.
+Chosen: `In the Wild` at `/in-the-wild/` (owner's choice). The route id, file names and picture folder keep `live-projects`. Supersedes the name in the entry above. The same review moved the pictures above the text, and gave the page its own names and lines where shorter ones read better. The page heading shows, as The Echo System's does (owner, after trying it hidden).
+Rejected: Keeping `Live Projects` (the owner disliked it). Renaming the internal files too: nothing a visitor sees depends on them.
+Reversibility: cheap
+
+### 2026-12-25 — In the Wild also lists published sites outside subzerodev.com
+Context: the owner picked eight GitHub Pages sites to add; five are not Echo System projects.
+Chosen: those five are written out in `site/live-projects.json` under `sites`, in a new group, `Apps and Demos`, for the apps among them. The three that the project list holds now point at their sites there, per the owner's earlier rule.
+Rejected: adding the five to the project list, which would put them on The Echo System and the masthead's counts.
+Reversibility: cheap
+
+### 2026-12-25 — In the Wild filters and pages as The Echo System does
+Context: the owner expects the list to grow and asked for the ecosystem's filter and pseudo-tabs.
+Chosen: one filter routine in the enhancement script, used by both pages; this page's chips are its four groups. It never splits a group across pages: whole groups up to six, a larger group alone (owner, after seeing six-to-a-page split a group).
+Rejected: a second copy of the routine, which would drift; the ecosystem's detail overlay on these cards, since each card already shows everything.
+Reversibility: cheap
+
+### 2026-12-25 — The filter chips are tabs: one at a time
+Context: chips added up in a fixed order with only page one showing, so pressing a later group changed nothing but the count, on In the Wild and The Echo System alike.
+Chosen: one chip on at a time on both pages; pressing it again shows everything (owner, 2026-12-25). This replaces the prototype's multi-select, which the script had carried over.
+Rejected: keeping multi-select and jumping to the page where the pressed group starts, because what shows would still depend on what was pressed before.
+Reversibility: cheap
+
+### 2026-12-25 — An All chip, and no paging
+Context: the owner found Previous and Next confusing beside the group chips.
+Chosen: an All chip, first and pressed on arrival, showing every project under its headings; each other chip shows its whole group; no paging on In the Wild or The Echo System (owner, 2026-12-25). Replaces the six-to-a-page rule and pressing a chip again to clear it.
+Rejected: paging All, which keeps two ways to move through one list; a compact one-line-per-project All, held back until the long page proves a problem.
+Reversibility: cheap
+
+### 2026-12-25 — Consulting is a page of this site
+Context: the consultancy needs a public page. A separate consulting subdomain had been proposed.
+Chosen: an eighth menu page, `/consulting/`, before For Investors (owner: a top-level page of this site). Its words are written in this repository. It features the Derivco and Ensemble Video cases, worded from statements already published on `/investors/` and the Portfolio site.
+Rejected: a consulting subdomain (the owner chose this site). Several pages under `/consulting/` (one page keeps the menu and the routes flat). Reading the words or cases from `Data` (a new cross-repository contract). Publishing case detail not yet approved.
+Reversibility: cheap
+
+### 2026-12-25 — Consulting may share short strings with the deck
+Context: the headline, three service names, an employer's name and a job title on `/consulting/` are also strings in the published deck, which `C22` keeps out of this repository.
+Chosen: the test lists each shared string and exempts it only in the Consulting page's own files.
+Rejected: rewording the page to avoid them (the headline and the service names are the owner's settled wording). Exempting whole files (would let a copied deck paragraph pass unseen).
+Reversibility: cheap
+
+### 2026-12-25 — Links inside a page's content navigate like the menu
+Context: a page's content is inserted as HTML, so a plain link to another page of this site would load a new document.
+Chosen: such a link carries `data-route`, and App navigates on a plain click (`N10`).
+Rejected: building the Consulting page as React components (a second way to write content, and Composition would no longer own the words). Handling it in the page's enhancement script (`N6` lets that script change only the fragment).
+Reversibility: cheap
+
+### 2026-12-25 — Consulting is one menu entry with a section of pages under it
+Context: the owner found the single long Consulting page unreadable and asked for the same material organized (owner, 2026-12-25). This replaces "one page keeps the menu and the routes flat" in the entry above.
+Chosen: one menu entry; a second row for Overview, Services, Engagement Models, Case Studies and Engineering in Practice; a page for each service and each case study; the three case studies in the owner's first-person drafts. The route list holds every page and marks which belong to a section.
+Rejected: tabs that switch content within one document (no address, no history, nothing without scripting); adding the subsections to the menu; expanding sections in place on one page; a second route list for subordinate pages (two lists could disagree about what is published).
+Reversibility: cheap
+
+### 2026-12-26 — One tab design for the four sections with subdivisions
+Context: The Echo System and In the Wild had small pills, Contamination large boxes and Consulting small links above its heading. The owner chose Contamination's boxes and asked for one design, keeping the search and project count (handoff in the owner's Notes, approved 2026-12-26).
+Chosen: a fifteenth primitive, `section-tabs`, drawn by anchors and buttons alike; title, introduction, tabs, search and count, content; a "Consulting" title above that section's tabs that is not a heading; the story tabs at every width when scripting runs, with the disclosures kept for when it does not (owner's choices). Columns are at least 8.9em so two fit a 390px screen and one takes over at the largest text size (implementation choice).
+Rejected: tabs sized to their text, and keeping pills for the filters (both offered to the owner). One controller or routing abstraction for the three behaviours: only the look is shared. A second `h1` for Consulting.
+Reversibility: cheap
+
+### 2026-12-26 — Smaller titles and tabs, and tabs on Testimonials
+Context: the owner found the page headings and the new tabs too big even at the small text size, and asked for the same tabs on Testimonials.
+Chosen: page headings at clamp(1.25rem, 3vw, 1.5rem), overriding the masthead package's size that `S26.3` and `S28` matched to the Journal; tabs at 0.85rem and 2.25rem tall, 2.75rem on touch screens. Testimonials are grouped as Clients, Colleagues, Famous Names, and Things and Creatures, with search and count (owner's choice). The lead quote and the "Read more" disclosure are gone, since the tabs do that work.
+Rejected: tabs without search on Testimonials (offered to the owner).
+Reversibility: cheap
+
+### 2026-12-26 — Four text sizes on every page
+Context: the owner found the text inconsistent from page to page. Measured, a card title matched the page heading, the Contact heading was larger than every other, and several labels and pull lines had sizes of their own.
+Chosen: page heading 1.5rem, subheading 1.1rem, body 1rem, small print 0.85rem (`--step--1`, up from 0.8rem). The deck on `/investors/`, the masthead and the footer are left as they are.
+Rejected: shrinking body text too (not asked).
+Reversibility: cheap
+
+### 2026-12-26 — An application page has its own document and validator, in this repository
+Context: the owner asked for the application page platform in the 2026-12-23 handoff, kept in the private Notes repository. One role's content has to read at three depths, and a second role has to need no code.
+Chosen: one closed JSON document per application, validated by `src/content/application.ts`; shorter depths select its blocks by id. This first pass is the content rules alone, exercised by made-up samples, because the real content is private until approved and this repository is public.
+Rejected: a static article per role, which keeps three copies of each figure in step by hand. Extending the pitch-deck schema, which is shaped for slides and would change the deck's contract. A new shared package, which has no second consumer yet. Diagrams, demonstrations, project references and source snapshots in version 1, which nothing draws yet.
+Reversibility: cheap
+
+### 2026-12-26 — A shorter reading depth may have its own written text
+Context: the first real application writes its overview and evidence versions separately from the full dossier.
+Chosen: the owner's choice, "as written": a view holds either picked block ids or its own sections.
+Rejected: cutting the shorter depths from the full one, which drops the owner's two shorter drafts.
+Reversibility: cheap
+
+### 2026-12-26 — Diagrams are drawn at build time with Mermaid
+Context: the first real application holds its charts and dependency diagrams as Mermaid source, and the brief allows a page no extra requests.
+Chosen: `mermaid`, pinned, as a development dependency. The build draws SVG in the Playwright browser the repository already uses and inlines it as an image, on a white panel in both themes.
+Rejected: Mermaid in the visitor's browser, which puts a large library in the one bundle every page loads. Image files beside the page, which are new load-time requests. The site's own chart components, which would mean redrawing every dependency diagram by hand. `@mermaid-js/mermaid-cli`, a second browser-driving package for the same work.
+Reversibility: cheap
+
+### 2026-12-26 — Application documents are pinned from `Data`
+Context: the first real document had to reach the release build without entering this repository.
+Chosen: `Data` publishes it; this repository pins a commit and a digest, fetched before the build, as for the pitch deck.
+Rejected: committing the document here, which puts candidate text in this repository's history; fetching the latest at build or view time, which publishes whatever `Data` holds without a review here.
+Reversibility: cheap
+
+### 2026-12-26 — One diagram renderer, with exact data under it
+Context: pull requests 204 and 205 each drew application diagrams, one with Mermaid at build time and one with its own SVG layout over a bounded subset.
+Chosen: Mermaid draws the picture; the bounded reader from 205 supplies the data tables, the importer's refusals and the read-back checks. The private Markdown importer, with its separate private audit, and the read-back tool are kept from 205.
+Rejected: the hand-written SVG layout, a second renderer to maintain that covers only part of the syntax. Mermaid pictures with source as their only text, which leaves a chart's values unreadable.
+Reversibility: cheap
+
+### 2026-12-27 — The slides come from `subzerodev-platform-ui-presentation` 0.0.1 (S33)
+Context: S33 adds a dependency, pinned to one exact version.
+Chosen: the published package, a development dependency like the masthead, since the build and the app's bundle both take it in.
+Rejected: a git dependency on the package's private repository, which this public repository's build could not fetch; a copy of the package's code here, a second renderer to maintain (`P8`).
 Reversibility: cheap

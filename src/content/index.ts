@@ -26,6 +26,7 @@ export type {
   Testimonials,
   Year,
 } from "./types";
+export { testimonialGroups } from "./types";
 export type { ContentError, ContentErrorCode } from "./errors";
 export { stageOrder } from "./stage-order";
 export { validateInventory, validateTestimonials } from "./validate";
@@ -38,7 +39,7 @@ export { resolvedHomes } from "./resolved-homes";
 export { checkedLinks, linkCheckExemptions } from "./checked-links";
 export { primarySlogan, apexFooterQuote } from "./copy";
 export { contaminationStories, projectAtlas } from "./contamination";
-export { pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
+export { patentUrl, pipelineTemplatesUrl, pitchDeckUrl, redirectDocuments, sourceUrl } from "./links";
 export {
   deckAbsoluteAddresses,
   parsePitchDeckPin,

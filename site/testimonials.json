@@ -4,176 +4,216 @@
     {
       "quote": "We asked for a quote. We received a philosophy.",
       "author": "Prospective Client",
+      "group": "Clients",
       "role": "Enquiry not converted"
     },
     {
       "quote": "The ogre tracks every hour. I have a pond and a five-year plan. Apparently I’m management.",
       "author": "The Goose",
+      "group": "Things and Creatures",
       "role": "Strategic Planning"
     },
     {
       "quote": "They said I’d only be needed in an emergency. I’ve been invited to the Christmas party.",
-      "author": "The Rollback Button"
+      "author": "The Rollback Button",
+      "group": "Things and Creatures"
     },
     {
       "quote": "Delivery was on time. I have been unable to establish what the plan was.",
-      "author": "Programme Manager"
+      "author": "Programme Manager",
+      "group": "Colleagues"
     },
     {
       "quote": "They made the curse work offline. I thought I was safe on the train.",
-      "author": "Former Owner of a Cursed Object"
+      "author": "Former Owner of a Cursed Object",
+      "group": "Clients"
     },
     {
       "quote": "I ate a maintenance manual. I’m now the only member of staff who’s read it.",
-      "author": "The Goat Behind the Server Room"
+      "author": "The Goat Behind the Server Room",
+      "group": "Things and Creatures"
     },
     {
       "quote": "The documentation is excellent. It is also longer than the software.",
       "author": "Technical Writer",
+      "group": "Colleagues",
       "role": "Contract ended early"
     },
     {
       "quote": "I asked what the roadmap was. They told me the absence of a plan is the plan. Twice.",
-      "author": "Concerned Investor"
+      "author": "Concerned Investor",
+      "group": "Clients"
     },
     {
       "quote": "I requested a minor website change. Three days later they had built a game engine.",
-      "author": "Former Client"
+      "author": "Former Client",
+      "group": "Clients"
     },
     {
       "quote": "Technically they delivered everything we asked for. This somehow made the experience worse.",
-      "author": "Disappointed Customer"
+      "author": "Disappointed Customer",
+      "group": "Clients"
     },
     {
       "quote": "They are using our staging cluster. We do not have a contract with them.",
       "author": "Platform Engineer",
+      "group": "Colleagues",
       "role": "Unrelated company"
     },
     {
       "quote": "They refactored the invoice.",
-      "author": "Accounts Payable"
+      "author": "Accounts Payable",
+      "group": "Colleagues"
     },
     {
       "quote": "I don't work here. They keep putting me on the website.",
       "author": "Kevin",
+      "group": "Colleagues",
       "role": "Accounting",
       "organization": "Employment status disputed"
     },
     {
       "quote": "I cannot determine what they sell. My analysis is ongoing.",
-      "author": "Anonymous Enterprise Architect"
+      "author": "Anonymous Enterprise Architect",
+      "group": "Colleagues"
     },
     {
       "quote": "Their agents opened forty issues overnight. Two of them were mine.",
-      "author": "Maintainer of a Neighbouring Repository"
+      "author": "Maintainer of a Neighbouring Repository",
+      "group": "Colleagues"
     },
     {
       "quote": "They came to our village. We now have observability.",
       "author": "Peasant",
+      "group": "Clients",
       "role": "Hamlet unnamed"
     },
     {
       "quote": "Their deployment process frightens me, and I have fought Thanos.",
       "author": "Thor",
+      "group": "Famous Names",
       "role": "God of Thunder",
       "organization": "Asgard"
     },
     {
       "quote": "I find their lack of project management disturbing.",
-      "author": "Darth Vader"
+      "author": "Darth Vader",
+      "group": "Famous Names"
     },
     {
       "quote": "Hire them, you should not.",
       "author": "Yoda",
+      "group": "Famous Names",
       "role": "Jedi Master",
       "organization": "Dagobah"
     },
     {
       "quote": "Four score and seven abstractions ago, this was a small change.",
-      "author": "Abraham Lincoln"
+      "author": "Abraham Lincoln",
+      "group": "Famous Names"
     },
     {
       "quote": "I have read their contract. It is longer than mine.",
       "author": "Lucifer",
+      "group": "Famous Names",
       "role": "Adversary",
       "organization": "Currently between roles"
     },
     {
       "quote": "I gave humanity free will. SubZeroDev is making me reconsider.",
-      "author": "God"
+      "author": "God",
+      "group": "Famous Names"
     },
     {
       "quote": "The minutes say I agreed. I am a chair.",
-      "author": "Chair of the Steering Committee"
+      "author": "Chair of the Steering Committee",
+      "group": "Colleagues"
     },
     {
       "quote": "They offered me deterministic replay. I can now relive the exact moment I chose the wrong door.",
-      "author": "A Dungeon’s Previous Tenant"
+      "author": "A Dungeon’s Previous Tenant",
+      "group": "Things and Creatures"
     },
     {
       "quote": "I expired in five minutes. That was seven years ago. I have grandchildren.",
-      "author": "A Cache Entry"
+      "author": "A Cache Entry",
+      "group": "Things and Creatures"
     },
     {
       "quote": "The future is unknowable. They opened an issue and asked for an estimate.",
-      "author": "An Oracle"
+      "author": "An Oracle",
+      "group": "Things and Creatures"
     },
     {
       "quote": "This is the third time I’ve been introduced as the small script. I have a release schedule and a successor.",
-      "author": "A PowerShell Script"
+      "author": "A PowerShell Script",
+      "group": "Things and Creatures"
     },
     {
       "quote": "I was built to light the coast. I now have three endings, including one where I stay off and everyone has to live with it.",
-      "author": "The Widowlight Beacon"
+      "author": "The Widowlight Beacon",
+      "group": "Things and Creatures"
     },
     {
       "quote": "I’ve been in the backlog since it was a list on paper. I’m now eligible for a pension.",
-      "author": "A Minor Improvement"
+      "author": "A Minor Improvement",
+      "group": "Things and Creatures"
     },
     {
       "quote": "I approved the budget. It was a picture of a budget they found on the internet.",
-      "author": "Treasurer of the Moon"
+      "author": "Treasurer of the Moon",
+      "group": "Clients"
     },
     {
       "quote": "The calendar says Friday. Their release notes say Thursday. The villagers have stopped naming days.",
-      "author": "Village Clerk"
+      "author": "Village Clerk",
+      "group": "Clients"
     },
     {
       "quote": "We audited the ghosts. Two lacked a source of truth. The third was the source of truth.",
-      "author": "Department of Unresolved Spirits"
+      "author": "Department of Unresolved Spirits",
+      "group": "Things and Creatures"
     },
     {
       "quote": "I was promised a corner office. They put me in all four corners of the screen.",
-      "author": "The Hot Corners Intern"
+      "author": "The Hot Corners Intern",
+      "group": "Colleagues"
     },
     {
       "quote": "Please stop putting me in JSON. I have a family.",
-      "author": "The Concept of a Weekend"
+      "author": "The Concept of a Weekend",
+      "group": "Things and Creatures"
     },
     {
       "quote": "Vision doc says \"two kinds ship in v1\"; the repository ships three",
       "author": "SubZeroDev.GameEngine — GitHub Issue #212",
+      "group": "Things and Creatures",
       "url": "https://github.com/The-Running-Dev/SubZeroDev.GameEngine/issues/212"
     },
     {
       "quote": "You declined to predict a single thing. This is, statistically, the single most reasonable choice available in this entire campaign, and reasonable was never really the point.",
-      "author": "What Would Lucifer Do?"
+      "author": "What Would Lucifer Do?",
+      "group": "Things and Creatures"
     },
     {
       "quote": "Lucifer, for what it's worth, would probably respect this. Briefly. Then he'd build something about it.",
-      "author": "What Would Lucifer Do?"
+      "author": "What Would Lucifer Do?",
+      "group": "Things and Creatures"
     },
     {
       "quote": "PROGRAM LOADED. YOUR STORY BEGINS HERE.",
-      "author": "What Would Lucifer Do?"
+      "author": "What Would Lucifer Do?",
+      "group": "Things and Creatures"
     },
     {
       "quote": "THIS MATTER HAS BEEN CONCLUDED WITH EXCESSIVE CEREMONY.",
-      "author": "What Would Lucifer Do?"
+      "author": "What Would Lucifer Do?",
+      "group": "Things and Creatures"
     },
     {
       "quote": "START ANOTHER RUN",
-      "author": "What Would Lucifer Do?"
+      "author": "What Would Lucifer Do?",
+      "group": "Things and Creatures"
     }
   ]
 }

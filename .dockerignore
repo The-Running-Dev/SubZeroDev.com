@@ -1,4 +1,5 @@
 *
+!config/podcast.conf
 !site/dist
 !site/dist/**
 !site/server

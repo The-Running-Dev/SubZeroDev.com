@@ -1,7 +1,7 @@
 # Cloudflare Tunnel connector for the VPS. It joins `edge`, the network docker-compose.yml declares
 # for `subzerodev-com` and this connector alone, so nothing is published on the host. TUNNEL_TOKEN
 # comes from the stack environment (deploy/, OpenTofu). Layer it over docker-compose.yml. The tunnel
-# serves the apex and www (deploy/main.tf).
+# serves the apex, www and the podcast (deploy/main.tf).
 services:
   cloudflared:
     image: cloudflare/cloudflared:2025.11.1

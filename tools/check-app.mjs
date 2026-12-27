@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { startStaticServer } from "../tests/build/static-server.ts";
-import { routes } from "../src/app/routes.ts";
+import { menu as menuRoutes, routes } from "../src/app/routes.ts";
 
 const directory = process.argv.includes("--preview") ? "generated/app-preview/site/dist" : "dist";
 const dist = fileURLToPath(new URL(`../site/${directory}`, import.meta.url));
@@ -29,7 +29,7 @@ try {
     await themeButton.click();
     await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
-    for (const { id, path, label } of routes.slice(1)) {
+    for (const { id, path, label } of menuRoutes.slice(1)) {
       await link(label).click();
       await page.waitForURL(`${server.url}${path}`);
       await page.waitForFunction((name) => document.querySelector('.mh-local [aria-current="page"]')?.textContent === name, label);
@@ -52,6 +52,39 @@ try {
         assert.ok(await page.locator("[data-contamination-panel]:visible").count());
       }
 
+      if (id === "live-projects") {
+        const cards = page.locator("[data-live-project]");
+        const shown = page.locator("[data-live-project]:visible");
+        const total = await cards.count();
+        assert.ok(await page.getByRole("heading", { level: 1, name: "In the Wild" }).evaluate((heading) => heading.classList.contains("mh-page-heading") && heading.getBoundingClientRect().height > 1));
+        for (const names of await page.locator("#live-projects [data-ecosystem-stage]").evaluateAll((groups) => groups.map((group) => [...group.querySelectorAll("h3")].map((heading) => heading.textContent)))) {
+          assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
+        }
+        const all = page.getByRole("button", { name: "All", exact: true });
+        assert.equal(await all.getAttribute("aria-pressed"), "true");
+        assert.equal(await shown.count(), total);
+        for (const picture of await shown.locator("img").all()) {
+          await picture.scrollIntoViewIfNeeded();
+          await picture.evaluate((image) => image.decode());
+        }
+        const tab = page.getByRole("button", { name: "Windows", exact: true });
+        await page.getByRole("button", { name: "Gaming", exact: true }).click();
+        await tab.click();
+        assert.deepEqual(await page.locator('#live-projects button[aria-pressed="true"]').allTextContents(), ["Windows"]);
+        assert.equal(await tab.getAttribute("aria-pressed"), "true");
+        assert.deepEqual(await page.locator("#live-projects h2:visible").allTextContents(), ["Windows (2)"]);
+        assert.equal(await shown.count(), 2);
+        const search = page.getByRole("searchbox", { name: "Filter projects" });
+        await search.fill("winget");
+        assert.equal(await shown.count(), 1);
+        await search.fill("no such project");
+        assert.equal(await shown.count(), 0);
+        assert.ok(await page.getByText("No projects match. Try a different search or group.").isVisible());
+        await search.fill("");
+        await all.click();
+        assert.equal(await shown.count(), total);
+      }
+
       if (id === "investors") {
         await page.locator('.deck[data-mode="present"]').waitFor();
         const next = page.getByRole("button", { name: "Next", exact: true });
@@ -65,6 +98,23 @@ try {
           const current = await page.locator(".deck section[data-current]").evaluateAll((slides) => slides.map((slide) => slide.id));
           throw new Error(`Expected slide ${initial} after Back, found ${current.join(", ")} at ${page.url()}`, { cause: error });
         });
+      }
+
+      if (id === "consulting") {
+        const row = page.getByRole("navigation", { name: "Consulting sections" });
+        for (const section of routes.filter((route) => route.parent === id && !route.under)) {
+          await row.getByRole("link", { name: section.label, exact: true }).click();
+          await page.waitForURL(`${server.url}${section.path}`);
+          await page.waitForFunction((name) => document.querySelector('nav[aria-label="Consulting sections"] [aria-current="page"]')?.textContent === name, section.label);
+          assert.equal(await page.locator(".mh-local [aria-current]").textContent(), label);
+        }
+        await row.getByRole("link", { name: "Overview", exact: true }).click();
+        await page.waitForURL(`${server.url}${path}`);
+        await page.locator("main").getByRole("link", { name: "Discuss a project" }).click();
+        await page.waitForURL(`${server.url}/contact/`);
+        assert.ok(await page.getByRole("radio", { name: "Consulting" }).isChecked());
+        await page.goBack();
+        await page.waitForURL(`${server.url}${path}`);
       }
 
       if (id === "contact") {
@@ -111,7 +161,7 @@ try {
     await page.waitForURL(`${server.url}/contact/`);
     assert.equal(documentLoads, 1, "All navigation after the initial document must be client-side");
     assert.deepEqual(errors, []);
-    console.log(`${viewport.width}px: six routes, persistent masthead, history, deck, and Contact`);
+    console.log(`${viewport.width}px: menu routes, persistent masthead, history, deck, and Contact`);
     await page.close();
   }
 
@@ -131,7 +181,7 @@ try {
     assert.equal(await staticPage.locator("main h1:visible").count(), 1, path);
   }
   assert.equal((await staticPage.goto(`${server.url}/missing-preview-route/`))?.status(), 404);
-  console.log("Six prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.");
+  console.log(`${routes.length} prerendered pages, legacy bookmark, refresh, and HTTP 404 verified.`);
 
   if (!process.argv.includes("--preview")) {
     const contact = await browser.newPage();

@@ -14,6 +14,7 @@ import type {
   Testimonials,
   Testimonial,
 } from "./types";
+import { testimonialGroups } from "./types";
 import { validateInventory, validateTestimonials } from "./validate";
 
 const stageSchema = z.enum([
@@ -59,6 +60,7 @@ const testimonialSchema = z
   .object({
     quote: z.string(),
     author: z.string(),
+    group: z.enum(testimonialGroups),
     role: z.string().optional(),
     organization: z.string().optional(),
     url: z.string().optional(),

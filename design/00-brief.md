@@ -28,6 +28,16 @@
 > 186): the site is one React app whose sections are pages of their own, and the Contact form sends me
 > an email. The wording is a model's, as above.
 
+> **Amended 2026-12-25**, on decisions I gave in session: this site gains an In the Wild page, which
+> lists the projects that have a site of their own with a picture of each. The wording is a model's, as
+> above.
+
+> **Amended 2026-12-25**, on decisions I gave in session: this site gains a Consulting page at
+> `/consulting/`, on this site and not on a subdomain of its own. The wording is a model's, as above.
+
+> **Amended 2026-12-26**, on decisions I gave in session: this site's container also serves my podcast, a
+> feed and MP3 files, on a hostname of its own. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -86,6 +96,10 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   this site's own contact address whether it is ready, then loads Turnstile, which makes the requests
   its check needs. Nothing the visitor typed is sent until they press Send. On any other address,
   including the Pages preview, `/contact/` makes neither request.
+
+  **A fourth exception, scoped to one page** (amended 2026-12-25): `/in-the-wild/` loads its own
+  pictures, image files served by this site from its own address, and only when that page is viewed.
+  They are committed here, taken by hand from each project's site. The build reads no network for them.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
   The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next
@@ -116,6 +130,10 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   PowerPoint file. Like the masthead package it is versioned, pinned to an exact version and consumed at
   build time; its stylesheet and slide controller are inlined into the page, and it holds no content of
   its own. The deck's words still come only from `Data`.
+
+  **A third exception, also named** (amended 2026-12-26): application documents. `Data` publishes them
+  for the pages at `/applications/`, and `site/applications.pin.json` names each one's exact commit and
+  digest. They are fetched in a step before the build and checked again by it, as the pitch deck is.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
   That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
   2026-12-19; they were routes of this site from 2026-08-21).
@@ -144,6 +162,12 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   `www` and no other path. This repository owns its code, its two routes and the CI step that deploys
   it. The zone, its DNS, its TLS, the Turnstile widget and the verified mail addresses are set up by me
   and stay out of scope.
+
+  **The podcast's files are served by this site's container** (amended 2026-12-26), on
+  `podcasts.subzerodev.com` and on no other hostname, each show under a path of its own (the blog's is
+  `/blog`). This repository owns that nginx server, the
+  read-only mount of the folder it serves and the tunnel route to it. It does not own the files: they are
+  published into the folder from `SubZeroDev.Workflows`, which also owns the account that may write them.
 
   Observable behaviour of a deployed target may still be verified, including its response to an
   unknown path.
@@ -182,20 +206,31 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 - **The masthead matches the Journal's and the Portfolio site's** (amended 2026-12-19). It is
   rendered by the shared masthead package at the exact pinned version, with its SubZeroDev preset's
   ecosystem row and theme (amended 2026-12-20), carries the brand
-  `SubZeroDev`, and uses this site's six pages as its local navigation row (amended 2026-12-25). The page-level
+  `SubZeroDev`, and uses this site's eight menu pages as its local navigation row (amended 2026-12-25). The page-level
   headings follow the same shared style. The legibility, motion and keyboard requirements below
   apply to the masthead as they apply to the rest of the page.
-- **The site is six pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
-  System at `/ecosystem/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, For
-  Investors at `/investors/` and Contact at `/contact/`. Each has its own address that can be opened,
+- **The site is eight menu pages under one menu** (amended 2026-12-25): Effortless Action at `/`, The Echo
+  System at `/ecosystem/`, In the Wild at `/in-the-wild/`, Contamination at `/contamination/`, Testimonials at `/testimonials/`, Consulting
+  at `/consulting/`, For Investors at `/investors/` and Contact at `/contact/`. Each has its own address that can be opened,
   shared, bookmarked and indexed directly, and each arrives with its content already in the HTML. Going
   from one to another keeps the masthead in place and loads no new document. A bookmark to one of the
   old sections of the single apex document (`/#echo-system` and the like) still arrives at its page.
+- **`/consulting/` says what the consultancy offers** (amended 2026-12-25): a short overview, and
+  under it pages for the services, the engagement models, the case studies and the engineering in
+  practice, reached from a second row of links. It is one entry in the menu, and every page under it has
+  its own address. It covers both the direct and the agency route and where to get in touch. Previous
+  employment is kept apart from independent SubZeroDev work, and neither is presented as a SubZeroDev
+  client engagement or as adoption by anyone else. It publishes no price. A statement about my past work
+  appears only once I have approved it. Its words are written in this repository.
+- **`/in-the-wild/` lists every project that has a site of its own** (amended 2026-12-25), grouped by
+  kind: each under its own subheading, with a short line, a link to its site and a picture of that
+  site. It also lists other published sites I name, whether or not the project list holds them.
 - **Testimonials is a fixed collection on a page of its own** (amended 2026-12-25; it was a section of
   the single apex document from 2026-08-10). The quotes are
   fabricated, save where one is genuinely citable and carries its citation. The section is presented
   with the same corporate seriousness as the rest of the site and names nothing on it as fictional,
-  satirical or fake.
+  satirical or fake. Its quotes are grouped by who is speaking, with the same tabs, search and count as
+  the project pages (amended 2026-12-26).
 - **`/investors/` serves the investor introduction** (amended 2026-12-21). Its content is owned by the
   `Data` repository and none of it is written in this one. **It is a deck first** (amended 2026-12-21,
   on the owner's clarification that the scrolling document was only the fallback): with scripting on it
@@ -230,7 +265,8 @@ Static pages, and one small service beside them (amended 2026-12-25). The pages 
 runtime, no persisted state and no application concurrency. The release is
 delivered by a container, and that container is a **delivery wrapper, not a runtime**: it serves a
 read-only tree, executes nothing per request, holds no state, and adds nothing to the bytes it serves.
-A static file server inside it is not an application. **The Contact Worker is the only thing that
+A static file server inside it is not an application. It serves one folder that is not in the image,
+the podcast's, read-only and on the podcast's own hostname (amended 2026-12-26). **The Contact Worker is the only thing that
 computes a response**, for `/api/contact` alone, and it holds no state either.
 CI workflow runs may overlap and must be ordered around publication.
 

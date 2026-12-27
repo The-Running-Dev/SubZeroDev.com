@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-platform-engineer",
+  "slug": "sample-platform",
+  "title": "Why we should work together",
+  "description": "A sample application page with made-up content.",
+  "reviewedOn": "2026-02-02",
+  "role": {
+    "company": "Example Robotics",
+    "title": "Platform Engineer",
+    "retrievedOn": "2026-02-01",
+    "postingUrl": "https://example.com/jobs/platform-engineer"
+  },
+  "links": [
+    {
+      "label": "Job listing",
+      "href": "https://example.com/jobs/platform-engineer"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "example-repo",
+      "title": "Example pipeline repository",
+      "access": "public",
+      "summary": "A made-up repository used to exercise the page.",
+      "observedOn": "2026-01-15",
+      "href": "https://example.com/pipeline"
+    },
+    {
+      "id": "example-report",
+      "title": "Example internal report",
+      "access": "approved-summary",
+      "summary": "A made-up summary of a report that has no public address.",
+      "observedOn": "2026-02-01",
+      "limitation": "Sample data. Nothing here was measured."
+    },
+    {
+      "id": "example-demo",
+      "title": "Example demonstration",
+      "access": "pending",
+      "summary": "A made-up demonstration that has not been run.",
+      "observedOn": "2026-02-01"
+    }
+  ],
+  "claims": [
+    {
+      "id": "shared-pipeline",
+      "statement": "I built one delivery pipeline that several sample services use.",
+      "summary": "One pipeline, several services.",
+      "kind": "documented",
+      "evidence": [
+        "example-repo"
+      ]
+    },
+    {
+      "id": "faster-builds",
+      "statement": "The median sample build went from 14 minutes to 6 minutes.",
+      "kind": "measured",
+      "caveat": "Made-up figure for the sample page.",
+      "evidence": [
+        "example-report"
+      ]
+    },
+    {
+      "id": "agent-review",
+      "statement": "An agent review step is proposed and not yet built.",
+      "kind": "proposed",
+      "evidence": []
+    }
+  ],
+  "metrics": [
+    {
+      "id": "services",
+      "value": "12",
+      "label": "services on the pipeline",
+      "scope": "Sample services only",
+      "asOf": "2026-02-01",
+      "evidence": [
+        "example-repo"
+      ]
+    },
+    {
+      "id": "build-time",
+      "value": "6 min",
+      "label": "median build",
+      "scope": "Sample builds, January 2026",
+      "asOf": "2026-02-01",
+      "evidence": [
+        "example-report"
+      ]
+    },
+    {
+      "id": "teams",
+      "value": "3",
+      "label": "teams using it",
+      "scope": "Sample teams",
+      "asOf": "2026-02-01",
+      "evidence": [
+        "example-report"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "delivery",
+      "group": "Must have",
+      "text": "Has run delivery pipelines for more than one team."
+    },
+    {
+      "id": "measurement",
+      "group": "Must have",
+      "text": "Measures the effect of a change."
+    },
+    {
+      "id": "agents",
+      "group": "Nice to have",
+      "text": "Has put agents into a delivery process."
+    }
+  ],
+  "mappings": [
+    {
+      "requirement": "delivery",
+      "status": "direct",
+      "summary": "The shared pipeline serves several teams.",
+      "claims": [
+        "shared-pipeline"
+      ]
+    },
+    {
+      "requirement": "measurement",
+      "status": "transferable",
+      "summary": "Build time was tracked before and after.",
+      "claims": [
+        "faster-builds"
+      ],
+      "boundary": "Build time only, not delivery outcomes."
+    },
+    {
+      "requirement": "agents",
+      "status": "pending",
+      "summary": "Designed, not built.",
+      "claims": [
+        "agent-review"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "fit",
+      "title": "The shared problem",
+      "blocks": [
+        {
+          "id": "fit-intro",
+          "kind": "text",
+          "paragraphs": [
+            "You are building a platform that other engineers depend on. This sample page shows how an application answers that with evidence."
+          ]
+        },
+        {
+          "id": "headline-numbers",
+          "kind": "metrics",
+          "metrics": [
+            "services",
+            "build-time",
+            "teams"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delivery-work",
+      "title": "Delivery work",
+      "blocks": [
+        {
+          "id": "delivery-claims",
+          "kind": "claims",
+          "claims": [
+            "shared-pipeline",
+            "faster-builds"
+          ]
+        },
+        {
+          "id": "delivery-story",
+          "kind": "text",
+          "heading": "How the pipeline spread",
+          "paragraphs": [
+            "The first sample team adopted it to remove a manual release step.",
+            "Two more followed once the step was gone and the failure messages named the fix."
+          ]
+        },
+        {
+          "id": "build-times",
+          "kind": "table",
+          "caption": "Median sample build time",
+          "columns": [
+            "Month",
+            "Minutes"
+          ],
+          "rows": [
+            [
+              "November 2025",
+              "14"
+            ],
+            [
+              "December 2025",
+              "9"
+            ],
+            [
+              "January 2026",
+              "6"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "role-match",
+      "title": "Your requirements",
+      "blocks": [
+        {
+          "id": "must-have",
+          "kind": "requirements",
+          "heading": "Must have",
+          "requirements": [
+            "delivery",
+            "measurement"
+          ]
+        },
+        {
+          "id": "nice-to-have",
+          "kind": "requirements",
+          "heading": "Nice to have",
+          "requirements": [
+            "agents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "title": "What comes next",
+      "blocks": [
+        {
+          "id": "next-claims",
+          "kind": "claims",
+          "claims": [
+            "agent-review"
+          ]
+        }
+      ]
+    }
+  ],
+  "views": {
+    "overview": {
+      "readingTime": "1 minute",
+      "blocks": [
+        "fit-intro",
+        "headline-numbers",
+        "delivery-claims"
+      ]
+    },
+    "evidence": {
+      "readingTime": "5 minutes",
+      "blocks": [
+        "fit-intro",
+        "headline-numbers",
+        "delivery-claims",
+        "build-times",
+        "must-have",
+        "nice-to-have"
+      ]
+    },
+    "full": {
+      "readingTime": "10 minutes"
+    }
+  }
+}

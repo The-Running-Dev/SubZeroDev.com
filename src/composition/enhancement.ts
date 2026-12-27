@@ -31,9 +31,8 @@
 //   - the manifesto's lines are numbered and alternated left/right, and its
 //     closing statement is pulled into a ruled block, as the prototype lays
 //     them out;
-//   - search, stage chips and page controls show a compact subset of the
-//     projects already under `#echo-system`. Search and the multi-select
-//     chips match against the whole inventory before pagination;
+//   - search and stage chips narrow the projects already under `#echo-system`,
+//     one chip at a time, starting on All and matching the whole inventory;
 //   - ecosystem entries open their detail overlay. Each entry is given
 //     `role="button"` and a tab stop so the overlay stays keyboard-reachable;
 //   - the overlay itself is the prototype's: index line and a `×` close
@@ -64,7 +63,7 @@ export function enhancementScript(): string {
     // literals — S4.2 keeps one colour to one spelling.
     var META =
       "margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-      "font-size:0.8rem;color:var(--fg-muted);letter-spacing:0.1em;" +
+      "font-size:var(--step--1);color:var(--fg-muted);letter-spacing:0.1em;" +
       "line-height:1.4;text-transform:uppercase;";
 
     // ---- keep a tab switch at the top of the document -------------------
@@ -119,7 +118,7 @@ export function enhancementScript(): string {
         num.textContent = ordinal < 10 ? "0" + ordinal : String(ordinal);
         num.style.cssText =
           "flex:none;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:0.72rem;letter-spacing:0.1em;color:var(--rule);";
+          "font-size:var(--step--1);letter-spacing:0.1em;color:var(--rule);";
 
         paragraph.style.cssText =
           "margin:0;font-size:1rem;line-height:1.65;" +
@@ -139,7 +138,7 @@ export function enhancementScript(): string {
       section.insertBefore(block, closing[0]);
 
       closing[0].style.cssText =
-        "margin:0;font-size:clamp(1.3rem,1.9vw,1.75rem);" +
+        "margin:0;font-size:1.1rem;" +
         "line-height:1.15;letter-spacing:-0.025em;font-weight:700;";
       closing[1].style.cssText = META + "color:var(--link);";
       block.appendChild(closing[0]);
@@ -234,7 +233,7 @@ export function enhancementScript(): string {
         "appearance:none;background:none;border:1px solid var(--rule);" +
         "border-radius:0.35rem;color:var(--fg-muted);cursor:pointer;" +
         "padding:0.15rem 0.5rem;font-family:ui-monospace,monospace;" +
-        "font-size:0.9rem;line-height:1.4;";
+        "font-size:var(--step--1);line-height:1.4;";
       closeButton.addEventListener("click", closeOverlay);
 
       topRow.appendChild(metaLine);
@@ -244,7 +243,7 @@ export function enhancementScript(): string {
       var title = doc.createElement("h2");
       title.textContent = field.name;
       title.style.cssText =
-        "margin:0;font-size:clamp(1.3rem,2.4vw,1.75rem);line-height:1.15;" +
+        "margin:0;font-size:1.1rem;line-height:1.15;" +
         "letter-spacing:-0.02em;font-weight:700;";
       panel.appendChild(title);
 
@@ -271,7 +270,7 @@ export function enhancementScript(): string {
           "display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:0.4rem;" +
           "padding-top:0.9rem;border-top:1px solid var(--rule);" +
           "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;" +
+          "font-size:var(--step--1);letter-spacing:0.1em;text-transform:uppercase;" +
           "color:var(--fg-muted);";
         var homeLink = doc.createElement("a");
         homeLink.setAttribute("href", field.href);
@@ -319,14 +318,13 @@ export function enhancementScript(): string {
       makeOpener(ecosystemEntries[e], ecosystemEntries[e]);
     }
 
-    // Both the desktop navigation and narrow-screen accordion use the same panels.
+    // The tabs and the accordion shown without this script use the same panels.
     (function initContamination() {
       var stories = doc.querySelector("[data-contamination-stories]");
       if (!stories) return;
       var choices = stories.querySelector("[data-contamination-choices]");
       var panels = stories.querySelectorAll("[data-contamination-panel]");
       if (!choices || !panels.length) return;
-      var wide = window.matchMedia("(min-width: 760px)");
       var links = choices.querySelectorAll("a");
 
       function openStory(hash) {
@@ -342,7 +340,7 @@ export function enhancementScript(): string {
 
       function syncStory() {
         var hash = window.location.hash;
-        if (hash === "#contamination") openStory("#" + panels[0].id);
+        if (hash === "" || hash === "#contamination") openStory("#" + panels[0].id);
         else openStory(hash);
       }
 
@@ -356,9 +354,7 @@ export function enhancementScript(): string {
         }
         var panel = openStory(link.hash);
         if (!panel || !link.hasAttribute("data-contamination-related")) return;
-        var focusTarget = wide.matches
-          ? panel.querySelector("h2")
-          : panel.parentElement.querySelector("summary");
+        var focusTarget = panel.querySelector("h2");
         if (focusTarget) focusTarget.focus();
       });
 
@@ -367,11 +363,6 @@ export function enhancementScript(): string {
           if (panel.parentElement.open) openStory("#" + panel.id);
         });
       });
-      wide.addEventListener("change", function () {
-        if (wide.matches && !stories.querySelector("details[open]")) {
-          openStory("#" + panels[0].id);
-        }
-      }, lifecycle ? { signal: lifecycle.signal } : undefined);
       if (scope) scope.addEventListener("routefragment", syncStory);
       window.addEventListener("hashchange", syncStory, lifecycle ? { signal: lifecycle.signal } : undefined);
       openStory(window.location.hash) || openStory("#" + panels[0].id);
@@ -379,106 +370,79 @@ export function enhancementScript(): string {
       stories.setAttribute("data-contamination-enhanced", "");
     })();
 
-    // ---- the ecosystem's search box and stage chips ----------------------
+    // ---- the search box and tabs of the ecosystem, In the Wild and the testimonials --------
 
     var ecosystem = doc.getElementById("echo-system");
-    if (ecosystem) initEcosystemFilter(ecosystem);
+    if (ecosystem) initFilter(ecosystem, ".entry", "stage");
+    var inTheWild = doc.getElementById("live-projects");
+    if (inTheWild) initFilter(inTheWild, "[data-live-project]", "group");
+    var testimonials = doc.getElementById("testimonials");
+    if (testimonials) initFilter(testimonials, "figure", "group", "testimonial");
 
-    function initEcosystemFilter(root) {
+    function initFilter(root, itemSelector, chipKind, noun) {
+      noun = noun || "project";
+      var listen = lifecycle ? { signal: lifecycle.signal } : undefined;
       var groups = root.querySelectorAll("[data-ecosystem-stage]");
+      var tabs = root.querySelector("[data-ecosystem-tabs]");
       var toolbar = root.querySelector("[data-ecosystem-toolbar]");
-      var pager = root.querySelector("[data-ecosystem-pages]");
       var countLine = root.querySelector("[data-ecosystem-count]");
-      if (groups.length === 0 || !toolbar || !pager || !countLine) return;
-      var previous = pager.querySelector('[data-ecosystem-step="previous"]');
-      var next = pager.querySelector('[data-ecosystem-step="next"]');
-      if (!previous || !next) return;
+      if (groups.length === 0 || !tabs || !toolbar || !countLine) return;
 
       var entries = [];
       var stages = [];
       groups.forEach(function (group) {
         var stageName = group.getAttribute("data-ecosystem-stage");
         stages.push(stageName);
-        group.querySelectorAll(".entry").forEach(function (entry) {
+        group.querySelectorAll(itemSelector).forEach(function (entry) {
           entries.push({ el: entry, group: group, stage: stageName, text: entry.textContent.toLowerCase() });
         });
       });
       if (entries.length === 0) return;
 
-      var pageSize = 6;
-      var pageIndex = 0;
       countLine.setAttribute("role", "status");
-
-      var controls = doc.createElement("div");
-      controls.style.cssText =
-        "display:flex;flex-direction:column;gap:0.6rem;margin:0.5rem 0 0.2rem;";
 
       var searchInput = doc.createElement("input");
       searchInput.type = "search";
-      searchInput.placeholder = "Filter projects\\u2026";
-      searchInput.setAttribute("aria-label", "Filter projects");
-      searchInput.style.cssText =
-        "width:100%;background:transparent;border:1px solid var(--rule);" +
-        "border-radius:0.4rem;padding:0.55rem 0.7rem;color:var(--fg);" +
-        "font-family:var(--font-sans);font-size:0.85rem;";
-      controls.appendChild(searchInput);
+      searchInput.placeholder = "Filter " + noun + "s\\u2026";
+      searchInput.setAttribute("aria-label", "Filter " + noun + "s");
 
-      var chipsWrap = doc.createElement("div");
-      chipsWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:0.4rem;";
-      controls.appendChild(chipsWrap);
-
-      // Multi-select, as the prototype's own stages array is.
-      var activeStages = [];
+      // One tab at a time, and "All" to start with (owner, 2026-12-25). Nothing is paged: a tab
+      // shows its whole group.
+      var activeStage = null;
       var chips = [];
 
-      function styleChip(chip, active) {
-        chip.style.cssText =
-          "appearance:none;cursor:pointer;border-radius:999px;padding:0.25rem 0.7rem;" +
-          "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;" +
-          (active
-            ? "border:1px solid var(--link);background:var(--link);color:var(--bg);"
-            : "border:1px solid var(--rule);background:transparent;color:var(--fg-muted);");
-      }
-
-      stages.forEach(function (stage) {
+      [null].concat(stages).forEach(function (stage) {
         var chip = doc.createElement("button");
         chip.type = "button";
-        chip.textContent = stage;
-        chip.setAttribute("aria-pressed", "false");
-        styleChip(chip, false);
+        chip.textContent = stage === null ? "All" : stage;
+        chip.setAttribute("aria-pressed", stage === null ? "true" : "false");
         chip.addEventListener("click", function () {
-          var at = activeStages.indexOf(stage);
-          if (at === -1) activeStages.push(stage);
-          else activeStages.splice(at, 1);
+          activeStage = stage;
           chips.forEach(function (item) {
-            var pressed = activeStages.indexOf(item.stage) !== -1;
-            item.chip.setAttribute("aria-pressed", pressed ? "true" : "false");
-            styleChip(item.chip, pressed);
+            item.chip.setAttribute("aria-pressed", item.stage === activeStage ? "true" : "false");
           });
-          resetPage();
-        });
+          render();
+        }, listen);
         chips.push({ stage: stage, chip: chip });
-        chipsWrap.appendChild(chip);
+        tabs.appendChild(chip);
       });
 
-      root.insertBefore(controls, toolbar);
+      tabs.hidden = false;
+      toolbar.insertBefore(searchInput, countLine);
 
       var emptyMessage = doc.createElement("p");
-      emptyMessage.textContent = "No projects match. Try a different search or stage.";
+      emptyMessage.textContent = "No " + noun + "s match. Try a different search or " + chipKind + ".";
       emptyMessage.hidden = true;
       emptyMessage.style.cssText = "margin:1rem 0 0;color:var(--fg-muted);";
       root.insertBefore(emptyMessage, groups[0]);
 
-      function renderPage() {
+      function render() {
         var query = searchInput.value.trim().toLowerCase();
         var matches = entries.filter(function (item) {
           return item.text.indexOf(query) !== -1 &&
-            (activeStages.length === 0 || activeStages.indexOf(item.stage) !== -1);
+            (activeStage === null || item.stage === activeStage);
         });
-        var start = pageIndex * pageSize;
-        var end = Math.min(start + pageSize, matches.length);
-        var visible = new Set(matches.slice(start, end));
+        var visible = new Set(matches);
         var visibleGroups = new Set();
         visible.forEach(function (item) {
           visibleGroups.add(item.group);
@@ -490,31 +454,12 @@ export function enhancementScript(): string {
           group.hidden = !visibleGroups.has(group);
         });
         emptyMessage.hidden = matches.length > 0;
-        pager.hidden = matches.length <= pageSize;
-        previous.setAttribute("aria-disabled", String(pageIndex === 0));
-        next.setAttribute("aria-disabled", String(end >= matches.length));
-        var range = pager.hidden ? "" : (start + 1) + "\\u2013" + end + " of ";
-        countLine.textContent = range + matches.length + (matches.length === 1 ? " project" : " projects");
+        countLine.textContent = matches.length + " " + noun + (matches.length === 1 ? "" : "s");
       }
 
-      function resetPage() {
-        pageIndex = 0;
-        renderPage();
-      }
-
-      previous.addEventListener("click", function () {
-        if (previous.getAttribute("aria-disabled") === "true") return;
-        pageIndex--;
-        renderPage();
-      });
-      next.addEventListener("click", function () {
-        if (next.getAttribute("aria-disabled") === "true") return;
-        pageIndex++;
-        renderPage();
-      });
-      searchInput.addEventListener("input", resetPage);
+      searchInput.addEventListener("input", render, listen);
       root.setAttribute("data-ecosystem-enhanced", "");
-      renderPage();
+      render();
     }
     } catch (err) {
       /* additive only — a failure here must leave the server-rendered page

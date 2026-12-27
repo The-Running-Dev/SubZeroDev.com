@@ -12,7 +12,8 @@ export const contactStyles = `
 
 .page [data-contact-page] h1 {
   max-width: 56ch;
-  font-size: var(--mh-size-page-heading);
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.025em;
 }

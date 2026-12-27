@@ -38,12 +38,12 @@ describe("S2.1 — the committed inventory validates", () => {
 
 describe("The Echo System's public inventory", () => {
   it.each([
-    ["SubZeroDev.GameEngine (GodComplex: Consequences)", "https://github.com/The-Running-Dev/SubZeroDev.GameEngine"],
+    ["SubZeroDev.GameEngine (GodComplex: Consequences)", "https://game-engine.subzerodev.com/"],
     ["SubZeroDev.Adventures", "https://adventures.subzerodev.com/"],
     ["SubZeroDev.Journal", "https://blog.subzerodev.com/"],
     ["SubZeroDev.FileManager", "https://github.com/AbsoluteZeroDev/SubZeroDev.FileManager.Releases"],
     ["SubZeroDev.GitService", "https://github.com/The-Running-Dev/SubZeroDev.GitService"],
-    ["Docs-Template", "https://github.com/The-Running-Dev/Docs-Template"],
+    ["Docs-Template", "https://docs-template.subzerodev.com/"],
     ["Project Air", "https://projectair.subzerodev.com"],
     ["Ogre in the Slow Lane", "https://ogrelife.subzerodev.com"],
   ])("%s uses its catalogue name and public home", (name, url) => {

@@ -10,25 +10,31 @@
     "check-links": "vitest run --config vitest.link-check.config.ts",
     "check-design-counts": "node tools/check-design-counts.mjs",
     "fetch-pitch-deck": "node tools/fetch-pitch-deck.mjs",
+    "fetch-applications": "node tools/fetch-applications.mjs",
     "check-live-deck": "node tools/check-live-deck.mjs",
     "build": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs",
     "build:app": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview",
+    "applications:preview": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview --sample-applications",
     "contact:preview": "node tools/check-pitch-deck-baseline.mjs && node tools/build-app.mjs --preview --contact-preview && node tools/contact-preview.mjs",
     "test:app": "node tools/check-app.mjs",
     "finalize-artifact": "vitest run --config vitest.build.config.ts",
     "preview": "node tools/preview.mjs",
     "image-gate": "vitest run --config vitest.image-gate.config.ts",
     "publish-preview-gate": "vitest run --config vitest.publish.config.ts tests/publish/preview-read-back.test.ts",
-    "publish-release-gate": "vitest run --config vitest.publish.config.ts tests/publish/release-read-back.test.ts"
+    "publish-release-gate": "vitest run --config vitest.publish.config.ts tests/publish/release-read-back.test.ts",
+    "applications:import": "tsx tools/import-application.ts",
+    "applications:verify": "tsx tools/verify-application-preview.ts"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "axe-core": "4.14.1",
+    "mermaid": "13.0.0",
     "playwright": "^1.62.1",
     "subzerodev-data-json": "0.2.0",
     "subzerodev-platform-ui-masthead": "0.0.5",
+    "subzerodev-platform-ui-presentation": "0.0.1",
     "tsx": "4.23.9",
     "typescript": "^5.7.3",
     "vite": "8.2.0",
@@ -41,6 +47,8 @@
     "react-router": "8.4.0"
   },
   "overrides": {
-    "subzerodev-data-json": { "react": "$react" }
+    "subzerodev-data-json": {
+      "react": "$react"
+    }
   }
 }

@@ -31,7 +31,7 @@ const second = makeTestimonial({
 });
 const sample = testimonials(first, second);
 
-describe("the testimonials section renders every testimonial quote and author, in input order", () => {
+describe("the testimonials section renders every testimonial quote and author, in input order within a group", () => {
   it("contains every quote and author", () => {
     const bodyHtml = apexBody(inventory, sample);
     for (const t of sample) {
@@ -49,21 +49,18 @@ describe("the testimonials section renders every testimonial quote and author, i
   });
 });
 
-describe("the testimonials disclosure", () => {
-  it("shows a lead and six quotes, with the remaining quotes under a closed disclosure", () => {
-    const quotes = Array.from({ length: 8 }, (_, index) =>
-      makeTestimonial({ quote: `Extra quote ${index + 1}.` }),
-    );
-    const bodyHtml = apexBody(inventory, testimonials(first, ...quotes));
-    const [opening, remaining] = bodyHtml.split("<details data-testimonials-rest>");
-
-    expect(opening).toContain("data-testimonials-lead");
-    expect(opening!.match(/<figure\b/g)).toHaveLength(7);
-    expect(opening).toContain("Extra quote 6.");
-    expect(opening).not.toContain("Extra quote 7.");
-    expect(remaining).toContain("<summary>Read 2 more testimonials</summary>");
-    expect(remaining).toContain("Extra quote 7.");
-    expect(remaining).toContain("Extra quote 8.");
+describe("the testimonial groups", () => {
+  it("draws each group that has a quote, in tab order, with its count and its quotes in input order", () => {
+    const bodyHtml = renderApexSections(inventory, testimonials(
+      makeTestimonial({ quote: "Late group.", group: "Famous Names" }),
+      makeTestimonial({ quote: "Client one." }),
+      makeTestimonial({ quote: "Client two." }),
+    )).testimonials;
+    expect([...bodyHtml.matchAll(/<h2>([^<]*)<\/h2>/g)].map((match) => match[1]).slice(-2)).toEqual(["Clients (2)", "Famous Names (1)"]);
+    expect(bodyHtml.indexOf("Client one.")).toBeLessThan(bodyHtml.indexOf("Client two."));
+    expect(bodyHtml.indexOf("Client two.")).toBeLessThan(bodyHtml.indexOf("Late group."));
+    expect(bodyHtml).not.toContain("<details");
+    expect(bodyHtml).toContain(">3 testimonials.</p>");
   });
 });
 

@@ -33,7 +33,7 @@ const HREF_ATTR_PATTERN = /\bhref=["']([^"']*)["']/i;
 const CLOSE_SCRIPT_SEQUENCE = /<\/script/i;
 const LD_JSON_TYPE = "application/ld+json";
 // The app's script as a page addresses it: relative, so the same bytes work at the apex and on Pages.
-const APP_SCRIPT_SRC = /^\.{1,2}\/assets\/app-[\w-]+\.js$/;
+const APP_SCRIPT_SRC = /^(?:\.|\.\.(?:\/\.\.)*)\/assets\/app-[\w-]+\.js$/;
 
 function isDataUri(value: string): boolean {
   return value.startsWith("data:");

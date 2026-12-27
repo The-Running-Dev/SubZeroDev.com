@@ -202,6 +202,20 @@ async function settled(page: Page): Promise<void> {
   await page.evaluate(() => new Promise((done) => window.requestAnimationFrame(() => window.requestAnimationFrame(done))));
 }
 
+// The pictures are review evidence, not a check. Headless Chromium now and then fails to capture one
+// ("Unable to capture screenshot"), so that one error is retried; a slide's checks have already run.
+async function picture(page: Page, path: string): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.screenshot({ path });
+      return;
+    } catch (error) {
+      if (attempt === 3 || !String(error).includes("Unable to capture screenshot")) throw error;
+      await page.waitForTimeout(500);
+    }
+  }
+}
+
 async function eachSlide(page: Page, check: (m: Awaited<ReturnType<typeof measure>>, index: number) => Promise<void> | void, tag: string, fullScreen = false): Promise<void> {
   await page.goto(url("/investors/"), { waitUntil: "load" });
   await settled(page);
@@ -223,7 +237,7 @@ async function eachSlide(page: Page, check: (m: Awaited<ReturnType<typeof measur
     if (shotsDir !== undefined) {
       const dir = resolve(shotsDir, tag);
       mkdirSync(dir, { recursive: true });
-      await page.screenshot({ path: resolve(dir, `${String(index + 1).padStart(2, "0")}-${m.id}.png`) });
+      await picture(page, resolve(dir, `${String(index + 1).padStart(2, "0")}-${m.id}.png`));
     }
     if (index < sections.length - 1) await page.keyboard.press("ArrowRight");
   }
@@ -834,8 +848,8 @@ describe("S33.12 — while slides are showing the masthead is compact", () => {
         await page.getByRole("button", { name: "Present as slides" }).click();
         expect(await shown()).toBe(0);
         await page.locator('.mh-local a', { hasText: "Effortless Action" }).click();
-        await page.waitForFunction(() => location.pathname === "/");
-        expect(await shown()).toBe(2);
+        // The address changes before the next page is drawn.
+        await expect.poll(shown).toBe(2);
       });
     });
   }

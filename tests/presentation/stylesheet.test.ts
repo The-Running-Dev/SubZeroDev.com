@@ -12,7 +12,7 @@ const ALL_PRIMITIVES = bodyHtml(
 // for the fixed (non-palette) entries. The five palette-derived properties
 // are checked separately, against `palette` itself.
 const FIXED_PROPERTIES: Record<string, string> = {
-  "--step--1": "0.8rem",
+  "--step--1": "0.85rem",
   "--step-0": "1rem",
   "--step-1": "1.25rem",
   "--step-2": "1.563rem",
@@ -102,12 +102,12 @@ describe("S4.7 — no StylesheetText contains </style in any case", () => {
     expect(composeMiss().stylesheet.toLowerCase()).not.toContain("</style");
   });
 
-  it("a fixture body referencing all fourteen primitives carries none", () => {
+  it("a fixture body referencing all fifteen primitives carries none", () => {
     expect(stylesheetFor(ALL_PRIMITIVES).toLowerCase()).not.toContain("</style");
   });
 });
 
-describe("S4.8 — the stylesheet for a body referencing all fourteen primitives carries no forbidden construct", () => {
+describe("S4.8 — the stylesheet for a body referencing all fifteen primitives carries no forbidden construct", () => {
   const sheet = stylesheetFor(ALL_PRIMITIVES);
 
   it("no @font-face", () => {

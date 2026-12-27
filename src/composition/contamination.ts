@@ -43,7 +43,7 @@ export function renderContaminationStories(): string {
     `<p>A blog post becomes dialogue. Dialogue becomes a game. A game needs documentation. Documentation becomes a publishing platform. Publishing requires automation. Automation becomes another product. This is expected.</p>`,
     `</div>`,
     `<div data-contamination-stories>`,
-    `<nav data-contamination-choices aria-label="Crossover stories" hidden>${choices.join("")}</nav>`,
+    `<nav class="${primitives["section-tabs"].className}" data-contamination-choices aria-label="Crossover stories" hidden>${choices.join("")}</nav>`,
     ...stories,
     `</div>`,
     `<div data-contamination-atlas><a class="${linkClass}" href="${projectAtlas.url}">${projectAtlas.label} <span aria-hidden="true">→</span></a><p>The Journal maps the wider connections across games, desktop apps, publishing, infrastructure and developer tools.</p></div>`,

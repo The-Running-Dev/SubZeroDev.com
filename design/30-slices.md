@@ -1623,6 +1623,183 @@ Out of scope: making the form work without scripting; publishing an address.
 
 ---
 
+## S40 — In the Wild shows each project that has its own site
+
+Delivers: a menu page where each project with a site of its own has a subheading, a short description,
+a link to the site and a picture of it, grouped by kind.
+
+Touches: App — the route, the build and the pictures it copies. Composition — the page. Content
+documents — `site/live-projects.json`. A hand-run tool that retakes the pictures.
+
+Depends on: S36.
+
+Acceptance:
+  - S40.1 `/in-the-wild/` is in the menu after The Echo System and meets `N1`–`N3` and `N7`.
+  - S40.2 It meets `N9`, and a test fails when a project with its own site is left off.
+  - S40.3 The old `/#…` section bookmarks still arrive at their pages (`N8`).
+  - S40.4 It filters and switches group as The Echo System does (`N9`), and the app check drives it.
+  - S40.5 Its heading is followed by the line `site/live-projects.json` gives, and each group reads alphabetically.
+  - S40.6 It also lists the other published sites `site/live-projects.json` names (`N9`).
+
+Out of scope: a page per project; retaking pictures automatically.
+
+---
+
+## S41 — Consulting says what the consultancy offers
+
+Delivers: one menu entry, `/consulting/`, leading to a section of its own pages that says what the
+consultancy does, how an engagement works, what experience is behind it and where to get in touch.
+
+Touches: App — the routes, the second menu row (`N11`), metadata, relative paths at depth and
+in-content navigation (`N10`). Composition — the pages (`X19`). Content — the new outbound addresses
+(`C17`). Verification — the app script's address at any depth.
+
+Depends on: S40.
+
+Acceptance:
+  - S41.1 The menu gains one entry, between Testimonials and For Investors, marked on every page of the section. A second row lists Overview, Services, Engagement Models, Case Studies and Engineering in Practice, marks the subsection shown, and works by keyboard, with Back and Forward, on direct load and reload, at the apex and under a path, and with scripting off (`N1`, `N7`, `N11`).
+  - S41.2 The Overview gives the headline, the positioning, that it is founder-led, who it works with (directly and through agencies), how it works, a link to each subsection and a link to Contact, without repeating the subsections.
+  - S41.3 Services lists eight areas, each with its own page (`X19`): architecture and modernization; custom software and product development; DevOps and platform engineering; technical leadership and fractional architecture; AI-assisted and agentic engineering; desktop applications and software distribution; systems integration and business automation; advanced stateful and simulation systems.
+  - S41.4 Engagement Models says, for technical assessment, project delivery, embedded senior engineering and ongoing technical partnership, what it involves, when to use it and what is delivered, and that each is scoped and quoted individually.
+  - S41.5 Case Studies links to Derivco, Ensemble Video and NetAssure, each on its own page in the owner's words.
+  - S41.6 Engineering in Practice says, for each example, what was built, what it shows, why it matters, its maturity and where to inspect it.
+  - S41.7 Links between pages of this site load no new document, and Contact opens with Consulting selected (`N10`).
+  - S41.8 Each page of the section has its own title, description and canonical address.
+  - S41.9 No page states a price or rate, or a statement about past work beyond what the owner has approved.
+  - S41.10 At 390px and 1440px, in both themes and at each reading size, no page of the section scrolls sideways.
+
+Out of scope: a consulting subdomain; subsections in the masthead; prices; a second form; changes to the
+masthead package or the Contact service.
+
+---
+
+## S42 — The four sections share one tab design
+
+Delivers: The Echo System, In the Wild, Contamination and Consulting choose between their subdivisions
+with the same large tabs, under the section's title, and the two project pages keep search and count
+beneath them.
+
+Touches: Presentation — the `section-tabs` primitive and the toolbar. Composition — the two project
+pages and the stories. The enhancement script. App — Consulting's title and tabs. Tests.
+
+Depends on: S41.
+
+Acceptance:
+  - S42.1 The four sections' tabs have the same computed style, selected and not, in both themes, with equal widths in one row at 1440px and a visible keyboard focus, and their titles look the same (`N12`).
+  - S42.2 At 320, 390, 759, 760 and 1440px and at each text size, every tab is at least 44px tall, no word is broken and no page scrolls sideways. At 390px there are two columns at the small and default sizes.
+  - S42.3 The order is title, introduction, tabs, then search and count, then content, with one `h1` per page. Search and count are on the two project pages only, beside one another where they fit. Without scripting no tab that needs it is shown (`N12`).
+  - S42.4 With scripting at 390px the story tabs are the only controls; fragments, related links, Back, Forward (the fragmentless first story included) and resizing all show the selected story.
+  - S42.5 Leaving a section and coming back repeats no control and starts no request.
+  - S42.6 `S12.7`–`S12.10`, `S40.4` and `S41.1` still hold.
+
+Out of scope: the masthead, project data, Consulting's words, routes, and any other page.
+
+---
+
+## S43 — Smaller titles and tabs, and tabs on Testimonials
+
+Delivers: page headings and tabs that take less of the screen, and Testimonials chosen by who is
+speaking, as the project pages are chosen.
+
+Touches: Content — a `group` on each testimonial. Composition — the testimonials section. The
+enhancement script. Presentation and App's styles. Tests.
+
+Depends on: S42.
+
+Acceptance:
+  - S43.1 A page heading is 27px at 1440px and 22.5px at 390px at the default text size. A tab is at least 36px tall, and at least 44px on a touch screen.
+  - S43.2 `/testimonials/` has the tabs All, Clients, Colleagues, Famous Names and Things and Creatures, with search and a live count (`N12`). Every quote is on the page, unfiltered, without scripting.
+  - S43.3 A testimonial without a known group stops the build.
+
+Out of scope: the quotes' words; the masthead.
+
+---
+
+## S44 — One set of text sizes on every page
+
+Delivers: pages whose text reads at the same sizes from one to the next.
+
+Touches: Presentation, App and the enhancement script's styles. Tests.
+
+Depends on: S43.
+
+Acceptance:
+  - S44.1 Outside `/investors/`, every piece of text in a page's body is at one of four sizes: 1.5, 1.1, 1 or 0.85rem, at each text size (`N12`).
+
+Out of scope: the masthead, the footer and the deck.
+
+---
+
+## S45 — An application document is accepted or refused as a whole
+
+Delivers: one definition of an application page's content, checked before anything is drawn from it,
+and the three reading depths taken from that one document.
+
+Touches: Content — the document's types, validator and projection. Tests — two made-up samples.
+
+Depends on: nothing.
+
+Acceptance:
+  - S45.1 Two made-up documents for different companies and roles are accepted (`AP5`). (`tests/content/application.test.ts`)
+  - S45.2 A document that breaks `AP2`, `AP3` or `AP4` is refused, and the fault names where. (same)
+  - S45.3 The full depth is the document's sections; a shorter depth is the blocks its view names (`AP1`). (same)
+
+Out of scope: any page or route; real candidate content; the `Data` producer and the pinned fetch.
+
+---
+
+## S46 — An application reads at three depths
+
+Delivers: an overview, an evidence view and a full dossier for one application, each with its own
+address, inside the site's masthead and theme.
+
+Touches: App — the three routes and their build. Tools — the sample preview. Tests.
+
+Depends on: S45.
+
+Acceptance:
+  - S46.1 Each depth has one `h1`, marks itself current, and draws the blocks `AP1` gives it with their caveats. (`tests/content/application-page.test.tsx`)
+  - S46.2 A release build with no document publishes no application page.
+  - S46.3 Both themes at 390px and 1280px have no sideways scroll and no axe violation. (checked by hand on 2026-12-26)
+
+Out of scope: real candidate content, the `Data` fetch, diagrams and screenshots.
+
+---
+
+## S47 — A shorter depth can have its own written text
+
+Delivers: an application whose owner wrote each reading depth separately shows each as written.
+
+Touches: Content — the view and block shapes. App — lists, diagrams, links. Tools — private preview input.
+
+Depends on: S46.
+
+Acceptance:
+  - S47.1 A view has either picked blocks or its own sections, and is refused with neither or both.
+  - S47.2 A link or bold in text is drawn as an element; anything else stays text. Inline links obey AP2.
+  - S47.3 Independently written sections enforce the same block validation as the full dossier; diagram source permits tabs and line breaks, not other controls.
+  - S47.4 A private application preview is isolated from ordinary and release artifacts. Successful replacement removes retired routes; failed validation leaves the last successful private tree intact. (`tests/build/application-pages.test.ts`)
+
+Out of scope: drawing diagrams; real content in this repository; the `Data` fetch.
+
+---
+
+## S48 — An application's diagrams are drawn
+
+Delivers: each Mermaid diagram as a picture, with its source as the text equivalent.
+
+Touches: Tools — a build-time renderer. App — the diagram block. Tests.
+
+Depends on: S47.
+
+Acceptance:
+  - S48.1 A diagram shows as an image with its caption, and loading the page makes no request for it.
+  - S48.2 A source that cannot be drawn fails the build and names the block.
+
+Out of scope: a dark drawing of each diagram; real content in this repository; the `Data` fetch.
+
+---
+
 ## Blocked
 
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice
@@ -1798,3 +1975,20 @@ was published on 2026-12-21, and `S23` adopts it.
 **What remains under [`## Blocked`](#blocked):** `U9`'s Verification surface for `P2`–`P4` over the
 page body (`S25` covered the masthead),
 the scheduled post-deploy link re-check (*Open question* 6), and the foreclosed TLS question.
+
+## S49 — An application is published from `Data`
+
+Delivers: a real application page on the release site, from a document `Data` publishes.
+
+Touches: Tools — the fetch and the build's input. CI. Brief — the named exception.
+
+Depends on: S48.
+
+Acceptance:
+  - S49.1 The build draws exactly the documents the pin names, and fails on a missing or different one. (`tests/tooling/applications-pin.test.ts`)
+  - S49.2 The fetch is the only networked step, and refuses another digest, a missing file or a malformed pin.
+  - S49.3 A released application page is marked `noindex, nofollow`, and no other page or file of the release names it. (`tests/build/application-unlisted.test.ts`)
+  - S49.4 Every diagram has its picture and its text, and the built pages read back against the document: each picture's words, sizes and arrows against its source, and the same content after hydration. (`tools/verify-application-preview.ts`, `tests/build/drawing-check.test.ts`)
+  - S49.5 A pinned document, released or private, is a regular file whose slug is its name. (`tests/tooling/applications-pin.test.ts`, `tests/build/application-pages.test.ts`)
+
+Out of scope: a menu link or listing; a PDF of a page.
