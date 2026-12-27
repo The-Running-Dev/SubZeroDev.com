@@ -15,7 +15,7 @@ const bodyHtml = [
   `<div class="${primitives.page.className}">`,
   `<div class="${primitives.stack.className}">`,
   `<p class="${primitives.meta.className}">404</p>`,
-  `<h1>This page does not exist.</h1>`,
+  `<h1>This Page Does Not Exist.</h1>`,
   `<p>It was never built. Every other page on this site was, eventually — this one just didn't happen.</p>`,
   `<p>Nothing is missing. There was nothing here to begin with.</p>`,
   `<p><a class="${primitives.link.className}" href="/">Back to the part that exists.</a></p>`,

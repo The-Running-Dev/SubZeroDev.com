@@ -18,10 +18,10 @@ const headings = (path: string, level: number): string[] =>
   [...html(path).matchAll(new RegExp(`<h${level}[^>]*>(.*?)</h${level}>`, "g"))].map((match) => match[1]!.replace(/<[^>]*>/g, ""));
 
 const services = [
-  "Software architecture and modernization", "Custom software and product development",
-  "DevOps and platform engineering", "Technical leadership and fractional architecture",
-  "AI-assisted and agentic engineering", "Desktop applications and software distribution",
-  "Systems integration and business automation", "Advanced stateful and simulation systems",
+  "Software Architecture and Modernization", "Custom Software and Product Development",
+  "DevOps and Platform Engineering", "Technical Leadership and Fractional Architecture",
+  "AI-Assisted and Agentic Engineering", "Desktop Applications and Software Distribution",
+  "Systems Integration and Business Automation", "Advanced Stateful and Simulation Systems",
 ];
 
 describe("S41 — the pages under /consulting/", () => {
@@ -42,12 +42,12 @@ describe("S41 — the pages under /consulting/", () => {
 
   it("S41.2 keeps the Overview an introduction that leads to the other subsections", () => {
     expect(headings("/consulting/", 1)).toEqual(["Architecture. Engineering. Delivery."]);
-    expect(headings("/consulting/", 2)).toEqual(["Who we work with", "How we work", "Explore"]);
+    expect(headings("/consulting/", 2)).toEqual(["Who We Work With", "How We Work", "Explore"]);
     expect(html("/consulting/")).toContain("under your brand");
     for (const path of ["services", "engagements", "case-studies", "engineering"]) {
       expect(html("/consulting/")).toContain(`data-route="/consulting/${path}/"`);
     }
-    for (const name of [...services, "Technical assessment", "Inventive Group", "MemoryKit"]) expect(html("/consulting/")).not.toContain(name);
+    for (const name of [...services, "Technical Assessment", "Inventive Group", "MemoryKit"]) expect(html("/consulting/")).not.toContain(name);
   });
 
   it("S41.3 lists eight services and gives each its own page", () => {
@@ -56,13 +56,13 @@ describe("S41 — the pages under /consulting/", () => {
     expect(details).toHaveLength(8);
     for (const path of details) {
       expect(services).toContain(headings(path, 1)[0]);
-      expect(headings(path, 2)).toEqual(expect.arrayContaining(["Problems it addresses", "Representative work and deliverables"]));
+      expect(headings(path, 2)).toEqual(expect.arrayContaining(["Problems It Addresses", "Representative Work and Deliverables"]));
       expect(html(path)).toContain('data-route="/contact/"');
     }
   });
 
   it("S41.4 explains the four engagement models", () => {
-    expect(headings("/consulting/engagements/", 2)).toEqual(["Technical assessment", "Project delivery", "Embedded senior engineering", "Ongoing technical partnership"]);
+    expect(headings("/consulting/engagements/", 2)).toEqual(["Technical Assessment", "Project Delivery", "Embedded Senior Engineering", "Ongoing Technical Partnership"]);
     expect(html("/consulting/engagements/").match(/Use it when:/g)).toHaveLength(4);
     expect(html("/consulting/engagements/").match(/Typical deliverables:/g)).toHaveLength(4);
     expect(html("/consulting/engagements/")).toContain("scoped and quoted individually");

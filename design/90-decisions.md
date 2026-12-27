@@ -4789,3 +4789,9 @@ Context: S33 adds a dependency, pinned to one exact version.
 Chosen: the published package, a development dependency like the masthead, since the build and the app's bundle both take it in.
 Rejected: a git dependency on the package's private repository, which this public repository's build could not fetch; a copy of the package's code here, a second renderer to maintain (`P8`).
 Reversibility: cheap
+
+### 2026-12-27 — For Investors has the masthead and text sizes of every other page
+Context: the owner asked that For Investors stop differing from the other tabs: it left out the slogan and set its own, window-scaled text sizes. The same request asked for title case on all headings and subheadings.
+Chosen: the full masthead while slides show, and the four site text sizes on the slides, with a 14px floor. In a window 480px tall or less the compact masthead stays, because the full one pushes the slide controls out of the window. Headings written in this repository are title case; subheadings share one weight.
+Rejected: keeping the compact masthead everywhere (the 2026-12-25 entry, replaced on this point); the full masthead in short windows too (the controls start off screen at 200% zoom); changing the presentation package (one consumer, and styling it here works).
+Reversibility: cheap; styles, copy and documents.

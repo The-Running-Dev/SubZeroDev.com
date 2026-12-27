@@ -18,7 +18,7 @@ export type CaseStudy = {
 export const caseStudies: readonly CaseStudy[] = [
   {
     slug: "derivco",
-    name: "Derivco: enterprise engineering transformation",
+    name: "Derivco: Enterprise Engineering Transformation",
     title: "From Individual Pipelines to a Shared Delivery Framework",
     organization: "Derivco Sports · Barcelona, Spain · 2019–2022",
     role: "Team Lead / Technical Lead",
@@ -36,7 +36,7 @@ export const caseStudies: readonly CaseStudy[] = [
   },
   {
     slug: "ensemble-video",
-    name: "Ensemble Video: product takeover and commercialization",
+    name: "Ensemble Video: Product Takeover and Commercialization",
     title: "From University Software to a Commercial Product",
     organization: "Symphony Video, Inc. · Syracuse, New York · Director of Software Engineering, 2007–2013",
     role: "Consultant, subsequently Director of Software Engineering",
@@ -54,7 +54,7 @@ export const caseStudies: readonly CaseStudy[] = [
   },
   {
     slug: "netassure",
-    name: "NetAssure: systems integration and full-stack delivery",
+    name: "NetAssure: Systems Integration and Full-Stack Delivery",
     title: "Connecting Disparate Systems into One Operational Application",
     organization: "Inventive Group · Austin, Texas · 2017–2018",
     role: "Principal Engineer",

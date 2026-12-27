@@ -139,14 +139,15 @@ describe("S44 — every page uses the same few text sizes", () => {
       try {
         await page.addInitScript((value) => localStorage.setItem("szd-text-size", value), size);
         const allowed = [1.5, 1.1, 1, 0.85].map((step) => (step * root).toFixed(1));
-        // The deck on `/investors/` sizes its own slides.
-        for (const { path } of routes.filter((route) => route.id !== "investors")) {
+        for (const { path } of routes) {
           await page.goto(server.url + path);
           await page.locator('[data-control="theme"]').waitFor({ state: "visible" });
+          // The slides never set text under 14px (`V20`).
+          const sizes = path === "/investors/" ? [...allowed, "14.0"] : allowed;
           const stray = await page.locator("main *").evaluateAll((nodes, sizes) => nodes
             .filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent!.trim()) && node.getClientRects().length)
             .filter((node) => !sizes.includes(parseFloat(getComputedStyle(node).fontSize).toFixed(1)))
-            .map((node) => `${node.tagName} ${getComputedStyle(node).fontSize} ${node.textContent!.slice(0, 30)}`), allowed);
+            .map((node) => `${node.tagName} ${getComputedStyle(node).fontSize} ${node.textContent!.slice(0, 30)}`), sizes);
           expect(stray, path).toEqual([]);
           // A subheading never competes with the page heading.
           const subheadings = await page.locator("main :is(h2, h3)").evaluateAll((nodes) => nodes

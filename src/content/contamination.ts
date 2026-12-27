@@ -28,7 +28,7 @@ export const contaminationStories: readonly ContaminationStory[] = [
   {
     id: "journal",
     label: "Turning Life into Content",
-    title: "The Journal became a game",
+    title: "The Journal Became a Game",
     crossovers: [
       ["SubZeroDev Journal", "became branching dialogue in", "Lucifer Chronicles"],
       ["Lucifer Chronicles", "ships as campaign JSON through", "SubZeroDev.Adventures.Content"],
@@ -46,7 +46,7 @@ export const contaminationStories: readonly ContaminationStory[] = [
   {
     id: "game-engine",
     label: "An Engine Takes Shape",
-    title: "One game idea turned into an engine, a player and an editor",
+    title: "One Game Idea Turned into an Engine, a Player and an Editor",
     crossovers: [
       ["A question about Jones in the Fast Lane", "led to reusable rules in", "SubZeroDev.GameEngine"],
       ["SubZeroDev.GameEngine", "runs campaigns in", "SubZeroDev.Adventures"],
@@ -69,7 +69,7 @@ export const contaminationStories: readonly ContaminationStory[] = [
   {
     id: "desktop",
     label: "Desktop Tools",
-    title: "What FileManager inherited, and what it spun out",
+    title: "What FileManager Inherited, and What It Spun Out",
     crossovers: [
       ["SubZeroDev.HotCorners", "passed tray, startup and packaging code to", "SubZeroDev.FileManager"],
       ["SubZeroDev.FileManager", "split out package-management work into", "SubZeroDev.WinGet"],
@@ -88,7 +88,7 @@ export const contaminationStories: readonly ContaminationStory[] = [
   {
     id: "publishing",
     label: "Publishing Tools",
-    title: "Publishing work became reusable infrastructure",
+    title: "Publishing Work Became Reusable Infrastructure",
     crossovers: [
       ["Docs-Template, Portfolio and Data", "repeated a pattern that became", "SubZeroDev.Data.Json"],
       ["The Data repository", "supplies the pitch deck through Data.Json to", "SubZeroDev.com"],
