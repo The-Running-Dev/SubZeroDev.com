@@ -19,19 +19,13 @@ const sizes = `
 #app [data-deck] > section :is([data-part="version"], [data-part="part"], [data-part="closing"], [data-status], [data-part="steps"] > li, li > p, li > ul),
 #app [data-deck] > [data-part="controls"] :is(button, [data-position]), #app [data-deck] > [data-part="status"] { font-size: ${small}; }`;
 
-// Space a slide has to spare is shared above and below its body, and one with plenty of it also gets
-// more room between blocks and inside cards. The heading keeps its place, and the type its size. The
-// page's script marks a slide `data-roomy` when it still fits that way (`investorsScript`).
+// A slide reads like the site's other pages: the body starts directly under its heading, the same
+// space apart as theirs, and whatever is spare is left below.
 const slide = "#app [data-deck][data-fit] > section[data-current]";
-const roomy = `${slide}[data-roomy]`;
 const spacing = `
-${slide} > :is(h1, h2) { max-width: none; margin-bottom: auto; }
-${slide}::after { content: ""; margin-top: auto; }
-${roomy} { gap: 1.6rem; }
-${roomy} [data-part="items"] { gap: 1.2rem; }
-${roomy} [data-part="items"] > li { row-gap: .8rem; padding: 1.3rem 1.4rem; }
-${roomy} [data-part="steps"] > li { padding-block: 1.1rem; }
-${roomy} :is(ul, ol):not([data-part="links"], [data-part="items"], [data-part="steps"]) > li + li { margin-top: .55rem; }`;
+${slide} { gap: .8rem; padding-top: 1.1rem; }
+${slide} > :is(h1, h2) { max-width: none; }
+${slide} > :is([data-part="lead"], [data-part="points"]) { line-height: 1.65; }`;
 
 export const deckCss = `${presentationCss(subZeroDevTheme.dark)}
 :root[data-theme="light"] [data-deck] {

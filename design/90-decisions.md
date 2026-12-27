@@ -4803,3 +4803,10 @@ wider spacing only when it still fits with it.
 Rejected: larger type on sparse slides (the package change, closed unmerged), which breaks the site's
 four text sizes; spacing from the stylesheet alone, which overflowed the fuller slides at 1280x720.
 Reversibility: cheap.
+
+### 2026-12-27 — A slide's body starts directly under its heading
+Context: centring the body (#216) left a gap under each heading that no other page has.
+Chosen (owner's correction, 2026-12-27): the body follows its heading at the site's paragraph spacing,
+and spare room stays at the bottom. This replaces the previous entry's centring and wider spacing.
+Rejected: keeping the centred body.
+Reversibility: cheap.
