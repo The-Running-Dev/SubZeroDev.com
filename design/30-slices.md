@@ -1999,7 +1999,7 @@ Acceptance:
   - S50.2 A phone number is refused as the WhatsApp contact, written plainly or dressed as a name (`C24`).
   - S50.3 The link gate covers each channel that is on, and never the chat widget's own address (`C17`).
   - S50.4 The booking link is one event at a known provider, and is on `/contact/` and the Consulting Overview alone (`X19`).
-  - S50.5 With a channel off, nothing of it is in the published tree; with all of them off, `/contact/` is the page it was. (`tests/build/contact-channels.test.ts`)
+  - S50.5 With a channel off, its address is nowhere in the published tree and nothing of it is on a page; with all of them off, `/contact/` is the page it was. (`tests/build/contact-channels.test.ts`)
   - S50.6 With all of them on, no page requests anything more when it loads, the links work with scripting off, and the form still sends (`W11`).
 
 Out of scope: payments, prices, availability, an embedded calendar, a chat on every page.
