@@ -1,8 +1,8 @@
 // Composition — the investors deck region and its script (contract's `X14`, `X15`).
 //
 // The region is exactly `renderPitchDeck`'s output for the baseline. The script is a function App's
-// bundle carries and runs on `/investors/`; the validator and the renderer it calls are imported by
-// that bundle, so they are the functions the build calls.
+// bundle carries and runs on `/investors/`; the validator, the renderer and the stage it calls are
+// imported by that bundle.
 
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 
@@ -179,9 +179,23 @@ const liveReadScript = `
     }
 `;
 
-// X15 — the one script: restores the stored theme and size before paint, wires the same two controls
-// once the document has been parsed, opens the stage, and (from S31) makes the one live request.
-// The validator and the renderer in it are the source of the functions the build calls.
+// The words on the stage's controls, which the presentation package does not own.
+const stageWords = {
+  previous: "Previous",
+  next: "Next",
+  fullScreen: "Full screen",
+  exitFullScreen: "Exit full screen",
+  present: "Present as slides",
+  read: "Read as a page",
+  position: "{index} of {count}",
+  slide: "Slide {index} of {count}: {label}",
+  refused: "The browser refused full screen.",
+  unavailable: "Full screen is not available in this browser.",
+  exitFailed: "Full screen could not be left.",
+};
+
+// X15 — the page's script: opens the stage and makes the one live request. `mountStage`,
+// `readPitchDeck` and `renderPitchDeck` are names the app's bundle imports beside it.
 function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): string {
   // JSON, with the angle brackets written as escapes so no value can end the element.
   const literal = (value: unknown): string => JSON.stringify(value).replaceAll("<", "\\u003c");
@@ -199,294 +213,24 @@ function investorsScript(baseline: PitchDeckBaseline, classes: DeckClasses): str
     var baselineSha = ${literal(baseline.sha256)};
     var liveClasses = ${literal(classes)};
 
-    // ---- The stage -------------------------------------------------------
-    //
-    // One section at a time over the same markup, with the controls made here: a reader
-    // without scripting sees the ordinary scrolling page and nothing else. The controls
-    // sit beside the sections, never inside one, so a later swap of the sections for a
-    // live document leaves the position, the controls and the focus where they were.
+    // The stage is the presentation package's (S33): it sits under the masthead, moves between the
+    // slides and writes the address through the app's router. This page gives it its words.
     function wireStage() {
       var deck = (scope || doc).querySelector(".deck");
       if (!deck) return;
-      var page = deck.closest(".page");
-      var presenting = false;
-      var currentId = "";
-      var lastIndex = 0;
-      var bar = doc.createElement("div");
-      bar.setAttribute("data-part", "controls");
-      var status = doc.createElement("div");
-      status.setAttribute("data-part", "status");
-      status.setAttribute("role", "status");
-      function say(text) {
-        status.textContent = text;
-        if (text) setTimeout(function () { if (status.textContent === text) status.textContent = ""; }, 4000);
-      }
-      function sections() {
-        return Array.prototype.slice.call(deck.querySelectorAll(":scope > section"));
-      }
-      function button(label, handler) {
-        var b = doc.createElement("button");
-        b.type = "button";
-        b.textContent = label;
-        b.addEventListener("click", handler);
-        return b;
-      }
-      function indexOfId(id) {
-        var list = sections();
-        for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
-        return -1;
-      }
-      function indexFromHash() {
-        var id = window.location.hash.slice(1);
-        try {
-          id = decodeURIComponent(id);
-        } catch (malformed) {
-          // A fragment that is not valid percent-encoding names no slide; it must not stop the page.
-        }
-        var found = indexOfId(id);
-        return found === -1 ? 0 : found;
-      }
-      function labelOf(index) {
-        var links = deck.querySelectorAll(":scope > nav a");
-        if (links[index]) return links[index].textContent;
-        var heading = sections()[index].querySelector("h1, h2");
-        return heading ? heading.textContent : "";
-      }
-
-      var position = doc.createElement("span");
-      position.setAttribute("data-position", "");
-      var progress = doc.createElement("ol");
-      progress.setAttribute("data-part", "progress");
-      // Previous and Next are never "disabled": a disabled button drops the focus a keyboard user is on.
-      // At an end they say so (aria-disabled) and do nothing.
-      var previous = button("Previous", function () {
-        if (indexOfId(currentId) > 0) show(indexOfId(currentId) - 1, { url: true });
+      mountStage(deck, {
+        words: ${literal(stageWords)},
+        below: ".mh-masthead",
+        signal: lifecycle ? lifecycle.signal : undefined,
+        navigate: lifecycle ? lifecycle.navigateHash : undefined,
       });
-      var following = button("Next", function () {
-        if (indexOfId(currentId) < sections().length - 1) show(indexOfId(currentId) + 1, { url: true });
-      });
-      var full = button("Full screen", function () {
-        try {
-          if (doc.fullscreenElement) {
-            var left = doc.exitFullscreen();
-            if (left && left.catch) left.catch(function () { say("Full screen could not be left."); });
-          } else if (deck.requestFullscreen) {
-            var asked = deck.requestFullscreen();
-            if (asked && asked.catch) asked.catch(function () { say("The browser refused full screen."); });
-          } else {
-            say("Full screen is not available in this browser.");
-          }
-        } catch (refused) {
-          say("Full screen is not available in this browser.");
-        }
-      });
-      var start = button("Present as slides", function () { enter(indexFromHash(), true); });
-      var exit = button("Read as a page", function () { leave(); });
-
-      function paintFullscreen() {
-        full.textContent = doc.fullscreenElement ? "Exit full screen" : "Full screen";
-      }
-      doc.addEventListener("fullscreenchange", paintFullscreen, listenerOptions);
-
-      function buildProgress() {
-        progress.textContent = "";
-        var list = sections();
-        for (var i = 0; i < list.length; i++) {
-          var item = doc.createElement("li");
-          var dot = doc.createElement("button");
-          dot.type = "button";
-          dot.setAttribute("aria-label", "Slide " + (i + 1) + " of " + list.length + ": " + labelOf(i));
-          dot.title = labelOf(i);
-          dot.addEventListener("click", (function (n) {
-            return function () { show(n, { url: true, focus: true }); };
-          })(i));
-          item.appendChild(dot);
-          progress.appendChild(item);
-        }
-      }
-
-      function writeUrl(index, list) {
-        var wanted = index === 0 ? "" : "#" + list[index].id;
-        if ((window.location.hash || "") === wanted) return;
-        try {
-          if (lifecycle) lifecycle.navigateHash(wanted);
-          else history.pushState(null, "", window.location.pathname + window.location.search + wanted);
-        } catch (refused) {}
-      }
-
-      function show(index, how) {
-        var list = sections();
-        if (list.length === 0) return;
-        index = Math.max(0, Math.min(list.length - 1, index));
-        for (var i = 0; i < list.length; i++) {
-          if (i === index) list[i].setAttribute("data-current", "");
-          else list[i].removeAttribute("data-current");
-        }
-        currentId = list[index].id;
-        lastIndex = index;
-        position.textContent = index + 1 + " of " + list.length;
-        previous.setAttribute("aria-disabled", index === 0 ? "true" : "false");
-        following.setAttribute("aria-disabled", index === list.length - 1 ? "true" : "false");
-        var dots = progress.querySelectorAll("button");
-        for (var d = 0; d < dots.length; d++) {
-          if (d === index) dots[d].setAttribute("aria-current", "step");
-          else dots[d].removeAttribute("aria-current");
-        }
-        list[index].scrollTop = 0;
-        // Where the whole page scrolls, a new slide starts at its own top, not part way down.
-        if (!deck.hasAttribute("data-fit")) {
-          if (doc.fullscreenElement) deck.scrollTop = 0;
-          else if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView();
-        }
-        if (how && how.url) writeUrl(index, list);
-        if (how && how.focus) {
-          var heading = list[index].querySelector("h1, h2");
-          if (heading) {
-            heading.setAttribute("tabindex", "-1");
-            heading.focus({ preventScroll: true });
-          }
-        }
-      }
-
-      function enter(index, focus) {
-        presenting = true;
-        deck.setAttribute("data-mode", "present");
-        // The stage runs to the bottom of the window, so the page keeps no space under it.
-        if (page) page.style.paddingBottom = "0";
-        bar.textContent = "";
-        bar.appendChild(previous);
-        bar.appendChild(progress);
-        bar.appendChild(position);
-        bar.appendChild(following);
-        bar.appendChild(full);
-        bar.appendChild(exit);
-        deck.appendChild(bar);
-        deck.appendChild(status);
-        buildProgress();
-        paintFullscreen();
-        fit();
-        show(index, { focus: focus });
-      }
-
-      function leave() {
-        var id = currentId;
-        presenting = false;
-        deck.removeAttribute("data-mode");
-        if (page) page.style.paddingBottom = "";
-        fit();
-        var list = sections();
-        for (var i = 0; i < list.length; i++) list[i].removeAttribute("data-current");
-        bar.textContent = "";
-        bar.appendChild(start);
-        deck.insertBefore(bar, deck.firstChild);
-        status.textContent = "";
-        try {
-          if (doc.fullscreenElement) doc.exitFullscreen();
-        } catch (refused) {}
-        var target = id ? doc.getElementById(id) : null;
-        start.focus({ preventScroll: true });
-        if (target) target.scrollIntoView();
-      }
-
-      // The stage sits under the masthead, which stays usable. Given room, it takes exactly the rest of
-      // the window and a slide that does not fit scrolls inside it; in a small or upright window the page
-      // itself scrolls. Text size changes the size of the type (data-text), never the arrangement.
-      function fit() {
-        var wide = window.innerWidth >= 720 && window.innerHeight >= 480 && window.innerWidth / window.innerHeight >= 1.3;
-        var size = root.getAttribute("data-text-size");
-        if (presenting && size && size !== "standard") deck.setAttribute("data-text", size);
-        else deck.removeAttribute("data-text");
-        if (presenting && wide) {
-          deck.setAttribute("data-fit", "");
-          root.style.overflow = "hidden";
-          window.scrollTo(0, 0);
-          var top = doc.fullscreenElement ? 0 : Math.round(deck.getBoundingClientRect().top + window.scrollY);
-          deck.style.height = Math.max(0, window.innerHeight - top) + "px";
-        } else {
-          deck.removeAttribute("data-fit");
-          root.style.overflow = "";
-          deck.style.height = "";
-        }
-        // In a small window the controls are fixed to its bottom, so the slide ends that far above it.
-        deck.style.paddingBottom = presenting && !wide ? bar.offsetHeight + "px" : "";
-      }
-      window.addEventListener("resize", fit, listenerOptions);
-      doc.addEventListener("fullscreenchange", fit, listenerOptions);
-      if (window.MutationObserver) {
-        var preferences = new MutationObserver(fit);
-        preferences.observe(root, { attributes: true, attributeFilter: ["data-text-size"] });
-        if (lifecycle) lifecycle.signal.addEventListener("abort", function () { preferences.disconnect(); }, { once: true });
-      }
-      // The masthead's height changes with its fonts and the text size, and the stage follows it.
-      var masthead = doc.querySelector(".mh-masthead");
-      if (window.ResizeObserver && masthead) {
-        var sized = new ResizeObserver(fit);
-        sized.observe(masthead);
-        sized.observe(bar);
-        if (lifecycle) lifecycle.signal.addEventListener("abort", function () { sized.disconnect(); }, { once: true });
-      }
-
-      if (lifecycle) lifecycle.signal.addEventListener("abort", function () {
-        root.style.overflow = "";
-        if (page) page.style.paddingBottom = "";
-      }, { once: true });
-
-      function syncSlide() {
-        if (!presenting) return;
-        var index = indexFromHash();
-        if (index !== indexOfId(currentId)) show(index, { focus: true });
-      }
-      window.addEventListener("hashchange", syncSlide, listenerOptions);
-      if (scope) scope.addEventListener("routefragment", syncSlide, listenerOptions);
-
-      doc.addEventListener("keydown", function (event) {
-        if (!presenting || event.defaultPrevented) return;
-        if (event.ctrlKey || event.altKey || event.metaKey) return;
-        if (event.key === "Escape") {
-          leave();
-          return;
-        }
-        var tag = event.target && event.target.tagName;
-        if (tag === "A" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-        if (event.target && event.target.isContentEditable) return;
-        var index = indexOfId(currentId);
-        var key = event.key;
-        if (key === "ArrowRight" || key === "PageDown") show(index + 1, { url: true });
-        else if (key === "ArrowLeft" || key === "PageUp") show(index - 1, { url: true });
-        else if (key === "Home") show(0, { url: true });
-        else if (key === "End") show(sections().length - 1, { url: true });
-        else return;
-        event.preventDefault();
+      if (scope) scope.addEventListener("routefragment", function () {
+        deck.dispatchEvent(new CustomEvent("deck:navigated"));
       }, listenerOptions);
-
-      // A live document replaces the sections, not the controls. The position follows the section's
-      // id where it still exists, and stays at the same place in the list where it does not.
-      deck.addEventListener("deck:replaced", function () {
-        if (!presenting) return;
-        var index = indexOfId(currentId);
-        var list = sections();
-        var keep = index === -1 ? Math.min(list.length - 1, lastIndex) : index;
-        buildProgress();
-        show(keep, {});
-      });
-
-      bar.appendChild(start);
-      deck.insertBefore(bar, deck.firstChild);
-      // The page opens as slides; the address names the slide, or the introduction when it names none.
-      enter(indexFromHash(), false);
     }
 ${liveReadScript}
-    if (!scope && doc.readyState === "loading") {
-      doc.addEventListener("DOMContentLoaded", function () {
-        wireControls();
-        wireStage();
-        wireLive();
-      });
-    } else {
-      ${""}
-      wireStage();
-      wireLive();
-    }
+    wireStage();
+    wireLive();
   } catch (err) {
     /* additive only: a failure leaves the server-rendered page as it was. */
   }

@@ -4783,3 +4783,9 @@ Context: pull requests 204 and 205 each drew application diagrams, one with Merm
 Chosen: Mermaid draws the picture; the bounded reader from 205 supplies the data tables, the importer's refusals and the read-back checks. The private Markdown importer, with its separate private audit, and the read-back tool are kept from 205.
 Rejected: the hand-written SVG layout, a second renderer to maintain that covers only part of the syntax. Mermaid pictures with source as their only text, which leaves a chart's values unreadable.
 Reversibility: cheap
+
+### 2026-12-27 — The slides come from `subzerodev-platform-ui-presentation` 0.0.1 (S33)
+Context: S33 adds a dependency, pinned to one exact version.
+Chosen: the published package, a development dependency like the masthead, since the build and the app's bundle both take it in.
+Rejected: a git dependency on the package's private repository, which this public repository's build could not fetch; a copy of the package's code here, a second renderer to maintain (`P8`).
+Reversibility: cheap

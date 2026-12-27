@@ -15,7 +15,7 @@ import { organizationJsonLd } from "../composition/json-ld";
 import { liveProjectImage, liveProjects, renderLiveProjects } from "../composition/live-projects";
 import type { LiveProjectGroups, LiveProjectOverrides, LiveProjectSites } from "../composition/live-projects";
 import { composeMiss } from "../composition/miss";
-import { footerRuleCss } from "../composition/reading-controls";
+import { deckMastheadCss, footerRuleCss } from "../composition/reading-controls";
 import { readingPreferenceSetup } from "../composition/reading-preferences-script";
 import {
   apexFooterQuote,
@@ -32,6 +32,7 @@ import type { Application } from "../content/application";
 import { applicationPath } from "./application";
 import type { ApplicationDiagrams } from "./application";
 import { iconDataUri, stylesheetFor, themeColor } from "../presentation";
+import { deckCss } from "../presentation/deck";
 import { contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
 import { App } from "./app";
@@ -150,7 +151,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 [data-live-project][hidden] { display: none; }
 [data-live-project] > * { margin: 0; }
 [data-live-project] > img { width: 100%; height: auto; border: 1px solid var(--rule); }`;
-  const css = [coreCss, shell.value.css, footerRuleCss, contactStyles, routeCss].join("\n\n");
+  const css = [coreCss, deckCss, shell.value.css, footerRuleCss, deckMastheadCss, contactStyles, routeCss].join("\n\n");
   const applicationCss = `.application { display: flex; flex-direction: column; gap: var(--space-2); }
 .application > * { max-width: 920px; }
 .application p, .application h1, .application h2, .application h3 { margin: 0; }
@@ -207,6 +208,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
       name: "subzerodev-app-data",
       resolveId: (id) => id === virtualModule ? moduleId : undefined,
       load: (id) => id === moduleId ? [
+        `import { mountStage } from 'subzerodev-platform-ui-presentation';`,
         `import { readPitchDeck } from '/src/content/pitch-deck.ts';`,
         `import { renderPitchDeck } from '/src/composition/pitch-deck.ts';`,
         `export const site = ${JSON.stringify(site)};`,

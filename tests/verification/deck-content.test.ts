@@ -139,3 +139,39 @@ describe("S30.3 — assertDeckContent", () => {
     expect(assertDeckContent(moved, deck).ok).toBe(false);
   });
 });
+
+describe("S33 — a section drawn on more than one slide", () => {
+  const base = fixtureDeck();
+  const at = base.sections.findIndex((s) => (s.items?.length ?? 0) > 0);
+  const item = base.sections[at]!.items![0]!;
+  const section = {
+    ...base.sections[at]!,
+    items: [item, { ...item, title: "Another card" }],
+    closing: ["A first closing line.", "A second closing line."],
+  };
+  const deck = { ...base, sections: base.sections.map((s, i) => (i === at ? section : s)) } as unknown as PitchDeck;
+  const whole = expectedSectionContent(section);
+  const closing = section.closing!;
+  // Split after the first item: the second part repeats the heading, both end with the closing.
+  const second = whole.indexOf(section.items![1]!.title);
+  const tail = whole.slice(second, whole.lastIndexOf(closing[0]!));
+  const links = whole.slice(whole.lastIndexOf(closing[closing.length - 1]!) + 1);
+  const split = (first: string[], next: string[]): ObservedDeck => {
+    const observed = observe(deck);
+    const sections = [...observed.sections];
+    sections.splice(at, 1, { id: section.id, content: first }, { id: `${section.id}.2`, content: next });
+    return { contents: observed.contents, sections };
+  };
+  const first = [...whole.slice(0, second), ...closing];
+  const next = [section.heading, ...tail, ...closing, ...links];
+
+  it("accepts the heading and closing repeated on each part", () => {
+    expect(assertDeckContent(split(first, next), deck)).toEqual({ ok: true, value: null });
+  });
+
+  it("fails when a part does not repeat the heading or the closing, or repeats anything else", () => {
+    expect(assertDeckContent(split(first, next.slice(1)), deck).ok).toBe(false);
+    expect(assertDeckContent(split(whole.slice(0, second), next), deck).ok).toBe(false);
+    expect(assertDeckContent(split(first, [section.heading, section.items![0]!.title, ...tail, ...closing, ...links]), deck).ok).toBe(false);
+  });
+});

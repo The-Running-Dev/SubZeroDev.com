@@ -34,6 +34,7 @@
     "playwright": "^1.62.1",
     "subzerodev-data-json": "0.2.0",
     "subzerodev-platform-ui-masthead": "0.0.5",
+    "subzerodev-platform-ui-presentation": "0.0.1",
     "tsx": "4.23.9",
     "typescript": "^5.7.3",
     "vite": "8.2.0",

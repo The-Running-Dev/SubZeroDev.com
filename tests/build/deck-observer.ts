@@ -29,7 +29,10 @@ export async function observeDeck(page: Page): Promise<ObservedDeck> {
     // The visible text of a field is the text of the smallest element that holds it (a `<wbr>` break
     // opportunity does not make an element a container); a link
     // contributes its label and then its address, and a status the word the reader sees.
+    // The version and part indicators on a slide are the page's, not the author's.
     const collect = (node: Element, out: string[]): void => {
+      const part = node.getAttribute("data-part");
+      if (part === "version" || part === "part") return;
       if (node.tagName === "A") {
         out.push((node.textContent ?? "").trim(), node.getAttribute("href") ?? "");
         return;

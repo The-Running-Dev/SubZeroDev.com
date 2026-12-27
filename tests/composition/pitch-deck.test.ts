@@ -92,27 +92,21 @@ describe("S30.4 / X14 — the deck region's structure", () => {
   });
 });
 
-describe("S32 / X14 — each section says which drawing it is and where it stands", () => {
+describe("S33 / X14 — each section is a slide of the presentation package", () => {
   const sectionTags = (html: string): string[] => [...html.matchAll(/<section [^>]*>/g)].map((m) => m[0]);
 
-  it("writes data-visual from the steps or the layout for an id the temporary map does not know, and data-n as two digits", () => {
-    const deck = fixtureDeck() as unknown as { sections: { id: string; layout: string; steps?: unknown }[] };
-    deck.sections.forEach((section, i) => { section.id = `unmapped-${i}`; });
-    const tags = sectionTags(render(deck as unknown as PitchDeck));
-    expect(tags).toHaveLength(deck.sections.length);
-    const implied: Record<string, string> = { title: "hero", statement: "credentials", cards: "grid", columns: "groups", close: "invitation" };
-    deck.sections.forEach((section, i) => {
-      expect(tags[i]).toContain(`data-visual="${section.steps === undefined ? implied[section.layout] : "workflow"}"`);
-      expect(tags[i]).toContain(`data-n="${String(i + 1).padStart(2, "0")}"`);
+  it("carries the template and variant the package chose, and none of the old drawing attributes", () => {
+    const tags = sectionTags(render());
+    expect(tags).toHaveLength(fixtureDeck().sections.length);
+    fixtureDeck().sections.forEach((section, i) => {
+      expect(tags[i]).toContain(`data-section="${section.id}"`);
+      expect(tags[i]).toMatch(/data-template="[a-z]+" data-variant="[a-z]+"/);
+      expect(tags[i]).not.toMatch(/data-visual|data-n=/);
     });
   });
 
-  it("writes the section's own visual when it names one, over the layout default", () => {
-    const deck = fixtureDeck() as unknown as { sections: { id: string; visual?: string }[] };
-    deck.sections[1]!.visual = "grid";
-    const second = fixtureDeck().sections[1]!.id;
-    expect(deck.sections[1]!.id).toBe(second);
-    expect(sectionTags(render(deck as unknown as PitchDeck))[1]).toContain('data-visual="grid"');
+  it("is inside the deck element the package's stylesheet and controller start from", () => {
+    expect(render()).toMatch(/^<div class="deck" data-deck data-state="baseline">/);
   });
 
   it("marks lead and closing paragraphs and leaves their order alone", () => {
