@@ -1,6 +1,7 @@
 # Plan: match the design to a release with no approval step
 
-Checked against `main` at 9412542 on 2026-12-27.
+Checked against `main` at 9412542 on 2026-12-27. **Accepted the same day (option A) and applied in this
+pull request.** The sections below describe the state before it.
 
 ## What the tree does
 

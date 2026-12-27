@@ -486,7 +486,7 @@ separation.
 ### Verification
 
 **Declared in [`src/verification/types.ts`](../src/verification/types.ts)** — `RetryPolicy`,
-`Attestation`, `LinkCheckResult`, `ReadBackResult`, `ServedResponse` and `RequestRecord`.
+`LinkCheckResult`, `ReadBackResult`, `ServedResponse` and `RequestRecord`.
 
 **Two are not in the tree and stay written out here**, because `assertImportGraph` — their only
 consumer — has no implementation either (`V16`). They are a scaffold, not a pointer, and become one
@@ -516,12 +516,6 @@ while `Adapter` imported a derivation function.
 
 `attempts >= 1`; `initialDelayMs >= 0`; `maxDelayMs >= initialDelayMs`; `attemptTimeoutMs > 0`.
 `LinkCheckResult.status` is `null` where every attempt failed before a response.
-
-**`Attestation` carries no timestamp**, and its absence is a decision rather than an omission: the
-provider exposes no approval time to read, and the two fields here are the two that can be obtained
-from the record without inference. The approval instant is still recorded — by GitHub, in the run and
-the audit log — which is what the design requires of the *gate*. See
-[`U3`](#u3--where-the-attestation-record-lives).
 
 **The two publication targets are not a type.** Neither Pages nor the image is a value any module
 holds; they are workflow configuration, distinguished only by which assertions run against which
@@ -812,7 +806,6 @@ Five things resemble persistence and are not:
 | Build marker | Injected by Artifact into each emitted document | No existing data. Every artifact is regenerated per commit; an older artifact is replaced, never migrated. |
 | Server configuration | Emitted by Artifact beside the output tree, never into it (`R6`) | Regenerated per build from the same source. Nothing reads a previous build's copy, and it is never published. |
 | Registry tags | The image registry | A commit tag is written once and never rewritten — the image it names is immutable. `latest` moves and is never an identity. No tag is ever migrated; an old tag stays resolvable, which is what makes a rollback expressible. |
-| `Attestation` | A CI approval record, owned by the CI provider | Not read by the build and not read by any later run. An attestation is consumed by exactly one release and never re-read; Pages neither reads nor waits for it. |
 
 `ProjectId` values are never reused and never renumbered, so no rename or remap path exists to
 define.
@@ -1456,7 +1449,6 @@ concern names — [`build-marker.ts`](../src/verification/build-marker.ts),
 [`check-links.ts`](../src/verification/check-links.ts),
 [`poll-for-commit.ts`](../src/verification/poll-for-commit.ts),
 [`request-capture.ts`](../src/verification/request-capture.ts),
-[`attestation.ts`](../src/verification/attestation.ts),
 [`content-present.ts`](../src/verification/content-present.ts),
 [`deployment-candidate.ts`](../src/verification/deployment-candidate.ts),
 [`self-contained.ts`](../src/verification/self-contained.ts),
@@ -1523,14 +1515,13 @@ target is named by a `label` rather than by a `ProjectId`, so a diagnostic that 
 now a string. That is the trade the 2026-08-07 ruling declined and 2026-08-21 accepted; the evidence
 that reopened it is in [`90-decisions.md`](90-decisions.md).
 
-**Four codes previously had no producing function, and two invariants no callable surface.** The three
-signatures that close it are the two added above and `assertAttestation`'s changed first parameter:
+**Four codes previously had no producing function, and two invariants no callable surface.** The two
+signatures that close it are those added above:
 
 | Code | Producer | Discharges |
 |---|---|---|
 | `ManifestoAbsent`, `ProjectNameAbsent` | `assertContentPresent` | `V3` |
 | `StaleDeploymentCandidate` | `assertDeploymentCandidateCurrent` | `V6` |
-| `AttestationAbsent` | `assertAttestation`, given `null` | `V5` |
 
 **`assertDeploymentCandidateCurrent` is kept as specification; CI no longer calls it.** Since
 2026-10-16 both of `V6`'s checks are the shared GitHub Actions library's branch-tip gate, run by its
@@ -1539,11 +1530,6 @@ the same two commits and stops the same clean way. **Stated plainly so it is a l
 assumption:** nothing in CI raises `StaleDeploymentCandidate` today, and the function's unit tests are
 evidence of what the check means, not that the check ran. See [`90-decisions.md`](90-decisions.md),
 2026-10-16.
-
-`assertAttestation` takes `Attestation | null` because absence is the condition `AttestationAbsent`
-names, and a parameter that cannot be absent cannot express it. The `attestation` job passes what it
-read from the run's approval record to `publish-release`, and `null` where there was none. The Pages
-preview does not call this function and does not depend on that job.
 
 **`assertSelfContained` takes `documentHtml` alone, and `V13`'s per-route counts are produced by
 nothing.** A second parameter carrying the document's permitted counts was ruled on 2026-08-21 and
@@ -1741,8 +1727,6 @@ module's surface and no error code names it.
 | `UnknownPathBodyWrong` | A unique unknown path answered 404 with a body other than the emitted miss document | No | Fail the gate or report the deploy failed |
 | `ServedBytesMismatch` | What a target serves for `/`, `/cv/` or `/portfolio/` differs byte for byte from that route's own emitted document. **Both targets raise it** — the running image at the in-CI gate and Pages at its read-back — which is what `V11` requires and what makes the pair comparable | No | From the image gate: fail it and **never push**. From the Pages read-back: fail it and **announce no preview URL**. The two callers differ because the gates sit on different sides of publication, and a row naming only the first read as though the preview had no byte check |
 | `ImageTagCommitMismatch` | The image tag is not the full commit id being released | No | Fail the image gate. Never push |
-| `AttestationCommitMismatch` | `Attestation.commit` differs from the commit being released | No | Refuse the release. Pages is unaffected; an attestation is never reused |
-| `AttestationAbsent` | `assertAttestation` was given `null` — the release path carries no approval record | No | Refuse the release. Pages is unaffected |
 | `ManifestoAbsent` | A known manifesto sentence is missing from built HTML with scripting never executed | No | Fail the build |
 | `ProjectNameAbsent` | A project `name` is missing from built HTML with scripting never executed | No | Fail the build |
 | `StaleDeploymentCandidate` | Immediately before a publication target is moved, this run's commit is no longer the deployment-branch head | No | Stop before publishing. This is a clean stop, not a failure |
@@ -1883,9 +1867,9 @@ where a separate module checks it, that is said in the row.
 | **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against the **apex** and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. **Each redirect document** is checked by `assertRedirectOnly` instead: exactly one further request, the navigation to its own target, and nothing else. That is the brief's one scoped exception to its no-load-triggered-request non-goal, and it is asserted rather than assumed. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; `/cv/` and `/portfolio/` were checked as content routes from 2026-08-21 to 2026-12-19 **From `S31`** `/investors/` is checked by `assertDeckRequestOnly` instead (`V17`), which is the brief's second scoped exception; in `S30`, before the live read exists, it is checked as the apex is. **From 2026-12-23** what each page may request on load is `V21`'s, because every page of the app loads its script. `/in-the-wild/` may also load its own pictures (`N9`). The miss document and the redirect documents are bound as before. | Verification |
 | **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed **From `S30`** the same holds on `/investors/` for **every authored field of the baseline deck, in the document's order**: the section list's labels, headings, lead paragraphs, points, steps, item titles, text and points, status words, closing paragraphs, and every link's label and address. `assertDeckContent` compares the whole sequence, so an omission, a duplicate and a changed order each fail. **From `S33`** a section drawn on more than one slide repeats its heading and its closing paragraphs on each part, the closing because it qualifies the whole section; `assertDeckContent` expects exactly those repeats and fails on any other duplicate. **From 2026-12-23** each sentence and each project `name` is on its own page rather than all on one document. The check runs over the fixture only until `S38.2`. | Verification |
 | **V4** | Every `CheckedLink` in `checkedLinks(inventory)` responds 2xx or 3xx before release — the inventory's resolved homes, `sourceUrl`, the two redirect targets and every address in the masthead package's preset ecosystem list, **less exactly the members of `linkCheckExemptions`** and no others. It covered the CV document's outbound URLs from 2026-08-21 to 2026-12-19. What an exemption costs is stated plainly rather than hidden: an exempt address is the one kind of outbound link on a published page that no gate observes, and `C19` is the whole of what bounds that set. A redirect target that answers proves only that: it does not prove the page shows the CV, which is the accepted risk [`90-decisions.md`](90-decisions.md) records on 2026-12-19. The Pages preview does not wait on this networked gate **From `S30`** the set includes the baseline deck's absolute addresses and `pitchDeckUrl` (`C17`). It also covers Contamination’s story sources and the Project Atlas link. | Verification |
-| **V5** | An `Attestation` is valid for exactly one `CommitId` and is never accepted for another. It gates the **release path only** — the registry push and the redeploy — and not the Pages deploy, which is why the preview's every-commit cadence is real; the cost is recorded in `10-design.md` § *Publication targets* | Verification |
-| **V6** | Publication happens only while this run's commit is the deployment-branch head, and a run that has lost that check moves **none of the three mutable locations** — the Pages deployment, the registry's `latest` tag, and the deployed stack, which a redeploy trigger moves by pulling whatever `latest` then names. The commit-tagged image is immutable by construction and could safely be pushed by a run that lost the check; it is deliberately **not** carved out, because a rule with one carve-out is a rule the next author finds a second one in. The head is checked **once per target, after every gate in front of that target and immediately before it is moved** — for the release, after the approval, since a human gate is of unbounded duration and a check taken before it proves nothing after it (`V7`). The two targets do not share a critical section: the Pages check, deployment and read-back hold one non-cancelling concurrency group; the release's push, redeploy and read-back hold none, so its read-back can fail when a newer release redeploys first, and never claim the newer commit (`V8`) | Verification |
-| **V7** | After content validation → render → package build → Artifact → offline verification, publication forks. The preview branch performs branch-head check → Pages deploy → Pages read-back (exact marker, bytes, unknown path) without waiting on the image gate, link gate or attestation. In parallel the release-preparation branch performs image build → in-CI image gate, **and the networked link check alongside it rather than behind it** — the two are independent and join at the attestation — and continues on its own through truth attestation → **branch-head check** → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live claim. **The two branches never join**, and neither waits on the other: `V11`'s two halves each compare a served response against the corresponding emitted document rather than against each other, so neither is evidence the other needs, and nothing orders one branch's publication against the other's. The release's head check follows its human gate because that gate is of unbounded duration, and a check taken before it proves nothing after it **From `S30`** the baseline fetch runs before the build in each job that needs the baseline, and is not part of the build. The live check (`V19`) is in neither branch. **From 2026-12-23** the release branch has one more step: the Contact Worker is deployed and answers for this commit before the site's redeploy is triggered (`W9`). The Pages branch has no Worker step. | Verification |
+| **V5** | **Withdrawn 2026-12-27.** Nothing attests a release, and no person approves one (`U3`). The number is not reused | — |
+| **V6** | Publication happens only while this run's commit is the deployment-branch head, and a run that has lost that check moves **none of the three mutable locations** — the Pages deployment, the registry's `latest` tag, and the deployed stack, which a redeploy trigger moves by pulling whatever `latest` then names. The commit-tagged image is immutable by construction and could safely be pushed by a run that lost the check; it is deliberately **not** carved out, because a rule with one carve-out is a rule the next author finds a second one in. The head is checked **once per target, after every gate in front of that target and immediately before it is moved** — for the release, after the image and link gates (`V7`). The two targets do not share a critical section: the Pages check, deployment and read-back hold one non-cancelling concurrency group; the release's push, redeploy and read-back hold none, so its read-back can fail when a newer release redeploys first, and never claim the newer commit (`V8`) | Verification |
+| **V7** | After content validation → render → package build → Artifact → offline verification, publication forks. The preview branch performs branch-head check → Pages deploy → Pages read-back (exact marker, bytes, unknown path) without waiting on the image gate or link gate. In parallel the release-preparation branch performs image build → in-CI image gate, **and the networked link check alongside it rather than behind it** — the two are independent and join before the push — and continues through **branch-head check** → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live claim. **The two branches never join**, and neither waits on the other: `V11`'s two halves each compare a served response against the corresponding emitted document rather than against each other, so neither is evidence the other needs, and nothing orders one branch's publication against the other's. The release's head check follows its gates, because the branch can move while they run **From `S30`** the baseline fetch runs before the build in each job that needs the baseline, and is not part of the build. The live check (`V19`) is in neither branch. **From 2026-12-23** the release branch has one more step: the Contact Worker is deployed and answers for this commit before the site's redeploy is triggered (`W9`). The Pages branch has no Worker step. | Verification |
 | **V8** | No live URL is stated or implied until `pollForCommit` returns `ok` for the exact commit **and** the unknown-path check passes **against the target that claim is about** — Pages for the preview URL, the endpoint for the site. A read-back on one target licenses no claim about the other | Verification |
 | **V9** | No image is pushed to the registry unless the in-CI gate passed for that image | Verification |
 | **V10** | The image tag equals the full commit id, and equals the marker the running image serves | Verification |
@@ -1922,8 +1906,8 @@ performed. It said *three* until 2026-08-21 while listing five, which is why it 
 the list carries its own length, and a numeral beside it is the copy that rots.
 
 - **`home.url` addresses the project's own site.** Checking that its host is a subdomain of the apex
-  would require Content to know the apex origin, which Adapter owns (`A3`). Covered by the release
-  attestation and by `V4`, not by a Content assertion.
+  would require Content to know the apex origin, which Adapter owns (`A3`). Covered by `V4` and the owner's
+  authorship, not by a Content assertion.
 - **The masthead package's ecosystem row says what is true.** Which sites it lists and how it labels
   them is the preset's, and this site checks only that every address answers (`V4`) and that this
   site is the one entry marked current (`X12`).
@@ -1934,7 +1918,7 @@ the list carries its own length, and a numeral beside it is the copy that rots.
   at `portfolio.subzerodev.com` shows the CV is that site's, and is the risk the owner accepted on
   2026-12-19.
 - **`genre` and `stage` are true of the project.** Both are authored facts. `Genre` is closed at the
-  type level; whether the assigned value is the right one is attestation work.
+  type level; whether the assigned value is the right one is the author's to get right.
 - **An exempt address still answers.** `linkCheckExemptions` names addresses `V4` does not reach, and
   the reason a member earns exemption — that it bot-blocks rather than being dead — is established by
   hand once and never again. `C19` bounds the set to live, justified, non-`sourceUrl` entries; it
@@ -2058,42 +2042,10 @@ and which depends on what a primitive is. `stylesheet: StylesheetText` is writte
 
 ### U3 — Where the attestation record lives
 
-**Answered 2026-08-06: a protected GitHub Environment with required reviewers.** Retained so citations
-resolve.
-
-The `attestation` job targets the environment before `publish-release`; a human approves; the provider records approver and
-timestamp. `assertAttestation` reads the run's approval record and takes the commit from the run's
-`head_sha`, so the commit is derived rather than stored. An approval cannot be replayed onto another
-run, which satisfies `V5` natively.
-
-**Verified 2026-08-06, and it does not supply one of the three fields.** `GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals`
-returns an array of environment approvals carrying `state`, `user`, `comment` and an `environments`
-array. Read access to the repository is the whole permission requirement, so the `publish` job needs
-no scope it does not already have. `Attestation.approver` is `user.login` and `Attestation.commit` is
-the run's `head_sha`.
-
-**`Attestation.attestedAtUtc` has no source on that endpoint.** The approval object carries no
-timestamp; the `created_at` and `updated_at` inside `environments[]` are the *environment resource's*
-timestamps, not the approval's, and reporting one as the moment a human approved would be a
-fabricated fact. `GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses` does carry
-`created_at` and `creator.login`, but its creator is the run's actor rather than the approver, so
-combining the two endpoints yields a record whose two halves describe different people.
-
-**Resolved 2026-08-06 on the owner's ruling: the field is dropped.** `Attestation` is `commit` and
-`approver`, both readable from the record without inference. GitHub still records the approval
-instant in the run and the audit log, which is what the design asks of the *gate* — it does not
-require this type to carry all three. `V5` turns only on the commit and is unchanged.
-
-Rejected with it: redefining the field as the instant the `publish` job observed the approval — true
-and recordable, but it reads as the approval time and is not, the gap being however long the run
-waited. And sourcing it from `GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses`, which
-does carry `created_at` — rejected because that status's `creator` is the run's actor rather than the
-approver, so the record's two halves would describe different people.
-
-**The divergence this entry recorded is closed.** `10-design.md` § *Module boundaries* said the
-attestation "records approver, commit and timestamp"; `/reconcile` changed the clause on 2026-08-06 to
-distinguish what the provider records from what this repository reads back. Nothing is outstanding
-here.
+**Withdrawn 2026-12-27.** Retained so citations resolve. Answered 2026-08-06 with a protected GitHub
+Environment with required reviewers. The attestation job and then the reviewer were removed on
+2026-10-17 (pull requests 138 and 139), and the owner accepted a release with no approval on
+2026-12-27. See [`90-decisions.md`](90-decisions.md).
 
 ### U4 — Package version to pin
 
@@ -2220,7 +2172,7 @@ audit reports as `contrastIncomplete` and `S25.3` requires to be zero. The owner
 `10-design.md` § *Module boundaries* gives Verification ownership of "content invariants,
 derived-value correctness, markup and stylesheet agreement, **accessibility**, built-output shape,
 browser request capture, link resolution, the in-CI image gate, byte identity between the two
-targets, release attestation and deployment read-back". Accessibility is the only item in that list
+targets, deployment read-back". Accessibility is the only item in that list
 with nothing callable behind it **at all**. Two others — content invariants and derived-value
 correctness — also have no function in *Public signatures*, and need none: each is discharged by a
 test calling Content's own total functions, which this contract does write. Accessibility has neither a
