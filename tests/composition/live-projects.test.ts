@@ -29,7 +29,7 @@ describe("In the Wild", () => {
     const own = inventory.filter(
       (project) => project.home.kind === "own" && new URL(project.home.url).host.endsWith(".subzerodev.com"),
     );
-    expect(listed.filter((project) => new URL(project.url).host.endsWith(".subzerodev.com")).map((project) => project.id).sort())
+    expect(listed.filter((project) => !Object.hasOwn(sites, project.id) && new URL(project.url).host.endsWith(".subzerodev.com")).map((project) => project.id).sort())
       .toEqual(own.map((project) => project.id).sort());
   });
 

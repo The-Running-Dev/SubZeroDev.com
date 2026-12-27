@@ -4829,3 +4829,9 @@ Context: the Consulting plan left booking out. The owner now wants consultations
 Chosen: an ordinary link, from Contact and the Consulting Overview, to one event at Cal.com or Calendly. Payments, prices and hours stay off this site; they are the booking service's.
 Rejected: an embedded calendar (a third party's script or frame for no gain over the link); a booking system of our own; hours written in this repository (a second copy that would go stale).
 Reversibility: cheap
+
+### 2026-12-27 — Life in the Fast Lane and Workflows go on In the Wild as page-only sites
+Context: both are live on `subzerodev.com` and neither is in the inventory. N9 allowed a site outside the inventory only off `subzerodev.com`.
+Chosen: list both under `sites` in `site/live-projects.json`, and widen N9 to any host.
+Rejected: adding them to `site/projects.json`, which would also add them to The Echo System; only In the Wild was asked for.
+Reversibility: cheap.
