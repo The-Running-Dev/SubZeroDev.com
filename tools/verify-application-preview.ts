@@ -33,6 +33,17 @@ equal(audit.spans.flatMap(x=>Array.from({length:x.end-x.start+1},(_,i)=>x.start+
 const canonical=(s:string)=>s.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(_,label:string,href:string)=>"["+label+"]("+new URL(href).href+")");
 const plain=(s:string):string=>parseApplicationInline(s).map(m=>m.kind==="link"&&m.canonical?plain(m.label):m.text).join("");
 const cells=(s:string)=>s.trimEnd().slice(1,-1).split(/(?<!\\)\|/).map(x=>canonical(x.trim().replace(/\\\|/g,"|")));
+// Structured blocks are part of the application schema, but not of the Markdown import.
+const claimKinds={"verified-count":"Counted",documented:"Documented",measured:"Measured",recollection:"Recollection","candidate-report":"My own report",inference:"Inference",proposed:"Proposed, not built"} as const;
+const matches={direct:"Direct evidence",transferable:"Transferable evidence",partial:"Partial",pending:"Pending"} as const;
+const source=(id:string)=>app.evidence.find(e=>e.id===id)!;
+const sourceLabel=(id:string)=>{const entry=source(id);return entry.href?entry.title:entry.title+" ("+(entry.access==="pending"?"pending":"no public address")+")"};
+const sourceLinks=(ids:readonly string[])=>ids.flatMap(id=>source(id).href?[source(id).href!]:[]);
+const claim=(id:string)=>app.claims.find(c=>c.id===id)!;
+const claimParagraphs=(id:string,short:boolean)=>{
+  const c=claim(id);
+  return [short?c.summary??c.statement:c.statement,...(c.caveat?[c.caveat]:[]),claimKinds[c.kind]+c.evidence.map(ref=>" · "+sourceLabel(ref)).join("")];
+};
 const browser=await chromium.launch();
 const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:1280,height:800}});
 await context.route("**/*",route=>route.abort());
@@ -73,6 +84,7 @@ try{
        equal(await elt.count(),1,block.id+" block");
        const span=audit?.spans.find(x=>x.id===block.id);if(audit&&!span)throw Error("Missing source span "+block.id);
        const rawLines=span?lines.slice(span.start-1,span.end):[];
+       let structuredHrefs:string[]=[];
        if(block.kind==="text"){
          if(audit)equal(block.paragraphs,rawLines.map(canonical),block.id+" original prose");
          equal(await elt.locator(":scope > p").allTextContents(),block.paragraphs.map(plain),block.id+" rendered prose");
@@ -103,10 +115,32 @@ try{
          }else{
            equal(await rows(),parsed.diagram.kind==="pie"?parsed.diagram.slices.map(s=>[s.label,s.value]):parsed.diagram.labels.map((label,at)=>[label,...(parsed.diagram as Extract<typeof parsed.diagram,{kind:"xy"}>).series.map(s=>s.values[at])]),block.id+" numeric values");
          }
-       }else throw Error("Imported copy unexpectedly contains approved structured block: "+block.id);
+       }else{
+         if(audit)throw Error("Imported copy unexpectedly contains approved structured block: "+block.id);
+         if(block.kind==="claims"){
+           equal(await elt.locator(":scope > ul > li").evaluateAll(items=>items.map(li=>[...li.querySelectorAll(":scope > p")].map(p=>p.textContent))),block.claims.map(id=>claimParagraphs(id,depth==="overview")),block.id+" claims");
+           structuredHrefs=block.claims.flatMap(id=>sourceLinks(claim(id).evidence));
+         }else if(block.kind==="metrics"){
+           const metrics=block.metrics.map(id=>app.metrics.find(m=>m.id===id)!);
+           equal(await elt.locator(":scope > dl > div").evaluateAll(items=>items.map(item=>[...item.querySelectorAll(":scope > dt, :scope > dd")].map(p=>p.textContent))),metrics.map(m=>[m.label,m.value,m.scope+" · "+m.asOf,m.evidence.map(ref=>sourceLabel(ref)+" ").join("")]),block.id+" metrics");
+           structuredHrefs=metrics.flatMap(m=>sourceLinks(m.evidence));
+         }else if(block.kind==="requirements"){
+           const requirements=block.requirements.map(id=>({requirement:app.requirements.find(r=>r.id===id)!,mapping:app.mappings.find(m=>m.requirement===id)!}));
+           equal(await elt.locator(":scope > ul > li").evaluateAll(items=>items.map(li=>({
+             paragraphs:[...li.querySelectorAll(":scope > p")].map(p=>p.textContent),
+             evidence:[...li.querySelectorAll(":scope > details > p")].map(p=>p.textContent),
+             disclosure:li.querySelector(":scope > details > summary")?.textContent??null,
+           }))),requirements.map(({requirement,mapping})=>({
+             paragraphs:[requirement.text,matches[mapping.status]+". "+mapping.summary,...(mapping.boundary?[mapping.boundary]:[])],
+             evidence:mapping.claims.flatMap(id=>claimParagraphs(id,false)),
+             disclosure:mapping.claims.length?"Evidence":null,
+           })),block.id+" requirements");
+           structuredHrefs=requirements.flatMap(({mapping})=>mapping.claims.flatMap(id=>sourceLinks(claim(id).evidence)));
+         }
+       }
        const strs=block.kind==="text"?block.paragraphs:block.kind==="list"?block.items:block.kind==="table"?block.rows.flat():[];
        const hrefs=strs.flatMap(s=>parseApplicationInline(s).flatMap(m=>m.kind==="link"&&m.canonical?[m.href]:[]));
-       equal(await elt.locator("a[href]").evaluateAll(a=>a.map(x=>x.getAttribute("href"))),hrefs,block.id+" links");
+       equal(await elt.locator("a[href]").evaluateAll(a=>a.map(x=>x.getAttribute("href"))),[...hrefs,...structuredHrefs],block.id+" links");
        checked++;
      }
    }

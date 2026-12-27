@@ -2,5 +2,9 @@
   "n8n": {
     "commit": "9f0a3f0041de5ae6cbc9b02a0e435ec7de585ba3",
     "sha256": "45c546f325c79c516fbf5d48fac11bfbaf1f2812ec2fd1424a200cc79e9f0422"
+  },
+  "ashby": {
+    "commit": "dc6eb2a523213dcf6c0460c40b4edc47dcefad18",
+    "sha256": "0ba1bc4a27bdce8b4bc3e27db8a14baa0972cf141fb5806c6fa7614159ecc4ac"
   }
 }
