@@ -38,6 +38,9 @@
 > **Amended 2026-12-26**, on decisions I gave in session: this site's container also serves my podcast, a
 > feed and MP3 files, on a hostname of its own. The wording is a model's, as above.
 
+> **Amended 2026-12-27**, on decisions I gave in session: a release waits for no approval, and project
+> statuses are no longer attested per commit. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -178,9 +181,8 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   response carries the exact commit's build marker and then reading that response — never inferred
   from a merged pull request or a published image.
 - **There are two publication targets and they serve identical bytes.** GitHub Pages is the
-  preview/development publication, deployed every commit without a human approval or truth-attestation
-  gate; a container image is the release. Pages is read back after publication to verify its marker,
-  bytes and unknown-path behaviour, but that verification does not turn it into a release. Byte
+  preview/development publication, deployed every commit; a container image is the release. Pages is read back
+  after publication to verify its marker, bytes and unknown-path behaviour, but that verification does not turn it into a release. Byte
   identity between the targets is asserted rather than assumed, because a preview serving different
   bytes from the release proves nothing about the release. The release is gated in CI before it is
   published, and no image tag is announced until the push succeeds and the tag resolves.
@@ -188,11 +190,9 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   rather than by source inspection.
 - Every outbound project link resolves, asserted by a networked CI verification step that is
   separate from the network-free build and goes red when one stops.
-- **Every status shown against a project on the release target is attested as true for the exact
-  commit on the day it is released**, and at that check the page states nothing about a project that
-  its own site contradicts. This is a release assertion, not a preview gate and not a claim that a
-  static artifact can observe later changes to other sites. The Pages preview may publish before that
-  attestation because it is development output rather than the release.
+- **Every status shown against a project is true when I author it** (amended 2026-12-27). Merging to
+  `main` is my statement that it is, and no step between the merge and the release asks a person to
+  confirm it. The site does not claim to observe later changes to other sites.
 - Every page carries its own title, meta description, canonical URL, Open Graph and X/Twitter
   metadata and an icon set — asserted against the built HTML. It carries no `<noscript>` content: that element renders
   precisely when scripting is off, and on a document that needs no scripting there is no fallback for
