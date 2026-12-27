@@ -49,6 +49,7 @@ const sharedWithConsulting = new Set([
   "Principal Engineer",
   "Technical Lead",
   "Desktop software",
+  "Software Distribution",
 ]);
 const consultingFiles = new Set([
   "src/composition/consulting.ts",
