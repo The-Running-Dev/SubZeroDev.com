@@ -6,5 +6,9 @@
   "ashby": {
     "commit": "9c0a302747d9e506139befadd106ceb78d21fc95",
     "sha256": "5ce6c4b67ec7ed92fa44cce23653590bdbdb8eac234af676bbb251e5b010b69f"
+  },
+  "grafana": {
+    "commit": "a5b62c3037fc47c6296ead9399a820be312b15a5",
+    "sha256": "37dc65d7f9396c5eab2065c9c35158bb12499594e90b8c5b700d335c8cd9db00"
   }
 }
