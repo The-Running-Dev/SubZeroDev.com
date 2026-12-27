@@ -8,7 +8,7 @@
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 
 import { patentUrl, pipelineTemplatesUrl, projectAtlas, resolvedHomes } from "../content";
-import type { Inventory } from "../content";
+import type { AbsoluteUrl, Inventory } from "../content";
 import { caseStudies } from "./consulting-cases";
 import type { CaseStudy } from "./consulting-cases";
 import { primitives } from "../presentation";
@@ -244,8 +244,9 @@ const paragraph = (text: string): string => `<p>${text}</p>`;
 const list = (items: readonly string[]): string => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
 const sentenceCase = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-// Every page under `/consulting/`, by its address.
-export function renderConsulting(inventory: Inventory): Readonly<Record<string, ConsultingPage>> {
+// Every page under `/consulting/`, by its address. `booking` is the address of the consultation's booking
+// page while that channel is on; the Overview offers it beside the contact form.
+export function renderConsulting(inventory: Inventory, booking?: AbsoluteUrl): Readonly<Record<string, ConsultingPage>> {
   const homes = new Map<string, string>(resolvedHomes(inventory).map((home) => [home.projectId, home.url]));
   const address = (id: string): string => {
     const url = homes.get(id);
@@ -276,6 +277,7 @@ export function renderConsulting(inventory: Inventory): Readonly<Record<string, 
     paragraph("From technical discovery through implementation, verification, deployment and ongoing improvement, we help teams build maintainable software and improve how they deliver it."),
     paragraph("SubZeroDev is a founder-led consultancy combining more than 20 years of commercial software engineering and technical leadership with the ongoing development and operation of an independent software ecosystem. When implementation is in scope, we work directly on the software rather than stopping at recommendations."),
     discuss,
+    ...(booking ? [paragraph(outLink(booking, "Book a consultation"))] : []),
     section("Who We Work With", [
       paragraph("Organizations that need engineering help: work with us directly on a system, a product or the way your team delivers software."),
       paragraph("Agencies and consultancies that need senior capacity: bring hands-on senior engineering into your own client work, including under your brand."),

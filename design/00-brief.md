@@ -41,6 +41,10 @@
 > **Amended 2026-12-27**, on decisions I gave in session: a release waits for no approval, and project
 > statuses are no longer attested per commit. The wording is a model's, as above.
 
+> **Amended 2026-12-27**, on decisions I gave in session: `/contact/` may also offer a live chat on a
+> Chatwoot I host, a WhatsApp link that never carries my number, and a link to book a consultation. Each
+> stays off until I turn it on. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -77,9 +81,18 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   preview that sent nothing until 2026-12-23). A visitor picks a topic, writes a message and presses
   Send, and the message reaches my inbox with their address to reply to. The site keeps no copy of it.
   There is no subscribe box or newsletter. On the Pages preview the same form sends nothing and says so.
+- **Three other ways to reach me, and nothing beyond a way in** (amended 2026-12-27). `/contact/` may
+  offer a live chat, WhatsApp and a booking link, each off until I turn it on. The chat runs on a
+  Chatwoot I host on my own server, opens only when a visitor asks for it, shows honestly when I am away,
+  and never opens by itself or answers as a machine pretending to be me. **My phone number appears
+  nowhere**, in no page, address, file or setting of this site. Booking is a link to one event at a
+  booking service; payments, prices and my availability stay off this site. The form is always there
+  whatever else is on.
 - **No analytics, no cookie banner, no consent surface, and no third-party script but one** (amended
   2026-12-25). The one is Cloudflare Turnstile, the spam check in front of the Contact form. It loads
-  only where the form can send, and only once a visitor has opened `/contact/`.
+  only where the form can send, and only once a visitor has opened `/contact/`. The chat adds no script to
+  any page (amended 2026-12-27): it is a separate document from my own server, in a sandboxed frame that
+  is created only when a visitor opens it.
 - **The React app loads one same-origin JavaScript bundle.** The app's routes are prerendered and
   use inline styles and icons. Additional load-triggered requests are limited to the cases below.
   User-initiated navigation through an outbound link is excluded.
@@ -103,6 +116,9 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   **A fourth exception, scoped to one page** (amended 2026-12-25): `/in-the-wild/` loads its own
   pictures, image files served by this site from its own address, and only when that page is viewed.
   They are committed here, taken by hand from each project's site. The build reads no network for them.
+
+  **The contact channels are not an exception** (amended 2026-12-27): none of them requests anything
+  when a page loads.
 - **No content derived from sibling repositories.** The project list is hand-authored here. No
   build-time read of another repo's tree, no API call, no git dependency, no network in the build.
   The ecosystem link row from the masthead package's SubZeroDev preset, admitted under the next

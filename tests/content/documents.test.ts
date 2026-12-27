@@ -31,10 +31,10 @@ describe("S15.1/S22.1 — projects.json and testimonials.json", () => {
     expect(rawTestimonialsDocument.provenance).toBeUndefined();
   });
 
-  it("are the only site documents beside the two pins and In the Wild's list: cv.json, portfolio.json and the source map are gone", () => {
+  it("are the only site documents beside the two pins, In the Wild's list and the contact channels: cv.json, portfolio.json and the source map are gone", () => {
     const siteDir = resolve(import.meta.dirname, "../../site");
     const documents = readdirSync(siteDir).filter((name) => /\.(json|ya?ml|ts)$/.test(name));
-    expect(documents.sort()).toEqual(["applications.pin.json", "live-projects.json", "pitch-deck.pin.json", "projects.json", "testimonials.json"]);
+    expect(documents.sort()).toEqual(["applications.pin.json", "contact-channels.json", "live-projects.json", "pitch-deck.pin.json", "projects.json", "testimonials.json"]);
   });
 });
 

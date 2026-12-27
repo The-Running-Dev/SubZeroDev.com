@@ -1983,3 +1983,58 @@ Acceptance:
   - S49.5 A pinned document, released or private, is a regular file whose slug is its name. (`tests/tooling/applications-pin.test.ts`, `tests/build/application-pages.test.ts`)
 
 Out of scope: a menu link or listing; a PDF of a page.
+
+## S50 — Contact can offer three more ways to get in touch, each off until it is turned on
+
+Delivers: `/contact/` can show a chat, a WhatsApp and a booking link above the form, and the Consulting
+Overview the booking link, from one file that has all three off.
+
+Touches: Content — the document, its validator, `checkedLinks`. App — the build and the Contact page.
+Composition — the Consulting Overview. Presentation — the styles.
+
+Depends on: S41.
+
+Acceptance:
+  - S50.1 `site/contact-channels.json` is accepted or refused as a whole, with fixtures both ways. (`tests/content/contact-channels.test.ts`)
+  - S50.2 A phone number is refused as the WhatsApp contact, written plainly or dressed as a name (`C24`).
+  - S50.3 The link gate covers each channel that is on, and never the chat widget's own address (`C17`).
+  - S50.4 The booking link is one event at a known provider, and is on `/contact/` and the Consulting Overview alone (`X19`).
+  - S50.5 With a channel off, nothing of it is in the published tree; with all of them off, `/contact/` is the page it was. (`tests/build/contact-channels.test.ts`)
+  - S50.6 With all of them on, no page requests anything more when it loads, the links work with scripting off, and the form still sends (`W11`).
+
+Out of scope: payments, prices, availability, an embedded calendar, a chat on every page.
+
+## S51 — The chat opens inside the page
+
+Delivers: a reader on the release site chats without leaving the page, and keeps the conversation while
+moving around the site.
+
+Touches: App — the panel. Presentation — its styles.
+
+Depends on: S50.
+
+Acceptance:
+  - S51.1 Opening it creates one sandboxed frame in the page's theme, and adds no script of the chat's to the page (`W12`).
+  - S51.2 It opens, hides and returns the focus by keyboard alone (`W13`).
+  - S51.3 The frame, its conversation and the unread count survive navigation, and it leaves `/investors/` alone (`W13`).
+  - S51.4 A reload in the same tab continues the conversation, and nothing is stored before the chat is opened (`W13`).
+  - S51.5 A message from the page, from another frame or in another shape changes nothing (`W12`).
+  - S51.6 A chat that does not load says so and offers another way.
+  - S51.7 On another origin, and on a modified click, the link opens a new tab.
+  - S51.8 At 1440px, 390px and 320px, in both themes, it fits the window, nothing scrolls sideways and `axe-core` finds nothing.
+
+Out of scope: Chatwoot's deployment, which is `SubZeroDev.Infra`'s; the inside of the chat, which is Chatwoot's.
+
+## S52 — Each channel is turned on once it is proven
+
+Delivers: the channels the owner wants, live, each after its own check.
+
+Touches: `site/contact-channels.json`, one channel at a time.
+
+Depends on: S50, S51, and an account for each channel, which the owner makes.
+
+Acceptance (the owner's checks, `V24`; steps in [`docs/contact-channels.md`](../docs/contact-channels.md)):
+  - S52.1 Chat: a message from the live site reaches the owner's phone, locked and unlocked; the reply shows on the page; and a reply after the visitor has left arrives by email.
+  - S52.2 WhatsApp: from an account and device that do not know the owner, neither the link, the profile nor a conversation shows the number.
+  - S52.3 Booking: a booking from another time zone lands in the calendar at the right hour, a busy hour is not offered, and moving and cancelling work.
+  - S52.4 After each, a message sent with the form still arrives.

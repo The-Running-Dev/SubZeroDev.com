@@ -5,6 +5,7 @@ import { renderConsulting } from "../../src/composition/consulting";
 import type { BuildContext, CommitId, Inventory, Year } from "../../src/content";
 import { checkedLinks, patentUrl, pipelineTemplatesUrl, resolvedHomes, validateInventory } from "../../src/content";
 import { fixtureDeck } from "../content/pitch-deck-fixture";
+import { channelsOff, channelsOn } from "../helpers/channels";
 import { projects } from "../helpers/site-data";
 
 const context: BuildContext = { commit: "0".repeat(40) as CommitId, utcYear: new Date().getUTCFullYear() as Year };
@@ -164,10 +165,19 @@ describe("S41 — the pages under /consulting/", () => {
   });
 
   it("C17 every outbound link it renders is one the link gate checks", () => {
-    const checked = new Set(checkedLinks(inventory, fixtureDeck()).map((link) => link.url as string));
+    const checked = new Set(checkedLinks(inventory, fixtureDeck(), channelsOff).map((link) => link.url as string));
     const outbound = [...all.matchAll(/href="(https:\/\/[^"]*)"/g)].map((match) => match[1]!.replaceAll("&amp;", "&"));
     expect(outbound).toContain(pipelineTemplatesUrl);
     expect(outbound.filter((url) => !checked.has(url))).toEqual([]);
+  });
+
+  it("S50.4 offers the booking page on the Overview alone, and only while that channel is on", () => {
+    expect(all).not.toContain("Book a consultation");
+    const { url } = channelsOn.booking!;
+    const booked = renderConsulting(inventory, url);
+    expect(Object.entries(booked).filter(([, page]) => page.html.includes(url)).map(([path]) => path)).toEqual(["/consulting/"]);
+    expect(booked["/consulting/"]!.html.replace(`<p><a class="link" href="${url}">Book a consultation</a></p>`, "")).toBe(html("/consulting/"));
+    expect(checkedLinks(inventory, fixtureDeck(), channelsOn).map((link) => link.url)).toContain(url);
   });
 
   it("X19 refuses an inventory that lacks a project it cites", () => {
