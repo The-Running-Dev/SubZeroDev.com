@@ -3,7 +3,7 @@
 How to turn on the chat, WhatsApp and booking links, check them, and turn them off again. What they must
 keep true is `W11` to `W13`, `C24` and `V24` in the [contract](../design/20-contract.md).
 
-All three are off. [`site/contact-channels.json`](../site/contact-channels.json) switches them:
+The chat is on; WhatsApp and booking are off. [`site/contact-channels.json`](../site/contact-channels.json) switches them:
 
 ```json
 {
@@ -85,6 +85,7 @@ After any change, send a message with the contact form and see that it arrives.
 | The panel: keyboard, both themes, phone and desktop widths, blocked chat, navigation, reload | Browser tests with a stand-in chat | Shown |
 | The panel and Chatwoot understand each other: messages both ways, unread count, theme, no cookies | A run against Chatwoot 4.21.0 on a local machine | Shown |
 | An answer to someone who has left goes out by email | The same run, with a local mail catcher | Shown; real delivery is not |
-| Chatwoot on the real server; phone notifications | The owner's checks above | Not done |
+| Chatwoot on the real server | Deployment and health checks, 2026-12-27 | Running |
+| Phone notifications, answers both ways, email delivery | The owner's checks above | Not done |
 | The number stays hidden on WhatsApp | The owner's check above | Not done |
 | A real booking | The owner's checks above | Not done |
