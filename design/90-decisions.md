@@ -4835,3 +4835,10 @@ Context: both are live on `subzerodev.com` and neither is in the inventory. N9 a
 Chosen: list both under `sites` in `site/live-projects.json`, and widen N9 to any host.
 Rejected: adding them to `site/projects.json`, which would also add them to The Echo System; only In the Wild was asked for.
 Reversibility: cheap.
+
+### 2026-12-27 — A slide's body starts directly under its heading
+Context: centring the body (#216) left a gap under each heading that no other page has.
+Chosen (owner's correction, 2026-12-27): the body follows its heading at the site's paragraph spacing,
+and spare room stays at the bottom. This replaces the previous entry's centring and wider spacing.
+Rejected: keeping the centred body.
+Reversibility: cheap.
