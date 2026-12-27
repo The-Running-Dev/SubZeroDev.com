@@ -798,7 +798,7 @@ The private Markdown importer accepts an explicit owner-specific projection spec
 runtime state. Every value above is a compile-time constant materialised into HTML by the build. A
 Contact message is not an exception: it passes through the Worker and is stored nowhere by it (`W5`).
 
-Five things resemble persistence and are not:
+Four things resemble persistence and are not:
 
 | Thing | Where it lives | Migration story |
 |---|---|---|
