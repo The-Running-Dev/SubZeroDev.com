@@ -66,17 +66,6 @@ subdomain-count item became [#37](https://github.com/The-Running-Dev/SubZeroDev.
 [#16](https://github.com/The-Running-Dev/SubZeroDev.com/issues/16) and
 [#17](https://github.com/The-Running-Dev/SubZeroDev.com/issues/17) on 2026-08-06)
 
-- **The release half of the publication design describes the workflow before #136.** Staged
-  2026-10-16. Since `ci.yml` moved the image to the shared container workflow (#136), the approval is
-  the `SubZeroDev` environment on that workflow's `Publish` job, and the `attestation` job runs
-  *after* `image` — after the push and the redeploy — reading the approval record back. `V5`, `V7`,
-  `S10.5`, `S10.7` and `10-design.md`'s ordering paragraph still place the truth attestation before
-  the branch-head check and the push, and `S10.7`'s digest is now asserted by the container
-  workflow's image hand-off, not by a job of this repository. The 2026-10-16 entry below amended only
-  what the Pages migration touched (`V6`, `S10.6`, `S10.10`, the publication CI graph) and left this
-  for a `/contract` ruling: either the attestation's `V5` assertion moves back in front of the push,
-  or the contract accepts the environment approval as the gate and the attestation job as its record.
-
 - **The 2026-12-19 amendment's slices have no tracker items yet.** Staged 2026-12-19. The brief,
   design and contract say the CV and portfolio leave this site, `/cv/` and `/portfolio/` become
   redirect documents, and the masthead comes from the shared package; the tree still serves both routes
@@ -4788,6 +4777,16 @@ Reversibility: cheap
 Context: S33 adds a dependency, pinned to one exact version.
 Chosen: the published package, a development dependency like the masthead, since the build and the app's bundle both take it in.
 Rejected: a git dependency on the package's private repository, which this public repository's build could not fetch; a copy of the package's code here, a second renderer to maintain (`P8`).
+Reversibility: cheap
+
+### 2026-12-27 — A release waits for no approval, and nothing attests it
+Context: pull request 138 removed the `attestation` job, which ran after the push and so gated nothing, and
+pull request 139 removed the required reviewer from the image job. The brief, contract, design and slices
+still required both. This closes the `## Open` item of 2026-10-16.
+Chosen (owner's decision): accept it. Merging to `main` is the statement that project statuses are true.
+`V5`, `U3`, `S10.3` and `S10.5` are withdrawn and keep their numbers. The `Attestation` type and its two
+error codes leave the contract, as they had already left the tree.
+Rejected: restoring a required reviewer before the push, which makes every release wait for the owner.
 Reversibility: cheap
 
 ### 2026-12-27 — For Investors has the masthead and text sizes of every other page
