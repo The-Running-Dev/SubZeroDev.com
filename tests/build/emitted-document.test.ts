@@ -15,7 +15,7 @@ import type { BodyHtml, StylesheetText } from "../../src/presentation";
 import { assertContentPresent, assertDeckContent, assertSelfContained, assertStyleAgreement } from "../../src/verification";
 import { context } from "../content/fixtures";
 import { fetchedBaseline } from "../helpers/fetched-baseline";
-import { projects, testimonials } from "../helpers/site-data";
+import { channels, projects, testimonials } from "../helpers/site-data";
 import { observeDeck } from "./deck-observer";
 import { appScript, bodyOf, document as read, pages, stylesheetOf } from "./published";
 import { startStaticServer } from "./static-server";
@@ -197,7 +197,7 @@ describe("S23.8 — every HTTP address in the masthead and footer rows is checke
   it("is a member of checkedLinks", () => {
     const inventory = validateInventory(projects, context);
     if (!inventory.ok) throw new Error("committed inventory failed to validate");
-    const checked = new Set<string>(checkedLinks(inventory.value, fetchedBaseline().deck).map((link) => link.url));
+    const checked = new Set<string>(checkedLinks(inventory.value, fetchedBaseline().deck, channels).map((link) => link.url));
     const hrefs = pages.flatMap((p) => {
       const rows = [/<nav class="mh-ecosystem".*?<\/nav>/s.exec(p.html)![0], /<nav aria-label="Footer links">.*?<\/nav>/s.exec(p.html)?.[0] ?? ""];
       return rows.flatMap((row) => [...row.matchAll(/href="(https?:[^"]*)"/g)].map((m) => m[1]!));

@@ -8,11 +8,13 @@ import type { Application } from "../content/application";
 import { applicationDepths } from "../content/application";
 import { ApplicationPage, applicationPath } from "./application";
 import type { ApplicationDiagrams } from "./application";
+import { ChatProvider } from "./chat";
+import { ContactChannels } from "./contact-channels";
 import { ContactForm } from "./contact-form";
 import { ReadingControls } from "./reading-controls";
 import { legacyRoute, menu, routes, sectionNav } from "./routes";
 import type { PageId, Route as SiteRoute } from "./routes";
-import type { ContactConfig, Enhancements, RouteEnhancement, SiteData } from "./site-data";
+import type { Enhancements, RouteEnhancement, SiteData } from "./site-data";
 
 function normalized(path: string) {
   return path.replace(/\/+$/, "") || "/";
@@ -82,16 +84,18 @@ function Shell({ site, application }: { site: SiteData; application?: Applicatio
   }, [active, site, application, applicationDepth]);
 
   return (
-    <div className="page">
-      <div className="stack">
-        <Masthead {...site.masthead} brand={{ ...site.masthead.brand, href: "/" }}
-          localNav={menu.map(({ id, path, label }) => ({ href: path, label, ...((active?.parent ?? active?.id) === id ? { current: true } : {}) }))}
-          linkAs={mastheadLink} aside={<ReadingControls />} />
-        {active && <SectionNav active={active} />}
-        <Outlet />
-        {active && active.id !== "investors" && active.id !== "contact" && <Footer site={site} />}
+    <ChatProvider config={site.channels.chat} contact={site.contact} quiet={active?.id === "investors"}>
+      <div className="page">
+        <div className="stack">
+          <Masthead {...site.masthead} brand={{ ...site.masthead.brand, href: "/" }}
+            localNav={menu.map(({ id, path, label }) => ({ href: path, label, ...((active?.parent ?? active?.id) === id ? { current: true } : {}) }))}
+            linkAs={mastheadLink} aside={<ReadingControls />} />
+          {active && <SectionNav active={active} />}
+          <Outlet />
+          {active && active.id !== "investors" && active.id !== "contact" && <Footer site={site} />}
+        </div>
       </div>
-    </div>
+    </ChatProvider>
   );
 }
 
@@ -133,11 +137,12 @@ function Footer({ site }: { site: SiteData }) {
   </>;
 }
 
-function PageBody({ id, html, enhance, contact }: { id: PageId; html: string; enhance: RouteEnhancement | undefined; contact: ContactConfig }) {
+function PageBody({ id, enhance, site }: { id: PageId; enhance: RouteEnhancement | undefined; site: SiteData }) {
   const container = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   // The controller owns the children until the route unmounts. Fragment updates keep them intact.
+  const { html } = site.pages[id];
   const markup = useMemo(() => ({ __html: html }), [html]);
   const navigateHash = useEffectEvent((hash: string) => {
     void navigate({ pathname: location.pathname, search: location.search, hash }, { preventScrollReset: true });
@@ -164,7 +169,7 @@ function PageBody({ id, html, enhance, contact }: { id: PageId; html: string; en
     void navigate(route);
   };
 
-  if (id === "contact") return <main className="app-content" ref={container}><ContactForm config={contact} /></main>;
+  if (id === "contact") return <main className="app-content" ref={container}><ContactForm config={site.contact}><ContactChannels channels={site.channels} /></ContactForm></main>;
   return <main className="app-content" ref={container} onClick={onClick} dangerouslySetInnerHTML={markup} />;
 }
 
@@ -173,7 +178,7 @@ export function App({ site, enhancements, application, diagrams }: { site: SiteD
     <Routes>
       <Route element={<Shell site={site} {...(application ? { application } : {})} />}>
         {routes.map(({ id, path }) => (
-          <Route key={id} path={path} element={<PageBody key={id} id={id} html={site.pages[id].html} contact={site.contact}
+          <Route key={id} path={path} element={<PageBody key={id} id={id} site={site}
             enhance={id === "investors" ? enhancements?.investors : id === "contact" ? undefined : enhancements?.apex} />} />
         ))}
         {application && applicationDepths.map((depth) => (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { pageHeadingClass } from "subzerodev-platform-ui-masthead";
 import { contactLimits, contactTopics, validateContactFields } from "../../worker/contact-fields.mjs";
 import type { ContactConfig } from "./site-data";
@@ -14,7 +14,7 @@ const errors: Record<string, string> = {
   challenge_failed: "The spam check needs to be completed again.",
 };
 
-export function ContactForm({ config }: { config: ContactConfig }) {
+export function ContactForm({ config, children }: { config: ContactConfig; children?: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<ContactConfig["mode"]>("demo");
   const [siteKey, setSiteKey] = useState("");
@@ -144,6 +144,7 @@ export function ContactForm({ config }: { config: ContactConfig }) {
     <div id="contact" className="stack" data-contact-page>
       <h1 className={pageHeadingClass}>Get in Touch</h1>
       <p data-contact-intro>Have a project in mind, a role to discuss, or just something to say? Drop me a line.</p>
+      {children}
       <form data-contact-form method="post" noValidate onSubmit={submit} onInput={(event) => {
         const field = (event.target as HTMLInputElement).name as keyof FieldErrors;
         if (!Object.hasOwn(fieldErrors, field)) return;

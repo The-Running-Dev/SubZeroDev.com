@@ -1045,6 +1045,14 @@ page. What is lost is the filter, the slides, the reading controls and sending a
 **Known limit:** a visitor holding a page from before a release may ask for a script the release has
 replaced, and get a 404. A reload fixes it.
 
+### The chat cannot be reached
+
+**Detected by:** the panel itself, when the frame has said nothing for ten seconds.
+**Effect:** the reader is offered the chat in a new tab and the form. The form does not depend on the
+chat, and no other page changes.
+**Recovery:** the chat is its own service, repaired without a release of this site. If it will be down
+for long, turn the channel off ([`docs/contact-channels.md`](../docs/contact-channels.md)).
+
 ### Contact cannot send
 
 **What fails:** the Worker is down or misconfigured, Turnstile is blocked, the rate limit is reached, or
@@ -1518,6 +1526,14 @@ and the server would have to answer every address with a 200, unknown ones inclu
 **The cost, stated plainly:** one script of about 330 KB, 100 KB compressed, where there used to be
 small inline ones; React, its router and a bundler to keep current; and a build owned here, which this
 document had argued against. The content reaches a reader before any of it runs.
+
+### A frame for the chat instead of its script (2026-12-27)
+
+Chatwoot is normally added by its script, which runs in the page with the page's full access, sets a
+cookie and puts its own button on every page. The script is only a wrapper around a frame, so this site
+makes the frame itself, sandboxed, after the reader asks. The cost is the message format between the two:
+it is Chatwoot's internal one, so an upgrade of Chatwoot can change it. The panel then says the chat has
+not loaded, the new tab still works, and the upgrade steps in Infra include opening the chat.
 
 ### A Worker of this repository's own for the Contact form (2026-12-23)
 

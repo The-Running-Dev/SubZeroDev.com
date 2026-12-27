@@ -19,6 +19,7 @@ import { deckMastheadCss, footerRuleCss } from "../composition/reading-controls"
 import { readingPreferenceSetup } from "../composition/reading-preferences-script";
 import {
   apexFooterQuote,
+  contactChannelsValidator,
   parseCommitId,
   parsePitchDeckPin,
   pitchDeckBaselineValidator,
@@ -33,7 +34,7 @@ import { applicationPath } from "./application";
 import type { ApplicationDiagrams } from "./application";
 import { iconDataUri, stylesheetFor, themeColor } from "../presentation";
 import { deckCss } from "../presentation/deck";
-import { contactStyles } from "../presentation/contact";
+import { channelStyles, contactStyles } from "../presentation/contact";
 import type { BodyHtml } from "../presentation";
 import { App } from "./app";
 import { origin } from "./origin";
@@ -69,8 +70,8 @@ function renderDocument(page: SitePage, canonical: string, css: string, body: st
 }
 
 // Composition writes the pages under `/consulting/`; each must have a route and each route a page.
-function consultingPages(inventory: Parameters<typeof renderConsulting>[0]) {
-  const pages = renderConsulting(inventory);
+function consultingPages(...input: Parameters<typeof renderConsulting>) {
+  const pages = renderConsulting(...input);
   const section = routes.filter((route) => route.path.startsWith("/consulting/"));
   const unmatched = Object.keys(pages).find((path) => !section.some((route) => route.path === path));
   if (unmatched) throw new Error(`consulting: no route for ${unmatched}.`);
@@ -91,11 +92,16 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
   }
   const pin = parsePitchDeckPin(await loadJson("site/pitch-deck.pin.json"));
   if (!pin) throw new Error("Invalid pitch deck pin.");
-  const [inventory, testimonials, baseline] = await Promise.all([
+  const [inventory, testimonials, baseline, channels] = await Promise.all([
     loadDocument("site/projects.json", projectsDocumentValidator({ commit, utcYear: new Date().getUTCFullYear() as Year })),
     loadDocument("site/testimonials.json", testimonialsDocumentValidator),
     loadDocument("site/generated/pitch-deck.baseline.json", pitchDeckBaselineValidator(pin)),
+    loadDocument("site/contact-channels.json", contactChannelsValidator),
   ]);
+  // The chat's frame is kept apart from this site only by having another origin (`W12`).
+  if (channels.chat && [origin, origin.replace("//", "//www."), ...(contact.mode === "cloudflare" ? contact.origins : [])].includes(channels.chat.origin)) {
+    throw new Error("site/contact-channels.json: the chat cannot run on this site's own origin.");
+  }
 
   const rendered = renderApexSections(inventory, testimonials);
   const sections = Object.fromEntries(Object.entries(rendered).map(([id, html]) => [
@@ -114,13 +120,14 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
     footerQuote: apexFooterQuote,
     projectsUrl: sourceUrl,
     contact,
+    channels,
     pages: {
       "effortless-action": { title: "SubZeroDev | Effortless Action", description: "An engineering consultancy and product studio.", html: sections["effortless-action"] },
       "echo-system": { title: "SubZeroDev | The Echo System", description: "Explore the games, desktop apps, developer tools, and infrastructure in the SubZeroDev ecosystem.", html: sections["echo-system"] },
       "live-projects": { title: "SubZeroDev | In the Wild", description: "The SubZeroDev projects that have a site of their own.", html: liveProjectsHtml },
       contamination: { title: "SubZeroDev | Contamination", description: "Follow the crossovers between SubZeroDev projects.", html: sections.contamination },
       testimonials: { title: "SubZeroDev | Testimonials", description: "An entirely absurd collection of SubZeroDev testimonials.", html: sections.testimonials },
-      ...consultingPages(inventory),
+      ...consultingPages(inventory, channels.booking?.url),
       investors: { title: baseline.deck.title, description: baseline.deck.description, html: deck.region },
       contact: { title: "Get in Touch | SubZeroDev", description: "Get in touch about consulting, a job opportunity, or a personal message.", html: "" },
     },
@@ -151,7 +158,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 [data-live-project][hidden] { display: none; }
 [data-live-project] > * { margin: 0; }
 [data-live-project] > img { width: 100%; height: auto; border: 1px solid var(--rule); }`;
-  const css = [coreCss, deckCss, shell.value.css, footerRuleCss, deckMastheadCss, contactStyles, routeCss].join("\n\n");
+  const css = [coreCss, deckCss, shell.value.css, footerRuleCss, deckMastheadCss, contactStyles, ...(channels.chat || channels.whatsapp || channels.booking ? [channelStyles] : []), routeCss].join("\n\n");
   const applicationCss = `.application { display: flex; flex-direction: column; gap: var(--space-2); }
 .application > * { max-width: 920px; }
 .application p, .application h1, .application h2, .application h3 { margin: 0; }
@@ -161,6 +168,7 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .application h2 { font-size: var(--step-2); line-height: 1.25; }
 .application h3 { font-size: var(--step-1); }
 .application header { display: flex; flex-direction: column; gap: 0.75rem; }
+.application > header > h1.mh-page-heading { max-width: 100%; overflow-wrap: break-word; }
 .application-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .application .section-tabs > a { padding-block: 0.5rem; }
 .application .section-tabs small { display: block; font-size: var(--step--1); font-weight: 400; }

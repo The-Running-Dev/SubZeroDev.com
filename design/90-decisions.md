@@ -23,6 +23,8 @@ Reversibility: cheap
 ## Open
 <A staging area, not a home. Things noticed mid-slice that were deliberately not acted on. `/track` turns each into a GitHub issue and removes it from here. An item that is a *decision* rather than a *todo* belongs below as an entry, not in an issue.>
 
+- **The site sends no Content-Security-Policy** (noticed 2026-12-27, S51). Neither `serverConfig` nor the live responses carry one, so nothing but the tests stops a page from loading what it should not. One that fits would have to allow the inline styles and preference script, Turnstile, the deck's read and the chat's frame.
+
 (the kit-record-citation item staged 2026-08-21 became
 [#112](https://github.com/The-Running-Dev/SubZeroDev.com/issues/112) on 2026-08-21;
 
@@ -4802,6 +4804,36 @@ Chosen: the body is centred under a heading that keeps its place, and the page's
 wider spacing only when it still fits with it.
 Rejected: larger type on sparse slides (the package change, closed unmerged), which breaks the site's
 four text sizes; spacing from the stylesheet alone, which overflowed the fuller slides at 1280x720.
+Reversibility: cheap.
+
+### 2026-12-27 — The website chat is Chatwoot on the owner's own server
+Context: the owner wants a live chat that reaches his phone and takes a message when he is away. Asked where it should run, he chose his VPS.
+Chosen: Chatwoot Community, self-hosted, deployed from `SubZeroDev.Infra`.
+Rejected: Chatwoot Cloud's free plan, the option recommended to him (nothing to run, but it keeps conversations 30 days and holds them itself); Tawk.to (persistent identifiers and a consent question on a site with no consent surface); a chat of this repository's own over a Worker and Discord (a second chat platform to maintain); reusing something in the ecosystem (nothing in it does this: Discord is used only for one-way notices).
+Reversibility: cheap for the site, which takes any Chatwoot address; the conversations would have to be exported.
+
+### 2026-12-27 — The chat is a sandboxed frame, without Chatwoot's script
+Context: the brief allows one third-party script, and the chat's usual script has the page's full access, sets a cookie and adds a button to every page.
+Chosen: the frame alone, made when the reader opens the chat, spoken to in Chatwoot's own message format. It was run against Chatwoot 4.21.0: a conversation both ways, the unread count, the theme, a reload, no cookies, and requests to the chat's own origin only.
+Rejected: the script, loaded late (it still runs with the page's access afterwards); a link to a new tab alone (it stays, as what the link does without scripting, but the conversation leaves the site); a button on every page from the start (an unasked-for widget on pages designed without one).
+Reversibility: cheap
+
+### 2026-12-27 — WhatsApp by username only
+Context: the owner wants WhatsApp without exposing his number. A `wa.me` link normally is the number, and a WhatsApp Business profile shows it even when it has a username.
+Chosen: the file takes a personal account's username and nothing else, so a number has no place to be typed. The link stays off until the owner has checked it from an account that does not know him.
+Rejected: a short link or redirect to the number (it is in the redirect); a second number (a cost, and not asked for); WhatsApp Business (its profile shows the number).
+Reversibility: cheap; a number once published is not, which is why it is refused.
+
+### 2026-12-27 — Booking is a link to one event
+Context: the Consulting plan left booking out. The owner now wants consultations to be bookable.
+Chosen: an ordinary link, from Contact and the Consulting Overview, to one event at Cal.com or Calendly. Payments, prices and hours stay off this site; they are the booking service's.
+Rejected: an embedded calendar (a third party's script or frame for no gain over the link); a booking system of our own; hours written in this repository (a second copy that would go stale).
+Reversibility: cheap
+
+### 2026-12-27 — Life in the Fast Lane and Workflows go on In the Wild as page-only sites
+Context: both are live on `subzerodev.com` and neither is in the inventory. N9 allowed a site outside the inventory only off `subzerodev.com`.
+Chosen: list both under `sites` in `site/live-projects.json`, and widen N9 to any host.
+Rejected: adding them to `site/projects.json`, which would also add them to The Echo System; only In the Wild was asked for.
 Reversibility: cheap.
 
 ### 2026-12-27 — A slide's body starts directly under its heading
