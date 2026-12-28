@@ -4842,3 +4842,9 @@ Chosen (owner's correction, 2026-12-27): the body follows its heading at the sit
 and spare room stays at the bottom. This replaces the previous entry's centring and wider spacing.
 Rejected: keeping the centred body.
 Reversibility: cheap.
+
+### 2026-12-28 — The chat button is on every page
+Context: the chat was offered from Contact only, and the deck showed no button because its controls sit in that corner.
+Chosen (owner, 2026-12-28): a button in the bottom corner of every page, the deck included, with its controls making room.
+Rejected: leaving `/investors/` without it; loading the chat with each page, which would create a contact in Chatwoot for every reader.
+Reversibility: cheap.

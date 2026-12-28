@@ -84,7 +84,7 @@ function Shell({ site, application }: { site: SiteData; application?: Applicatio
   }, [active, site, application, applicationDepth]);
 
   return (
-    <ChatProvider config={site.channels.chat} contact={site.contact} quiet={active?.id === "investors"}>
+    <ChatProvider config={site.channels.chat} contact={site.contact}>
       <div className="page">
         <div className="stack">
           <Masthead {...site.masthead} brand={{ ...site.masthead.brand, href: "/" }}

@@ -323,6 +323,28 @@ export const channelStyles = `
   cursor: pointer;
 }
 
+[data-chat-launcher] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--bg);
+  background: var(--link);
+}
+
+/* Room at the end of a page, so the button never rests on the last thing there. A slide deck keeps
+   its height, and makes room beside its controls, which sit at the bottom of the window. */
+body:has([data-chat-launcher]) .page:not(:has([data-deck])) {
+  padding-bottom: 5.25rem;
+}
+
+body:has([data-chat-launcher]) #app [data-deck] > [data-part="controls"] {
+  padding-right: 3.75rem;
+}
+
 [data-chat-bar] button:focus-visible,
 [data-chat-launcher] button:focus-visible,
 [data-chat-panel]:focus-visible {
