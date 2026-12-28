@@ -14,5 +14,9 @@
   "docplanner": {
     "commit": "c6233ae5b80aecd1dd58d76e0d54b5d426b0a406",
     "sha256": "9c23b9a8a31b1780cf4b9e6fbc3053f8f0ce784e5bcc7a7d8fa7c198799fdb7a"
+  },
+  "wizeline": {
+    "commit": "e513042bcfc0306542d7b3a7b0b6d88b5ad83dc1",
+    "sha256": "4d2431c6221e1a1679200eda82e3a44740606a5dc6473b0e2e492483660fce7b"
   }
 }
