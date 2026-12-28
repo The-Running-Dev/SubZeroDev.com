@@ -45,7 +45,7 @@ export function ChatLink({ children }: { children: ReactNode }) {
 }
 
 /** Owns the one chat frame, above the routes, so a conversation survives navigation. */
-export function ChatProvider({ config, contact, quiet, children }: { config: ChatConfig | null; contact: ContactConfig; quiet: boolean; children: ReactNode }) {
+export function ChatProvider({ config, contact, children }: { config: ChatConfig | null; contact: ContactConfig; children: ReactNode }) {
   const [source, setSource] = useState<string>();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -57,6 +57,9 @@ export function ChatProvider({ config, contact, quiet, children }: { config: Cha
   const launcher = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLElement>(null);
   const wasOpen = useRef(false);
+  // Known only in the browser, so the served page has no button and hydration matches it.
+  const [inPage, setInPage] = useState(false);
+  useEffect(() => setInPage(framed(contact)), [contact]);
 
   useEffect(() => {
     if (!config || !source) return;
@@ -96,15 +99,14 @@ export function ChatProvider({ config, contact, quiet, children }: { config: Cha
     }
   }, [config, source]);
 
-  const visible = open && !quiet;
   useEffect(() => {
     if (!config || !loaded) return;
-    frame.current?.contentWindow?.postMessage(prefix + JSON.stringify({ event: "toggle-open", isOpen: visible }), config.origin);
-  }, [config, loaded, visible]);
+    frame.current?.contentWindow?.postMessage(prefix + JSON.stringify({ event: "toggle-open", isOpen: open }), config.origin);
+  }, [config, loaded, open]);
 
   // The widget goes on counting messages that were read by opening the panel again, so what was there
   // while it was open is taken off.
-  useEffect(() => setSeen((before) => visible ? count : Math.min(before, count)), [visible, count]);
+  useEffect(() => setSeen((before) => open ? count : Math.min(before, count)), [open, count]);
   const unread = count - seen;
 
   // Focus goes into the panel when it opens and back to what opened it when it is hidden.
@@ -137,7 +139,7 @@ export function ChatProvider({ config, contact, quiet, children }: { config: Cha
   return (
     <ChatContext value={context}>
       {children}
-      {source && <section ref={panel} data-chat-panel aria-label="Chat" tabIndex={-1} hidden={!visible}
+      {source && <section ref={panel} data-chat-panel aria-label="Chat" tabIndex={-1} hidden={!open}
         onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
         <div data-chat-bar>
           <strong>Chat</strong>
@@ -149,9 +151,13 @@ export function ChatProvider({ config, contact, quiet, children }: { config: Cha
         <iframe ref={frame} title="Chat with SubZeroDev" src={source} referrerPolicy="no-referrer"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" />
       </section>}
-      {source && !open && !quiet && <div data-chat-launcher>
+      {inPage && !open && <div data-chat-launcher>
         <span role="status">{unread > 0 && `${unread} new`}</span>
-        <button ref={launcher} type="button" onClick={() => show()}>Open Chat</button>
+        <button ref={launcher} type="button" aria-label="Open Chat" title="Open Chat" onClick={() => show()}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.9 8.9 0 0 1-3.9-.9L3 21l1.9-5.1a8.2 8.2 0 0 1-1.4-4.4 8.4 8.4 0 0 1 9-8.4 8.5 8.5 0 0 1 8.5 8.4Z" />
+          </svg>
+        </button>
       </div>}
     </ChatContext>
   );

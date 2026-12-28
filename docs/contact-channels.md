@@ -21,6 +21,8 @@ Turn on one channel at a time, and do its check on the live site before the next
 
 ## Chat
 
+Contact links to it, and a button in the bottom corner of every page opens it.
+
 Needs a running Chatwoot ([`SubZeroDev.Infra`](https://github.com/AbsoluteZeroDev/SubZeroDev.Infra) deploys it, with its own instructions).
 
 1. In Chatwoot, add an inbox of the type Website. Set its website to `https://subzerodev.com`.

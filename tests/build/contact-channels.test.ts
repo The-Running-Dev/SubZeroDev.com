@@ -207,7 +207,7 @@ describe("S51 — the chat panel (W12)", () => {
     await page.context().close();
   });
 
-  it("S51.3 keeps one frame, and its conversation, across the site; the deck keeps its corner", async () => {
+  it("S51.3 keeps one frame, and its conversation, across the site, the deck included", async () => {
     const { page, requests } = await visit("/contact/");
     const frame = await openChat(page);
     await frame.evaluate(() => { (window as unknown as { mark: string }).mark = "same"; });
@@ -218,8 +218,7 @@ describe("S51 — the chat panel (W12)", () => {
     const nav = page.getByRole("navigation", { name: "Site navigation" });
     await nav.getByRole("link", { name: "For Investors" }).click();
     await page.waitForURL(`${origin}/investors/`);
-    // The address changes a moment before the page does.
-    await expect.poll(() => page.locator("[data-chat-launcher]").count()).toBe(0);
+    await page.getByRole("button", { name: "Open Chat" }).waitFor();
     await nav.getByRole("link", { name: "Testimonials" }).click();
     await page.getByRole("button", { name: "Open Chat" }).click();
     expect(await panel(page).isVisible()).toBe(true);
@@ -228,9 +227,37 @@ describe("S51 — the chat panel (W12)", () => {
     expect(toChat(requests)).toHaveLength(1);
     // The widget itself still counts the two that have now been read.
     await page.getByRole("button", { name: "Hide Chat" }).click();
-    expect(await page.locator("[data-chat-launcher]").innerText()).toBe("Open Chat");
+    expect(await page.locator("[data-chat-launcher]").innerText()).toBe("");
     await say(frame, { event: "handleNotificationDot", unreadMessageCount: 3 });
     await page.getByText("1 new").waitFor();
+    await page.context().close();
+  });
+
+  it.each([[1440, 900], [390, 844]])("S53.1 offers the chat from every page at %i by %i, asking the chat for nothing until it is pressed", async (width, height) => {
+    const { page, requests } = await visit("/", { options: { viewport: { width, height } } });
+    const launcher = page.getByRole("button", { name: "Open Chat" });
+    // What the button rests on, among the things a reader can press.
+    const covered = () => page.evaluate(() => {
+      const button = document.querySelector("[data-chat-launcher] button")!.getBoundingClientRect();
+      return [...document.querySelectorAll("a, button, input, textarea, select")].filter((node) => !node.closest("[data-chat-launcher]")).filter((node) => {
+        const box = node.getBoundingClientRect();
+        return box.width > 0 && box.left < button.right && box.right > button.left && box.top < button.bottom && box.bottom > button.top;
+      }).map((node) => node.textContent);
+    });
+    for (const path of ["/", "/testimonials/", "/consulting/", "/investors/", "/contact/"]) {
+      await page.goto(origin + path, { waitUntil: "networkidle" });
+      await launcher.waitFor();
+      expect(await covered(), path).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      expect(await covered(), `${path}, at its end`).toEqual([]);
+    }
+    expect(toChat(requests)).toHaveLength(0);
+    await launcher.click();
+    await panel(page).waitFor();
+    expect(await page.locator("iframe[title='Chat with SubZeroDev']").count()).toBe(1);
+    await expect.poll(() => toChat(requests).length).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => launcher.evaluate((node) => node === document.activeElement)).toBe(true);
     await page.context().close();
   });
 
@@ -289,7 +316,7 @@ describe("S51 — the chat panel (W12)", () => {
     const popup = preview.page.waitForEvent("popup");
     await preview.page.getByRole("link", { name: "Start a Chat" }).click();
     expect((await popup).url()).toBe(widget);
-    expect(await preview.page.locator("[data-chat-panel]").count()).toBe(0);
+    expect(await preview.page.locator("[data-chat-panel], [data-chat-launcher]").count()).toBe(0);
     await preview.page.context().close();
 
     const release = await visit("/contact/");

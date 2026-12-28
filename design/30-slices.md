@@ -2016,7 +2016,7 @@ Depends on: S50.
 Acceptance:
   - S51.1 Opening it creates one sandboxed frame in the page's theme, and adds no script of the chat's to the page (`W12`).
   - S51.2 It opens, hides and returns the focus by keyboard alone (`W13`).
-  - S51.3 The frame, its conversation and the unread count survive navigation, and it leaves `/investors/` alone (`W13`).
+  - S51.3 The frame, its conversation and the unread count survive navigation (`W13`).
   - S51.4 A reload in the same tab continues the conversation, and nothing is stored before the chat is opened (`W13`).
   - S51.5 A message from the page, from another frame or in another shape changes nothing (`W12`).
   - S51.6 A chat that does not load says so and offers another way.
@@ -2038,3 +2038,16 @@ Acceptance (the owner's checks, `V24`; steps in [`docs/contact-channels.md`](../
   - S52.2 WhatsApp: from an account and device that do not know the owner, neither the link, the profile nor a conversation shows the number.
   - S52.3 Booking: a booking from another time zone lands in the calendar at the right hour, a busy hour is not offered, and moving and cancelling work.
   - S52.4 After each, a message sent with the form still arrives.
+
+## S53 — The chat is offered from every page
+
+Delivers: a reader on any page of the release site can start a chat from a button in the bottom corner.
+
+Touches: App — the button. Presentation — its styles.
+
+Depends on: S51, and the chat turned on (S52).
+
+Acceptance:
+  - S53.1 At desktop and phone widths every page, `/investors/` included, shows the button, it rests on no link, button or field at the top or the end of the page, and nothing is asked of the chat until it is pressed (`W12`, `W13`).
+
+Out of scope: the Journal and Portfolio sites.
