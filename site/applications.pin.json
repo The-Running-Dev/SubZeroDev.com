@@ -18,5 +18,9 @@
   "wizeline": {
     "commit": "e513042bcfc0306542d7b3a7b0b6d88b5ad83dc1",
     "sha256": "4d2431c6221e1a1679200eda82e3a44740606a5dc6473b0e2e492483660fce7b"
+  },
+  "knowmad-mood": {
+    "commit": "0d75901bf4ac2ffe15c46975976e3ab741dc564a",
+    "sha256": "c5b5f06b1736355333a1e316b5fe037ea05f640fb1d889af6d40c398f8658788"
   }
 }
