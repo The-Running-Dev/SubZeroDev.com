@@ -3,7 +3,7 @@
 How to turn on the chat, WhatsApp and booking links, check them, and turn them off again. What they must
 keep true is `W11` to `W13`, `C24` and `V24` in the [contract](../design/20-contract.md).
 
-The chat is on; WhatsApp and booking are off. [`site/contact-channels.json`](../site/contact-channels.json) switches them:
+The chat and booking are on; WhatsApp is off. [`site/contact-channels.json`](../site/contact-channels.json) switches them:
 
 ```json
 {
@@ -62,7 +62,10 @@ If the number shows anywhere, leave it off.
 
 ## Booking
 
-1. Make an account at Cal.com or Calendly and connect the calendar that holds your real appointments.
+1. Make an account at Cal.com or Calendly and connect the calendar that holds your real appointments. A
+   calendar they cannot sign in to, such as Proton Calendar, is added to Cal.com as a shared link with its
+   ICS Feed app. That only reads: bookings are not written into the calendar, and a new event in it can
+   take hours to show.
 2. Make one event: its length, your hours, the notice you need, the gap between calls and the meeting link.
    Set no price.
 3. Put the event's address in the file, without anything after a `?`, and release.

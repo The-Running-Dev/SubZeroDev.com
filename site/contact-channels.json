@@ -2,5 +2,5 @@
   "version": 1,
   "chat": { "origin": "https://chat.subzerodev.com", "websiteToken": "BbuC7meYksfgyipdgxdZhy7V" },
   "whatsapp": null,
-  "booking": null
+  "booking": { "url": "https://cal.com/subzerodev/consultation" }
 }
