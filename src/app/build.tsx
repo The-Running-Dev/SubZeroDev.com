@@ -152,6 +152,9 @@ export async function buildApp(output: string, rawCommit: string, contact: Conta
 .page p.mh-page-heading { font-weight: 800; }
 .app-content > .view :is(h2, h3) { font-size: 1.1rem; font-weight: 700; }
 .mh-masthead .mh-local .mh-link[aria-current="true"] { color: var(--mh-color-text); font-weight: 700; text-decoration: none; }
+/* A section's introduction, between its title and its tabs (N12). */
+[data-section-intro] { display: grid; gap: 0.3rem; }
+[data-section-intro] > p:last-child { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 [data-live-grid] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 3.5rem 1.5rem; }
 #live-projects [data-ecosystem-stage]:not([hidden]) ~ [data-ecosystem-stage] { margin-top: 2rem; }
 [data-live-project] { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; overflow-wrap: anywhere; }
