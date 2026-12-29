@@ -26,5 +26,9 @@
   "ashby-engineering-leader": {
     "commit": "48012e17a3b98cce60d87f50c3a30b25c66baf7c",
     "sha256": "d492f5794e7b9f9d59e44edbecb0920d5a333c86331e912a34c86aac6afdbf85"
+  },
+  "ashby-product-engineering": {
+    "commit": "cc3cc4c9578426e52d48037c2e071247c3c7224c",
+    "sha256": "8b84c5fe613a87e8b572859de86404ee8f525f4086c442cbd1768ed704427680"
   }
 }
