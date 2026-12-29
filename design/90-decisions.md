@@ -4855,3 +4855,9 @@ Chosen: each inventory home becomes its site, which puts both on In the Wild und
 Rejected: listing them under `sites` in `site/live-projects.json`, which holds only projects the inventory
 does not, and would leave The Echo System linking to GitHub.
 Reversibility: cheap.
+
+### 2026-12-29 — Cleaner points at its own site
+Context: it now has a site at `cleaner.subzerodev.com`; the inventory still sent visitors to its releases on GitHub.
+Chosen: the inventory home becomes the site, which puts Cleaner on In the Wild under N9, in the Windows group.
+Rejected: listing it under `sites` in `site/live-projects.json`, which holds only projects the inventory does not.
+Reversibility: cheap.

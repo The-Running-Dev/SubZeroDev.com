@@ -3,7 +3,7 @@
   "groups": [
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon"] },
     { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit"] },
-    { "name": "Windows", "projects": ["winget", "hotcorners"] },
+    { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner"] },
     { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio"] }
   ],
@@ -34,6 +34,7 @@
     "hotcorners": { "name": "HotCorners" },
     "publishing": { "name": "Journal" },
     "hollowmoon": { "name": "Hollow Moon" },
-    "memorykit": { "name": "MemoryKit" }
+    "memorykit": { "name": "MemoryKit" },
+    "cleaner": { "name": "Cleaner" }
   }
 }
