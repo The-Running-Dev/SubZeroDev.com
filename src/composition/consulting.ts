@@ -292,7 +292,10 @@ export function renderConsulting(inventory: Inventory, booking?: AbsoluteUrl): R
       `${pageLink(casesRoot, "Case Studies")}: previous commercial work in detail.`,
       `${pageLink(engineeringRoot, "Engineering in Practice")}: independent software you can inspect.`,
     ])]),
-  ], [discuss, ...(booking ? [paragraph(outLink(booking, "Book a Consultation"))] : [])]);
+  ], [
+    paragraph("<strong>Founder-led software architecture, engineering and technical leadership.</strong>"),
+    paragraph([pageLink("/contact/", "Discuss a Project"), ...(booking ? [outLink(booking, "Book a Consultation")] : [])].join(" ")),
+  ]);
 
   add(servicesRoot, "Consulting Services", "Eight areas of software architecture, engineering and delivery.", "Services", [
     paragraph("These are capabilities of one engineering practice. Choose one for the detail."),

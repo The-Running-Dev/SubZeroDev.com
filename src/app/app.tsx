@@ -109,7 +109,7 @@ function SectionNav({ active, intro }: { active: SiteRoute; intro: string | unde
   return (
     <>
       <p className={pageHeadingClass}>{title}</p>
-      {intro && <div className="stack" data-section-intro onClick={onClick} dangerouslySetInnerHTML={{ __html: intro }} />}
+      {intro && <div data-section-intro onClick={onClick} dangerouslySetInnerHTML={{ __html: intro }} />}
       <nav className="section-tabs" aria-label={`${title} sections`}>
         {entries.map(({ id, path, label }) => {
           // `page` for the page shown; `true` for the subsection a detail page belongs to.

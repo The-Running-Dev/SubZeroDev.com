@@ -97,6 +97,9 @@ describe("N10 — moving through the section loads no document", () => {
         await at("/consulting/");
         // The Overview's two ways in sit between the section's title and its tabs (N12).
         expect(await page.locator("[data-section-intro]").evaluate((node) => [node.previousElementSibling?.textContent, node.nextElementSibling?.getAttribute("aria-label")])).toEqual(["Consulting", "Consulting sections"]);
+        // Side by side where they fit.
+        const [first, second] = await Promise.all((await page.locator("[data-section-intro] a").all()).map((link) => link.boundingBox()));
+        if (second) expect(second.y).toBe(first!.y);
         await page.getByRole("link", { name: "Discuss a Project" }).click();
         await at("/contact/");
         expect(await page.getByRole("radio", { name: "Consulting" }).isChecked()).toBe(true);
