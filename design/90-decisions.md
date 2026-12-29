@@ -4848,3 +4848,10 @@ Context: the chat was offered from Contact only, and the deck showed no button b
 Chosen (owner, 2026-12-28): a button in the bottom corner of every page, the deck included, with its controls making room.
 Rejected: leaving `/investors/` without it; loading the chat with each page, which would create a contact in Chatwoot for every reader.
 Reversibility: cheap.
+
+### 2026-12-29 — Hollow Moon and MemoryKit point at their own sites
+Context: both now have a site on `subzerodev.com`; the inventory still sent visitors to GitHub.
+Chosen: each inventory home becomes its site, which puts both on In the Wild under N9.
+Rejected: listing them under `sites` in `site/live-projects.json`, which holds only projects the inventory
+does not, and would leave The Echo System linking to GitHub.
+Reversibility: cheap.

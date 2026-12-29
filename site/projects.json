@@ -54,7 +54,7 @@
       "line": "Gothic action-adventure with a persistent campaign and a downloadable Windows preview.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.HollowMoon.Releases/releases/latest"
+        "url": "https://hollowmoon.subzerodev.com/"
       }
     },
     {
@@ -176,7 +176,7 @@
       "line": "Preview of durable, inspectable memory for apps and agents, with storage in SQLite or Markdown and a record of where entries came from.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.MemoryKit"
+        "url": "https://memorykit.subzerodev.com/"
       }
     },
     {
