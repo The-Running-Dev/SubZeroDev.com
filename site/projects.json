@@ -143,7 +143,7 @@
       "line": "Extensible Windows 11 desktop environment with plugins, layouts, and themes. Physical-machine acceptance is still open.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.WindowManager"
+        "url": "https://window-manager.subzerodev.com/"
       }
     },
     {
@@ -242,7 +242,7 @@
       "line": "Released service that keeps Docker Compose projects current, checks their health, and restarts unhealthy containers.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.DockerWatchDog"
+        "url": "https://docker-watchdog.subzerodev.com/"
       }
     },
     {
@@ -275,7 +275,7 @@
       "line": "Preview shared scripts for Windows installers, desktop releases, and disposable VM acceptance.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Automation"
+        "url": "https://automation.subzerodev.com/"
       }
     },
     {

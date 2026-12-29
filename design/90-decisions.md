@@ -4867,3 +4867,9 @@ Context: each now has a site on subzerodev.com; the inventory still sent visitor
 Chosen: each inventory home becomes its site, which puts all three on In the Wild under N9, Studio under Gaming, FileManager under Windows and GitService under Developer Tools.
 Rejected: listing them under `sites` in `site/live-projects.json`, which holds only projects the inventory does not.
 Reversibility: cheap.
+
+### 2026-12-29 — Automation, Docker Watchdog and WindowManager point at their own sites
+Context: each now has a site on subzerodev.com; the inventory still sent visitors to GitHub.
+Chosen: each inventory home becomes its site, which puts all three on In the Wild under N9, Automation and Docker Watchdog under Developer Tools and WindowManager under Windows.
+Rejected: listing them under `sites` in `site/live-projects.json`, which holds only projects the inventory does not.
+Reversibility: cheap.
