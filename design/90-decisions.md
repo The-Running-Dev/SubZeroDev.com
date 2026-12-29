@@ -4873,3 +4873,9 @@ Context: each now has a site on subzerodev.com; the inventory still sent visitor
 Chosen: each inventory home becomes its site, which puts all three on In the Wild under N9, Automation and Docker Watchdog under Developer Tools and WindowManager under Windows.
 Rejected: listing them under `sites` in `site/live-projects.json`, which holds only projects the inventory does not.
 Reversibility: cheap.
+
+### 2026-12-29 — The shared packages get one card, for packages.subzerodev.com
+Context: the shared libraries now have their own site; several are inventory entries whose home is GitHub.
+Chosen: one `sites` entry in `site/live-projects.json` for the packages site, under Developer Tools. The inventory homes stay on GitHub.
+Rejected: pointing each library's inventory home at its page, which puts a card per library on In the Wild.
+Reversibility: cheap.
