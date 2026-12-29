@@ -1,6 +1,7 @@
 // S38.2 and S38.6 — the published documents, read from `site/dist` after `npm run build`: `V3`, `V13`,
 // `X4`, the head's metadata, the redirects and the miss document, and no skipped heading level.
 
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
 import { ecosystem } from "subzerodev-platform-ui-masthead/presets/subzerodev";
@@ -10,14 +11,15 @@ import { origin } from "../../src/app/origin";
 import { missRootEntry, redirectDocumentFor } from "../../src/artifact";
 import { footerRuleCss } from "../../src/composition/reading-controls";
 import { apexFooterQuote, checkedLinks, redirectDocuments, sourceUrl, validateInventory, validateTestimonials } from "../../src/content";
-import { iconDataUri, stylesheetFor } from "../../src/presentation";
+import { applicationDepths } from "../../src/content/application";
+import { iconDataUri, primitives, stylesheetFor } from "../../src/presentation";
 import type { BodyHtml, StylesheetText } from "../../src/presentation";
 import { assertContentPresent, assertDeckContent, assertSelfContained, assertStyleAgreement } from "../../src/verification";
 import { context } from "../content/fixtures";
 import { fetchedBaseline } from "../helpers/fetched-baseline";
 import { channels, projects, testimonials } from "../helpers/site-data";
 import { observeDeck } from "./deck-observer";
-import { appScript, bodyOf, document as read, pages, stylesheetOf } from "./published";
+import { appScript, bodyOf, document as read, pageFile, pages, stylesheetOf } from "./published";
 import { startStaticServer } from "./static-server";
 import type { StaticServer } from "./static-server";
 
@@ -121,22 +123,40 @@ describe("V13 / N4 — each page carries exactly its scripts and loads nothing e
   });
 });
 
-describe("X4 — the six bodies and their one stylesheet agree", () => {
-  it("every page carries the same stylesheet", () => {
+describe("X4 — the published bodies and their shared stylesheet agree", () => {
+  const pins = JSON.parse(readFileSync("site/applications.pin.json", "utf8")) as Record<string, unknown>;
+  const applicationPages = Object.keys(pins).flatMap((slug) => applicationDepths.map((depth) => {
+    const path = `/applications/${slug}/${depth === "overview" ? "" : `${depth}/`}`;
+    return { path, html: read(pageFile(path)) };
+  }));
+  const apexBody = pages.map((p) => bodyOf(p.html)).join("");
+  const applicationBody = applicationPages.map((p) => bodyOf(p.html)).join("");
+  const allBody = (apexBody + applicationBody) as BodyHtml;
+  // Shared primitives are selected from both site and application bodies at build time.
+  // Application-only styles are appended separately, so only primitive users from those
+  // bodies belong in the shared stylesheet's class/selector agreement check.
+  const primitiveNames = new Set<string>(Object.values(primitives).map((p) => p.className));
+  const applicationPrimitiveUsers = [...applicationBody.matchAll(/(?:^|\s)class="([^"]*)"/g)]
+    .flatMap((match) => match[1]!.split(/\s+/)).filter((name) => primitiveNames.has(name));
+  const sharedBody = (apexBody + `<div class="${[...new Set(applicationPrimitiveUsers)].join(" ")}"></div>`) as BodyHtml;
+
+  it("every apex page carries the same stylesheet and every pinned application includes it", () => {
+    const style = stylesheetOf(html["/"]!);
     expect(new Set(pages.map((p) => stylesheetOf(p.html))).size).toBe(1);
+    for (const page of applicationPages) {
+      expect(stylesheetOf(page.html).startsWith(`${style}\n\n`), page.path).toBe(true);
+    }
   });
 
-  it("keeps the footer rule below the primitive styles", () => {
-    const body = pages.map((p) => bodyOf(p.html)).join("") as BodyHtml;
+  it("keeps the footer rule below all referenced primitive styles", () => {
     const style = stylesheetOf(html["/"]!);
-    expect(style.startsWith(stylesheetFor(body))).toBe(true);
-    expect(style.indexOf(footerRuleCss)).toBeGreaterThanOrEqual(stylesheetFor(body).length);
+    expect(style.startsWith(stylesheetFor(allBody))).toBe(true);
+    expect(style.indexOf(footerRuleCss)).toBeGreaterThanOrEqual(stylesheetFor(allBody).length);
     expect(style.toLowerCase()).not.toContain("</style");
   });
 
-  it("every class has a rule and every rule a user", () => {
-    const body = pages.map((p) => bodyOf(p.html)).join("") as BodyHtml;
-    const result = assertStyleAgreement(body, stylesheetOf(html["/"]!) as StylesheetText);
+  it("every shared class has a rule and every shared rule a user", () => {
+    const result = assertStyleAgreement(sharedBody, stylesheetOf(html["/"]!) as StylesheetText);
     expect(result.ok ? [] : result.errors).toEqual([]);
   });
 
