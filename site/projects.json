@@ -239,7 +239,7 @@
       "name": "SubZeroDev.DockerWatchDog",
       "year": 2026,
       "stage": "Reusable",
-      "line": "Released service that keeps Docker Compose projects current, checks their health, and restarts unhealthy containers.",
+      "line": "Preview service that keeps Docker Compose projects current, checks their health, and restarts unhealthy containers.",
       "home": {
         "kind": "own",
         "url": "https://docker-watchdog.subzerodev.com/"
