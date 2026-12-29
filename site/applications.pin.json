@@ -22,5 +22,9 @@
   "knowmad-mood": {
     "commit": "0d75901bf4ac2ffe15c46975976e3ab741dc564a",
     "sha256": "c5b5f06b1736355333a1e316b5fe037ea05f640fb1d889af6d40c398f8658788"
+  },
+  "ashby-engineering-leader": {
+    "commit": "48012e17a3b98cce60d87f50c3a30b25c66baf7c",
+    "sha256": "d492f5794e7b9f9d59e44edbecb0920d5a333c86331e912a34c86aac6afdbf85"
   }
 }
