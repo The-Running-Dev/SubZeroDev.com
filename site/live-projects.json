@@ -1,9 +1,9 @@
 {
   "intro": "Games, developer tools, Windows apps and writing, each on its own site.",
   "groups": [
-    { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon"] },
-    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit"] },
-    { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner"] },
+    { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
+    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service"] },
+    { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager"] },
     { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio"] }
   ],
@@ -35,6 +35,9 @@
     "publishing": { "name": "Journal" },
     "hollowmoon": { "name": "Hollow Moon" },
     "memorykit": { "name": "MemoryKit" },
-    "cleaner": { "name": "Cleaner" }
+    "cleaner": { "name": "Cleaner" },
+    "studio": { "name": "Studio" },
+    "filemanager": { "name": "FileManager", "line": "File manager for your own Windows machines, from a desktop app or a web browser. A preview, not finished." },
+    "git-service": { "name": "GitService", "line": "Gives agents a fixed set of named git operations instead of a shell. A preview, with no release yet." }
   }
 }
