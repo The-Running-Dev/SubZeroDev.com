@@ -110,7 +110,7 @@ try {
         }
         await row.getByRole("link", { name: "Overview", exact: true }).click();
         await page.waitForURL(`${server.url}${path}`);
-        await page.locator("main").getByRole("link", { name: "Discuss a project" }).click();
+        await page.getByRole("link", { name: "Discuss a Project" }).click();
         await page.waitForURL(`${server.url}/contact/`);
         assert.ok(await page.getByRole("radio", { name: "Consulting" }).isChecked());
         await page.goBack();

@@ -90,7 +90,7 @@ function Shell({ site, application }: { site: SiteData; application?: Applicatio
           <Masthead {...site.masthead} brand={{ ...site.masthead.brand, href: "/" }}
             localNav={menu.map(({ id, path, label }) => ({ href: path, label, ...((active?.parent ?? active?.id) === id ? { current: true } : {}) }))}
             linkAs={mastheadLink} aside={<ReadingControls />} />
-          {active && <SectionNav active={active} />}
+          {active && <SectionNav active={active} intro={site.pages[active.id].intro} />}
           <Outlet />
           {active && active.id !== "investors" && active.id !== "contact" && <Footer site={site} />}
         </div>
@@ -100,7 +100,8 @@ function Shell({ site, application }: { site: SiteData; application?: Applicatio
 }
 
 // A section's title and tabs (N12). The title is not a heading: each page's own `h1` follows.
-function SectionNav({ active }: { active: SiteRoute }) {
+function SectionNav({ active, intro }: { active: SiteRoute; intro: string | undefined }) {
+  const onClick = useRouteClick();
   const section = active.parent ?? active.id;
   const entries = sectionNav(section);
   if (!entries.length) return null;
@@ -108,6 +109,7 @@ function SectionNav({ active }: { active: SiteRoute }) {
   return (
     <>
       <p className={pageHeadingClass}>{title}</p>
+      {intro && <div className="stack" data-section-intro onClick={onClick} dangerouslySetInnerHTML={{ __html: intro }} />}
       <nav className="section-tabs" aria-label={`${title} sections`}>
         {entries.map(({ id, path, label }) => {
           // `page` for the page shown; `true` for the subsection a detail page belongs to.
@@ -137,10 +139,23 @@ function Footer({ site }: { site: SiteData }) {
   </>;
 }
 
+// A link in composed markup to another page of this site navigates like the menu's (N10). A modified
+// click, and every click with scripting off, is left to the browser.
+function useRouteClick() {
+  const navigate = useNavigate();
+  return (event: MouseEvent<HTMLElement>) => {
+    const route = (event.target as Element).closest<HTMLAnchorElement>("a[data-route]")?.dataset.route;
+    if (!route || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void navigate(route);
+  };
+}
+
 function PageBody({ id, enhance, site }: { id: PageId; enhance: RouteEnhancement | undefined; site: SiteData }) {
   const container = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const onClick = useRouteClick();
   // The controller owns the children until the route unmounts. Fragment updates keep them intact.
   const { html } = site.pages[id];
   const markup = useMemo(() => ({ __html: html }), [html]);
@@ -159,15 +174,6 @@ function PageBody({ id, enhance, site }: { id: PageId; enhance: RouteEnhancement
   useLayoutEffect(() => {
     container.current?.dispatchEvent(new Event("routefragment"));
   }, [location.hash]);
-
-  // A link in the content to another page of this site navigates like the menu's (N10). A modified
-  // click, and every click with scripting off, is left to the browser.
-  const onClick = (event: MouseEvent<HTMLElement>) => {
-    const route = (event.target as Element).closest<HTMLAnchorElement>("a[data-route]")?.dataset.route;
-    if (!route || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    void navigate(route);
-  };
 
   if (id === "contact") return <main className="app-content" ref={container}><ContactForm config={site.contact}><ContactChannels channels={site.channels} /></ContactForm></main>;
   return <main className="app-content" ref={container} onClick={onClick} dangerouslySetInnerHTML={markup} />;

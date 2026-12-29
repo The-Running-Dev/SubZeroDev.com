@@ -6,6 +6,8 @@ export type SitePage = {
   readonly title: string;
   readonly description: string;
   readonly html: string;
+  // Markup between a section's title and its tabs (N12).
+  readonly intro?: string;
 };
 
 export type ContactConfig = { mode: "demo" | "local" } | { mode: "cloudflare"; origins: string[] };

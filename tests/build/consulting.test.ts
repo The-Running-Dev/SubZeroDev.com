@@ -95,7 +95,9 @@ describe("N10 — moving through the section loads no document", () => {
         await at("/consulting/engineering/");
         await page.goForward();
         await at("/consulting/");
-        await main.getByRole("link", { name: "Discuss a project" }).click();
+        // The Overview's two ways in sit between the section's title and its tabs (N12).
+        expect(await page.locator("[data-section-intro]").evaluate((node) => [node.previousElementSibling?.textContent, node.nextElementSibling?.getAttribute("aria-label")])).toEqual(["Consulting", "Consulting sections"]);
+        await page.getByRole("link", { name: "Discuss a Project" }).click();
         await at("/contact/");
         expect(await page.getByRole("radio", { name: "Consulting" }).isChecked()).toBe(true);
         expect(await row.count()).toBe(0);
@@ -122,7 +124,7 @@ describe("N10 — moving through the section loads no document", () => {
       await page.getByRole("link", { name: "NetAssure: systems integration and full-stack delivery" }).click();
       await page.waitForURL(`${based.url}/consulting/case-studies/netassure/`);
       expect(await page.locator("main").textContent()).toContain("Zabbix");
-      await page.getByRole("link", { name: "Discuss a project" }).click();
+      await page.getByRole("link", { name: "Discuss a Project" }).click();
       await page.waitForURL(`${based.url}/contact/`);
     } finally {
       await page.close();

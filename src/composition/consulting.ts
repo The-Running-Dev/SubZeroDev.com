@@ -220,7 +220,8 @@ const steps: readonly string[] = [
   "Deliver, document and improve.",
 ];
 
-export type ConsultingPage = { readonly title: string; readonly description: string; readonly html: string };
+// `intro` goes between the section's title and its tabs (N12).
+export type ConsultingPage = { readonly title: string; readonly description: string; readonly html: string; readonly intro?: string };
 
 const root = "/consulting/";
 const servicesRoot = `${root}services/`;
@@ -256,28 +257,27 @@ export function renderConsulting(inventory: Inventory, booking?: AbsoluteUrl): R
   const cite = ({ id, label }: Cited): string => outLink(address(id), label);
 
   const pages: Record<string, ConsultingPage> = {};
-  const add = (path: string, name: string, description: string, heading: string, content: readonly string[]): void => {
+  const add = (path: string, name: string, description: string, heading: string, content: readonly string[], intro: readonly string[] = []): void => {
     // A link to another page of this site: relative, so the same HTML works at the apex and under
     // Pages at any depth (N7), with the route App navigates to instead of loading a document (N10).
     const up = "../".repeat(path.split("/").filter(Boolean).length);
-    const html = [
+    const resolve = (markup: string): string => markup.replace(/href="route:([^"]*)"/g, (_, route: string) => `href="${up}${route.slice(1)}" data-route="${route}"`);
+    const html = resolve([
       `<div class="${primitives.stack.className} ${primitives.view.className}" id="consulting">`,
       `<h1 class="${pageHeadingClass}">${heading}</h1>`,
       ...content,
       `</div>`,
-    ].join("").replace(/href="route:([^"]*)"/g, (_, route: string) => `href="${up}${route.slice(1)}" data-route="${route}"`);
-    pages[path] = { title: `SubZeroDev | ${name}`, description, html };
+    ].join(""));
+    pages[path] = { title: `SubZeroDev | ${name}`, description, html, ...(intro.length ? { intro: resolve(intro.join("")) } : {}) };
   };
   const pageLink = (route: string, text: string): string => `<a class="${primitives.link.className}" href="route:${route}">${text}</a>`;
-  const discuss = paragraph(pageLink("/contact/", "Discuss a project"));
+  const discuss = paragraph(pageLink("/contact/", "Discuss a Project"));
   const caseLink = (study: CaseStudy): string => pageLink(`${casesRoot}${study.slug}/`, escapeHtml(study.name));
 
   add(root, "Consulting", "Software architecture, engineering and technical leadership from a founder-led consultancy.", "Architecture. Engineering. Delivery.", [
     paragraph("SubZeroDev is an independent software engineering and technology consultancy providing hands-on software architecture, product development, modernization, platform engineering and technical leadership."),
     paragraph("From technical discovery through implementation, verification, deployment and ongoing improvement, we help teams build maintainable software and improve how they deliver it."),
     paragraph("SubZeroDev is a founder-led consultancy combining more than 20 years of commercial software engineering and technical leadership with the ongoing development and operation of an independent software ecosystem. When implementation is in scope, we work directly on the software rather than stopping at recommendations."),
-    discuss,
-    ...(booking ? [paragraph(outLink(booking, "Book a consultation"))] : []),
     section("Who We Work With", [
       paragraph("Organizations that need engineering help: work with us directly on a system, a product or the way your team delivers software."),
       paragraph("Agencies and consultancies that need senior capacity: bring hands-on senior engineering into your own client work, including under your brand."),
@@ -292,7 +292,7 @@ export function renderConsulting(inventory: Inventory, booking?: AbsoluteUrl): R
       `${pageLink(casesRoot, "Case Studies")}: previous commercial work in detail.`,
       `${pageLink(engineeringRoot, "Engineering in Practice")}: independent software you can inspect.`,
     ])]),
-  ]);
+  ], [discuss, ...(booking ? [paragraph(outLink(booking, "Book a Consultation"))] : [])]);
 
   add(servicesRoot, "Consulting Services", "Eight areas of software architecture, engineering and delivery.", "Services", [
     paragraph("These are capabilities of one engineering practice. Choose one for the detail."),

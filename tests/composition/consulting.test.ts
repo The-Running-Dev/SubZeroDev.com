@@ -14,7 +14,7 @@ if (!validated.ok) throw new Error("committed inventory failed to validate");
 const inventory = validated.value;
 const pages = renderConsulting(inventory);
 const html = (path: string): string => pages[path]!.html;
-const all = Object.values(pages).map((page) => page.html).join("");
+const all = Object.values(pages).map((page) => (page.intro ?? "") + page.html).join("");
 const headings = (path: string, level: number): string[] =>
   [...html(path).matchAll(new RegExp(`<h${level}[^>]*>(.*?)</h${level}>`, "g"))].map((match) => match[1]!.replace(/<[^>]*>/g, ""));
 
@@ -45,6 +45,8 @@ describe("S41 — the pages under /consulting/", () => {
     expect(headings("/consulting/", 1)).toEqual(["Architecture. Engineering. Delivery."]);
     expect(headings("/consulting/", 2)).toEqual(["Who We Work With", "How We Work", "Explore"]);
     expect(html("/consulting/")).toContain("under your brand");
+    expect(pages["/consulting/"]!.intro).toContain(">Discuss a Project</a>");
+    expect(html("/consulting/")).not.toContain("Discuss a Project");
     for (const path of ["services", "engagements", "case-studies", "engineering"]) {
       expect(html("/consulting/")).toContain(`data-route="/consulting/${path}/"`);
     }
@@ -172,11 +174,12 @@ describe("S41 — the pages under /consulting/", () => {
   });
 
   it("S50.4 offers the booking page on the Overview alone, and only while that channel is on", () => {
-    expect(all).not.toContain("Book a consultation");
+    expect(all).not.toContain("Book a Consultation");
     const { url } = channelsOn.booking!;
     const booked = renderConsulting(inventory, url);
-    expect(Object.entries(booked).filter(([, page]) => page.html.includes(url)).map(([path]) => path)).toEqual(["/consulting/"]);
-    expect(booked["/consulting/"]!.html.replace(`<p><a class="link" href="${url}">Book a consultation</a></p>`, "")).toBe(html("/consulting/"));
+    expect(Object.entries(booked).filter(([, page]) => page.intro?.includes(url) || page.html.includes(url)).map(([path]) => path)).toEqual(["/consulting/"]);
+    expect(booked["/consulting/"]!.intro!.replace(`<p><a class="link" href="${url}">Book a Consultation</a></p>`, "")).toBe(pages["/consulting/"]!.intro);
+    expect(booked["/consulting/"]!.html).toBe(html("/consulting/"));
     expect(checkedLinks(inventory, fixtureDeck(), channelsOn).map((link) => link.url)).toContain(url);
   });
 
