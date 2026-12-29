@@ -21,7 +21,7 @@
       "line": "Desktop preview for writing, editing, and balancing GodComplex campaigns.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.Studio"
+        "url": "https://studio.subzerodev.com/"
       }
     },
     {
@@ -99,7 +99,7 @@
       "line": "Windows-first file manager with desktop and browser clients backed by one .NET host. Preview installers are available.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/AbsoluteZeroDev/SubZeroDev.FileManager.Releases"
+        "url": "https://filemanager.subzerodev.com/"
       }
     },
     {
@@ -187,7 +187,7 @@
       "line": "Preview service for controlled Git access through an API, MCP, and an operator console.",
       "home": {
         "kind": "own",
-        "url": "https://github.com/The-Running-Dev/SubZeroDev.GitService"
+        "url": "https://git-service.subzerodev.com/"
       }
     },
     {

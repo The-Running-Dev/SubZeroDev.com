@@ -4861,3 +4861,9 @@ Context: it now has a site at `cleaner.subzerodev.com`; the inventory still sent
 Chosen: the inventory home becomes the site, which puts Cleaner on In the Wild under N9, in the Windows group.
 Rejected: listing it under `sites` in `site/live-projects.json`, which holds only projects the inventory does not.
 Reversibility: cheap.
+
+### 2026-12-29 — Studio, FileManager and GitService point at their own sites
+Context: each now has a site on subzerodev.com; the inventory still sent visitors to GitHub.
+Chosen: each inventory home becomes its site, which puts all three on In the Wild under N9, Studio under Gaming, FileManager under Windows and GitService under Developer Tools.
+Rejected: listing them under `sites` in `site/live-projects.json`, which holds only projects the inventory does not.
+Reversibility: cheap.
