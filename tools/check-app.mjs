@@ -72,8 +72,8 @@ try {
         await tab.click();
         assert.deepEqual(await page.locator('#live-projects button[aria-pressed="true"]').allTextContents(), ["Windows"]);
         assert.equal(await tab.getAttribute("aria-pressed"), "true");
-        assert.deepEqual(await page.locator("#live-projects h2:visible").allTextContents(), ["Windows (2)"]);
-        assert.equal(await shown.count(), 2);
+        assert.deepEqual(await page.locator("#live-projects h2:visible").allTextContents(), ["Windows (3)"]);
+        assert.equal(await shown.count(), 3);
         const search = page.getByRole("searchbox", { name: "Filter projects" });
         await search.fill("winget");
         assert.equal(await shown.count(), 1);
