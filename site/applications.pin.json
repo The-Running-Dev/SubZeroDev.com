@@ -30,5 +30,9 @@
   "ashby-product-engineering": {
     "commit": "cc3cc4c9578426e52d48037c2e071247c3c7224c",
     "sha256": "8b84c5fe613a87e8b572859de86404ee8f525f4086c442cbd1768ed704427680"
+  },
+  "idealdevs": {
+    "commit": "ce216465d2d23a32644288aeb5b3fb32be2f11c7",
+    "sha256": "210c91af9bf555125b25a0e3357044f92b239bef5d9af7942a60b0dff1b85cb6"
   }
 }
