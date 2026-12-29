@@ -34,5 +34,9 @@
   "idealdevs": {
     "commit": "ce216465d2d23a32644288aeb5b3fb32be2f11c7",
     "sha256": "210c91af9bf555125b25a0e3357044f92b239bef5d9af7942a60b0dff1b85cb6"
+  },
+  "fico-harness": {
+    "commit": "dc5889fdfae422bd29e1b671872fec0b739403b8",
+    "sha256": "8f2de9e5432e21fe4ee0565e6305475aaf04138c4a6cd32b352a26ed1cbad8e0"
   }
 }
