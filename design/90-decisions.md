@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-30 — A request-time handler serves JobHunter's private packages
+Context: a JobHunter private link must go offline when its package is revoked, which a static build cannot do, and the brief allowed no second request-time handler (owner, 2026-12-30).
+Chosen (owner): amend the brief. The public site stays static; the handler asks JobHunter on every request, serves nothing on denial or unavailability, and private responses are never cached. Where it runs and on which routes is left to this repository's design. Contract rules R4 and W1 and the design still say the Contact Worker is the only thing that computes a response; they are updated in a design and contract pass before the handler is built.
+Rejected: publishing packages through the static build (revocation waits for a release, and private files enter a public repository); serving them from JobHunter's own hostname.
+Reversibility: cheap
+
 ### 2026-12-30 — The podcast's hostname has a front page
 Context: `https://podcasts.subzerodev.com/` answered 404, so the show had no page of its own (owner, 2026-12-30).
 Chosen: one static file, `config/podcast.html`, shipped in the image and served at `/` of the podcast's server alone. It reads the episodes, the cover and the directory links in the browser from the files the publisher already writes, so a new episode needs no release. Its masthead is a copy of what the masthead package rendered on that day.
