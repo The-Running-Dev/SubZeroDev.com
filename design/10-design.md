@@ -564,9 +564,11 @@ HTTP requires them and every server identifies itself. It must return a
 looks like success to a person and lies to a crawler. Those constraints are the requirement; which
 server satisfies them is not a design decision.
 
-**A private link never reaches the container** (2026-12-30). Cloudflare gives those addresses to the private
-handler first, so the container neither proxies them nor knows of them, and everything above stays true
-of it. If the handler's route were missing, the container would answer its ordinary 404.
+**In ordinary use a private link never reaches the container** (2026-12-30). Cloudflare gives those addresses to the private
+handler first, so the container neither proxies nor serves them, and everything above stays true of it. If
+the handler's route were missing, the container would answer its ordinary 404, and nothing written at the
+origin, by the container or by the tunnel's connector, would hold the grant (`H11`). Keeping it out of the
+logs is all the container's configuration may do about these addresses.
 
 ---
 
@@ -1051,8 +1053,9 @@ paths under the same grant, so the links inside a package are relative.
    and remembers no answer.
 4. JobHunter checks the grant, that the release is live and that the grant's key version is trusted now.
    It returns the bytes and their content type, or not found.
-5. The handler waits for the whole answer before it sends anything, then sends those bytes unchanged,
-   with headers that forbid storing them, indexing them or naming the address to another site.
+5. The handler waits up to 10 seconds for the whole answer before it sends anything, then sends those
+   bytes unchanged, with headers that forbid storing them, indexing them or naming the address to another
+   site. How long the reader's own download then takes is not limited.
 6. Anything else is one refusal, the same whatever the reason: a 404 with a short fixed text. Denied,
    revoked, never existed, too slow and unreachable cannot be told apart by what comes back. How long
    the answer took is not hidden.
@@ -1161,9 +1164,14 @@ request limit is reached.
 **Detected by:** the deploy job for the first two, at release. Afterwards, nothing here watches it.
 
 **Response:** with a setting missing it refuses everything. It must also be set to fail closed when
-Cloudflare cannot run it. Left to fail open, the request would go on to the container: nothing private would
-be served, but the grant would be written in the container's access log. For the same reason the way to
-switch private links off is to withdraw the handler's credential, not to remove its route.
+Cloudflare cannot run it. Left to fail open, or with its route gone, the request would go on to the
+container, which serves nothing private and answers its ordinary 404. The grant would still have travelled
+further than it should, so the origin's logs must leave it out whether or not the route is there (`H11`),
+and a test with the route removed shows that they do (`V26`). The way to switch private links off is to
+withdraw the handler's credential, not to remove its route.
+
+The route can also be there and not match. It distinguishes upper and lower case, so `/Private/` goes to the
+container, and other spellings of the prefix may too. `H11` covers those as well.
 
 ### A private link or the handler's credential leaks
 
@@ -1658,7 +1666,7 @@ own on a reserved part of the site's address.
 and the key to private packages, and a mistake in either would take down both.
 
 **Rejected — a proxy rule in the container.** The container would then compute a response, `R4` and the
-byte comparison would no longer describe it, and its access log would record every grant.
+byte comparison would no longer describe it, and every grant would pass through the origin in ordinary use.
 
 **Rejected — a hostname of its own.** It would keep private pages off the public site's origin, which is a
 real gain, and it needs a DNS and certificate change, which the brief keeps out of scope. The owner asked
@@ -1675,7 +1683,8 @@ link work, which is the one thing this handler exists to prevent.
 
 **The cost, stated plainly:** a second Worker to release and a credential to look after, private links that
 are down whenever JobHunter is, and a grant that is in the address, so it stays in the reader's history and
-in whatever Cloudflare itself records about requests.
+in whatever Cloudflare itself records about requests. Keeping grants out of the origin's logs also leaves
+those logs saying less when something else is wrong.
 
 ### Render here and hand the package a body, rather than making the package render
 

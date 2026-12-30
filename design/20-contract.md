@@ -140,7 +140,10 @@ are amended. `S50` and `S51` build them with every channel off; `S52` is turning
 **Amended 2026-12-30: JobHunter's private handler.** The brief allows a second thing to answer requests, on
 the owner's decision recorded in [`90-decisions.md`](90-decisions.md):
 
-- `H1` to `H10` and `V25` are new, and *Public signatures* § *Private* holds the routes and the replies.
+- `H1` to `H11` and `V25` to `V28` are new, and *Public signatures* § *Private* holds the routes and the replies.
+- `H11` keeps grants out of every log at the origin, with or without the handler's route. The site's server
+  configuration may therefore recognise private addresses for that purpose alone, which replaces the clause
+  of `S7.7` that it names no path the build does not emit.
 - `R4` now says that it governs the container, and `W1` no longer calls the Contact Worker the only thing
   that computes a response.
 - A private page is not one of the site's pages. The rows about pages, emitted documents and the two
@@ -149,7 +152,9 @@ the owner's decision recorded in [`90-decisions.md`](90-decisions.md):
   [`U16`](#u16--what-the-private-handler-still-needs-settled).
 
 **The tree is behind this amendment** until JobHunter's `S29` and `S30`, which are in that repository's plan
-and build the handler here. No slice in this repository's plan carries it.
+and build the handler here. No slice in this repository's plan carries it. `H11` changes the site's image and
+the tunnel's connector, so it is released with the site, before the first link is issued. None of the tests
+in `V25` to `V28` exists yet.
 
 ---
 
@@ -1285,13 +1290,13 @@ from this repository and is imported by nothing.
 | `/private/` | `GET`, `HEAD` | The handler's readiness, as JSON: `code` and `revision`. Ready means its settings are present; nothing is asked of JobHunter, and nothing is said about it |
 | anything else under `/private/`, or any other method | | The refusal |
 
-- JobHunter issues links on the apex. `www` is routed as well so that a link retyped there still works, and
-  its grant does not reach the container's log.
+- JobHunter issues links on the apex. `www` is routed as well so that a link retyped there still works.
 - The route patterns name no scheme, so a plain `http` request also reaches the handler, which refuses it.
 - A grant without the slash after it is refused, since relative links would resolve against the wrong
   address. JobHunter writes the slash.
 - A query is ignored and is not passed on.
-- `podcasts.subzerodev.com` and the Pages preview have no such route.
+- `podcasts.subzerodev.com` and the Pages preview have no such route. The first reaches the container, so
+  `H11` covers it. The second is GitHub's, and no claim is made about its logs.
 
 **Its one request, to JobHunter,** is JobHunter's `serve(grant, path) → bytes, contentType | NotFound`. The
 handler sends the path as it received it; JobHunter decides what it names. The request goes to a fixed
@@ -1310,8 +1315,11 @@ in its address, so that no log on the way records them. The exact format is agre
 | A setting is missing, or the handler itself failed | The refusal |
 
 **The refusal is one reply**: status 404, one fixed plain-text body, and the same headers every time. It does not
-retry, and it names no reason anywhere, a log included. The time limit is 10 seconds and the size limit is
-25 MB (both proposed).
+retry, and it names no reason anywhere, a log included.
+
+**The limits.** JobHunter has 10 seconds to deliver its whole answer, headers and body, counted from when the
+handler sends its request (owner, 2026-12-30). The limit does not time the reader's own download, which starts
+after it. The size limit is 25 MB, and is provisional until `V28` passes.
 
 **A reply is always whole.** A `Range` or a conditional header is ignored, no validator such as an `ETag` is
 sent, and so there is never a 206 or a 304. A 304 would let a stored copy be used, and there should be none.
@@ -1508,7 +1516,8 @@ configuration text — the format belongs to `nginx`, per [`U7`](#u7--which-serv
 and the two directives that express the requirement are recorded there rather than restated here.
 It is pure and deterministic, so the text is assertable without a filesystem, a container or a
 network: a test can require it to resolve an unknown path to `missRootEntry` with a 404 status
-(`R4`) and to name no path this repository does not emit. `V12` verifies the behaviour the file is
+(`R4`) and to name no path this repository does not emit, except to keep a private address out of the logs
+(`H11`). `V12` verifies the behaviour the file is
 supposed to produce; this function is what makes the file itself checkable before an image exists.
 
 Artifact imports `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments`
@@ -1912,7 +1921,7 @@ where a separate module checks it, that is said in the row.
 | **R1** | Every emitted document carries exactly one build marker, and it carries the commit being built | Artifact |
 | **R2** | `missRootEntry` is a byte-identical copy of the document the package emitted at `missEmittedEntry`, asserted at the copy; and `missEmittedEntry` is **absent** from the finished tree, **as is the directory that held it where removing the file leaves that directory empty**, so the miss document has exactly one published path and `/404/` resolves on no host — neither as a 200 directory index nor as the 403 an empty directory answers with. The directory clause was implicit until 2026-08-21 and is stated because the property it protects is not the file's: removing the file alone satisfies "no host can serve it with a 200" while leaving `/404/` answering, which is a path that still exists at a status the design never chose. Only the miss route's directory is removed — `cv/` and `portfolio/` hold the redirect documents `R8` writes | Artifact |
 | **R3** | Artifact compiles nothing, bundles nothing and resolves no module; the only change it makes to a document is the marker | Artifact |
-| **R4** | The emitted server configuration resolves every unknown path to `missRootEntry` with status 404; sets no cookie, no cache-control directive chosen by application logic, and no tracking or rewrite header; and executes nothing per request. **It governs the container and the static tree, on every path that reaches them.** From 2026-12-30 the private handler answers its own routes in front of the container (`H1`): the configuration does not name, proxy or serve them, and no exception to this row is made for them. A response header that is an unconfigured byproduct of serving a static file over HTTP — a content-type, a content-length, a last-modified time, an entity tag, the server's own identifying header — is not a violation | Artifact |
+| **R4** | The emitted server configuration resolves every unknown path to `missRootEntry` with status 404; sets no cookie, no cache-control directive chosen by application logic, and no tracking or rewrite header; and executes nothing per request. **It governs the container and the static tree, on every path that reaches them.** From 2026-12-30 the private handler answers its own routes in front of the container (`H1`): the configuration does not proxy or serve them, and one that reaches the container is an unknown path like any other. It may recognise them only to keep them out of its logs (`H11`). A response header that is an unconfigured byproduct of serving a static file over HTTP — a content-type, a content-length, a last-modified time, an entity tag, the server's own identifying header — is not a violation | Artifact |
 | **R5** | `missEmittedEntry` is the package's emitted entry for Adapter's `missPath` — checked against the emitted tree **before `R2`'s removal**, never assumed. A pairing asserted after the file is gone would assert nothing. **From 2026-12-23** App's build writes that entry itself. | Artifact |
 | **R6** | The emitted server configuration is written outside `outputDir` and never appears in the published tree, on either target | Artifact |
 | **R7** | The finished tree carries exactly one file that is not an HTML document: `healthEntry` (`__health.json`), whose body is the JSON object `{"revision":"<commit>"}` for the commit being built, so a deployment pipeline can ask the running site which commit it serves without parsing a document. It is not a route, is linked from nowhere, and `R1` and `R3` are unchanged: they are about documents, and this is not one. Added 2026-11-13 for the Infra-hosted deploy (`90-decisions.md`, same date). **From 2026-12-23** there is a second such file, the app's script (`N4`). | Artifact |
@@ -1952,6 +1961,7 @@ where a separate module checks it, that is said in the row.
 | **H8** | A grant is a secret. The handler puts it in no log, error, header or address it sends, and records nothing about a request; Worker logs and traces are off. No analytics or third-party script sees a private address. The visitor's address, cookies and headers are not passed to JobHunter. What Cloudflare itself records about a request is Cloudflare's, and no claim is made about it, as in `W5` | Private |
 | **H9** | JobHunter answers only a caller that proves it is this handler. The credential is a secret of the Worker alone: it is in no tracked file, no emitted file, no reply and no log, and is not shared with Contact. With it missing, every request is refused. No private package file is ever in this repository, the build, the image or a CI artifact | Private |
 | **H10** | The handler is deployed by a job of its own, from a commit whose tests passed and which is still the head of `main` immediately before, in a non-cancelling group of its own. It counts as deployed only when `/private/` on both hosts reports ready with that commit and a made-up link gets the refusal with the headers of `H5` and `H6`. It neither waits for nor stops the site's release, and does not run until its settings exist. It fails closed: when Cloudflare cannot run it, a request is not passed on to the container. No link is issued before the first such deployment. (Proposed) | Private |
+| **H11** | No log written at the origin holds any part of a grant, encoded or decoded, **whether or not the handler's route exists**. The origin is the container, with every server in it, and the tunnel's connector; anything added there later is included. The rule covers access logs, error logs and the connector's report of a request it could not deliver. It covers the address as received, its query, and the `Referer` of any request, one for a public page included, since a link followed from the 404 page sends one. It covers every hostname the origin answers, and spellings the route may not match: percent-encoded, with a doubled slash, in another case. The entry may be left out or the grant replaced; a log that can do neither for a kind of entry does not write that kind. Requests for public pages are still logged. No link is issued before `V26` has passed | Artifact, for the site's server; the container and the connector's configuration for the rest |
 | **V1** | No document reaches publication unless it carries the exact commit's marker | Verification |
 | **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against the **apex** and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. **Each redirect document** is checked by `assertRedirectOnly` instead: exactly one further request, the navigation to its own target, and nothing else. That is the brief's one scoped exception to its no-load-triggered-request non-goal, and it is asserted rather than assumed. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; `/cv/` and `/portfolio/` were checked as content routes from 2026-08-21 to 2026-12-19 **From `S31`** `/investors/` is checked by `assertDeckRequestOnly` instead (`V17`), which is the brief's second scoped exception; in `S30`, before the live read exists, it is checked as the apex is. **From 2026-12-23** what each page may request on load is `V21`'s, because every page of the app loads its script. `/in-the-wild/` may also load its own pictures (`N9`). The miss document and the redirect documents are bound as before. | Verification |
 | **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed **From `S30`** the same holds on `/investors/` for **every authored field of the baseline deck, in the document's order**: the section list's labels, headings, lead paragraphs, points, steps, item titles, text and points, status words, closing paragraphs, and every link's label and address. `assertDeckContent` compares the whole sequence, so an omission, a duplicate and a changed order each fail. **From `S33`** a section drawn on more than one slide repeats its heading and its closing paragraphs on each part, the closing because it qualifies the whole section; `assertDeckContent` expects exactly those repeats and fails on any other duplicate. **From 2026-12-23** each sentence and each project `name` is on its own page rather than all on one document. The check runs over the fixture only until `S38.2`. | Verification |
@@ -1976,7 +1986,10 @@ where a separate module checks it, that is said in the row.
 | **V22** | Evidence about the form and evidence about the mail are kept apart, as `V19` keeps the deck's. The tests stub the Worker, Turnstile and the mail service, and show how each side behaves. The deploy's check shows that the Worker is up, on this commit and configured. **Neither shows that a message arrives.** Only a message sent from the live page and received does, and that is recorded in `S37.8` | Verification |
 | **V23** | A check counts as evidence about the site only if it runs over the files that are published. From 2026-12-23 to `S38` the landing-page package built a second tree that only tests read; `S38` removed it, and the build tests read `site/dist` | Verification |
 | **V24** | Evidence about a channel is kept in three kinds, as `V22` keeps the mail's. The browser tests use a stand-in and show the page's side. A run against a real Chatwoot shows the two speak the same messages. **Only the owner's own check on the live site shows that a message reaches the phone, that a WhatsApp profile hides the number, or that a booking lands in the calendar**, and a channel is turned on for good only after its check in `S52`. | Verification |
-| **V25** | Evidence about the private handler and evidence about a private link are kept apart, as `V22` keeps the mail's. The tests stand in for JobHunter and show each reply of *Public signatures* § *Private*, and that nothing of a grant is written anywhere. The deploy's check shows that the handler is up, routed, configured and on this commit; it says nothing about JobHunter. **Only a real link that opens on the live site, and is refused on the next request after it is revoked and after its key version is, shows that private links work**, downloads included | Verification |
+| **V25** | Evidence about the private handler and evidence about a private link are kept apart, as `V22` keeps the mail's. The tests stand in for JobHunter and show each reply of *Public signatures* § *Private*, and that nothing of a grant is written anywhere. The deploy's check shows that the handler is up, routed, configured and on this commit; it says nothing about JobHunter. **Only real links that open on the live site and are then refused, as `V27` sets out, show that private links work** | Verification |
+| **V26** | **The missing-route test**, for `H11`. It runs in a test environment with the release's image, server configuration and connector version and settings, and only with made-up grants. (1) With the route in place, a made-up link gets the handler's refusal. (2) The route is removed, and the same link gets the container's 404, which shows that the request reached the origin. (3) Requests are made for a page and a download under the made-up grant; with it in the query; in each other spelling `H11` names; on each hostname; malformed and over-long; and for a public page with the private address as `Referer`. (4) With the container stopped, the link is requested again, so that the connector has a failure to report. (5) The full output of every log at the origin is searched for the grant, raw and decoded, and it is in none. **Controls:** a public address with a marker of its own, requested before and after step 3, appears in the access log; the error log and the connector's log are each shown to be collected, by an entry the test causes that holds no grant. If a control's entry is missing, the test fails. It is repeated when the server configuration, the image's server or the connector's version or settings change | Verification |
+| **V27** | **The two revocation tests** use two links made for them, A and B, to different releases and under different key versions. Neither starts until both links open, a page and a download each. (1) A is revoked and its key version stays trusted. The next request for A's page is refused, and so is the next for its download; B's page and download still open. (2) B's key version is then revoked, and B itself is not. The next request for B's page is refused, and so is the next for its download. Each is the first request for that address after the revocation is confirmed, with no wait and no retry, and must be the refusal of `H4`. JobHunter is shown to be answering after step 2, by a third link under a key version still trusted, so that an outage cannot pass for a revocation. The tests run against the stand-in, and once on the live site before a link is issued to anyone | Verification |
+| **V28** | **The concurrent download test**, for the size limit. It runs on a handler deployed to a test environment in Cloudflare's own runtime, on the plan the release uses, because a local emulator does not enforce the same limits. A stand-in for JobHunter serves files of exactly the limit. Four downloads at once (proposed), some read slowly, and a page requested among them, all arrive whole and byte for byte the same, over repeated runs, and Cloudflare reports no request ended for memory or processor time. A file one byte over the limit is refused. Until it passes, 25 MB is provisional; if it fails, the size comes down or `H3`'s reading of the whole answer is reconsidered with the owner | Verification |
 
 **`N` is App and `W` is Contact** (2026-12-25), named for navigation and for the Worker because `A` and
 `C` were taken. **`H` is Private** (2026-12-30), for the handler, because `P` was taken.
@@ -2472,7 +2485,7 @@ the inbox in public; or to leave it as it is. It blocks nothing else.
 
 ### U16 — What the private handler still needs settled
 
-**Open 2026-12-30.** Each has a default above, and none changes `H2`, `H4` or `H5`.
+**Open 2026-12-30.** Each but the test environment has a default above, and none changes `H2`, `H4` or `H5`.
 
 - **The format of the request to JobHunter, and the credential.** JobHunter's contract leaves both open.
   Proposed: a `POST` with the grant and path in its body and a random secret in `Authorization`, with
@@ -2484,7 +2497,16 @@ the inbox in public; or to leave it as it is. It blocks nothing else.
 - **No script on private pages** (`H7`). It limits what JobHunter's `S30` may render. If a private page must
   run a script, private pages should first move off the public site's origin. Whether every browser shows
   a PDF under the policy is checked in `S29`; if one does not, the policy may be left off PDF replies only.
-- **The limits**, 10 seconds and 25 MB. The size has to be above the largest download JobHunter makes.
+- **The size limit**, 25 MB, provisional until `V28` passes. It has to be above the largest download JobHunter
+  makes. The 10 seconds are settled. The risk is memory: Cloudflare gives each running copy of a Worker
+  128 MB, shared by all the requests it is serving at once
+  ([limits](https://developers.cloudflare.com/workers/platform/limits/), read 2026-12-30). `H3` holds each
+  answer whole, so five at 25 MB use nearly all of it before any overhead, joining the parts of an answer can
+  briefly need twice its size, and a slow reader keeps an answer in memory after the 10 seconds. A request
+  Cloudflare ends for this gets Cloudflare's error and not the refusal. The free plan also allows 10 ms of
+  processor time a request, which `V28` has to show is enough if that plan is used.
+- **The test environment** for `V26` and `V28`. None exists: it needs a hostname, a tunnel and a handler
+  deployment of its own, apart from the release's.
 - **Whether a failed handler deployment should stop the site's release** (`H10`). Proposed: no.
 - **Settings in Cloudflare that this repository cannot read:** the route's fail-closed setting, no cache rule
   over `/private/`, and no request-log export or web analytics that would record private addresses.

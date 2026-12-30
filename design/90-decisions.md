@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-30 — Private links stay out of the origin's logs, and are tested before use
+Context: the owner reviewed the private handler's design. It relied on the handler's route to keep grants out of the container's log, so a missing route would have written them there (owner, 2026-12-30).
+Chosen (owner): the origin leaves grants out of its logs even when the route is missing, shown by a test that removes the route. Revoking a link and revoking a key version are tested on separate links that each work first, for pages and downloads, on the next request. JobHunter has 10 seconds for its full response. 25 MB is provisional until concurrent downloads are tested. H11 and V26 to V28 hold the rules; H11 counts the tunnel's connector as part of the origin, and R4 lets the server configuration recognise private addresses for its logs alone.
+Rejected: relying on the route and on failing closed (one wrong setting writes grants to a log); one link for both revocations (the first would already refuse it, so the second would prove nothing).
+Reversibility: cheap
+
 ### 2026-12-30 — The private handler is a second Worker under `/private/`
 Context: the brief allows the handler, and R4 and W1 still left no room for it. The owner asked for this pass before JobHunter's S29 (owner, 2026-12-30).
 Chosen (proposed, except what the brief and the owner already settled): a Cloudflare Worker of its own answers `/private/<grant>/<path>` on the apex and on `www`. It asks JobHunter for every request, reads the whole answer first, and gives one 404 for every reason to refuse. Every reply forbids storage, indexing, referrers and scripts. A deploy job of its own releases it without holding up the site. R4 now governs the container alone; W1 makes the Contact Worker one of two things that compute a response. H1 to H10 and V25 are the handler's rules, and U16 lists what is still open.
