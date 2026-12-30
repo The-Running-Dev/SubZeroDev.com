@@ -48,6 +48,10 @@
 > **Amended 2026-12-30**, on decisions I gave in session: the podcast's hostname also has a front page, at
 > its root, shipped in this site's image. The wording is a model's, as above.
 
+> **Amended 2026-12-30**, on decisions I gave in session: JobHunter's private pages and downloads are
+> served through this site by a request-time handler. The public site stays static. The wording is a
+> model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name
@@ -156,9 +160,14 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   **A third exception, also named** (amended 2026-12-26): application documents. `Data` publishes them
   for the pages at `/applications/`, and `site/applications.pin.json` names each one's exact commit and
   digest. They are fetched in a step before the build and checked again by it, as the pitch deck is.
+
+  **A fourth exception, also named** (amended 2026-12-30): JobHunter's private application packages. The
+  private handler named below asks JobHunter for them when a request arrives. Nothing from JobHunter is
+  read by the build or committed here.
 - **This site does not replace, restate or duplicate any project's own site.** It routes to them.
   That includes the CV and the portfolio, which live on `portfolio.subzerodev.com` (amended
-  2026-12-19; they were routes of this site from 2026-08-21).
+  2026-12-19; they were routes of this site from 2026-08-21). A JobHunter private application package,
+  including the CV tailored for one employer, is not that CV or portfolio (amended 2026-12-30).
 - **No blog, no changelog route, no documentation.** Those live where they already live.
 - **Not the interactive excuse generator.** A 404 route is in scope; the generator named in
   `Idea.md`'s company story is a product in its own right and gets its own repository.
@@ -184,6 +193,13 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   `www` and no other path. This repository owns its code, its two routes and the CI step that deploys
   it. The zone, its DNS, its TLS, the Turnstile widget and the verified mail addresses are set up by me
   and stay out of scope.
+
+  **A second thing in front of the site, also named** (amended 2026-12-30): the private handler, which
+  serves JobHunter's private pages and downloads. It asks JobHunter on every request whether access is
+  allowed, and serves nothing if access is denied or JobHunter is unavailable. Private responses forbid
+  browser and CDN storage. It keeps no copy of a package, and private package files are never in this
+  repository, the public build or the image. This repository owns its code, its routes and the CI step
+  that deploys it. The zone, its DNS and its TLS stay out of scope.
 
   **The podcast's files are served by this site's container** (amended 2026-12-26), on
   `podcasts.subzerodev.com` and on no other hostname, each show under a path of its own (the blog's is
@@ -216,6 +232,11 @@ The binding list. Out of scope for every agent, permanently, until this file cha
   metadata and an icon set — asserted against the built HTML. It carries no `<noscript>` content: that element renders
   precisely when scripting is off, and on a document that needs no scripting there is no fallback for
   it to describe.
+- **JobHunter's private pages and downloads are served only when JobHunter allows the request**
+  (amended 2026-12-30). A revoked link, a denied request and an unreachable JobHunter each serve nothing;
+  responses forbid browser and CDN storage; and the public build holds no private package file. Private
+  pages are not part of either publication's built files and are not indexed, so the rules here about
+  identical bytes and per-page metadata do not cover them.
 - A 404 route exists, is on-voice, and is served for an unknown path at the apex.
 - **`/cv/` and `/portfolio/` are static redirect documents, not content routes** (amended
   2026-12-19). Each sends a visitor on to `https://portfolio.subzerodev.com/` — the site, not a page
@@ -280,14 +301,18 @@ The binding list. Out of scope for every agent, permanently, until this file cha
 
 ## Environment
 
-Static pages, and one small service beside them (amended 2026-12-25). The pages have no server-side
+Static pages, and two small services beside them (amended 2026-12-30; one from 2026-12-25). The pages have no server-side
 runtime, no persisted state and no application concurrency. The release is
 delivered by a container, and that container is a **delivery wrapper, not a runtime**: it serves a
 read-only tree, executes nothing per request, holds no state, and adds nothing to the bytes it serves.
 A static file server inside it is not an application. It serves one folder that is not in the image,
-the podcast's, read-only and on the podcast's own hostname (amended 2026-12-26). **The Contact Worker is the only thing that
-computes a response**, for `/api/contact` alone, and it holds no state either.
+the podcast's, read-only and on the podcast's own hostname (amended 2026-12-26). **Two things compute a
+response** (amended 2026-12-30): the Contact Worker, for `/api/contact` alone, and the private handler,
+for JobHunter's private pages and downloads alone. Neither holds any state.
 CI workflow runs may overlap and must be ordered around publication.
+
+**Hosting** (amended 2026-12-30). The public site requires static artifact hosting. Private application
+links require a deployable request-time handler that can reach JobHunter.
 
 The pages are one React app, prerendered at build time and taken over by React in the browser. This
 repository builds it itself (amended 2026-12-25). `SubZeroDev.Platform.UI.LandingPage`, which built the
