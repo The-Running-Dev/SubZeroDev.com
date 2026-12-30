@@ -2,7 +2,7 @@
   "intro": "Games, developer tools, Windows apps and writing, each on its own site.",
   "groups": [
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
-    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting"] },
+    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard"] },
     { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager"] },
     { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts"] }
@@ -10,6 +10,7 @@
   "sites": {
     "podcasts": { "name": "Unfiltered", "line": "A podcast of articles on software, AI, philosophy and everyday life, narrated using synthetic voices.", "url": "https://podcasts.subzerodev.com/" },
     "hosting": { "name": "Hosting", "line": "The five tools SubZeroDev hosts for itself: monitoring, Git, containers, chat and notes.", "url": "https://hosting.subzerodev.com/" },
+    "project-dashboard": { "name": "Dashboard", "line": "A private app that shows many projects' state and dependencies, and suggests each morning where to start.", "url": "https://project-dashboard.subzerodev.com/" },
     "game-of-life": { "name": "Life in the Fast Lane", "line": "A satirical life simulator about money, work, housing and paperwork. In development, with nothing to play yet.", "url": "https://game-of-life.subzerodev.com/" },
     "packages": { "name": "Packages", "line": "The libraries shared between SubZeroDev's products: what each one does and where it stands.", "url": "https://packages.subzerodev.com/" },
     "workflows": { "name": "Workflows", "line": "Daily n8n automations where AI does the reading and writing, and a person decides what happens.", "url": "https://workflows.subzerodev.com/" },
