@@ -4,7 +4,7 @@
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
     { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting"] },
     { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager"] },
-    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor"] },
+    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts"] }
   ],
   "sites": {
@@ -17,7 +17,8 @@
     "barstrad-ui": { "name": "BarStrad UI", "line": "Angular bar menu in English and Bulgarian, with themes and order notifications to Discord.", "url": "https://the-running-dev.github.io/BarStrad-UI/" },
     "barstrad-bot": { "name": "BarStrad Bot", "line": "Discord bot that shows a bar's menu in Bulgarian and English and takes orders.", "url": "https://the-running-dev.github.io/BarStrad-Bot/" },
     "rock-paper-scissors": { "name": "Rock Paper Scissors", "line": "Rock Paper Scissors Lizard Spock against the computer.", "url": "https://the-running-dev.github.io/Demo-RockPaperScissors/" },
-    "image-event-processor": { "name": "Image Event Processor", "line": "A small front end for posting an image link with a description.", "url": "https://the-running-dev.github.io/Demo-ImageEventProcessor/" }
+    "image-event-processor": { "name": "Image Event Processor", "line": "A small front end for posting an image link with a description.", "url": "https://the-running-dev.github.io/Demo-ImageEventProcessor/" },
+    "bible-study": { "name": "Bible Study", "line": "Shared narrated reading, verse questions and solo study for a small group.", "url": "https://bible-study.subzerodev.com/" }
   },
   "overrides": {
     "github-governance": { "name": "GitHub", "line": "The same settings and ruleset for every managed GitHub repository, defined once in OpenTofu." },
