@@ -3,7 +3,7 @@
   "groups": [
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
     { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard"] },
-    { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager"] },
+    { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager", "media"] },
     { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts"] }
   ],
@@ -22,6 +22,7 @@
     "bible-study": { "name": "Bible Study", "line": "Shared narrated reading, verse questions and solo study for a small group.", "url": "https://bible-study.subzerodev.com/" }
   },
   "overrides": {
+    "media": { "name": "Media", "line": "Browse, view and tidy up folders of photos on Windows. Preview release." },
     "github-governance": { "name": "GitHub", "line": "The same settings and ruleset for every managed GitHub repository, defined once in OpenTofu." },
     "landing-page": { "name": "LandingPage", "line": "Toolkit for a static project home page built from a README, with a changelog and a GitHub Pages deployment." },
     "adventures-content": { "name": "Adventures Content", "line": "The published campaigns, as portable JSON. A content feed, not a playable site." },
