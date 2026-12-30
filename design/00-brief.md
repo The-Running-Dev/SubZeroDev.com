@@ -311,6 +311,9 @@ response** (amended 2026-12-30): the Contact Worker, for `/api/contact` alone, a
 for JobHunter's private pages and downloads alone. Neither holds any state.
 CI workflow runs may overlap and must be ordered around publication.
 
+**Hosting** (amended 2026-12-30). The public site requires static artifact hosting. Private application
+links require a deployable request-time handler that can reach JobHunter.
+
 The pages are one React app, prerendered at build time and taken over by React in the browser. This
 repository builds it itself (amended 2026-12-25). `SubZeroDev.Platform.UI.LandingPage`, which built the
 site until 2026-12-23, builds nothing that is published; only some tests still use it.
