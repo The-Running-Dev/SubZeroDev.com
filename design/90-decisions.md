@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-30 — The podcast's hostname has a front page
+Context: `https://podcasts.subzerodev.com/` answered 404, so the show had no page of its own (owner, 2026-12-30).
+Chosen: one static file, `config/podcast.html`, shipped in the image and served at `/` of the podcast's server alone. It reads the episodes, the cover and the directory links in the browser from the files the publisher already writes, so a new episode needs no release. Its masthead is a copy of what the masthead package rendered on that day.
+Rejected: a route in the React app (the apex's pages are not served on this hostname); a generator in the build (more code to keep one rarely changed page); the publisher writing the page into the volume (the page's text would live outside this repository).
+Reversibility: cheap
+
 ### 2026-12-26 — The podcast server says where the show can be listened to
 Context: the blog should link only to directories where the show is really listed, and that changes without a blog release.
 Chosen: `/blog/listings.json` beside the feed, written by the publisher, never cached without asking, readable from any origin: it holds only public addresses.
