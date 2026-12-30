@@ -45,6 +45,9 @@
 > Chatwoot I host, a WhatsApp link that never carries my number, and a link to book a consultation. Each
 > stays off until I turn it on. The wording is a model's, as above.
 
+> **Amended 2026-12-30**, on decisions I gave in session: the podcast's hostname also has a front page, at
+> its root, shipped in this site's image. The wording is a model's, as above.
+
 ## Problem
 
 [`Idea.md`](../Idea.md) sets out a company philosophy, a voice, a lifecycle, a genre system and a name

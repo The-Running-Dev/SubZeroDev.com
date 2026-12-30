@@ -13,6 +13,7 @@
 
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { get } from "node:http";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -105,5 +106,28 @@ describe("S9.5/S9.6 — a unique unknown path answers the emitted miss document 
     for (const name of response.headers.keys()) {
       expect(name.toLowerCase().startsWith("x-")).toBe(false);
     }
+  });
+});
+
+// `fetch` does not send a `Host` of the caller's choosing, so the podcast's server is asked through `node:http`.
+function askPodcast(path: string): Promise<{ status: number | undefined; body: string }> {
+  return new Promise((done, failed) => {
+    get(new URL(path, baseUrl), { headers: { host: "podcasts.subzerodev.com" } }, (response) => {
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", (chunk: string) => { body += chunk; });
+      response.on("end", () => done({ status: response.statusCode, body }));
+    }).on("error", failed);
+  });
+}
+
+describe("the podcast's hostname serves its front page and nothing else from the image", () => {
+  it("answers / with config/podcast.html", async () => {
+    const page = readFileSync(resolve(here, "../../config/podcast.html"), "utf8");
+    expect(await askPodcast("/")).toEqual({ status: 200, body: page });
+  });
+
+  it.each(["/index.html", "/investors/", "/cv/"])("answers %s with 404", async (path) => {
+    expect((await askPodcast(path)).status).toBe(404);
   });
 });
