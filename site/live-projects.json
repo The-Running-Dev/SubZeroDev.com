@@ -2,12 +2,25 @@
   "intro": "Games, developer tools, Windows apps and writing, each on its own site.",
   "groups": [
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
-    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard", "skynet-hr", "blog-mcp"] },
+    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard", "skynet-hr", "blog-mcp", "terse-report", "mcp", "licensing-server", "ui-presentation", "ui-portfolio", "edge", "gitea-setup", "render", "architecture", "settings", "presentation"] },
     { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager", "media"] },
-    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study"] },
-    { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts"] }
+    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study", "discord-bot"] },
+    { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts", "skills"] }
   ],
   "sites": {
+    "terse-report": { "name": "Terse Report", "line": "Claude Code and Codex finish with a three-line report.", "url": "https://terse-report.subzerodev.com/" },
+    "mcp": { "name": "MCP", "line": "One tool contract, content format and servers for MCP.", "url": "https://mcp.subzerodev.com/" },
+    "licensing-server": { "name": "Licensing", "line": "Licensing for Windows apps that checks itself offline.", "url": "https://licensing-server.subzerodev.com/" },
+    "ui-presentation": { "name": "UI Presentation", "line": "Turns deck data into slides in the browser.", "url": "https://ui-presentation.subzerodev.com/" },
+    "ui-portfolio": { "name": "UI Portfolio", "line": "Portfolio, CV and project pages for React and Vite sites.", "url": "https://ui-portfolio.subzerodev.com/" },
+    "discord-bot": { "name": "Discord Bot", "line": "Empties Discord channels, however old the messages are.", "url": "https://discord-bot.subzerodev.com/" },
+    "skills": { "name": "Skills", "line": "Agent skill that turns conversation stories into blog posts.", "url": "https://skills.subzerodev.com/" },
+    "edge": { "name": "Edge", "line": "A small tunnel for hosts that have no stack of their own.", "url": "https://edge.subzerodev.com/" },
+    "gitea-setup": { "name": "Gitea Setup", "line": "A private Gitea with a runner, behind a tunnel.", "url": "https://gitea-setup.subzerodev.com/" },
+    "render": { "name": "Render", "line": "Not built yet.", "url": "https://render.subzerodev.com/" },
+    "architecture": { "name": "Architecture", "line": "How the SubZeroDev platform, automator and plugins fit.", "url": "https://architecture.subzerodev.com/" },
+    "settings": { "name": "Settings", "line": "Claude Code and Codex settings, the same on every machine.", "url": "https://settings.subzerodev.com/" },
+    "presentation": { "name": "Presentation", "line": "Not built yet.", "url": "https://presentation.subzerodev.com/" },
     "podcasts": { "name": "Unfiltered", "line": "A podcast of articles on software, AI, philosophy and everyday life, narrated using synthetic voices.", "url": "https://podcasts.subzerodev.com/" },
     "hosting": { "name": "Hosting", "line": "The five tools SubZeroDev hosts for itself: monitoring, Git, containers, chat and notes.", "url": "https://hosting.subzerodev.com/" },
     "project-dashboard": { "name": "Dashboard", "line": "A private app that shows many projects' state and dependencies, and suggests each morning where to start.", "url": "https://project-dashboard.subzerodev.com/" },
