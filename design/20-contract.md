@@ -6,7 +6,7 @@ is a defect; say which rather than reconciling.
 Language: TypeScript. Established by the consumer pattern `SubZeroDev.Platform` proved and by
 `SubZeroDev.Platform.UI.LandingPage`'s published `exports`.
 
-Module names below — Content, Presentation, Composition, App, Contact, Adapter, Artifact,
+Module names below — Content, Presentation, Composition, App, Contact, Private, Adapter, Artifact,
 Verification — are the design's module boundaries, not paths.
 
 **This document declares nothing the tree declares.** Every type, signature and error union it once
@@ -136,6 +136,20 @@ and `section-tabs` joins `PrimitiveName`. `S42` builds it.
 **Amended 2026-12-27: the contact channels.** On the owner's decisions of that date, recorded in
 [`90-decisions.md`](90-decisions.md): `W11` to `W13`, `C24` and `V24` are new, and `C17`, `X3` and `X19`
 are amended. `S50` and `S51` build them with every channel off; `S52` is turning them on.
+
+**Amended 2026-12-30: JobHunter's private handler.** The brief allows a second thing to answer requests, on
+the owner's decision recorded in [`90-decisions.md`](90-decisions.md):
+
+- `H1` to `H10` and `V25` are new, and *Public signatures* § *Private* holds the routes and the replies.
+- `R4` now says that it governs the container, and `W1` no longer calls the Contact Worker the only thing
+  that computes a response.
+- A private page is not one of the site's pages. The rows about pages, emitted documents and the two
+  publication targets (`N`, `X`, `P`, `R`, `V1` to `V24`) do not cover it; the `H` rows do.
+- Choices the owner has not ruled on are marked proposed, and listed in
+  [`U16`](#u16--what-the-private-handler-still-needs-settled).
+
+**The tree is behind this amendment** until JobHunter's `S29` and `S30`, which are in that repository's plan
+and build the handler here. No slice in this repository's plan carries it.
 
 ---
 
@@ -800,7 +814,8 @@ The private Markdown importer accepts an explicit owner-specific projection spec
 
 **None.** There is no database, no collection, no file this repository writes and reads back, and no
 runtime state. Every value above is a compile-time constant materialised into HTML by the build. A
-Contact message is not an exception: it passes through the Worker and is stored nowhere by it (`W5`).
+Contact message is not an exception: it passes through the Worker and is stored nowhere by it (`W5`). Nor is
+a JobHunter private package, which passes through the private handler (`H3`).
 
 Four things resemble persistence and are not:
 
@@ -1254,6 +1269,54 @@ the addresses, and [`contact-channels.tsx`](../src/app/contact-channels.tsx) and
 [`chat.tsx`](../src/app/chat.tsx) in App draw them. A channel is `null` or on; there is no third state
 and no switch at run time, so turning one off is a release. Turning one on, checking it and turning it
 off are in [`docs/contact-channels.md`](../docs/contact-channels.md).
+
+### Private
+
+**Not built yet.** JobHunter's `S29` builds it here, in a directory of its own beside
+[`worker/`](../worker/). It is one Cloudflare Worker, `subzerodev-private` (proposed), which imports nothing
+from this repository and is imported by nothing.
+
+**Its routes** (proposed) are everything under `/private/` on the apex and on `www`:
+
+| Address | Method | What answers |
+|---|---|---|
+| `/private/<grant>/` | `GET`, `HEAD` | The package's first page, if JobHunter allows it |
+| `/private/<grant>/<path>` | `GET`, `HEAD` | One page, file or download of the package, if JobHunter allows it |
+| `/private/` | `GET`, `HEAD` | The handler's readiness, as JSON: `code` and `revision`. Ready means its settings are present; nothing is asked of JobHunter, and nothing is said about it |
+| anything else under `/private/`, or any other method | | The refusal |
+
+- JobHunter issues links on the apex. `www` is routed as well so that a link retyped there still works, and
+  its grant does not reach the container's log.
+- The route patterns name no scheme, so a plain `http` request also reaches the handler, which refuses it.
+- A grant without the slash after it is refused, since relative links would resolve against the wrong
+  address. JobHunter writes the slash.
+- A query is ignored and is not passed on.
+- `podcasts.subzerodev.com` and the Pages preview have no such route.
+
+**Its one request, to JobHunter,** is JobHunter's `serve(grant, path) → bytes, contentType | NotFound`. The
+handler sends the path as it received it; JobHunter decides what it names. The request goes to a fixed
+address over HTTPS, carries the handler's credential, and has the grant and the path in its body and never
+in its address, so that no log on the way records them. The exact format is agreed with JobHunter
+([`U16`](#u16--what-the-private-handler-still-needs-settled)).
+
+**The replies:**
+
+| What happened | Reply |
+|---|---|
+| JobHunter allowed it, and the whole answer arrived in time and within the size limit | 200, JobHunter's bytes and content type, unchanged |
+| JobHunter said not found: denied, revoked, untrusted key version, unknown path | The refusal |
+| JobHunter was unreachable or slow, refused the credential, redirected, or gave an answer that is not a recognised allow | The refusal |
+| The answer had no content type, stopped early or was too large | The refusal |
+| A setting is missing, or the handler itself failed | The refusal |
+
+**The refusal is one reply**: status 404, one fixed plain-text body, and the same headers every time. It does not
+retry, and it names no reason anywhere, a log included. The time limit is 10 seconds and the size limit is
+25 MB (both proposed).
+
+**A reply is always whole.** A `Range` or a conditional header is ignored, no validator such as an `ETag` is
+sent, and so there is never a 206 or a 304. A 304 would let a stored copy be used, and there should be none.
+
+**Setup outside this repository** belongs in a README beside the handler, as Contact's does.
 
 ### Adapter
 
@@ -1849,7 +1912,7 @@ where a separate module checks it, that is said in the row.
 | **R1** | Every emitted document carries exactly one build marker, and it carries the commit being built | Artifact |
 | **R2** | `missRootEntry` is a byte-identical copy of the document the package emitted at `missEmittedEntry`, asserted at the copy; and `missEmittedEntry` is **absent** from the finished tree, **as is the directory that held it where removing the file leaves that directory empty**, so the miss document has exactly one published path and `/404/` resolves on no host — neither as a 200 directory index nor as the 403 an empty directory answers with. The directory clause was implicit until 2026-08-21 and is stated because the property it protects is not the file's: removing the file alone satisfies "no host can serve it with a 200" while leaving `/404/` answering, which is a path that still exists at a status the design never chose. Only the miss route's directory is removed — `cv/` and `portfolio/` hold the redirect documents `R8` writes | Artifact |
 | **R3** | Artifact compiles nothing, bundles nothing and resolves no module; the only change it makes to a document is the marker | Artifact |
-| **R4** | The emitted server configuration resolves every unknown path to `missRootEntry` with status 404; sets no cookie, no cache-control directive chosen by application logic, and no tracking or rewrite header; and executes nothing per request. A response header that is an unconfigured byproduct of serving a static file over HTTP — a content-type, a content-length, a last-modified time, an entity tag, the server's own identifying header — is not a violation | Artifact |
+| **R4** | The emitted server configuration resolves every unknown path to `missRootEntry` with status 404; sets no cookie, no cache-control directive chosen by application logic, and no tracking or rewrite header; and executes nothing per request. **It governs the container and the static tree, on every path that reaches them.** From 2026-12-30 the private handler answers its own routes in front of the container (`H1`): the configuration does not name, proxy or serve them, and no exception to this row is made for them. A response header that is an unconfigured byproduct of serving a static file over HTTP — a content-type, a content-length, a last-modified time, an entity tag, the server's own identifying header — is not a violation | Artifact |
 | **R5** | `missEmittedEntry` is the package's emitted entry for Adapter's `missPath` — checked against the emitted tree **before `R2`'s removal**, never assumed. A pairing asserted after the file is gone would assert nothing. **From 2026-12-23** App's build writes that entry itself. | Artifact |
 | **R6** | The emitted server configuration is written outside `outputDir` and never appears in the published tree, on either target | Artifact |
 | **R7** | The finished tree carries exactly one file that is not an HTML document: `healthEntry` (`__health.json`), whose body is the JSON object `{"revision":"<commit>"}` for the commit being built, so a deployment pipeline can ask the running site which commit it serves without parsing a document. It is not a route, is linked from nowhere, and `R1` and `R3` are unchanged: they are about documents, and this is not one. Added 2026-11-13 for the Infra-hosted deploy (`90-decisions.md`, same date). **From 2026-12-23** there is a second such file, the app's script (`N4`). | Artifact |
@@ -1866,7 +1929,7 @@ where a separate module checks it, that is said in the row.
 | **N10** | A link inside a page's own content that leads to another page of this site is a plain relative link that also carries the route, and App turns a plain left click or Enter on it into the same navigation as the menu's (`N3`). With scripting off, or with a modifier key, it is an ordinary link | App |
 | **N11** | On a subordinate page and on its section's own, the menu marks the section, and the section's title and, under it, tabs that are links to its Overview and subsections, in order, stand between the masthead and the page (`N12`). The title is not a heading. The page shown is `aria-current="page"` in whichever row names it; an entry that only contains it is `aria-current="true"`. The tabs are part of the served HTML, so it works with scripting off | App |
 | **N12** | The Echo System, In the Wild, Contamination, Testimonials and Consulting show their subdivisions with one selector, the `section-tabs` primitive, in this order: masthead, title, introduction where there is one, tabs, then the content. The three filtered pages alone (the two project pages and Testimonials) have a search field and a live count of what is shown, below the tabs and beside one another where they fit. Each page keeps its own semantics: filter tabs are buttons with `aria-pressed`, stories are fragment links and Consulting's are route links, both with `aria-current`, and none claims the ARIA tab roles. A tab that needs scripting is not shown without it: the project pages show every project, and the stories are their native disclosures. With scripting the stories use the tabs at every width. Text in a page's body uses four sizes: the page heading (1.5rem, smaller than the masthead package's own, `S43`), subheadings (1.1rem), body (1rem) and `--step--1` for labels and small print (`S44`); `/investors/` uses the same sizes on its slides, with a 14px floor (`X17`), and a tab is at least 44px tall on a touch screen | App, Composition |
-| **W1** | The Contact Worker answers `/api/contact` on the apex and on `www` and serves nothing else. An address that only begins that way (`/api/contact-us`) also reaches it, and gets its JSON 404 instead of the miss document. It is the only thing on this site that computes a response. Every reply is JSON with a fixed `code` and `Cache-Control: no-store`, and none carries text from the mail service or from Turnstile | Contact |
+| **W1** | The Contact Worker answers `/api/contact` on the apex and on `www` and serves nothing else. An address that only begins that way (`/api/contact-us`) also reaches it, and gets its JSON 404 instead of the miss document. **From 2026-12-30** it is one of two things on this site that compute a response; the other is the private handler, on its own routes (`H1`), and the two share no route, no secret they hold at run time and no deployment. Every Contact Worker reply is JSON with a fixed `code` and `Cache-Control: no-store`, and none carries text from the mail service or from Turnstile | Contact |
 | **W2** | No mail is sent unless all of these hold, checked in the Worker whatever the page did: the request comes from the same origin; it is JSON of a bounded size carrying the known fields and no other; the address it came from is within the rate limit; every field is valid; and Turnstile confirms a token issued for that host name and for the `contact` action. The rate limit and the size are checked before Turnstile is asked | Contact |
 | **W3** | The page and the Worker validate with the same function, [`worker/contact-fields.mjs`](../worker/contact-fields.mjs). The page's check is a courtesy to the reader; the Worker's is the one that decides | Contact |
 | **W4** | *Your message was sent* is shown only after the Worker answers 202, and the Worker answers 202 only after the mail service has accepted the message. **That is acceptance, not arrival.** Every other outcome keeps what the reader wrote and says it could not be confirmed. If the reply is lost or takes more than fifteen seconds the message may have gone, so a second press can send it twice: a duplicate is accepted, a false *sent* is not | Contact |
@@ -1879,6 +1942,16 @@ where a separate module checks it, that is said in the row.
 | **W11** | A channel that is off leaves nothing on any page: no link, text, style or request. The form is on `/contact/` whatever is on, and nothing about a channel can stop it sending. Each channel is an ordinary link in the served HTML, so all three work with scripting off. No text promises an answer time, states availability or claims anyone is there. From `S50` | Contact |
 | **W12** | The chat is one sandboxed frame of the chat's own origin, which is never this site's: the sandbox allows that frame its own origin, so sharing one would undo it, and the build refuses it. The frame is created when the reader opens the chat and at no other time, on an origin the Contact Worker answers for; anywhere else, and on a modified click, the link opens a new tab. No script of the chat's runs in the page. The page listens only to that frame's window at that origin, takes four facts from it (loaded, the conversation's token, the unread count, close) and tells it the theme and whether it is open. It never tells it the page's address, which is what starts Chatwoot's unasked messages. From `S51` | Contact |
 | **W13** | There is one chat frame for a visit, above the routes, so a conversation survives navigation. The conversation's token is kept in the tab's `sessionStorage`, only once the chat has been opened, and goes with the tab; the chat sets no cookie. Opening moves the focus into the panel, and hiding it, by its button or Escape, puts the focus back. From `S53` a button in the bottom corner of every page opens it, where the frame is allowed; it asks the chat for nothing until it is pressed. It covers no control: a page ends with room under it, and a slide deck's controls make room beside it. A chat that has not loaded in ten seconds says so and offers the new tab and the form. From `S51` | Contact |
+| **H1** | The private handler answers everything under `/private/` on the apex and on `www`, over HTTPS, and nothing else. It is a Worker of its own. No other part of the site has a page, file or redirect under that prefix, and no public page links to it | Private |
+| **H2** | Every request for a private page, file or download asks JobHunter first, whatever was asked before. No answer is remembered, no earlier copy is served, and a refusal is the only reply such a request may get without asking. So a revoked release or key version is refused from the next request on; JobHunter decides that, and the handler never judges a grant itself. An answer already on its way is not recalled | Private |
+| **H3** | The handler keeps nothing: it writes to no store and no cache, and it reads the whole of JobHunter's answer before it sends the first byte. The request to JobHunter is not one that a cache may answer | Private |
+| **H4** | Whatever the reason, a request that is not allowed gets the same status, body and headers, and nothing from JobHunter. Denied, revoked, unknown, unreachable and misconfigured look alike. The time taken may differ, and that is accepted | Private |
+| **H5** | Every reply, refusals and downloads included, forbids storage by the browser and by any CDN, with `Cache-Control: private, no-store, no-transform` and the matching `no-store` for Cloudflare's own cache. `no-transform` also keeps Cloudflare from adding anything to a page. No cache rule of the zone may override it | Private |
+| **H6** | Every reply tells crawlers not to index or archive it (`X-Robots-Tag`), sends no referrer (`Referrer-Policy: no-referrer`), forbids guessing the content type (`nosniff`), sets no cookie and allows no other origin to read it. The only header taken from JobHunter is the content type | Private |
+| **H7** | A private page runs no script, loads nothing from another host, submits no form and cannot be framed. The handler's Content-Security-Policy enforces it on every reply. It exists because the page has the public site's origin and shows text that came from outside. (Proposed) | Private; JobHunter renders within it |
+| **H8** | A grant is a secret. The handler puts it in no log, error, header or address it sends, and records nothing about a request; Worker logs and traces are off. No analytics or third-party script sees a private address. The visitor's address, cookies and headers are not passed to JobHunter. What Cloudflare itself records about a request is Cloudflare's, and no claim is made about it, as in `W5` | Private |
+| **H9** | JobHunter answers only a caller that proves it is this handler. The credential is a secret of the Worker alone: it is in no tracked file, no emitted file, no reply and no log, and is not shared with Contact. With it missing, every request is refused. No private package file is ever in this repository, the build, the image or a CI artifact | Private |
+| **H10** | The handler is deployed by a job of its own, from a commit whose tests passed and which is still the head of `main` immediately before, in a non-cancelling group of its own. It counts as deployed only when `/private/` on both hosts reports ready with that commit and a made-up link gets the refusal with the headers of `H5` and `H6`. It neither waits for nor stops the site's release, and does not run until its settings exist. It fails closed: when Cloudflare cannot run it, a request is not passed on to the container. No link is issued before the first such deployment. (Proposed) | Private |
 | **V1** | No document reaches publication unless it carries the exact commit's marker | Verification |
 | **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against the **apex** and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. **Each redirect document** is checked by `assertRedirectOnly` instead: exactly one further request, the navigation to its own target, and nothing else. That is the brief's one scoped exception to its no-load-triggered-request non-goal, and it is asserted rather than assumed. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; `/cv/` and `/portfolio/` were checked as content routes from 2026-08-21 to 2026-12-19 **From `S31`** `/investors/` is checked by `assertDeckRequestOnly` instead (`V17`), which is the brief's second scoped exception; in `S30`, before the live read exists, it is checked as the apex is. **From 2026-12-23** what each page may request on load is `V21`'s, because every page of the app loads its script. `/in-the-wild/` may also load its own pictures (`N9`). The miss document and the redirect documents are bound as before. | Verification |
 | **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed **From `S30`** the same holds on `/investors/` for **every authored field of the baseline deck, in the document's order**: the section list's labels, headings, lead paragraphs, points, steps, item titles, text and points, status words, closing paragraphs, and every link's label and address. `assertDeckContent` compares the whole sequence, so an omission, a duplicate and a changed order each fail. **From `S33`** a section drawn on more than one slide repeats its heading and its closing paragraphs on each part, the closing because it qualifies the whole section; `assertDeckContent` expects exactly those repeats and fails on any other duplicate. **From 2026-12-23** each sentence and each project `name` is on its own page rather than all on one document. The check runs over the fixture only until `S38.2`. | Verification |
@@ -1903,9 +1976,10 @@ where a separate module checks it, that is said in the row.
 | **V22** | Evidence about the form and evidence about the mail are kept apart, as `V19` keeps the deck's. The tests stub the Worker, Turnstile and the mail service, and show how each side behaves. The deploy's check shows that the Worker is up, on this commit and configured. **Neither shows that a message arrives.** Only a message sent from the live page and received does, and that is recorded in `S37.8` | Verification |
 | **V23** | A check counts as evidence about the site only if it runs over the files that are published. From 2026-12-23 to `S38` the landing-page package built a second tree that only tests read; `S38` removed it, and the build tests read `site/dist` | Verification |
 | **V24** | Evidence about a channel is kept in three kinds, as `V22` keeps the mail's. The browser tests use a stand-in and show the page's side. A run against a real Chatwoot shows the two speak the same messages. **Only the owner's own check on the live site shows that a message reaches the phone, that a WhatsApp profile hides the number, or that a booking lands in the calendar**, and a channel is turned on for good only after its check in `S52`. | Verification |
+| **V25** | Evidence about the private handler and evidence about a private link are kept apart, as `V22` keeps the mail's. The tests stand in for JobHunter and show each reply of *Public signatures* § *Private*, and that nothing of a grant is written anywhere. The deploy's check shows that the handler is up, routed, configured and on this commit; it says nothing about JobHunter. **Only a real link that opens on the live site, and is refused on the next request after it is revoked and after its key version is, shows that private links work**, downloads included | Verification |
 
 **`N` is App and `W` is Contact** (2026-12-25), named for navigation and for the Worker because `A` and
-`C` were taken.
+`C` were taken. **`H` is Private** (2026-12-30), for the handler, because `P` was taken.
 
 **`C18` and `X11` are retired and are not reused** (2026-12-19), with the portfolio document and this
 site's own outbound nav entries; `X12` is a new id rather than a reused one.
@@ -2395,3 +2469,23 @@ be made to work for them as it stands, because Turnstile needs scripting.
 goes away once the form works. The alternatives are to hide the form until it works, which leaves a page
 with a heading and an invitation and nothing to act on; to publish an address to write to, which puts
 the inbox in public; or to leave it as it is. It blocks nothing else.
+
+### U16 — What the private handler still needs settled
+
+**Open 2026-12-30.** Each has a default above, and none changes `H2`, `H4` or `H5`.
+
+- **The format of the request to JobHunter, and the credential.** JobHunter's contract leaves both open.
+  Proposed: a `POST` with the grant and path in its body and a random secret in `Authorization`, with
+  JobHunter accepting an old and a new secret during a change; and an allow that carries a mark of
+  JobHunter's own, so that a proxy's page with status 200 is never taken for one. It blocks JobHunter's
+  `S29`, and is settled in both repositories before the handler is written.
+- **The address.** `/private/` is proposed. It is plain about what it is; a neutral word would say less to
+  anyone who sees the link. Changing it after links are out breaks them.
+- **No script on private pages** (`H7`). It limits what JobHunter's `S30` may render. If a private page must
+  run a script, private pages should first move off the public site's origin. Whether every browser shows
+  a PDF under the policy is checked in `S29`; if one does not, the policy may be left off PDF replies only.
+- **The limits**, 10 seconds and 25 MB. The size has to be above the largest download JobHunter makes.
+- **Whether a failed handler deployment should stop the site's release** (`H10`). Proposed: no.
+- **Settings in Cloudflare that this repository cannot read:** the route's fail-closed setting, no cache rule
+  over `/private/`, and no request-log export or web analytics that would record private addresses.
+  The owner checks them once before the first link is issued.

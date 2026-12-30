@@ -2,6 +2,12 @@
 
 Append-only. Newest at the top. The rejected alternatives are the point — without them, every future session relitigates the same choice.
 
+### 2026-12-30 — The private handler is a second Worker under `/private/`
+Context: the brief allows the handler, and R4 and W1 still left no room for it. The owner asked for this pass before JobHunter's S29 (owner, 2026-12-30).
+Chosen (proposed, except what the brief and the owner already settled): a Cloudflare Worker of its own answers `/private/<grant>/<path>` on the apex and on `www`. It asks JobHunter for every request, reads the whole answer first, and gives one 404 for every reason to refuse. Every reply forbids storage, indexing, referrers and scripts. A deploy job of its own releases it without holding up the site. R4 now governs the container alone; W1 makes the Contact Worker one of two things that compute a response. H1 to H10 and V25 are the handler's rules, and U16 lists what is still open.
+Rejected: a route on the Contact Worker (one failure and one set of secrets for two jobs); a proxy in the container (R4 and the byte comparison would stop describing it, and its log would hold grants); a hostname of its own (a DNS and TLS change, and not where the owner wants the links); the grant in a query or fragment; keeping an answer for even a few seconds.
+Reversibility: cheap until the first link is sent; after that the address is fixed for as long as links live
+
 ### 2026-12-30 — A request-time handler serves JobHunter's private packages
 Context: a JobHunter private link must go offline when its package is revoked, which a static build cannot do, and the brief allowed no second request-time handler (owner, 2026-12-30).
 Chosen (owner): amend the brief. The public site stays static; the handler asks JobHunter on every request, serves nothing on denial or unavailability, and private responses are never cached. Where it runs and on which routes is left to this repository's design. Contract rules R4 and W1 and the design still say the Contact Worker is the only thing that computes a response; they are updated in a design and contract pass before the handler is built.

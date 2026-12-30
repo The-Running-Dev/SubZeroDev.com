@@ -10,6 +10,11 @@ this document and the brief disagree, the brief wins and this is the defect.
 > build as well as the rendering. Where the text still describes a single apex document, or the
 > landing-page package emitting the site, or to Adapter, it describes what `S38` removed on 2026-12-25.
 
+> **Amended 2026-12-30, for JobHunter's private links.** A second Cloudflare Worker, the private handler,
+> answers one reserved part of the site's address and asks JobHunter on every request. The public site
+> is unchanged and stays static: nothing below about pages, documents, builds or targets covers a private
+> page unless it says so. The handler is not built yet; JobHunter's own `S29` and `S30` build it.
+
 **One decision dominates every section below.** The apex's primary content is prose meant to be read
 by people and indexed by crawlers. The landing-page package, as `SubZeroDev.Platform` consumes it
 today, renders client-side. For a joke status page that trade is invisible. For a manifesto addressed
@@ -61,7 +66,8 @@ release proves nothing about the release.
 
 Nothing is persisted. There is no database, no server, no runtime state, no session, no cookie, no
 `localStorage`. (Two reading preferences are the exception since `S27`, 2026-12-21: the theme and the
-text size, shared by every page. A Contact message is not one: it passes through and is not kept.) Every entity below but one is a compile-time constant in this repository, materialised into
+text size, shared by every page. A Contact message is not one: it passes through and is not kept. Nor is a
+JobHunter private package: it passes through the private handler and is not kept.) Every entity below but one is a compile-time constant in this repository, materialised into
 HTML by the build and immutable thereafter; the exception is the *Pitch deck*, which `Data` owns. "Lifecycle" throughout means *the lifecycle of the record
 in this repository*, not a row's lifecycle in a store.
 
@@ -529,6 +535,7 @@ Two, and they publish the same tree.
 | Identity | the commit's build marker | the image tag, which **is** the full commit id |
 | Unknown paths | served by the host's root-`404.html` convention | served by a **server configuration this repository owns** |
 | Contact form | Sends nothing and says so | Sends, through the Contact Worker |
+| JobHunter's private links | Not served: the address is an unknown path | Served by the private handler, in front of the container |
 | Publication checks | post-publication marker, byte and unknown-path read-back. **No image gate or link gate precedes the Pages publish** | the image is run in CI and gated before publication, outbound links are checked, then the endpoint is read back after redeploy |
 | Cadence | every commit | every release |
 
@@ -557,12 +564,16 @@ HTTP requires them and every server identifies itself. It must return a
 looks like success to a person and lies to a crawler. Those constraints are the requirement; which
 server satisfies them is not a design decision.
 
+**A private link never reaches the container** (2026-12-30). Cloudflare gives those addresses to the private
+handler first, so the container neither proxies them nor knows of them, and everything above stays true
+of it. If the handler's route were missing, the container would answer its ordinary 404.
+
 ---
 
 ## Module boundaries
 
-Eight modules in this repository since 2026-12-23, when App and Contact joined, plus the external
-packages below.
+Nine modules in this repository, plus the external packages below: App and Contact joined on 2026-12-23,
+and Private on 2026-12-30.
 
 **App** — owns the site as one thing: the list of pages, the frame around them, what happens when a
 visitor goes from one to another, and the build that renders each page and bundles the script. Depends
@@ -574,8 +585,16 @@ move to React rewrote no content.
 
 **Contact** — owns the form's behaviour and the Worker behind it. The two are one module in two places
 because neither is right alone: they share the field rules and one small set of replies, and they are
-released together. The Worker runs in front of the site on Cloudflare and answers one address. It is the
-only code of this repository that runs on a server for each request, and it keeps nothing.
+released together. The Worker runs in front of the site on Cloudflare and answers one address. It and
+Private's handler are the only code of this repository that runs on a server for each request, and neither
+keeps anything.
+
+**Private** — owns the handler that serves JobHunter's private pages and downloads, and nothing about what
+is in them. It is a Worker of its own on Cloudflare, separate from Contact's: its own name, routes,
+credential and deployment. It takes a link apart into a grant and a path, asks JobHunter, and passes on the
+answer or refuses. JobHunter decides who may read, which key versions are trusted, what a path means and
+what every byte is; the handler decides only how the answer is allowed to travel. No module imports it
+and it imports none, so nothing private can reach the build through it.
 
 **Content** — owns `Stage`, `Genre`, the two named copy constants, the validators for the project and
 testimonial documents, and the derivation functions that turn a validated inventory into counts,
@@ -783,6 +802,7 @@ import.
 App ──────────► Composition, Content, Presentation, Artifact, Contact (the field rules), Masthead package
                 (React entry), React, React Router, Vite; and `origin` is its own
 Contact ──────► nothing in this repository; at run time Turnstile and Cloudflare's mail service
+Private ──────► nothing in this repository; at run time JobHunter
 Content ──────► Masthead package (the preset's ecosystem list only)
 Presentation ─► Content (Branded)
 Composition ──► Content, Presentation, Masthead package
@@ -808,7 +828,7 @@ Content imports no repository module and is, with Contact's Worker, a sink insid
 the masthead package leaves the repository and so cannot close a cycle. Nothing imports App or
 Verification from within the repository; App imports Artifact. The graph is therefore acyclic: `Content` is the sink,
 `Presentation` sits above it, `Composition` above them both, `Adapter` above that, and `App` and
-`Verification` are sources with no in-edges.
+`Verification` are sources with no in-edges. `Private` has no edge to any of them but the tests'.
 
 **The fork at the bottom is where the two targets separate, and it is the last point at which they
 are provably the same.** Everything above it is shared by construction; everything below it is
@@ -899,6 +919,13 @@ with that commit, and only then triggers the redeploy. The order is chosen: a ne
 Worker could offer something the Worker refuses, and a new Worker behind an old page is safe as long as
 it still accepts what the old page sends. That is a rule on every change to the form (`W9`), because the
 gap is real: it lasts for the redeploy, and for as long as someone leaves a page open.
+
+**The private handler goes out in a job of its own** (2026-12-30), from the same commit, once that commit's
+tests have passed and it is still the head of `main`. It shares nothing with the site's release, so neither
+waits for the other: a handler that cannot be deployed makes the run red and leaves the site's release
+alone, and a failed site release does not hold back a fix to the handler. The job deploys, then asks the
+handler on the apex and on `www` which commit it runs, and tries one made-up link, which must be refused.
+It does not run at all until the handler's settings exist, as the site's own deploy job does not.
 
 **The Compose file names a variable, and the endpoint supplies the identity.** It pulls the image named by
 `SUBZERODEV_COM_IMAGE`, which the Infra deploy sets to the pushed digest (`90-decisions.md`, 2026-11-13;
@@ -1011,6 +1038,32 @@ loaded. The digest is computed from the bytes, so nobody has to remember to upda
 The page never waits on any of this to show itself, and leaving it ends whatever is still running but a
 message already on its way.
 
+### 3e. Someone opens a JobHunter private link
+
+The address is `https://subzerodev.com/private/<grant>/<path>`. The grant is the secret JobHunter put in the
+link. An empty path is the package's first page, and its other pages, pictures and downloads are further
+paths under the same grant, so the links inside a package are relative.
+
+1. Cloudflare gives the request to the private handler, before the tunnel and the container.
+2. The handler separates the grant from the path. An address or method it does not serve is refused there.
+3. It asks JobHunter over HTTPS, with a credential only the handler holds, sending the grant and the path
+   and nothing about the visitor. It asks for every request, a picture or a repeated download included,
+   and remembers no answer.
+4. JobHunter checks the grant, that the release is live and that the grant's key version is trusted now.
+   It returns the bytes and their content type, or not found.
+5. The handler waits for the whole answer before it sends anything, then sends those bytes unchanged,
+   with headers that forbid storing them, indexing them or naming the address to another site.
+6. Anything else is one refusal, the same whatever the reason: a 404 with a short fixed text. Denied,
+   revoked, never existed, too slow and unreachable cannot be told apart by what comes back. How long
+   the answer took is not hidden.
+
+**Revoking takes effect on the next request**, because no answer outlives the request it was given to. What
+a reader has already received, saved or printed cannot be called back.
+
+**Private pages share the public site's origin**, and part of what JobHunter shows began as text from
+strangers' job advertisements. So a private page may run no script, and may load nothing from any other
+host. That is a requirement on what JobHunter renders.
+
 ### 4. Visitor requests an unknown path
 
 The two targets reach the same document by different routes, which is exactly why both are checked.
@@ -1087,6 +1140,40 @@ the previous site.
 **Response:** safe under `W9`. Run the job again; the Worker's step can be repeated. If the Worker's own
 step fails, the site's redeploy never starts and the previous site stays, though its Worker may already be
 the new one.
+
+### JobHunter cannot be reached, or does not answer properly
+
+**What fails:** JobHunter is down, slow, refuses the handler's credential, or something in between answers
+in its place, such as a proxy's error page.
+
+**Detected by:** the handler, which serves only a complete answer it recognises as JobHunter's allow. The
+owner learns of it from JobHunter's own monitoring or from a reader: the handler gives no reason and its
+readiness address says nothing about JobHunter.
+
+**Response:** every private link answers the refusal until JobHunter answers again. No earlier copy is
+served, because none exists. The public site and Contact are unaffected.
+
+### The private handler is missing, misconfigured or over its limit
+
+**What fails:** its route is gone, a setting is absent, or Cloudflare will not run it because the account's
+request limit is reached.
+
+**Detected by:** the deploy job for the first two, at release. Afterwards, nothing here watches it.
+
+**Response:** with a setting missing it refuses everything. It must also be set to fail closed when
+Cloudflare cannot run it. Left to fail open, the request would go on to the container: nothing private would
+be served, but the grant would be written in the container's access log. For the same reason the way to
+switch private links off is to withdraw the handler's credential, not to remove its route.
+
+### A private link or the handler's credential leaks
+
+**What fails:** someone else has a link, or can speak to JobHunter as the handler.
+
+**Detected by:** not by this site, which keeps no record of who asked for what.
+
+**Response:** a leaked link is revoked in JobHunter and the next request is refused. A leaked credential
+does not open any package by itself, since a valid grant is still needed; it is replaced in JobHunter and
+in the handler, and private links are refused between the two changes unless JobHunter accepts both.
 
 ### The package cannot accept a caller-supplied body
 
@@ -1501,6 +1588,14 @@ that graph; the prose report merely reflects it.
 The image gate is hermetic and deterministic: it needs no person and no network, and a failure there
 means the artifact is wrong.
 
+**The private handler's deployment is ordered only against itself** (2026-12-30). Its job holds a
+non-cancelling group of its own from the branch-head check to the read-back, so an older run cannot
+replace a newer handler or read back the wrong one. It is not in the site's group, because neither release
+depends on the other.
+
+**Requests to the handler do not affect one another.** Each asks for itself. A revocation that lands while an
+answer is on its way does not stop that answer.
+
 ---
 
 ## Alternatives considered
@@ -1553,6 +1648,34 @@ per request, and so stays checkable by comparing bytes.
 
 **The cost, stated plainly:** the one third-party script on the site, a second thing to release in the
 right order, and settings that live in Cloudflare where no check here can read them.
+
+### A second Worker for JobHunter's private links (2026-12-30)
+
+**Chosen (proposed; the owner chose a request-time handler here, not its form):** a Cloudflare Worker of its
+own on a reserved part of the site's address.
+
+**Rejected — another route on the Contact Worker.** One deployment would hold both the mail service's settings
+and the key to private packages, and a mistake in either would take down both.
+
+**Rejected — a proxy rule in the container.** The container would then compute a response, `R4` and the
+byte comparison would no longer describe it, and its access log would record every grant.
+
+**Rejected — a hostname of its own.** It would keep private pages off the public site's origin, which is a
+real gain, and it needs a DNS and certificate change, which the brief keeps out of scope. The owner asked
+for links on `subzerodev.com`. The rule against scripts covers the origin instead.
+
+**Rejected — redirecting an allowed request to JobHunter.** It would hand the reader an address that works
+without the check, or move the check to a host the owner did not choose for it.
+
+**Rejected — the grant after `#` or in the query.** A fragment never reaches a server, so a script would have
+to fetch the page; a query is what logs, analytics and shared links keep most readily.
+
+**Rejected — keeping an answer for a few seconds, or serving the last good copy.** Either would let a revoked
+link work, which is the one thing this handler exists to prevent.
+
+**The cost, stated plainly:** a second Worker to release and a credential to look after, private links that
+are down whenever JobHunter is, and a grant that is in the address, so it stays in the reader's history and
+in whatever Cloudflare itself records about requests.
 
 ### Render here and hand the package a body, rather than making the package render
 
