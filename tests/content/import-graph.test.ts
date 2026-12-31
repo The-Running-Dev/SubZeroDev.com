@@ -26,6 +26,16 @@ const repoRoot = resolve(here, "../..");
 const appDir = resolve(repoRoot, "src/app");
 const appBuild = resolve(appDir, "build.tsx");
 
+describe("S54.4 — the repository-wide walk reads tests/build/ and no dependency or build output", () => {
+  it("lists test sources under tests/build", () => {
+    const files = listTsFiles(repoRoot);
+    expect(files).toContain(resolve(repoRoot, "tests/build/published.ts"));
+    for (const skipped of ["node_modules", "site/dist", "site/server"]) {
+      expect(files.filter((file) => file.startsWith(`${resolve(repoRoot, skipped)}${sep}`))).toEqual([]);
+    }
+  });
+});
+
 describe("S1.10 — Content imports no other repository module (invariant C1)", () => {
   it("no file under src/content imports outside the module", () => {
     const files = listTsFiles(contentDir);
@@ -157,6 +167,27 @@ describe("App's build is the sole production importer of the testimonials docume
       "testimonialsDocumentValidator",
     );
     expect(users).toEqual([resolve(repoRoot, "src/composition/page.ts")]);
+  });
+});
+
+describe("S54.5 — the pitch deck baseline validator has App's build and the link check as its readers (C14)", () => {
+  const targetFiles = [resolve(contentDir, "index.ts")];
+  const readers = [
+    appBuild,
+    resolve(repoRoot, "tests/content/pitch-deck-baseline.test.ts"),
+    resolve(repoRoot, "tests/helpers/fetched-baseline.ts"),
+    resolve(repoRoot, "tests/verification/live/link-check.test.ts"),
+  ];
+
+  it("has no other importer in the repository", () => {
+    const users = namedImportUsers(readEntries(listTsFiles(repoRoot)), targetFiles, "pitchDeckBaselineValidator");
+    expect(users.sort()).toEqual([...readers].sort());
+  });
+
+  it("the check has teeth: a second reader is flagged", () => {
+    const file = resolve(compositionDir, "investors.ts");
+    const source = 'import { pitchDeckBaselineValidator } from "../content";';
+    expect(namedImportUsers([{ file, source }], targetFiles, "pitchDeckBaselineValidator")).toEqual([file]);
   });
 });
 
@@ -420,6 +451,13 @@ describe("S38.5 — Contact's edge: the page takes the Worker's field rules and 
 
   it("the Worker imports nothing from src", () => {
     expect(importsIntoDir(resolve(repoRoot, "src"), readEntries(workerFiles))).toEqual([]);
+  });
+
+  it("the checks have teeth: a second reach into worker/, and a Worker import from src, are flagged", () => {
+    const page = { file: resolve(appDir, "chat.tsx"), source: 'import "../../worker/contact.mjs";' };
+    expect(importsIntoDir(workerDir, [page])).toHaveLength(1);
+    const worker = { file: resolve(workerDir, "contact.mjs"), source: 'import { sourceUrl } from "../src/content/links";' };
+    expect(importsIntoDir(resolve(repoRoot, "src"), [worker])).toHaveLength(1);
   });
 });
 

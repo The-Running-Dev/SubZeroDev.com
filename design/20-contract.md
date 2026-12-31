@@ -12,11 +12,9 @@ Verification — are the design's module boundaries, not paths.
 **This document declares nothing the tree declares.** Every type, signature and error union it once
 scaffolded is now materialised, so each is a pointer to the file that declares it plus the facts a
 declaration cannot carry — which is the whole of what is left, and the whole of what this document is
-for. Three declarations remain written out, and each is written out because nothing in this tree
-declares it: the package's `LandingPageBodyRoute`, whose canonical copy is named where it appears;
-and `ModuleName`, `ModuleImport` and `assertImportGraph`, which are a scaffold awaiting the
-implementation `V16` records as absent. A scaffold that becomes code becomes a pointer in the same
-commit; a pointer never returns to being a scaffold.
+for. One declaration remains written out, because nothing in this tree declares it: the package's
+`LandingPageBodyRoute`, whose canonical copy is named where it appears. A scaffold that becomes code
+becomes a pointer in the same commit; a pointer never returns to being a scaffold.
 
 **Every interface on the render path is now written.** The external package released `0.3.0` carrying
 all three capabilities [`U1`](#u1--the-package-cannot-accept-a-caller-supplied-body) asked for,
@@ -29,13 +27,9 @@ below — as is Artifact's server configuration, which
 the per-route stylesheet assembly, with the two head-metadata values that are visual identity — was
 answered on 2026-08-06 and is written below.
 
-**One surface is still unwritten, and it is off the render path** — the Verification functions that
-would check `P2`–`P4`, raised as [`U9`](#u9--accessibility-has-no-verification-surface). `U2`
-discharged half of what that entry said `P2` was waiting for: there is now a palette to compute over,
-and an authored definition of what legibility is measured as. What remains is the shape of the check,
-which the design determines nothing about. It blocks nothing that emits a document. **Narrowed
-2026-12-21 by `S25`:** over the masthead, `P2`(a), `P3` and `P4` are now checked in a browser by the
-pinned masthead package's `auditMasthead` (`U12`); what stays unwritten is the check over the page body.
+**No surface is left unwritten.** The last was the check of `P2`–`P4`,
+[`U9`](#u9--accessibility-has-no-verification-surface), answered on 2026-12-31 by a test over the
+published pages rather than by a Verification function.
 
 What else is missing is content, not interface, and is owner-supplied rather than derivable: each
 route's title and description, transcribed at slice time exactly as the inventory's `line` and
@@ -492,32 +486,6 @@ separation.
 **Declared in [`src/verification/types.ts`](../src/verification/types.ts)** — `RetryPolicy`,
 `LinkCheckResult`, `ReadBackResult`, `ServedResponse` and `RequestRecord`.
 
-**Two are not in the tree and stay written out here**, because `assertImportGraph` — their only
-consumer — has no implementation either (`V16`). They are a scaffold, not a pointer, and become one
-when that function is written:
-
-```ts
-export type ModuleName =
-  | "Content"
-  | "Presentation"
-  | "Composition"
-  | "Adapter"
-  | "Artifact"
-  | "Verification";
-
-export type ModuleImport = {
-  readonly from: ModuleName;
-  readonly to: ModuleName;
-  readonly names: readonly string[];
-};
-```
-
-`ModuleImport` carries the imported binding names because three of the rules it exists to check are
-about *which* names cross an edge, not merely whether the edge exists: `A3` enumerates Adapter's Content
-and Presentation imports, `C14` closes the set of modules that may import a document validator, and
-Artifact is limited to the five names `V16` lists. An edge-only graph would pass all three
-while `Adapter` imported a derivation function.
-
 `attempts >= 1`; `initialDelayMs >= 0`; `maxDelayMs >= initialDelayMs`; `attemptTimeoutMs > 0`.
 `LinkCheckResult.status` is `null` where every attempt failed before a response.
 
@@ -879,7 +847,7 @@ the module's data.
 definition of `V4`'s set: one entry per `ResolvedHome`, one for `sourceUrl`, one per
 `redirectDocuments` target, one per entry of the masthead package's preset ecosystem list, and
 one per Contamination story source and Project Atlas link — **less
-the addresses `linkCheckExemptions` names**. Beside the inventory it takes the deck (`S30`) and the contact channels (`S50`): the redirect
+the addresses `linkCheckExemptions` names**. Beside the inventory it takes the deck (`S30`), the contact channels (`S50`) and the sites In the Wild lists that the inventory does not (`S54`): the redirect
 targets are a Content constant, and the ecosystem addresses are read from the preset's exported
 `ecosystem` ([`U12`](#u12--the-masthead-packages-surface)), which is **Content's
 one import from the package** and is not a repository module, so `C1` is untouched. That list is the one place the row's
@@ -1469,16 +1437,6 @@ concern names — [`build-marker.ts`](../src/verification/build-marker.ts),
 [`served-response.ts`](../src/verification/served-response.ts) and
 [`image-identity.ts`](../src/verification/image-identity.ts).
 
-**One signature is not in the tree and stays written out here**, for the reason `V16` records — it is
-declared by this contract and implemented by nothing, the graph being checked instead by a test-local
-AST helper:
-
-```ts
-export function assertImportGraph(
-  edges: readonly ModuleImport[],
-): Result<null, VerificationError>;
-```
-
 **For a page that may make known requests (`V21`)**, is `assertOnlyRequests` in
 [`request-capture.ts`](../src/verification/request-capture.ts). `(records: readonly RequestRecord[],
 expected: readonly string[], openOrigin?: string) => Result<null, VerificationError>`. Each address in
@@ -1550,9 +1508,8 @@ for what that ruling weighed and why it is reversed. **Stated plainly so it is a
 assumption:** this function admits one `application/ld+json` block plus one inline script on **every**
 document it is given, which is the apex's ceiling applied to every document. A miss or redirect
 document that acquired an inline enhancement script would pass it. `V13`'s per-document counts are
-therefore a rule this contract states and no callable surface checks — the same standing as
-`assertImportGraph` under `V16`, and recorded here for the same reason: a rule believed enforced is
-worse than one known not to be.
+therefore a rule this contract states and no callable surface checks, recorded here because a rule believed enforced is worse than one known not
+to be.
 
 What is checked, and by what: the composition-level half is held by
 `tests/composition/miss.test.ts` and `tests/composition/apex.test.ts` over `bodyHtml`, which cannot
@@ -1576,21 +1533,6 @@ able to own one.
 `assertImageIdentity`: a caller observes the deployment branch's head immediately before moving a
 target and passes it in. Keeping the observation outside the function is what lets `V6` be tested
 without a repository, a token or a network.
-
-**`assertImportGraph` takes the graph as data for the same reason**, and it is the reason this
-signature could be written at all. Reading imports off disk means choosing a scanner — a dependency
-linter, a lint rule, or an AST walk — and that is a new dependency needing its own decision-log entry
-naming what it rejected. Nothing here chooses one: the caller observes the edges and passes them in,
-so the function is pure, total and testable against a literal graph, and the scanner becomes an
-implementation detail of one test rather than a fact in this contract.
-
-It discharges **seven** rules, four of which carry ids — `C1`, `C14`, `X2` and `A3` — and three of
-which had none before 2026-08-07, existing only as prose in this section: Presentation imports
-`Branded` from Content and nothing else from this repository; Artifact imports `CommitId`,
-`parseCommitId` and `Result` and nothing else; and no repository module imports Verification, checked
-over `src` rather than over the whole tree. `V16` is what gives those three a checkable home. That
-they were unnumbered while four neighbours were is the same defect `U9` names for `P2`–`P4`: an
-invariant nothing can call is a habit, and a rule with no id is not even that.
 
 Every `assert*` function reports **all** faults it finds in one `Result`, not the first. A style
 disagreement with four unmatched classes returns four errors.
@@ -1695,18 +1637,6 @@ starts from a clean output directory rather than repairing it.
 **`VerificationErrorCode` and `VerificationError` are declared in
 [`src/verification/errors.ts`](../src/verification/errors.ts).**
 
-**Three of these members have no producer, and the tree's own union does not carry them.**
-`ForbiddenModuleImport`, `UnauthorizedValidatorImport` and `UnpermittedImportName` are
-`assertImportGraph`'s alone, and that function is declared with no implementation — see
-[`V16`](#invariants). The union above is therefore the **specification** the missing implementation
-must satisfy, not a transcription of what the module declares today; the three rows below describe
-what each code will mean when something raises it. **Stated plainly so it is a limit rather than an
-assumption:** the three import rules they carry are checked today by
-`tests/content/import-graph.test.ts` against a test-local AST helper, which raises none of these
-codes, so a reader must not take their presence here as evidence any of them can fire. The same
-standing `V13`'s per-document counts have, recorded here for the same reason — a rule believed
-enforced is worse than one known not to be.
-
 | Code | Raised when | Retryable | Caller does |
 |---|---|---|---|
 | `LinkUnreachable` | Every attempt for one target failed before a response | Yes, within `linkCheckRetry`; exhaustion is terminal | Fail the gate, deploy nothing |
@@ -1742,9 +1672,6 @@ module's surface and no error code names it.
 | `ManifestoAbsent` | A known manifesto sentence is missing from built HTML with scripting never executed | No | Fail the build |
 | `ProjectNameAbsent` | A project `name` is missing from built HTML with scripting never executed | No | Fail the build |
 | `StaleDeploymentCandidate` | Immediately before a publication target is moved, this run's commit is no longer the deployment-branch head | No | Stop before publishing. This is a clean stop, not a failure |
-| `ForbiddenModuleImport` | A module imports one the graph does not permit it to — any edge out of Content (`C1`), an edge into Verification (`V16`), or an edge Composition or Adapter is not allowed (`X2`, `A3`) | No | Fail the build. **Never a warning** |
-| `UnauthorizedValidatorImport` | A module other than Adapter imports a document validator (`C14`) | No | Fail the build. It was `UnauthorizedInventoryImport` until 2026-08-11, over the raw `projects` array, and guarded against a derivation being recomputed off unvalidated records. **That failure mode is now closed by construction** rather than by this code — the records are JSON outside the module graph and `Inventory`/`Testimonials` are constructible only by a validator — so what this guards is narrower and worth stating plainly: that there stays **one** validation entry point per document |
-| `UnpermittedImportName` | A permitted edge carries a binding the rule does not allow — Adapter importing a Content derivation, a copy constant or a Presentation primitive (`A3`), Presentation importing anything but `Branded`, Artifact importing beyond `CommitId`, `parseCommitId` and `Result` | No | Fail the build |
 
 ### Composition, Presentation, Adapter
 
@@ -1803,7 +1730,7 @@ where a separate module checks it, that is said in the row.
 | **C13** | `resolvedHomes` yields one entry per `own` and `within` home and none for `none` | Content |
 | **C14** | Nothing imports `projectsDocumentValidator` or `testimonialsDocumentValidator` except App's build, which calls them on the two documents, and the tests that exercise them directly. No derivation function, no Composition entry and no Artifact step reads either of them. **Reachability, not naming**: a namespace import, an `export *`, a namespace re-export and a dynamic `import()` each reach a validator without writing its name, and the check fails closed on a clause shape it does not recognise. The set is closed by enumeration, so a third document validator that is not added here is one this invariant does not cover. It named four validators from 2026-08-21 to 2026-12-19, when the CV and portfolio validators were withdrawn **From `S30` it closes over a third, `pitchDeckBaselineValidator`**, on the same terms, with one more permitted reader: the networked link check, which needs the baseline's addresses and must not take them from an unchecked file. **From 2026-12-23** the build that is published is App's, and `src/app/build.tsx` runs the same three validators through the same loader rule: a document that fails ends the build. Adapter still declares them for the test fixture (`V23`), so two modules import them until `S38` removes Adapter. The import check reads `.ts` files only and does not see App's `.tsx`; `S38.5` closes that. | Content |
 | **C15** | `parseCommitId` is the only implementation of the `CommitId` pattern in the repository | Content |
-| **C17** | `checkedLinks` is the only enumeration of `V4`'s target set, **exemptions included** — it applies `linkCheckExemptions` itself, so its return value is the set the gate runs over with nothing added and nothing removed. Every outbound URL any document renders **from the inventory, from `redirectDocuments` or from the masthead package's preset ecosystem list** is either in `checkedLinks`, or named by `linkCheckExemptions`, or is not an HTTP address at all; no other function, test or workflow step assembles, filters or extends a list for `checkLinks`. The filter clause is what the informal test-local skip of 2026-08-21 breached and is stated explicitly for that reason. **`Testimonial.url` is excluded by name and by ruling** — a testimonial's standing is unsettled by design, so a gate over its citation would assert what the collection exists not to assert; the reasoning is in § *Content* above and in [`90-decisions.md`](90-decisions.md), 2026-08-23. The clause said *every outbound URL any route renders* from 2026-08-21 until then, one day after `X8` gave testimonials a rendered citation, and was false the whole time **From `S30`** the set also covers every absolute address in the pitch deck's baseline, and `pitchDeckUrl`. A live document's own links are outside it and are checked by `Data`'s release (§ *The pitch deck*). Contamination’s story sources and the Project Atlas link are checked from the same Content records that render them. **From `S41`** `/consulting/`'s one link that is in none of these, the public pipeline-templates demonstration, is a Content constant in the set. **From `S50`** the set covers each contact channel that is on. The chat is in it by its origin alone, never by the widget's address, because each request for that address creates a contact in Chatwoot. For WhatsApp and Cal.com an answer proves little: both redirect for a name nobody holds. | Content |
+| **C17** | `checkedLinks` is the only enumeration of `V4`'s target set, **exemptions included** — it applies `linkCheckExemptions` itself, so its return value is the set the gate runs over with nothing added and nothing removed. Every outbound URL any document renders **from the inventory, from `redirectDocuments` or from the masthead package's preset ecosystem list** is either in `checkedLinks`, or named by `linkCheckExemptions`, or is not an HTTP address at all; no other function, test or workflow step assembles, filters or extends a list for `checkLinks`. The filter clause is what the informal test-local skip of 2026-08-21 breached and is stated explicitly for that reason. **`Testimonial.url` is excluded by name and by ruling** — a testimonial's standing is unsettled by design, so a gate over its citation would assert what the collection exists not to assert; the reasoning is in § *Content* above and in [`90-decisions.md`](90-decisions.md), 2026-08-23. The clause said *every outbound URL any route renders* from 2026-08-21 until then, one day after `X8` gave testimonials a rendered citation, and was false the whole time **From `S30`** the set also covers every absolute address in the pitch deck's baseline, and `pitchDeckUrl`. A live document's own links are outside it and are checked by `Data`'s release (§ *The pitch deck*). Contamination’s story sources and the Project Atlas link are checked from the same Content records that render them. **From `S41`** `/consulting/`'s one link that is in none of these, the public pipeline-templates demonstration, is a Content constant in the set. **From `S50`** the set covers each contact channel that is on. **From `S54`** it covers each entry of `sites` in `site/live-projects.json`. The chat is in it by its origin alone, never by the widget's address, because each request for that address creates a contact in Chatwoot. For WhatsApp and Cal.com an answer proves little: both redirect for a name nobody holds. | Content |
 | **C18** | **Retired 2026-12-19**, with the portfolio document. It bounded a `TechNode` tree at three levels. Not reused | — |
 | **C19** | Every `linkCheckExemption` is **live, justified and not this repository's own address**: its `url` is carried by `resolvedHomes(inventory)`, by a `redirectDocuments` target or by the masthead package's preset ecosystem list, over the committed documents and the pinned package, its `reason` is non-empty after trimming, and it is never `sourceUrl`. The liveness clause is what stops the set accumulating carve-outs for addresses the content no longer has — a stale member would silently re-exempt the URL the day someone adds it back — and the `sourceUrl` clause is what keeps `checkedLinks` non-empty. `linkCheckExemptions` carries no duplicate `url`. Checked by a test, not by the typechecker | Content |
 | **C20** | `src/content/pitch-deck.ts` contains no import of any kind, types included. `validatePitchDeck` refers to nothing outside its own body but standard globals present in both Node 22 and a browser, and `readPitchDeck` to nothing further than those, `validatePitchDeck` and `pitchDeckMaxBytes`. This is what lets `Data` run the file alone and lets the page carry the function as source text. Checked by evaluating the functions' own source in a context holding only that limit and the `__name` helper, not by reading it. From `S29`. **From 2026-12-23** the page no longer carries these functions as source text: the app's bundle imports them. The rule stands because `Data` still runs the file alone. | Content |
@@ -1882,7 +1809,7 @@ where a separate module checks it, that is said in the row.
 | **V1** | No document reaches publication unless it carries the exact commit's marker | Verification |
 | **V2** | Loading a route document triggers zero requests other than the navigation document itself. Checked against the **apex** and the **miss document**, reached the only way it is reachable — through the unknown-path fallback `V12` covers, which resolves to root `404.html` at a 404 status. **Each redirect document** is checked by `assertRedirectOnly` instead: exactly one further request, the navigation to its own target, and nothing else. That is the brief's one scoped exception to its no-load-triggered-request non-goal, and it is asserted rather than assumed. The miss half was written as *excluded* from 2026-08-21 until 2026-08-24 and was false the whole time; `/cv/` and `/portfolio/` were checked as content routes from 2026-08-21 to 2026-12-19 **From `S31`** `/investors/` is checked by `assertDeckRequestOnly` instead (`V17`), which is the brief's second scoped exception; in `S30`, before the live read exists, it is checked as the apex is. **From 2026-12-23** what each page may request on load is `V21`'s, because every page of the app loads its script. `/in-the-wild/` may also load its own pictures (`N9`). The miss document and the redirect documents are bound as before. | Verification |
 | **V3** | Every manifesto sentence asserted, and every project `name`, appears in built HTML with scripting never executed **From `S30`** the same holds on `/investors/` for **every authored field of the baseline deck, in the document's order**: the section list's labels, headings, lead paragraphs, points, steps, item titles, text and points, status words, closing paragraphs, and every link's label and address. `assertDeckContent` compares the whole sequence, so an omission, a duplicate and a changed order each fail. **From `S33`** a section drawn on more than one slide repeats its heading and its closing paragraphs on each part, the closing because it qualifies the whole section; `assertDeckContent` expects exactly those repeats and fails on any other duplicate. **From 2026-12-23** each sentence and each project `name` is on its own page rather than all on one document. The check runs over the fixture only until `S38.2`. | Verification |
-| **V4** | Every `CheckedLink` in `checkedLinks(inventory)` responds 2xx or 3xx before release — the inventory's resolved homes, `sourceUrl`, the two redirect targets and every address in the masthead package's preset ecosystem list, **less exactly the members of `linkCheckExemptions`** and no others. It covered the CV document's outbound URLs from 2026-08-21 to 2026-12-19. What an exemption costs is stated plainly rather than hidden: an exempt address is the one kind of outbound link on a published page that no gate observes, and `C19` is the whole of what bounds that set. A redirect target that answers proves only that: it does not prove the page shows the CV, which is the accepted risk [`90-decisions.md`](90-decisions.md) records on 2026-12-19. The Pages preview does not wait on this networked gate **From `S30`** the set includes the baseline deck's absolute addresses and `pitchDeckUrl` (`C17`). It also covers Contamination’s story sources and the Project Atlas link. | Verification |
+| **V4** | Every `CheckedLink` in `checkedLinks(inventory)` responds 2xx or 3xx before release — the inventory's resolved homes, `sourceUrl`, the two redirect targets and every address in the masthead package's preset ecosystem list, **less exactly the members of `linkCheckExemptions`** and no others. It covered the CV document's outbound URLs from 2026-08-21 to 2026-12-19. What an exemption costs is stated plainly rather than hidden: an exempt address is the one kind of outbound link on a published page that no gate observes, and `C19` is the whole of what bounds that set. A redirect target that answers proves only that: it does not prove the page shows the CV, which is the accepted risk [`90-decisions.md`](90-decisions.md) records on 2026-12-19. The Pages preview does not wait on this networked gate **From `S30`** the set includes the baseline deck's absolute addresses and `pitchDeckUrl` (`C17`). It also covers Contamination’s story sources and the Project Atlas link. **From `S54`** it covers each In the Wild site the inventory does not hold, and a weekly workflow runs the same check between releases. | Verification |
 | **V5** | **Withdrawn 2026-12-27.** Nothing attests a release, and no person approves one (`U3`). The number is not reused | — |
 | **V6** | Publication happens only while this run's commit is the deployment-branch head, and a run that has lost that check moves **none of the three mutable locations** — the Pages deployment, the registry's `latest` tag, and the deployed stack, which a redeploy trigger moves by pulling whatever `latest` then names. The commit-tagged image is immutable by construction and could safely be pushed by a run that lost the check; it is deliberately **not** carved out, because a rule with one carve-out is a rule the next author finds a second one in. The head is checked **once per target, after every gate in front of that target and immediately before it is moved** — for the release, after the image and link gates (`V7`). The two targets do not share a critical section: the Pages check, deployment and read-back hold one non-cancelling concurrency group; the release's push, redeploy and read-back hold none, so its read-back can fail when a newer release redeploys first, and never claim the newer commit (`V8`) | Verification |
 | **V7** | After content validation → render → package build → Artifact → offline verification, publication forks. The preview branch performs branch-head check → Pages deploy → Pages read-back (exact marker, bytes, unknown path) without waiting on the image gate or link gate. In parallel the release-preparation branch performs image build → in-CI image gate, **and the networked link check alongside it rather than behind it** — the two are independent and join before the push — and continues through **branch-head check** → registry push → redeploy trigger → endpoint read-back (exact marker, unknown path) → live claim. **The two branches never join**, and neither waits on the other: `V11`'s two halves each compare a served response against the corresponding emitted document rather than against each other, so neither is evidence the other needs, and nothing orders one branch's publication against the other's. The release's head check follows its gates, because the branch can move while they run **From `S30`** the baseline fetch runs before the build in each job that needs the baseline, and is not part of the build. The live check (`V19`) is in neither branch. **From 2026-12-23** the release branch has one more step: the Contact Worker is deployed and answers for this commit before the site's redeploy is triggered (`W9`). The Pages branch has no Worker step. | Verification |
@@ -1891,10 +1818,10 @@ where a separate module checks it, that is said in the row.
 | **V10** | The image tag equals the full commit id, and equals the marker the running image serves | Verification |
 | **V11** | For each of `/`, `/cv/` and `/portfolio/` — the apex and, since 2026-12-19, the two redirect documents — what the running image serves and what Pages serves are **each** byte-identical to that route's own emitted document. Both targets are compared, which is what makes the brief's "asserted rather than assumed" true of the pair rather than of one side of it. The endpoint is deliberately not compared — `V15` covers it with the marker and unknown-path pair instead, because a byte match across a proxy this repository does not own would fail on transport differences that are not divergence. It named `/` only while that was the only content route; since 2026-08-21 it names `/`, `/cv/` and `/portfolio/`, because checking one document and arguing the others from shared construction is the reasoning this same invariant already rejected once when it covered one target and argued the other **From `S30`** it names `/investors/` as well. The comparison is over the served document, whose baseline is fixed by the pin; what the live read then shows is not part of it. **From `S34` and `S35`** the same holds for `/investors/`'s PDF and PowerPoint file, each byte-identical across two builds of one commit and between the image, Pages and the emitted file. **From 2026-12-23** it names every page, taken from `N1`'s list, and the two redirect documents. The app's script is held to the same rule: the image gate compares its bytes, and the Pages read-back does not until `S38.4`. | Verification |
 | **V12** | An unknown path returns status 404 carrying the emitted miss document, on **both** targets | Verification |
-| **V13** | No emitted document contains a linked stylesheet, an external asset reference, or a script element carrying a `src` attribute. The apex document contains **at most two** script elements — its inert `application/ld+json` block (`X6`) and `X10`'s single inline enhancement script; the **miss** document and the two **redirect** documents contain none. No document may contain more than its own count. Both permitted elements are inline and fetch nothing. Any `src` attribute on any script element fails, as does any script element that is neither of the two permitted. The rule was a blanket ban until 2026-08-07, narrowed then to admit a non-executing block because it forbade one on the ground that it forbade execution; it was widened again on 2026-08-10 to admit one executing but request-free enhancement script, on the reasoning that what is worth checking is what a document **fetches** and whether its content survives with scripting off — which `V2` and `V3` check directly, against a real browser and against built HTML — rather than whether anything executes at all. **Its per-document half is produced by nothing, and that is stated rather than implied.** `assertSelfContained` admits one block of each kind on any document — the apex's ceiling applied to all four routes — so the counts above and the miss and redirect clauses hold as a rule and not as a check. A parameter carrying each document's own counts was ruled on 2026-08-21 and withdrawn on 2026-08-23 without being implemented; see [`90-decisions.md`](90-decisions.md). This has the same standing as `assertImportGraph` under `V16` **From `S30`** the investors document contains exactly one, `X15`'s, and no JSON-LD. **From 2026-12-23** a page's scripts are `N4`'s, and one of them carries a `src`. The ban on a linked stylesheet and on an external asset stands. The miss document and the redirects still contain no script. `assertSelfContained` would reject a published page as written, and it runs over the fixture only until `S38.2`. | Verification |
+| **V13** | No emitted document contains a linked stylesheet, an external asset reference, or a script element carrying a `src` attribute. The apex document contains **at most two** script elements — its inert `application/ld+json` block (`X6`) and `X10`'s single inline enhancement script; the **miss** document and the two **redirect** documents contain none. No document may contain more than its own count. Both permitted elements are inline and fetch nothing. Any `src` attribute on any script element fails, as does any script element that is neither of the two permitted. The rule was a blanket ban until 2026-08-07, narrowed then to admit a non-executing block because it forbade one on the ground that it forbade execution; it was widened again on 2026-08-10 to admit one executing but request-free enhancement script, on the reasoning that what is worth checking is what a document **fetches** and whether its content survives with scripting off — which `V2` and `V3` check directly, against a real browser and against built HTML — rather than whether anything executes at all. **Its per-document half is produced by nothing, and that is stated rather than implied.** `assertSelfContained` admits one block of each kind on any document — the apex's ceiling applied to all four routes — so the counts above and the miss and redirect clauses hold as a rule and not as a check. A parameter carrying each document's own counts was ruled on 2026-08-21 and withdrawn on 2026-08-23 without being implemented; see [`90-decisions.md`](90-decisions.md). **From `S30`** the investors document contains exactly one, `X15`'s, and no JSON-LD. **From 2026-12-23** a page's scripts are `N4`'s, and one of them carries a `src`. The ban on a linked stylesheet and on an external asset stands. The miss document and the redirects still contain no script. `assertSelfContained` would reject a published page as written, and it runs over the fixture only until `S38.2`. | Verification |
 | **V14** | No image tag is stated or implied until the push for that tag has succeeded and the tag resolves in the registry | Verification |
 | **V15** | After the registry push, the redeploy is triggered and the endpoint serves the pushed commit's marker, with a unique unknown path answering 404 carrying the emitted miss document, before anything claims the site is deployed. **A successful push is not a deployment.** Both checks reuse `pollForCommit` and `assertUnknownPathResponse` against the endpoint; the trigger itself is workflow configuration and has no surface here, on the same footing as the registry push. **From 2026-12-23** every page of `N1` must answer with that marker, and the app's script must answer as JavaScript. | Verification |
-| **V16** | The module import graph is exactly the one *Public signatures*, `C1`, `C14`, `X2` and `A3` describe — checked over `src` plus Adapter's own file, with the edges observed by the caller. **`assertImportGraph` is declared above and has no implementation**; the graph is currently checked by `tests/content/import-graph.test.ts` against a test-local AST helper, which is the arrangement `assertImportGraph` was written to replace and has not yet. It is the checkable home for the three import rules carrying no other id: Presentation imports only `Branded`, Artifact imports only `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments`, and no repository module imports Verification. **From 2026-12-25** the graph gains App and Contact (*Public signatures* § *App*, § *Contact*), and Adapter leaves it (`S38`). | Verification |
+| **V16** | The module imports keep to the rules below, each held by `tests/content/import-graph.test.ts`, which has each one fail on a planted import: Content imports no other repository module (`C1`); only the named files import a document validator (`C14`); Composition imports only Content, Presentation and the package names `X2` lists, and only App imports Composition (`X2`); Presentation imports only `Branded`; Artifact imports only `CommitId`, `parseCommitId`, `Result`, `RedirectDocument` and `redirectDocuments`; App imports only what *Public signatures* § *App* names, and Contact's one edge is the Worker's field rules (§ *Contact*); no repository module imports Verification. No function in `src/` checks them: `assertImportGraph` was withdrawn on 2026-12-31. | Verification |
 | **V17** | Loading `/investors/` triggers exactly one request beyond the navigation, a `GET` to `pitchDeckUrl`, and nothing else, whether that request succeeds, fails, times out or returns an invalid deck. `assertDeckRequestOnly` reports any other record as `UnexpectedRequest` and none at all as `DeckNotRequested`. The browser test answers the request itself, so the build stays off the network. From `S31`. **From 2026-12-23** the app's own script is allowed beside it, as on every page (`V21`). | Verification |
 | **V18** | The page's script and the build produce the same markup: for one deck and one `DeckShown`, the region after a live read equals `renderPitchDeck`'s return value, compared in a browser as parsed DOM. It is run on a deck using every layout, every status, every optional field and all five characters `X5` names. With the site's files unchanged, serving a different valid deck at `pitchDeckUrl` changes the page to match it, and `assertDeckContent` passes over the result for the document served. From `S31`. **From 2026-12-23** the page and the build import one renderer, so the two cannot be different code. The full comparison runs over the fixture; on the published page one changed heading is checked. `S38.3` moves the rest. | Verification |
 | **V19** | Evidence about the built site and evidence about the live document are kept apart. Tests and gates in this repository answer `pitchDeckUrl` themselves and are never described as showing what `Data` serves; only `L1` to `L9`, run against the real addresses, show that. No pull request, note or report calls the investor introduction ready to send to anyone before `S31.7` is recorded as passed. From `S30` **From `S34`** a downloadable PDF or PowerPoint file is a way of sending the introduction, so no link to either is shown on the page before `S31.7` is recorded as passed. | Verification |
@@ -2171,64 +2098,21 @@ outstanding here.
 
 ### U9 — Accessibility has no Verification surface
 
-**Raised 2026-08-06 by a full re-derivation, and open. Nothing is invented here.**
+**Answered 2026-12-31** (`S54`). `P2`–`P4` are checked over every published page, the application
+pages included, in both themes, by
+[`tests/build/page-audit.test.ts`](../tests/build/page-audit.test.ts). It is a build-shard test, like
+the masthead audit beside it (`S25`), so it adds no signature to *Public signatures* and no
+`VerificationErrorCode`.
 
-**Narrowed 2026-12-21 to the page body.** Over the masthead's own region, `P2`(a), `P3` and `P4` are
-checked on the built apex in a browser by the masthead package's `auditMasthead`, called from
-[`tests/build/masthead-audit.test.ts`](../tests/build/masthead-audit.test.ts) (`S25`, `U12`). That
-check is the package's code, not a function of this site's Verification module, so it adds no
-`VerificationErrorCode` and nothing to *Public signatures*; a failure fails the build job's test step,
-and the package's own error codes name it. What it does not reach, and what the rest of this entry
-still describes: everything outside `.mh-masthead` for all three invariants, and `P2`(b) (hue alone)
-anywhere. Two further limits, stated so they are limits rather than assumptions. axe-core's
-large-text threshold is 24px (`1.5rem`), not `P2`'s `1.563rem`, so text between those sizes is held to
-3:1 where `P2` asks 4.5:1; and axe does not decide contrast over an image or gradient, which the
-audit reports as `contrastIncomplete` and `S25.3` requires to be zero. The owner chose this scope on
-2026-12-21 over adding this site's own page-wide checks in the same slice ([`90-decisions.md`](90-decisions.md)).
+Its limits, stated so that they are limits rather than assumptions:
 
-`10-design.md` § *Module boundaries* gives Verification ownership of "content invariants,
-derived-value correctness, markup and stylesheet agreement, **accessibility**, built-output shape,
-browser request capture, link resolution, the in-CI image gate, byte identity between the two
-targets, deployment read-back". Accessibility is the only item in that list
-with nothing callable behind it **at all**. Two others — content invariants and derived-value
-correctness — also have no function in *Public signatures*, and need none: each is discharged by a
-test calling Content's own total functions, which this contract does write. Accessibility has neither a
-Verification function nor a Content one to call, and no `VerificationErrorCode` names it.
-
-`P2`, `P3` and `P4` are therefore invariants with nothing callable behind them — the same shape `V3`,
-`V5` and `V6` were in before 2026-08-06. It survived that pass because that pass counted error codes
-against the signature list, and these three have no code to count.
-
-All three are `00-brief.md` *Definition of done* bullets. That bullet is also the only one in the
-list that does **not** say how it is asserted, where the two around it say "asserted against the
-built HTML" and "asserted with a browser network log". Whether that omission is deliberate is the
-owner's to say, and it does not change that the design assigns the check to Verification.
-
-What is missing, and what would settle each:
-
-- **`P3` — `prefers-reduced-motion`.** Determinable in shape but not in kind. A check over
-  `StylesheetText` is static and cheap; a computed-style check in a browser is what proves the
-  rendered page. The design's own precedent for `V13` and `V2` — "Source inspection cannot prove
-  runtime behaviour, and a network capture alone does not name what leaked. **Both are required**" —
-  makes that a fork rather than an implementer's choice.
-- **`P2` — greyscale legibility.** A contrast computation over resolved colour pairs. **Both halves of
-  what this bullet said it needed are supplied as of 2026-08-06**: `palette` is exported as typed
-  values, so there is something to compute over, and the invariant now names its own thresholds, its
-  one exemption and its hue-independence clause. What is still unwritten is only the surface — which
-  module holds the function, what it takes, and which `VerificationErrorCode` a failure carries.
-  Part (a) is a static computation over `palette` and could be written today; part (b) is a claim
-  about the rendered link affordance, which puts it on the same static-versus-browser fork as `P3`.
-  Writing (a) alone would leave one invariant discharged by two mechanisms in two states, which is why
-  neither is written here.
-- **`P4` — focus order and keyboard reachability.** Needs a rendered document and a driver.
-  [`30-slices.md`](30-slices.md) § *The publication CI* already lists the browser driver for `V2` as a
-  choice needing a decision-log entry before implementation; this rides on the same one.
-
-**Not blocked by this:** anything that emits a document. `P2`–`P4` stay Presentation's to maintain
-and stay in the invariant table; what is unwritten is the surface that would check them, which is why
-this is a contract gap rather than a design one. [`30-slices.md`](30-slices.md) § *Blocked* listed
-`P1`–`P5` as "blocked by `U2` alone", which this narrows; `/reconcile` corrected that entry on
-2026-08-06, so nothing is outstanding there.
+- Each page is checked as it first appears. Content behind a tab or a closed `details` is not opened.
+- axe-core holds text from 24px (`1.5rem`) to 3:1, where `P2` asks 4.5:1 below `1.563rem`, and it
+  cannot judge contrast over an image or a gradient. Text it cannot decide fails the test, except a
+  decorative mark hidden from assistive technology that holds no letter or digit.
+- `P2`(b) is checked for links within text only.
+- `P4` is checked as Tab order following document order. A layout that draws controls in another order
+  than the document's is not detected.
 
 ### U10 — `P3` is narrowed to motion, pending an owner edit to the brief
 
@@ -2237,7 +2121,7 @@ so the citations to it resolve. The edit named below as remaining was made: `00-
 § *Definition of done* now states the narrowed form — the page "**moves** nothing", with transform,
 translation, scale, rotation, position change and scroll behaviour named, and a transition of a
 non-positional property permitted. `P3` and the brief now state the same rule. Nothing is outstanding
-here; what would *check* `P3` is still [`U9`](#u9--accessibility-has-no-verification-surface)'s.
+here; what checks `P3` is in [`U9`](#u9--accessibility-has-no-verification-surface).
 
 The paragraphs below are retained as the record of what was asked for and why.
 
@@ -2260,7 +2144,7 @@ interrogate that file but not author it, so the edit is not made here.
 This is the same shape as [`U5`](#u5--noscript-is-withdrawn-pending-an-owner-edit-to-the-brief), and
 it is numbered for the same reason: a brief conflict recorded only in an append-only log is one
 nobody re-reads. It blocks nothing — `P3` stays Presentation's to maintain, and
-[`U9`](#u9--accessibility-has-no-verification-surface) still owns the question of what would check
+[`U9`](#u9--accessibility-has-no-verification-surface) records what checks
 it.
 
 ### U11 — `X1`'s derivation clause is narrowed to the apex, pending an owner edit to the brief

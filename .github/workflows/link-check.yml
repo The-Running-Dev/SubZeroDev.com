@@ -1,0 +1,31 @@
+name: Weekly link check
+
+# CI checks outbound links when code changes. This finds one that dies in between. A failed run is the
+# alert; nothing is opened or deployed. GitHub switches a schedule off in a public repository after 60
+# days without activity.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  link-check:
+    name: Link check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The deck's addresses are read through the baseline's own validator (S30.11).
+      - run: npm run fetch-pitch-deck
+      # verification: true
+      - name: Check links
+        run: npm run check-links
