@@ -4,10 +4,11 @@
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
     { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard", "skynet-hr", "blog-mcp", "terse-report", "mcp", "licensing-server", "ui-presentation", "ui-portfolio", "edge", "gitea-setup", "render", "architecture", "settings", "presentation", "service-contract", "masthead", "data-json", "plugin-kit", "platform-updater"] },
     { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager", "media"] },
-    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study", "discord-bot"] },
+    { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study", "discord-bot", "trading-academy"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts", "skills"] }
   ],
   "sites": {
+    "trading-academy": { "name": "Trading Academy", "line": "Study app for market decisions: short lessons, stories and paper trading with made-up prices.", "url": "https://trading-academy.subzerodev.com/" },
     "service-contract": { "name": "Service Contract", "line": "The agreed data shapes between SubZeroDev products that run as separate processes.", "url": "https://service-contract.subzerodev.com/" },
     "masthead": { "name": "Masthead", "line": "A site header package with your own content and styles, plus an accessibility audit.", "url": "https://masthead.subzerodev.com/" },
     "data-json": { "name": "Data.Json", "line": "A read-only JSON loader for TypeScript. Change where the data comes from without changing the code that reads it.", "url": "https://data-json.subzerodev.com/" },
