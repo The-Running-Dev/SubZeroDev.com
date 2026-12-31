@@ -2,12 +2,16 @@
   "intro": "Games, developer tools, Windows apps and writing, each on its own site.",
   "groups": [
     { "name": "Gaming", "projects": ["game-engine", "adventures", "adventures-content", "suntrap", "ogre-life", "project-air", "game-of-life", "hollowmoon", "studio"] },
-    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard", "skynet-hr", "blog-mcp", "terse-report", "mcp", "licensing-server", "ui-presentation", "ui-portfolio", "edge", "gitea-setup", "render", "architecture", "settings", "presentation"] },
+    { "name": "Developer Tools", "projects": ["platform", "build-agent", "documentation", "plugins-github", "psgenerator", "workspace", "agentkit", "github-governance", "plugin-contract", "landing-page", "workflows", "memorykit", "git-service", "automation", "docker-watchdog", "packages", "hosting", "project-dashboard", "skynet-hr", "blog-mcp", "terse-report", "mcp", "licensing-server", "ui-presentation", "ui-portfolio", "edge", "gitea-setup", "render", "architecture", "settings", "presentation", "service-contract", "masthead", "data-json", "plugin-kit", "platform-updater"] },
     { "name": "Windows", "projects": ["winget", "hotcorners", "cleaner", "filemanager", "window-manager", "media"] },
     { "name": "Apps and Demos", "projects": ["barstrad-ui", "barstrad-bot", "rock-paper-scissors", "image-event-processor", "bible-study", "discord-bot"] },
     { "name": "Writing and Work", "projects": ["publishing", "portfolio", "podcasts", "skills"] }
   ],
   "sites": {
+    "service-contract": { "name": "Service Contract", "line": "The agreed data shapes between SubZeroDev products that run as separate processes.", "url": "https://service-contract.subzerodev.com/" },
+    "masthead": { "name": "Masthead", "line": "A site header package with your own content and styles, plus an accessibility audit.", "url": "https://masthead.subzerodev.com/" },
+    "data-json": { "name": "Data.Json", "line": "A read-only JSON loader for TypeScript. Change where the data comes from without changing the code that reads it.", "url": "https://data-json.subzerodev.com/" },
+    "plugin-kit": { "name": "PluginKit", "line": "Ready-made .NET and Node packages for apps that load plugins, and for people who write them.", "url": "https://plugin-kit.subzerodev.com/" },
     "terse-report": { "name": "Terse Report", "line": "Claude Code and Codex finish with a three-line report.", "url": "https://terse-report.subzerodev.com/" },
     "mcp": { "name": "MCP", "line": "One tool contract, content format and servers for MCP.", "url": "https://mcp.subzerodev.com/" },
     "licensing-server": { "name": "Licensing", "line": "Licensing for Windows apps that checks itself offline.", "url": "https://licensing-server.subzerodev.com/" },
@@ -37,6 +41,7 @@
     "bible-study": { "name": "Bible Study", "line": "Shared narrated reading, verse questions and solo study for a small group.", "url": "https://bible-study.subzerodev.com/" }
   },
   "overrides": {
+    "platform-updater": { "name": "Platform Updater", "line": "Adds updates from GitHub Releases to Windows desktop apps written in .NET." },
     "media": { "name": "Media", "line": "Browse, view and tidy up folders of photos on Windows. Preview release." },
     "github-governance": { "name": "GitHub", "line": "The same settings and ruleset for every managed GitHub repository, defined once in OpenTofu." },
     "landing-page": { "name": "LandingPage", "line": "Toolkit for a static project home page built from a README, with a changelog and a GitHub Pages deployment." },
