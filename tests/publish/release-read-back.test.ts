@@ -78,7 +78,7 @@ describe("S10.11 — the redeployed endpoint serves the exact commit and answers
 
 const evidenceHosts = new Set([
   "subzerodev.com", "blog.subzerodev.com", "portfolio.subzerodev.com",
-  "podcasts.subzerodev.com", "workflows.subzerodev.com", "game-of-life.subzerodev.com",
+  "podcasts.subzerodev.com", "workflows.subzerodev.com", "goose-in-the-bus-lane.subzerodev.com",
   "adventures.subzerodev.com",
 ]);
 
