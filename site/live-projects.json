@@ -31,7 +31,7 @@
     "project-dashboard": { "name": "Dashboard", "line": "A private app that shows many projects' state and dependencies, and suggests each morning where to start.", "url": "https://project-dashboard.subzerodev.com/" },
     "skynet-hr": { "name": "SkyNet HR", "line": "A self-hosted browser console for a coding agent: approve its changes and keep a record. In development.", "url": "https://skynet-hr.subzerodev.com/" },
     "blog-mcp": { "name": "Blog MCP", "line": "Checked tools that let an AI agent, or you, publish a blog kept in git.", "url": "https://blog-mcp.subzerodev.com/" },
-    "game-of-life": { "name": "Life in the Fast Lane", "line": "A satirical life simulator about money, work, housing and paperwork. In development, with nothing to play yet.", "url": "https://game-of-life.subzerodev.com/" },
+    "game-of-life": { "name": "Goose in the Bus Lane", "line": "A satirical life simulator about money, work, housing and paperwork. Play it in your browser; still in development.", "url": "https://goose-in-the-bus-lane.subzerodev.com/" },
     "packages": { "name": "Packages", "line": "The libraries shared between SubZeroDev's products: what each one does and where it stands.", "url": "https://packages.subzerodev.com/" },
     "workflows": { "name": "Workflows", "line": "Daily n8n automations where AI does the reading and writing, and a person decides what happens.", "url": "https://workflows.subzerodev.com/" },
     "plugin-contract": { "name": "Plugin Contract", "line": "What a plugin is, what it must do at the process boundary, and how to check that it does.", "url": "https://the-running-dev.github.io/SubZeroDev.PluginContract/" },
