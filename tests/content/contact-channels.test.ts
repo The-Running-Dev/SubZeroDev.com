@@ -72,7 +72,7 @@ describe("S50.4 — the booking address", () => {
 describe("S50.3 — an enabled channel is in the link gate's set (C17)", () => {
   const inventory = validateInventory(projects, context);
   if (!inventory.ok) throw new Error("committed inventory failed to validate");
-  const urls = (channels: typeof channelsOn) => checkedLinks(inventory.value, fixtureDeck(), channels).map((link) => link.url as string);
+  const urls = (channels: typeof channelsOn) => checkedLinks(inventory.value, fixtureDeck(), channels, {}).map((link) => link.url as string);
 
   it("adds nothing while the channels are off, and one address for each that is on", () => {
     expect(urls(channelsOn).length - urls(channelsOff).length).toBe(3);

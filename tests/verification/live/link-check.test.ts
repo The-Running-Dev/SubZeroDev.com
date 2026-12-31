@@ -28,7 +28,7 @@ import {
 } from "../../../src/content";
 import type { BuildContext, CommitId, Year } from "../../../src/content";
 import { checkLinks, linkCheckRetry } from "../../../src/verification";
-import { channels, projects } from "../../helpers/site-data";
+import { channels, projects, sites } from "../../helpers/site-data";
 
 const context: BuildContext = {
   commit: "0".repeat(40) as CommitId,
@@ -53,7 +53,7 @@ describe("S14.6 — every checked link in the committed inventory answers", () =
     );
     if (!read.ok) throw new Error(read.message);
     const baseline = read.value;
-    const result = await checkLinks(checkedLinks(inventory.value, baseline.deck, channels), linkCheckRetry);
+    const result = await checkLinks(checkedLinks(inventory.value, baseline.deck, channels, sites), linkCheckRetry);
 
     if (!result.ok) {
       throw new Error(

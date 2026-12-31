@@ -39,21 +39,19 @@ export function importSpecifiers(source: string, file = "source.ts"): string[] {
   return specifiers;
 }
 
-// Directories skipped when walking — dependency, VCS and build output, never
-// this repository's own source.
-const SKIP_DIRS = new Set([
-  "node_modules",
-  ".git",
-  "dist",
-  "build",
-  "coverage",
-]);
+// Directories skipped when walking, as paths from the repository root: dependency, VCS and build
+// output, never this repository's own source. Matched as paths so that `tests/build/`, which is
+// source, is walked.
+const repoRoot = resolve(import.meta.dirname, "../..");
+const SKIP_PATHS = new Set(
+  [".git", "node_modules", "coverage", "dist", "site/dist", "site/server"].map((path) => resolve(repoRoot, path)),
+);
 
 export function listTsFiles(dir: string): string[] {
   const files: string[] = [];
   for (const entry of readdirSync(dir)) {
-    if (SKIP_DIRS.has(entry)) continue;
-    const full = join(dir, entry);
+    const full = resolve(dir, entry);
+    if (SKIP_PATHS.has(full)) continue;
     if (statSync(full).isDirectory()) files.push(...listTsFiles(full));
     else if (entry.endsWith(".ts") || entry.endsWith(".tsx")) files.push(full);
   }

@@ -4891,3 +4891,27 @@ Context: the shared libraries now have their own site; several are inventory ent
 Chosen: one `sites` entry in `site/live-projects.json` for the packages site, under Developer Tools. The inventory homes stay on GitHub.
 Rejected: pointing each library's inventory home at its page, which puts a card per library on In the Wild.
 Reversibility: cheap.
+
+### 2026-12-31 — Every published page is audited by a build test (`U9`)
+Context: contrast, motion and keyboard order were checked over the masthead and the deck only, and the front page's small numbers were drawn in the rule colour at 1.34:1.
+Chosen: one build-shard test with `axe-core` and Playwright over every route and application page in both themes; the numbers are drawn in `--fg-muted`.
+Rejected: a Verification function with its own error codes, which only a test would call; treating the numbers as decoration and hiding them from assistive technology.
+Reversibility: cheap.
+
+### 2026-12-31 — Outbound links are checked weekly (open question 6)
+Context: a link that dies between pushes went unnoticed, and the gate missed the In the Wild sites the inventory does not hold.
+Chosen: a weekly workflow that runs the same check, with a failed run as the only alert; `checkedLinks` takes those sites as a fourth argument.
+Rejected: daily; no schedule, with the question closed as accepted risk; a check that opens an issue, which needs write permission.
+Reversibility: cheap.
+
+### 2026-12-31 — `assertImportGraph` is withdrawn (#50, #102)
+Context: the contract declared it and three error codes, and nothing implemented them, while `tests/content/import-graph.test.ts` enforced the rules.
+Chosen: withdraw the declaration and point `V16` at the test.
+Rejected: implementing it and moving the rules onto it, which adds a public surface that only a test would call.
+Reversibility: cheap.
+
+### 2026-12-31 — `tests/build/` is inside the import checks (#68)
+Context: the walk skipped any directory named `build`. The issue asked first whether `tests/build/emitted-document.test.ts` is a legitimate `C14` call site.
+Chosen: skip by path from the repository root. That test is not a call site: it reads the collections through `tests/helpers/site-data.ts`, which imports no document validator.
+Rejected: listing the test as a permitted caller, which would permit an import it does not make.
+Reversibility: cheap.

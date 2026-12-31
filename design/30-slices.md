@@ -1802,44 +1802,6 @@ Out of scope: a dark drawing of each diagram; real content in this repository; t
 Nothing below is a slice. Each names what is missing and the condition that releases it. No slice
 number is allocated until the contract can carry the work.
 
-### Accessibility has no Verification surface — [`U9`](20-contract.md#u9--accessibility-has-no-verification-surface)
-
-`P2` (greyscale legibility), `P3` (`prefers-reduced-motion`) and `P4` (focus order and keyboard
-reachability) are invariants with nothing callable behind them. No `VerificationErrorCode` names any
-of them and no function in *Public signatures* checks one, so a slice asserting them would have to
-introduce a signature the contract does not carry — which this document may not do.
-
-All three are `00-brief.md` *Definition of done* bullets, so this is a gap between the brief and the
-contract rather than a deferral. `U9` states what would settle each; the shared fork is whether the
-check is static over `StylesheetText` or a computed-style check in a browser, and the design's own
-precedent for `V2` and `V13` — *"Source inspection cannot prove runtime behaviour… Both are
-required"* — makes that a decision rather than an implementer's choice.
-
-**`S12` narrowed this and did not release it.** `S12.8` and `S12.9` landed real browser assertions in
-`tests/build/enhancement.test.ts`: the detail overlay is keyboard-reachable, returns focus to its
-trigger, closes on `Escape` and traps focus while open; and with `prefers-reduced-motion: reduce`
-emulated, nothing transforms, translates, scales, rotates, moves or scrolls. What that settles is
-`P3` and `P4` **as they bind `X10`'s script**, which is the scope `X10` itself names. It leaves the
-primitive set unchecked, leaves `P2` with no check of any kind, and adds no `VerificationErrorCode`
-and no function to *Public signatures*. The gap is smaller than it was and is the same gap — with one
-item struck off the list of what is missing, since the browser harness `P4` needed now exists.
-
-**`S25` narrowed it again on 2026-12-21, to the page body.** Over the masthead, `P2`(a), `P3` and `P4`
-are checked on the built apex by the masthead package's `auditMasthead`. Everything outside the
-masthead, and `P2`(b) anywhere, is still unchecked, and that is what this entry now holds.
-
-**Not blocked by this:** anything that emits or serves a document. `P2`–`P4` stay Presentation's to
-maintain, and S4 ships them maintained and unchecked, which S4's *Out of scope* states plainly.
-Choosing a browser driver in S8 does not release this — S8 buys a driver, not a surface, and `S12`
-spending that driver on two of the three does not either.
-
-### A scheduled post-deploy link re-check — `10-design.md` *Open question* 6
-
-Undecided. It is the only way a dead outbound link is noticed after deploy, it costs a workflow, and
-it is the sole thing that would make this repository observe the others — adjacent to a brief
-non-goal without obviously being inside it. S3 checks links before deployment and nothing checks them
-after, which is the honest limit of the chosen release boundary.
-
 ### Where the compose stack terminates TLS — `10-design.md` *Open question* 7
 
 Foreclosed, not merely undecided. `00-brief.md`'s non-goal — as amended 2026-08-07 — still excludes
@@ -1963,9 +1925,7 @@ was published on 2026-12-21, and `S23` adopts it.
 `portfolio.subzerodev.com` serves the CV from the `Data` repository, on the owner's ruling recorded in
 [`90-decisions.md`](90-decisions.md), 2026-12-19. That is an accepted risk, not an omission.
 
-**What remains under [`## Blocked`](#blocked):** `U9`'s Verification surface for `P2`–`P4` over the
-page body (`S25` covered the masthead),
-the scheduled post-deploy link re-check (*Open question* 6), and the foreclosed TLS question.
+**What remains under [`## Blocked`](#blocked):** the foreclosed TLS question.
 
 ## S49 — An application is published from `Data`
 
@@ -2051,3 +2011,22 @@ Acceptance:
   - S53.1 At desktop and phone widths every page, `/investors/` included, shows the button, it rests on no link, button or field at the top or the end of the page, and nothing is asked of the chat until it is pressed (`W12`, `W13`).
 
 Out of scope: the Journal and Portfolio sites.
+
+## S54 — Dead links and unreadable text are found without anyone looking
+
+Delivers: a weekly check of every outbound link, a test of contrast, motion and keyboard order on every
+page, and import checks that read the test folder they skipped.
+
+Touches: Content — `checkedLinks`. Composition — the front page's numbers. CI. Tests. Contract.
+
+Depends on: S53.
+
+Acceptance:
+  - S54.1 Every route and application page passes contrast, stays still under reduced motion and takes Tab in document order, in both themes, and the test fails on a planted fault of each kind. (`tests/build/page-audit.test.ts`)
+  - S54.2 The link gate covers each In the Wild site the inventory does not hold. (`tests/content/checked-links.test.ts`)
+  - S54.3 The link check also runs weekly and on request (`.github/workflows/link-check.yml`).
+  - S54.4 The repository-wide import checks read `tests/build/`.
+  - S54.5 Each rule under `V16` names a test that fails on a planted import.
+
+Out of scope: opening tabs or closed details for the page test; a second implementation of the import
+rules in `src/`.

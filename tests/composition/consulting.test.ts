@@ -167,7 +167,7 @@ describe("S41 — the pages under /consulting/", () => {
   });
 
   it("C17 every outbound link it renders is one the link gate checks", () => {
-    const checked = new Set(checkedLinks(inventory, fixtureDeck(), channelsOff).map((link) => link.url as string));
+    const checked = new Set(checkedLinks(inventory, fixtureDeck(), channelsOff, {}).map((link) => link.url as string));
     const outbound = [...all.matchAll(/href="(https:\/\/[^"]*)"/g)].map((match) => match[1]!.replaceAll("&amp;", "&"));
     expect(outbound).toContain(pipelineTemplatesUrl);
     expect(outbound.filter((url) => !checked.has(url))).toEqual([]);
@@ -180,7 +180,7 @@ describe("S41 — the pages under /consulting/", () => {
     expect(Object.entries(booked).filter(([, page]) => page.intro?.includes(url) || page.html.includes(url)).map(([path]) => path)).toEqual(["/consulting/"]);
     expect(booked["/consulting/"]!.intro!.replace(` <a class="link" href="${url}">Book a Consultation</a>`, "")).toBe(pages["/consulting/"]!.intro);
     expect(booked["/consulting/"]!.html).toBe(html("/consulting/"));
-    expect(checkedLinks(inventory, fixtureDeck(), channelsOn).map((link) => link.url)).toContain(url);
+    expect(checkedLinks(inventory, fixtureDeck(), channelsOn, {}).map((link) => link.url)).toContain(url);
   });
 
   it("X19 refuses an inventory that lacks a project it cites", () => {

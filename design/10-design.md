@@ -1107,8 +1107,7 @@ mode is retained rather than deleted because a pin can move and the same fact ha
 version not providing them re-blocks everything that emits or serves a document. Nothing is blocked by
 the package today, and nothing is blocked by Presentation's token set either — `U2` was answered and
 written on 2026-08-06. What is still unwritten is owner-supplied copy — each route's title and
-description, and whether a social image asset exists (`U6`) — and `U9`'s Verification surface, which
-blocks nothing that emits a document.
+description, and whether a social image asset exists (`U6`).
 
 **State left behind:** none. Nothing is built and nothing is published.
 
@@ -1330,8 +1329,8 @@ a local patch, because a local patch is the fourth copy this package exists to r
 
 **Known limit, narrowed 2026-12-21:** a package release that fails contrast, motion or keyboard
 order over the masthead now fails the build job, through the package's own rendered-page audit run
-over the built apex (`S25`). `P2`–`P4` over the page body, and `P2`'s hue clause anywhere, still have
-no Verification surface (`20-contract.md` § `U9`).
+over the built apex (`S25`). The rest of each page is checked by this repository's own test, within
+the limits `20-contract.md` § `U9` states (`S54`).
 
 ### The live pitch deck is unreachable, invalid or unsafe
 
@@ -1965,9 +1964,9 @@ and renumbering would rot those citations silently. An answered question keeps i
    settled by the brief itself, whose *Definition of done* now names Effortless Action as one of the
    four sections of the single apex document. See [`90-decisions.md`](90-decisions.md), 2026-08-07 —
    "The manifesto supersedes the Idea.md draft". Retained so the citations to it resolve.
-6. **Should a scheduled link check run?** It is the only way a dead outbound link is noticed after
-   deploy. It costs a workflow and it is the sole thing that would make this repository observe the
-   others — adjacent to a brief non-goal, though not obviously inside it.
+6. ~~**Should a scheduled link check run?**~~ **Answered 2026-12-31: yes, weekly.** It is the only way a
+   dead outbound link is noticed between pushes. It fails a run and does nothing else (`S54`). Retained
+   so the citations to it resolve.
 7. **Where does the compose stack terminate TLS?** **Not an open question — foreclosed.** It is not
    waiting on information; `00-brief.md`'s non-goal excludes it by name, and the brief's amendment of
    2026-08-07 kept it excluded while admitting the artifact around it: *"an agent may not decide what
@@ -2022,8 +2021,7 @@ and renumbering would rot those citations silently. An answered question keeps i
 
 Further unresolved items were raised downstream and are owned by
 [`20-contract.md`](20-contract.md) rather than restated here: whether a social image asset exists
-(`U6`), the Verification surface that would check `P2`–`P4` over the page body (`U9`, narrowed by
-`S25` to everything outside the masthead), the masthead package's surface
+(`U6`), the masthead package's surface
 before it is published (`U12`), what `/contact/` shows a visitor without scripting (`U15`), and, answered
 2026-12-19, the `/cv/` redirect target (`U13`). Raised there and answered on
 2026-08-06: Presentation's token set (`U2`), where the attestation record lives (`U3`), and which

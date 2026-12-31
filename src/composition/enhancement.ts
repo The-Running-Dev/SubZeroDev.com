@@ -118,7 +118,7 @@ export function enhancementScript(): string {
         num.textContent = ordinal < 10 ? "0" + ordinal : String(ordinal);
         num.style.cssText =
           "flex:none;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;" +
-          "font-size:var(--step--1);letter-spacing:0.1em;color:var(--rule);";
+          "font-size:var(--step--1);letter-spacing:0.1em;color:var(--fg-muted);";
 
         paragraph.style.cssText =
           "margin:0;font-size:1rem;line-height:1.65;" +

@@ -3,7 +3,8 @@
 // The single enumeration of `V4`'s target set: the inventory's resolved
 // homes, `sourceUrl`, the redirect documents' targets and the masthead
 // package's preset ecosystem list, the deck's addresses and `pitchDeckUrl` — less the
-// addresses `linkCheckExemptions` names. An enabled contact channel adds its own.
+// addresses `linkCheckExemptions` names. An enabled contact channel adds its own,
+// and so does each site In the Wild lists that the inventory does not.
 //
 // Deliberately does not deduplicate: two records naming the same URL yield
 // two entries, because both are places an author would need to edit.
@@ -37,6 +38,7 @@ export function checkedLinks(
   inventory: Inventory,
   deck: PitchDeck,
   channels: ContactChannels,
+  sites: Readonly<Record<string, { readonly url: string }>>,
 ): readonly [CheckedLink, ...CheckedLink[]] {
   const fromHomes: CheckedLink[] = resolvedHomes(inventory).map((home) => ({
     label: home.projectId,
@@ -62,6 +64,11 @@ export function checkedLinks(
     ...(channels.whatsapp ? [{ label: "whatsapp", url: channels.whatsapp.url }] : []),
     ...(channels.booking ? [{ label: "booking", url: channels.booking.url }] : []),
   ];
+  // `sites` in site/live-projects.json: the published sites with no inventory record.
+  const fromSites: CheckedLink[] = Object.entries(sites).map(([id, site]) => ({
+    label: id,
+    url: site.url as AbsoluteUrl,
+  }));
   const all = [
     { label: "sourceUrl", url: sourceUrl },
     ...fromHomes,
@@ -69,6 +76,7 @@ export function checkedLinks(
     ...fromEcosystem,
     ...fromDeck,
     ...fromChannels,
+    ...fromSites,
     projectAtlas,
     { label: "pipelineTemplatesUrl", url: pipelineTemplatesUrl },
     { label: "patentUrl", url: patentUrl },

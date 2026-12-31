@@ -27,5 +27,6 @@ function readChannels(): ContactChannels {
 
 /** The committed channels, whatever is switched on in them. */
 export const channels = readChannels();
+export const sites = readDocument("live-projects.json").sites as Readonly<Record<string, { readonly url: string }>>;
 export const rawProjectsDocument = projectsDocument;
 export const rawTestimonialsDocument = testimonialsDocument;
